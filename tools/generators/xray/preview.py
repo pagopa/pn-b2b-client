@@ -59,20 +59,31 @@ def preview(source: str) -> dict | None:
     groups = {}
     feature_tags = {tag["name"] for tag in feature.get("tags", [])}
     source_lines = source.splitlines()
+    has_background = any("background" in child for child in feature["children"])
     for index, child in enumerate(feature["children"]):
+        if "rule" in child:
+            rule = child["rule"]
+            if any("@manual" in {tag["name"] for tag in nested.get("scenario", {}).get("tags", [])}
+                   for nested in rule.get("children", [])):
+                raise ValueError(f"Manual scenarios inside Rule are not supported yet: {rule['name']}")
+            continue
         scenario = child.get("scenario")
         if not scenario:
             continue
         tags = {tag["name"] for tag in scenario.get("tags", [])}
         if "@manual" not in tags:
             continue
+        if has_background:
+            raise ValueError(f"Manual scenario cannot use Feature Background: {scenario['name']}")
+        if scenario["keyword"] != "Scenario" or scenario.get("examples"):
+            raise ValueError(f"Manual scenario must use Scenario without Examples: {scenario['name']}")
         work_items = {tag.removeprefix("@work-item:") for tag in feature_tags | tags
                       if tag.startswith("@work-item:")}
         for epic in work_items:
             if not re.fullmatch(r"QA-[0-9]+", epic):
                 raise ValueError(f"Invalid QA Epic {epic!r}; expected QA-<number>")
         if not work_items:
-            continue
+            raise ValueError(f"Manual scenario needs @work-item:QA-<number>: {scenario['name']}")
         match = re.search(r"\[([^\]]+)\]", scenario["name"])
         if not match:
             raise ValueError(f"Manual scenario title must contain an ID in brackets: {scenario['name']}")
@@ -95,19 +106,9 @@ def preview(source: str) -> dict | None:
             "gherkin": gherkin,
             "steps": manual_steps(scenario),
         }
-        if scenario.get("examples"):
-            test["examples"] = [
-                {
-                    "name": example.get("name", ""),
-                    "headers": [cell["value"] for cell in example["tableHeader"]["cells"]],
-                    "rows": [
-                        [cell["value"] for cell in row["cells"]]
-                        for row in example.get("tableBody", [])
-                    ],
-                }
-                for example in scenario["examples"]
-            ]
         for epic in work_items:
+            if any(existing["scenario_id"] == scenario_id for existing in groups.get(epic, [])):
+                raise ValueError(f"Duplicate manual scenario ID {scenario_id!r} for {epic}")
             groups.setdefault(epic, []).append(test)
 
     if not groups:
@@ -175,7 +176,7 @@ def main() -> None:
         parser.error("--reference requires --format review")
     result = preview(args.feature.read_text(encoding="utf-8"))
     if result is None:
-        print("No scenarios tagged both @manual and @work-item:QA-<number>; no Test Sets or Tests to create.")
+        print("No scenarios tagged @manual; no Test Sets or Tests to create.")
     else:
         if args.format == "review":
             reference = (json.loads(args.reference.read_text(encoding="utf-8"))

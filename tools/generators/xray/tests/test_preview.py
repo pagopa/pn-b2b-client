@@ -55,7 +55,7 @@ class PreviewTests(unittest.TestCase):
         source = FIXTURE.read_text(encoding="utf-8").replace("@manual @work-item", "@manual-archiving @work-item")
         self.assertIsNone(preview(source))
 
-    def test_outline_examples(self):
+    def test_rejects_manual_outline_with_examples(self):
         source = """@work-item:QA-456
 Feature: Esempio
   @manual
@@ -66,12 +66,8 @@ Feature: Esempio
       | valore | risultato |
       | uno    | 1         |
 """
-        result = preview(source)
-        test = result["test_sets"][0]["tests"][0]
-        self.assertEqual(result["test_sets"][0]["qa_epic"], "QA-456")
-        self.assertEqual(test["examples"][0]["rows"], [["uno", "1"]])
-        self.assertEqual(test["steps"][0]["action"], "uso <valore>")
-        self.assertIn("| uno    | 1", test["gherkin"])
+        with self.assertRaisesRegex(ValueError, "Scenario without Examples"):
+            preview(source)
 
     def test_feature_tag_does_not_mark_all_scenarios_manual(self):
         source = """@manual
@@ -91,9 +87,6 @@ Feature: Esempio
     Given una condizione
   @work-item:QA-123
   Scenario: [AUTOMATED_1] Automatico
-    Given una condizione
-  @manual
-  Scenario: [NO_EPIC] Senza Epic
     Given una condizione
 """
         result = preview(source)
@@ -121,6 +114,51 @@ Feature: Esempio
     Then vedo il risultato
 """
         with self.assertRaisesRegex(ValueError, "ID in brackets"):
+            preview(source)
+
+    def test_rejects_manual_scenario_without_work_item(self):
+        source = """Feature: Esempio
+  @manual
+  Scenario: [MISSING_EPIC] Senza Epic
+    When eseguo l'operazione
+    Then vedo il risultato
+"""
+        with self.assertRaisesRegex(ValueError, "needs @work-item"):
+            preview(source)
+
+    def test_rejects_feature_background_for_manual_scenario(self):
+        source = """Feature: Esempio
+  Background:
+    Given un utente attivo
+  @manual @work-item:QA-123
+  Scenario: [WITH_BACKGROUND] Un caso manuale
+    When eseguo l'operazione
+    Then vedo il risultato
+"""
+        with self.assertRaisesRegex(ValueError, "cannot use Feature Background"):
+            preview(source)
+
+    def test_rejects_duplicate_manual_id_in_same_epic(self):
+        source = """Feature: Esempio
+  @manual @work-item:QA-123
+  Scenario: [SAME_ID] Primo caso
+    When eseguo la prima operazione
+  @manual @work-item:QA-123
+  Scenario: [SAME_ID] Secondo caso
+    When eseguo la seconda operazione
+"""
+        with self.assertRaisesRegex(ValueError, "Duplicate manual scenario ID"):
+            preview(source)
+
+    def test_rejects_manual_scenario_inside_rule(self):
+        source = """Feature: Esempio
+  Rule: Un requisito
+    @manual @work-item:QA-123
+    Scenario: [IN_RULE] Un caso manuale
+      When eseguo l'operazione
+      Then vedo il risultato
+"""
+        with self.assertRaisesRegex(ValueError, "inside Rule"):
             preview(source)
 
     def test_multiple_actions_and_assertions(self):

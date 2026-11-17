@@ -1,9 +1,9 @@
 # Piano Xray generator
 
-Stato: piano concordato; punto 1 completato localmente. L'implementazione successiva e la pubblicazione su Jira richiedono un goal successivo.
+Stato: punti 1 e 2 completati localmente. La pubblicazione su Jira non è stata avviata.
 
 1. **Mettere al sicuro il lavoro locale.** Tornare su `feature/xray_generator` e versionare generatore, esempi e report di confronto.
-2. **Fissare il contratto dei `.feature`.** Richiedere ID `[ID]`, `@manual` e `@work-item:QA-<numero>` per gli scenari manuali; definire `Background` e `Scenario Outline`/`Examples`.
+2. **Fissare il contratto dei `.feature` (completato).** Richiedere ID `[ID]`, `@manual` e `@work-item:QA-<numero>` per gli scenari manuali. Nella prima versione sono ammessi solo `Scenario` semplici direttamente sotto `Feature`; `Background`, `Scenario Outline`/`Examples` e `Rule` manuali producono un errore.
 3. **Definire l'identità del Test Set.** Usare repository, percorso della feature e QA Epic come identità; mostrare come titolo la descrizione della feature.
 4. **Completare la raccolta delle fonti.** Leggere le feature della release applicando le regole PST per branch, tag, versioni e conflitti.
 5. **Rendere verificabile la conversione.** Produrre Gherkin e campi Xray affiancati; bloccare ID mancanti o duplicati e conversioni che perdono dati.
