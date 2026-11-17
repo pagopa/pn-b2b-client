@@ -1,0 +1,31 @@
+# Xray preview
+
+From `tools/generators/xray`:
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 preview.py tests/fixtures/manual.feature
+```
+
+For a human-readable comparison of the three screenshot examples, from the
+repository root run:
+
+```bash
+python3 tools/generators/xray/preview.py tools/generators/xray/tests/fixtures/manual.feature \
+  --format review \
+  --reference tools/generators/xray/tests/fixtures/jira_screenshot_reference.json
+```
+
+The report prints the original Gherkin beside the proposed Xray Action, Data,
+and Expected Result fields. `MATCH` means exact equality with the manually
+transcribed reference JSON; a difference exits with status 1. Screenshot text
+with obscured accents was interpreted, and issue titles and keys were not
+visible. Review the transcription against Jira before treating it as approved.
+An example of the rendered report is versioned at
+[`docs/pst/xray-conversion-review.md`](../../../docs/pst/xray-conversion-review.md).
+
+The command reads exactly one `.feature` file and prints JSON. It creates no Jira items. Only scenarios carrying the exact `@manual` tag and at least one `@work-item:QA-<number>` tag are selected. The work-item tag may be on the scenario or feature, as in the PST generator; a feature-level `@manual` tag does not select every scenario. Tags such as `@manual-archiving-eservice` do not match. Automatic and manual scenarios may coexist in the same feature. A selected scenario must have an ID in square brackets in its title, as required by the PST generator. For each QA Epic represented by selected scenarios, the preview prints a Test Set named after the feature and one Test per matching scenario. A scenario tagged with multiple QA Epics appears in each corresponding group. `qa_epic` is grouping metadata for the preview. Each Test has Test Type `Manual`, a summary prefixed by its scenario ID, and its original `gherkin` text for review.
+
+A `Given/When/Then` sequence becomes an Xray-style step like the existing Jira example: `When` is Action, preceding `Given` clauses are Data, and `Then` clauses are Expected Result. A following `And` extends the current field; another `When` begins another step. Tables and DocStrings are retained in Data. This mapping is a draft for team review, not an Xray API payload.
+
+This is a preview, not yet a Jira/Xray API payload. Scenario Outline placeholders and Examples remain unexpanded: the policy for creating runnable example cases needs to be decided before upload. Before integration, confirm whether the Jira instance uses Xray Cloud or Server/Data Center, the target project and required fields, and where to retain the source Gherkin on the Test.
