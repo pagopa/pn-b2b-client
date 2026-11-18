@@ -177,7 +177,7 @@ def review_report(result: dict, reference: dict | None = None) -> tuple[str, boo
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("feature", nargs="?", type=Path, help="Path to one .feature file")
+    parser.add_argument("feature", nargs="?", type=Path, help="Path to one .feature or .gherkin file")
     parser.add_argument("--release-repo", type=Path,
                         help="Collect active release sources from this pn-b2b-client checkout")
     parser.add_argument("--qa-epic", help="Limit release collection to one QA Epic")
@@ -188,8 +188,8 @@ def main() -> None:
     args = parser.parse_args()
     if (args.feature is None) == (args.release_repo is None):
         parser.error("provide either a .feature file or --release-repo")
-    if args.feature and args.feature.suffix != ".feature":
-        parser.error("input must be a .feature file")
+    if args.feature and args.feature.suffix not in {".feature", ".gherkin"}:
+        parser.error("input must be a .feature or .gherkin file")
     if args.reference and args.format != "review":
         parser.error("--reference requires --format review")
     if args.release_repo:

@@ -4,14 +4,14 @@ From `tools/generators/xray`:
 
 ```bash
 python3 -m pip install -r requirements.txt
-python3 preview.py tests/fixtures/manual.feature
+python3 preview.py tests/fixtures/manual.gherkin
 ```
 
 For a human-readable comparison of the three screenshot examples, from the
 repository root run:
 
 ```bash
-python3 tools/generators/xray/preview.py tools/generators/xray/tests/fixtures/manual.feature \
+python3 tools/generators/xray/preview.py tools/generators/xray/tests/fixtures/manual.gherkin \
   --format review \
   --reference tools/generators/xray/tests/fixtures/jira_screenshot_reference.json
 ```

@@ -5,7 +5,7 @@ from pathlib import Path
 from preview import preview, review_report
 
 
-FIXTURE = Path(__file__).parent / "fixtures" / "manual.feature"
+FIXTURE = Path(__file__).parent / "fixtures" / "manual.gherkin"
 REFERENCE = Path(__file__).parent / "fixtures" / "jira_screenshot_reference.json"
 
 
