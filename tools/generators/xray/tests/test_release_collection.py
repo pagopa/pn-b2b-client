@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from release_collection import collect_release
+from publish_review import publish
 from preview import review_report
 from pst_generator.collection import CollectionError
 
@@ -92,6 +93,16 @@ class ReleaseCollectionTests(unittest.TestCase):
         self.commit(self.qe, "remove manual Epic")
         with self.assertRaisesRegex(CollectionError, "needs @work-item"):
             collect_release(self.repo, "QA-123", {"qe_suit": self.qe})
+
+    def test_publishes_review_for_trigger_commit_and_rejects_stale_run(self):
+        output = self.repo.parent / "reports"
+        sha = self.git(self.qe, "rev-parse", "refs/heads/feature/remote")
+        self.assertEqual(publish(self.repo, output, "qe_suit", "feature/remote", sha), 0)
+        report = (output / "xray_QA-123.md").read_text(encoding="utf-8")
+        self.assertIn(f"qe_suit:feature/remote at `{sha}`", report)
+        self.assertIn("Source: qe_suit · remote.feature ·", report)
+        self.assertEqual(publish(self.repo, output, "qe_suit", "feature/remote", "0" * 40), 1)
+        self.assertIn("Generation failed", (output / "xray_QA-123.md").read_text(encoding="utf-8"))
 
     def add_feature_content_with_id(self, scenario_id):
         path = self.qe / "remote.feature"
