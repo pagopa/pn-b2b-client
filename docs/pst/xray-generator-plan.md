@@ -1,11 +1,11 @@
 # Piano Xray generator
 
-Stato: punti 1 e 2 completati localmente. La pubblicazione su Jira non è stata avviata.
+Stato: punti 1–4 completati localmente. La pubblicazione su Jira non è stata avviata.
 
 1. **Mettere al sicuro il lavoro locale.** Tornare su `feature/xray_generator` e versionare generatore, esempi e report di confronto.
 2. **Fissare il contratto dei `.feature` (completato).** Richiedere ID `[ID]`, `@manual` e `@work-item:QA-<numero>` per gli scenari manuali. Nella prima versione sono ammessi solo `Scenario` semplici direttamente sotto `Feature`; `Background`, `Scenario Outline`/`Examples` e `Rule` manuali producono un errore.
 3. **Definire l'identità del Test Set (decisione presa, ricerca Jira da implementare).** Per ogni progetto Jira e QA Epic cercare una work item di tipo Xray Test Set con label `QA-<numero>`: zero risultati → creare, uno → riusare, più di uno → errore da risolvere. Scenari di feature diverse della stessa QA Epic confluiscono nello stesso Test Set; il titolo della feature non è l'identità del Set.
-4. **Completare la raccolta delle fonti.** Leggere le feature della release applicando le regole PST per branch, tag, versioni e conflitti.
+4. **Completare la raccolta delle fonti (completato).** Leggere le feature della release applicando le regole PST per branch, tag, versioni e conflitti; aggregare gli scenari manuali di file e repository diversi per QA Epic. La validazione completa degli scenari manuali esclusi dalla raccolta resta al punto 5.
 5. **Rendere verificabile la conversione.** Produrre Gherkin e campi Xray affiancati; bloccare ID mancanti o duplicati e conversioni che perdono dati.
 6. **Aggiungere il controllo alla Draft PR.** A ogni push, aggiornare PST e report Xray riferiti al commit della PR, disponibili per la review.
 7. **Risolvere la fonte PST dopo il merge.** Garantire che gli scenari restino disponibili se il feature branch viene eliminato.

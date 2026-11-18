@@ -166,16 +166,38 @@ def review_report(result: dict, reference: dict | None = None) -> tuple[str, boo
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("feature", type=Path, help="Path to one .feature file")
+    parser.add_argument("feature", nargs="?", type=Path, help="Path to one .feature file")
+    parser.add_argument("--release-repo", type=Path,
+                        help="Collect active release sources from this pn-b2b-client checkout")
+    parser.add_argument("--qa-epic", help="Limit release collection to one QA Epic")
+    parser.add_argument("--source-repo", action="append", default=[], metavar="NAME=PATH",
+                        help="Override a source checkout, for example qe_suit=/path/to/qe_suit")
     parser.add_argument("--format", choices=("json", "review"), default="json")
     parser.add_argument("--reference", type=Path, help="JSON transcription for review comparison")
     args = parser.parse_args()
-    if args.feature.suffix != ".feature":
+    if (args.feature is None) == (args.release_repo is None):
+        parser.error("provide either a .feature file or --release-repo")
+    if args.feature and args.feature.suffix != ".feature":
         parser.error("input must be a .feature file")
     if args.reference and args.format != "review":
         parser.error("--reference requires --format review")
-    result = preview(args.feature.read_text(encoding="utf-8"))
-    if result is None:
+    if args.release_repo:
+        from release_collection import collect_release
+
+        paths = {}
+        for override in args.source_repo:
+            name, separator, path = override.partition("=")
+            if not separator or not name or not path:
+                parser.error("--source-repo requires NAME=PATH")
+            paths[name] = Path(path)
+        if args.reference:
+            parser.error("--reference applies only to a single feature")
+        result = collect_release(args.release_repo, args.qa_epic, paths)
+    else:
+        if args.qa_epic or args.source_repo:
+            parser.error("--qa-epic and --source-repo require --release-repo")
+        result = preview(args.feature.read_text(encoding="utf-8"))
+    if result is None or not result["test_sets"]:
         print("No scenarios tagged @manual; no Test Sets or Tests to create.")
     else:
         if args.format == "review":
