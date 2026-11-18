@@ -31,6 +31,26 @@ def collect_release(repo: Path, qa_epic: str | None = None,
     parsed_files = {}
     test_sets = []
     for epic, specs in specs_by_epic.items():
+        # Validate manual cases at every source head before the PST index can
+        # omit a case without an ID, work-item tag, or supported location.
+        for name, branch in specs:
+            source_repo = source_path(repo, name, repo_paths)
+            collector = collectors.setdefault(source_repo, ScenarioCollector(source_repo, pattern))
+            commit = collector.resolve(branch)
+            found = collector.git("grep", "-l", "-z", "-F", "@manual", commit,
+                                  "--", "*.feature", allowed=(0, 1)).stdout
+            for entry in found.split("\0"):
+                if not entry:
+                    continue
+                path = entry.split(":", 1)[1]
+                key = (source_repo, commit, path)
+                if key not in parsed_files:
+                    content = collector.git("show", f"{commit}:{path}").stdout
+                    try:
+                        parsed_files[key] = preview(content)
+                    except ValueError as exc:
+                        raise CollectionError(f"Invalid manual feature {name or repo.name} "
+                                              f"{branch}:{path}: {exc}") from exc
         cases = collect_from_sources(repo, epic, specs, pattern, repo_paths)
         tests = []
         for case in cases:

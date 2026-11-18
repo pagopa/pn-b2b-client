@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from release_collection import collect_release
+from preview import review_report
 from pst_generator.collection import CollectionError
 
 
@@ -63,11 +64,33 @@ class ReleaseCollectionTests(unittest.TestCase):
                          {"pn-b2b-client", "qe_suit"})
         self.assertEqual({test["source"]["path"] for test in test_set["tests"]},
                          {"local.feature", "remote.feature"})
+        report, matches = review_report(result)
+        self.assertTrue(matches)
+        self.assertIn("Source: qe_suit · remote.feature ·", report)
+        self.assertIn("**Expected Result**", report)
 
     def test_cross_repository_conflict_stops_complete_set(self):
         self.git(self.qe, "checkout", "feature/remote")
         self.add_feature_content_with_id("LOCAL_1")
         with self.assertRaisesRegex(CollectionError, "divergent scenario versions"):
+            collect_release(self.repo, "QA-123", {"qe_suit": self.qe})
+
+    def test_rejects_manual_without_id_before_pst_omits_it(self):
+        self.git(self.qe, "checkout", "feature/remote")
+        path = self.qe / "remote.feature"
+        path.write_text(path.read_text(encoding="utf-8").replace("[REMOTE_1] ", ""),
+                        encoding="utf-8")
+        self.commit(self.qe, "remove manual ID")
+        with self.assertRaisesRegex(CollectionError, "ID in brackets"):
+            collect_release(self.repo, "QA-123", {"qe_suit": self.qe})
+
+    def test_rejects_manual_without_work_item_before_pst_omits_it(self):
+        self.git(self.qe, "checkout", "feature/remote")
+        path = self.qe / "remote.feature"
+        path.write_text(path.read_text(encoding="utf-8").replace(" @work-item:QA-123", ""),
+                        encoding="utf-8")
+        self.commit(self.qe, "remove manual Epic")
+        with self.assertRaisesRegex(CollectionError, "needs @work-item"):
             collect_release(self.repo, "QA-123", {"qe_suit": self.qe})
 
     def add_feature_content_with_id(self, scenario_id):

@@ -183,6 +183,28 @@ Feature: Esempio
         self.assertEqual(steps[1]["action"], "ricarico la pagina")
         self.assertEqual(steps[1]["expected_result"], "il nuovo stato rimane visibile")
 
+    def test_rejects_given_after_action_instead_of_dropping_it(self):
+        source = """Feature: Esempio
+  @manual @work-item:QA-123
+  Scenario: [LATE_SETUP] Condizione tardiva
+    When invio la richiesta
+    Given un'altra condizione
+"""
+        with self.assertRaisesRegex(ValueError, "Given after an action"):
+            preview(source)
+
+    def test_keeps_assertion_table_in_expected_result(self):
+        source = """Feature: Esempio
+  @manual @work-item:QA-123
+  Scenario: [TABLE] Risultato tabellare
+    When invio la richiesta
+    Then vedo i valori
+      | codice | 200 |
+"""
+        step = preview(source)["test_sets"][0]["tests"][0]["steps"][0]
+        self.assertEqual(step["expected_result"], "vedo i valori\ncodice | 200")
+        self.assertEqual(step["data"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -19,6 +19,8 @@ def manual_steps(scenario: dict) -> list[dict]:
         keyword = step["keyword"].strip()
         if keyword in {"Given", "When", "Then"}:
             phase = keyword
+        elif keyword not in {"And", "But"} or phase is None:
+            raise ValueError(f"Cannot convert step keyword {keyword!r} in {scenario['name']}")
         text = step["text"]
         details = []
         if "dataTable" in step:
@@ -27,6 +29,8 @@ def manual_steps(scenario: dict) -> list[dict]:
         if "docString" in step:
             details.append(step["docString"]["content"])
         if phase == "Given":
+            if result:
+                raise ValueError(f"Given after an action cannot be converted in {scenario['name']}")
             setup.append(text)
             setup.extend(details)
         elif phase == "When":
@@ -44,9 +48,12 @@ def manual_steps(scenario: dict) -> list[dict]:
                 result.append(current)
                 setup.clear()
             current["expected_result"] += ("\n" if current["expected_result"] else "") + text
-            current["data"].extend(details)
+            if details:
+                current["expected_result"] += "\n" + "\n".join(details)
     if not result and setup:
         result.append({"action": setup[0], "data": setup[1:], "expected_result": ""})
+    if not result:
+        raise ValueError(f"Manual scenario has no convertible steps: {scenario['name']}")
     return result
 
 
@@ -139,7 +146,11 @@ def review_report(result: dict, reference: dict | None = None) -> tuple[str, boo
         lines += [f"## Test Set: {group['summary']} ({group['qa_epic']})", ""]
         for test in group["tests"]:
             number += 1
-            lines += [f"### Test {number}: {test['summary']}", "", "Source Gherkin:", "",
+            lines += [f"### Test {number}: {test['summary']}", ""]
+            if "source" in test:
+                origin = test["source"]
+                lines += [f"Source: {origin['repository']} · {origin['path']} · {origin['commit']}", ""]
+            lines += ["Source Gherkin:", "",
                       "```gherkin", test["gherkin"], "```", ""]
             reference_steps = (reference_tests[number - 1].get("steps", [])
                                if number <= len(reference_tests) else [])
