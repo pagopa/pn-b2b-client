@@ -36,9 +36,9 @@ public class NotificationAARForSMSDigitalStrategy implements ITemplateEngineStra
     public String getTextToCheckLanguage(String language, String recipientType) {
         return switch (recipientType.toUpperCase()) {
             case "PG" ->
-                    "La tua impresa ha ricevuto una notifica SEND da string con Codice IUN string. Per leggerla, accedi a SEND - Servizio Notifiche Digitali.\nLa notifica risulterà legalmente consegnata  dopo 7 giorni dalla ricezione.";
+                    "La tua impresa ha ricevuto una notifica SEND da string con Codice IUN string. Per leggerla, accedi a SEND - Servizio Notifiche Digitali.\nLa notifica a valore legale risulterà legalmente consegnata dopo 7 giorni dalla ricezione.";
             default ->
-                    "Hai ricevuto una notifica SEND da string con Codice IUN string. Per leggerla, accedi a SEND - Servizio Notifiche Digitali.\nLa notifica risulterà legalmente consegnata a te dopo 7 giorni dalla ricezione.";
+                    "Hai ricevuto una notifica SEND da string con Codice IUN string. Per leggerla, accedi a SEND - Servizio Notifiche Digitali.\nLa notifica a valore legale risulterà legalmente consegnata dopo 7 giorni dalla ricezione.";
         };
     }
 
@@ -48,7 +48,7 @@ public class NotificationAARForSMSDigitalStrategy implements ITemplateEngineStra
             case "PG" ->
                     "La tua impresa ha ricevuto una notifica SEND da string con Codice IUN string. Per leggerla, accedi a SEND - Servizio Notifiche Digitali. La notifica a valore legale risulterà legalmente consegnata dopo 7 giorni dalla ricezione.";
             default ->
-                    "Hai ricevuto una notifica SEND da string con Codice IUN string. Per leggerla, accedi a SEND - Servizio Notifiche Digitali. La notifica risulterà legalmente consegnata a te dopo 7 giorni dalla ricezione.";
+                    "Hai ricevuto una notifica SEND da string con Codice IUN string. Per leggerla, accedi a SEND - Servizio Notifiche Digitali. La notifica a valore legale risulterà legalmente consegnata dopo 7 giorni dalla ricezione.";
         };
     }
 
