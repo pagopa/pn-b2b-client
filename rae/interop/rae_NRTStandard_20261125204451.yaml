@@ -132,25 +132,17 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.e_service_template.crud.EServiceTemplateCreateSteps.createEServiceTemplate(EServiceTemplateCreateSteps.java:96)
     	at ✽.l'utente effettua la creazione di un e-service template in modalità ricezione in stato di DRAFT(classpath:it/pagopa/pn/cucumber/m2mgateway/e-service-templates-certified-attributes.feature:112)
   procedure: |
-    Analizzare lo stack trace dell'esecuzione NRT e individuare
-    il punto di fallimento nel setup dello scenario: la creazione
-    del template DRAFT viene interrotta durante la verifica della 
-    risk analysis aggiunta correttamente.
-    Rieseguire isolatamente lo scenario per entrambe le modalità 
-    previste e verificare che la creazione del template, l'aggiunta 
-    della risk analysis e la successiva gestione degli attributi 
-    completino correttamente.
+    È stato analizzato il log e il fallimento dipende dalla risk analysis
+    che non è stata associata al template e-service nonostante il polling che è presente.
+    L'operazione di associazione va a buon fine, però il server richiede del tempo
+    per far risultare l'associazione nel template e-service che evidentemente supera 
+    il timeout del polling, probabilmente per il volume eccessivo delle richeste.
+    La riesecuzione isolata in locale non ha prodotto errori.
   result: |
-    Il fallimento è avvenuto durante il setup dello scenario, prima
-    della fase che verifica la risposta HTTP 401 attesa. 
-    La creazione del template è stata considerata fallita dal polling 
-    che non ha riscontrato la risk analysis entro la finestra prevista.
-    La riesecuzione isolata in locale non ha prodotto errori, quindi
-    il comportamento è coerente con una propagazione intermittente
-    delle informazioni del template o con un carico elevato delle
-    richieste durante l'esecuzione NRT.
+    La preparazione del template e-service è stata considerata fallita dal polling 
+    che non ha trovato la risk analysis associata ad esso.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: 'https://pagopa.atlassian.net/browse/QA-19863'
 - id_test: '[INTEROP-EST-M2M-PATCH_05] Un utente con ruolo M2M-ADMIN NON può effettuare una modifica parziale di
     un e-service template in stato diverso da DRAFT (Parte2#Scenario intorno a 150) [Examples: (senza nome) | Example
     #1 | line: 208] [cucumber-report-m2mv3.json]'
@@ -447,24 +439,17 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.e_service_template.crud.EServiceTemplateCreateSteps.createEServiceTemplate(EServiceTemplateCreateSteps.java:96)
     	at ✽.l'utente effettua la creazione di un e-service template in modalità ricezione in stato di PUBLISHED(classpath:it/pagopa/pn/cucumber/m2mgateway/e-service-templates.feature:690)
   procedure: |
-    Analizzare il log della run NRT e individuare il fallimento
-    durante il setup dello scenario, prima della modifica parziale
-    della delega dell'e-service template instance.
-    Verificare che la risk analysis aggiunta al template venga
-    restituita correttamente dalla API di lettura entro la finestra
-    di polling prevista.
-    Rieseguire isolatamente lo Scenario Outline
-    [M2M_ESERVICE_TEMPLATE_INSTANCE_PUBLISHED_UPDATE_DELEGATION_1].
+    È stato analizzato il log e il fallimento dipende dalla risk analysis
+    che non è stata associata al template e-service nonostante il polling che è presente.
+    L'operazione di associazione va a buon fine, però il server richiede del tempo
+    per far risultare l'associazione nel template e-service che evidentemente supera 
+    il timeout del polling, probabilmente per il volume eccessivo delle richeste.
+    La riesecuzione isolata in locale non ha prodotto errori.
   result: |
-    Il KO si verifica nella fase di creazione dell'e-service template
-    in modalità ricezione nello stato PUBLISHED: il polling non rileva
-    entro la finestra prevista la risk analysis appena aggiunta.
-    La riesecuzione in locale non ha prodotto errori, quindi il fallimento
-    è compatibile con un ritardo dovuto al carico elevato della run NRT.
-    La successiva modifica parziale della delega dell'e-service non viene
-    raggiunta in questa esecuzione.
+    La preparazione del template e-service è stata considerata fallita dal polling 
+    che non ha trovato la risk analysis associata ad esso.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: 'https://pagopa.atlassian.net/browse/QA-19863'
 - id_test: '[M2MG_ESERVICES_35_A] Un utente con ruolo M2M-ADMIN NON può effettuare una modifica parziale di un e-service
     in stato diverso da DRAFT (Parte2#Scenario intorno a 76) [Examples: (senza nome) | Example #1 | line: 353] [cucumber-report-m2mv3.json]'
   error_log: |
@@ -3118,22 +3103,20 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCommonStep.bringDescriptorToStateWFA(DelegationCommonStep.java:100)
     	at ✽."PA1" porta il descrittore dell'e-service in stato WAITING_FOR_APPROVAL usando "PA2" come delegato(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices-certified-attributes.feature:374)
   procedure: |
-    Analizzare il log della run NRT e verificare che il KO avvenga durante
-    il setup dello scenario, nella pubblicazione del descrittore verso lo
-    stato WAITING_FOR_APPROVAL.
-    Rieseguire isolatamente lo scenario [M2M_ESERVICES_CERTIFIED_ATTRIBUTES_DELETE_06_B].
+    Dal log del test è emerso che è fallita la concessione in delega dell'e-service.
+    Rieseguendo isolatamente lo scenario [M2M_ESERVICES_CERTIFIED_ATTRIBUTES_DELETE_06_B] 
+    il test passa, quindi c'è un problema di configurazione delle deleghe.
+    In particolare, negli scenari che vengono lanciati in asincrono, al delegato 
+    viene sottratto il permesso di gestire l'e-service in delega.
   result: |
-    Il fallimento si verifica prima della verifica prevista sul codice HTTP
-    400: lo scenario non raggiunge il tentativo di rimozione dell'attributo
-    certificato da PA2.
-    Il polling della pubblicazione del descrittore termina con
-    "Failed to publish descriptor", indicativo di un ritardo di consistenza
-    nell'evoluzione dello stato dell'e-service.
-    La riesecuzione locale termina senza problemi, quindi il KO è compatibile
-    con una condizione temporanea dell'ambiente NRT e non con un difetto
-    riproducibile della logica di rimozione degli attributi.
+    Il fallimento si verifica prima della verifica prevista sul codice HTTP 400.
+    La procedura di assegnazione della delega dell'e-service al tenant non va a buon fine,
+    perché a quest'ultimo viene sottratta la disponibilità, dal log è emerso questo messaggio
+    di errore: "Tenant not allowed to delegation".
+    Durante il tentativo di pubblicazione del descrittore, il delegato (che non risulta più disponibile
+    alla delega) non ha i privilegi per procedere con la pubblicazione.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: 'https://pagopa.atlassian.net/browse/QA-19759'
 - id_test: '[M2M_ESERVICES_DECLARED_ATTRIBUTES_ADD_02_A] Un utente con ruolo M2M-ADMIN NON può aggiungere degli
     attributi dichiarati a una versione di un e-service in stato WAITING_FOR_APPROVAL (Parte2#Scenario intorno a
     197) [cucumber-report-nrt-bff-m2mv2.json]'
@@ -3146,24 +3129,20 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCommonStep.bringDescriptorToStateWFA(DelegationCommonStep.java:100)
     	at ✽."PA1" porta il descrittore dell'e-service in stato WAITING_FOR_APPROVAL usando "PA2" come delegato(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices-declared-attributes.feature:44)
   procedure: |
-    Analizzare il log della run NRT e verificare che il KO avvenga durante
-    il setup dello scenario, nella pubblicazione del descrittore verso lo
-    stato WAITING_FOR_APPROVAL.
-    Rieseguire isolatamente lo scenario [M2M_ESERVICES_DECLARED_ATTRIBUTES_ADD_02_A] 
-    e verificare la creazione del gruppo, la delega a PA2 e il tentativo di aggiunta
-    dell'attributo dichiarato atteso con HTTP 400.
+    Dal log del test è emerso che è fallita la concessione in delega dell'e-service.
+    Rieseguendo isolatamente lo scenario [M2M_ESERVICES_DECLARED_ATTRIBUTES_ADD_02_A] 
+    il test passa, quindi c'è un problema di configurazione delle deleghe.
+    In particolare, negli scenari che vengono lanciati in asincrono, al delegato 
+    viene sottratto il permesso di gestire l'e-service in delega.
   result: |
-    Il fallimento si verifica prima della verifica prevista sul codice HTTP
-    400: lo scenario non raggiunge il tentativo di aggiunta dell'attributo
-    dichiarato da parte dell'utente M2M di PA2.
-    Il polling della pubblicazione del descrittore termina con
-    "Failed to publish descriptor", indicativo di un ritardo di consistenza
-    nell'evoluzione dello stato dell'e-service.
-    La riesecuzione locale termina senza problemi, quindi il KO è compatibile
-    con una condizione temporanea dell'ambiente NRT e non con un difetto
-    riproducibile della logica di aggiunta degli attributi dichiarati.
+    Il fallimento si verifica prima della verifica prevista sul codice HTTP 400.
+    La procedura di assegnazione della delega dell'e-service al tenant non va a buon fine,
+    perché a quest'ultimo viene sottratta la disponibilità, dal log è emerso questo messaggio
+    di errore: "Tenant not allowed to delegation".
+    Durante il tentativo di pubblicazione del descrittore, il delegato (che non risulta più disponibile
+    alla delega) non ha i privilegi per procedere con la pubblicazione.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: 'https://pagopa.atlassian.net/browse/QA-19759'
 - id_test: '[M2MG_ESERVICES_35_A] Un utente con ruolo M2M-ADMIN NON può effettuare una modifica parziale di un e-service
     in stato diverso da DRAFT (Parte2#Scenario intorno a 76) [Examples: (senza nome) | Example #1 | line: 353] [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
@@ -4106,7 +4085,7 @@ ko:
   result: |
     Non trova la notifica esatta attesa, ma differisce solo le virgolette
     attorno al nome dell'e-service.
-  link_prod_bug: 'PIN-11098'
+  link_prod_bug: 'https://pagopa.atlassian.net/browse/PIN-11098'
   link_suite_bug: ''
 - id_test: '[Notifica finalità rifiutata] L''erogatore rifiuta la finalità richiesta dal fruitore per un e-service
     [cucumber-report-nrt-bff-m2mv2.json]'
@@ -4282,7 +4261,7 @@ ko:
     Il test non trova la notifica attesa, ma la conseguenza di questo fallimento
     è dovuta alla giusta configurazione delle deleghe di PA1 e PA2.
   link_prod_bug: ''
-  link_suite_bug: 'QA-19759'
+  link_suite_bug: 'https://pagopa.atlassian.net/browse/QA-19759'
 - id_test: '[NOTIFICA_ARCHIVIAZIONE_VIA_DELEGA_1.5] Un delegato all''erogazione annulla la richiesta di archiviazione
     di una versione di un e-service [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
@@ -4299,7 +4278,7 @@ ko:
   result: |
     Il tenant non ha trovato l'e-service tra quelli delegati.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: 'https://pagopa.atlassian.net/browse/QA-19759'
 - id_test: '[NOTIFICA_ARCHIVIAZIONE_VIA_DELEGA_1.6] Un delegante all''erogazione rifiuta la richiesta di archiviazione
     di una versione di un e-service di un delegato [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
