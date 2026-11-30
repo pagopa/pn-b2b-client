@@ -1,7 +1,7 @@
 package it.pagopa.pn.cucumber.steps.pa.webhookVersions;
 
-import it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpa.model.FullSentNotificationV27;
-import it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpa.model.NotificationStatusHistoryElementV26;
+import it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpabundle.model.FullSentNotificationV27;
+import it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpabundle.model.NotificationStatusHistoryElementV26;
 import it.pagopa.pn.client.b2b.pa.polling.design.PnPollingStrategy;
 import it.pagopa.pn.client.b2b.pa.polling.dto.PnPollingParameter;
 import it.pagopa.pn.client.b2b.pa.polling.dto.PnPollingResponseV28;
@@ -399,7 +399,7 @@ public class WebhookStepsV28 implements WebhookStepsInterface {
                 throw new RuntimeException(exc);
             }
             FullSentNotificationV27 fullSentNotification = getFullSentNotificationVersioned();
-            it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpa.model.TimelineElementV27 timelineElement = fullSentNotification.getTimeline().stream().filter(
+            it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpabundle.model.TimelineElementV27 timelineElement = fullSentNotification.getTimeline().stream().filter(
                             elem -> elem.getCategory().getValue().equals(timelineElementInternalCategory.getValue()))
                     .findAny()
                     .orElse(null);
@@ -439,7 +439,7 @@ public class WebhookStepsV28 implements WebhookStepsInterface {
             TimelineElementCategoryV27 timelineElementInternalCategory = TimelineElementCategoryV27.valueOf(((TimelineElementCategoryV27) timelineForStream.getTimelineElementCategory()).name());
 
             FullSentNotificationV27 fullSentNotification = getFullSentNotificationVersioned();
-            it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpa.model.TimelineElementV27 elementToCheck = fullSentNotification.getTimeline().stream()
+            it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpabundle.model.TimelineElementV27 elementToCheck = fullSentNotification.getTimeline().stream()
                     .filter(elem -> elem.getCategory() != null)
                     .filter(elem -> elem.getCategory().getValue().equals(timelineElementInternalCategory.getValue()))
                     .findAny()
@@ -586,7 +586,7 @@ public class WebhookStepsV28 implements WebhookStepsInterface {
         assertThat(teWebhook.getCategory()).as("La category dell'elemento di timeline recuperato dal webhook non dev'essere null").isNotNull();
 
         FullSentNotificationV27 fullSentNotification = getFullSentNotificationVersioned();
-        it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpa.model.TimelineElementV27 teB2b = fullSentNotification.getTimeline().
+        it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpabundle.model.TimelineElementV27 teB2b = fullSentNotification.getTimeline().
                 stream()
                 .filter(data -> data.getCategory() != null)
                 .filter(data -> data.getCategory().getValue().equalsIgnoreCase(teWebhook.getCategory().getValue()))
@@ -637,14 +637,14 @@ public class WebhookStepsV28 implements WebhookStepsInterface {
     @Override
     public void checkLegalFactCategory(String timelineCategory, String legalFactCategory, boolean arePresent) {
         FullSentNotificationV27 fullSentNotification = getFullSentNotificationVersioned();
-        it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpa.model.TimelineElementV27 timelineElementWithTargetCategory =
+        it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpabundle.model.TimelineElementV27 timelineElementWithTargetCategory =
                 fullSentNotification.getTimeline().stream().filter(
                         x -> x.getCategory().getValue().equals(timelineCategory)).findFirst().orElse(null);
 
         assertThat(timelineElementWithTargetCategory)
                 .as("La timeline b2b dovrebbe restituire almeno un elemento con categoria " + timelineCategory)
                 .isNotNull();
-        List<it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpa.model.LegalFactsIdV20> elementsWithLegalFactCategory =
+        List<it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpabundle.model.LegalFactsIdV20> elementsWithLegalFactCategory =
                 timelineElementWithTargetCategory.getLegalFactsIds().stream().filter(
                         x -> x.getCategory().equals(legalFactCategory)).toList();
         if (arePresent) {

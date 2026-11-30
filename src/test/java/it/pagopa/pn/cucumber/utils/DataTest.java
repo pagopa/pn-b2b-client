@@ -1,7 +1,7 @@
 package it.pagopa.pn.cucumber.utils;
 
 
-import it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpa.model.TimelineElementV28;
+import it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpabundle.model.TimelineElementV28;
 import it.pagopa.pn.cucumber.utils.datatestVersions.AbstractDataTest;
 import lombok.Data;
 

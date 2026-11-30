@@ -1,6 +1,6 @@
 package it.pagopa.pn.cucumber.steps.pa.utilityVersions;
 
-import it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpa.model.*;
+import it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpabundle.model.*;
 import it.pagopa.pn.client.b2b.pa.polling.IPnPollingService;
 import it.pagopa.pn.client.b2b.pa.polling.design.PnPollingFactory;
 import it.pagopa.pn.client.b2b.pa.polling.design.PnPollingStrategy;
@@ -197,7 +197,7 @@ public class NotificationUtilsV1 extends B2bUtils {
         //Verify LegalFacts format
         List<LegalFactsId> legalFactsIdList = fsn.getTimeline().get(0).getLegalFactsIds();
         for (LegalFactsId legalFactsId : legalFactsIdList) {
-            it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpa.model.LegalFactDownloadMetadataResponse resp;
+            it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpabundle.model.LegalFactDownloadMetadataResponse resp;
             resp = getLegalFact(b2bClient, fsn.getIun(), legalFactsId.getKey());
             checkLegalFactFormat(resp.getUrl(), legalFactsId);
         }

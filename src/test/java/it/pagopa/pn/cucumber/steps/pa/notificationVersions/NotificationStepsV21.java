@@ -1,6 +1,6 @@
 package it.pagopa.pn.cucumber.steps.pa.notificationVersions;
 
-import it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpa.model.*;
+import it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpabundle.model.*;
 import it.pagopa.pn.client.b2b.pa.polling.dto.PnPollingResponseV21;
 import it.pagopa.pn.client.b2b.pa.service.IPnPaB2bClient;
 import it.pagopa.pn.cucumber.steps.SharedSteps;
@@ -204,7 +204,7 @@ public class NotificationStepsV21 implements NotificationStepsInterface {
                     threadWait(wait);
                     assertThat(errorCode).as("Il codice di errore non dev'essere vuoto").isNotEmpty();
                 } else if (status.equalsIgnoreCase(NOTIFICATION_STATUS_CANCELLED)) {
-                    it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpa.model.RequestStatus response = b2bClient.notificationCancellation(sharedSteps.getNotificationIun());
+                    it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpabundle.model.RequestStatus response = b2bClient.notificationCancellation(sharedSteps.getNotificationIun());
                     assertThat(response).as("La response della chiamata di cancellazione non dev'essere null").isNotNull();
                     assertThat(response.getDetails()).as("I details della response della chiamata di cancellazione non devono essere null").isNotNull();
                     assertThat(response.getDetails()).as("I details della response della chiamata di cancellazione non devono essere vuoti").isNotEmpty();

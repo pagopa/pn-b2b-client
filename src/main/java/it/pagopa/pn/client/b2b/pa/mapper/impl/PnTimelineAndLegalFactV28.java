@@ -1,7 +1,7 @@
 package it.pagopa.pn.client.b2b.pa.mapper.impl;
 
-import it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpa.model.LegalFactCategory;
-import it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpa.model.TimelineElementCategoryV28;
+import it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpabundle.model.LegalFactCategory;
+import it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpabundle.model.TimelineElementCategoryV28;
 import it.pagopa.pn.client.b2b.pa.mapper.model.PnTimelineLegalFactV28;
 import it.pagopa.pn.client.b2b.pa.service.IPnTimelineLegalFactService;
 

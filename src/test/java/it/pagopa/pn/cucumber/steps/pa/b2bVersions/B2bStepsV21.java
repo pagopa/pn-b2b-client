@@ -1,7 +1,7 @@
 package it.pagopa.pn.cucumber.steps.pa.b2bVersions;
 
 import io.cucumber.datatable.DataTable;
-import it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpa.model.*;
+import it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpabundle.model.*;
 import it.pagopa.pn.client.b2b.pa.polling.IPnPollingService;
 import it.pagopa.pn.client.b2b.pa.polling.dto.PnPollingParameter;
 import it.pagopa.pn.client.b2b.pa.polling.dto.PnPollingPredicate;
@@ -285,15 +285,15 @@ public class B2bStepsV21 implements B2bStepsInterface {
             String noticeCode = fullSentNotification.getRecipients().get(recipientIndex).getPayments().get(paymentIndex).getPagoPa().getNoticeCode();
             NotificationPriceResponseV23 notificationPrice = b2bClient.getNotificationPriceV23(creditorTaxId, noticeCode);
 
-            it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpa.model.PaymentEventsRequestPagoPa eventsRequestPagoPa = new it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpa.model.PaymentEventsRequestPagoPa();
+            it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpabundle.model.PaymentEventsRequestPagoPa eventsRequestPagoPa = new it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpabundle.model.PaymentEventsRequestPagoPa();
 
-            it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpa.model.PaymentEventPagoPa paymentEventPagoPa = new it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpa.model.PaymentEventPagoPa();
+            it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpabundle.model.PaymentEventPagoPa paymentEventPagoPa = new it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpabundle.model.PaymentEventPagoPa();
             paymentEventPagoPa.setCreditorTaxId(creditorTaxId);
             paymentEventPagoPa.setNoticeCode(noticeCode);
             DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
             paymentEventPagoPa.setPaymentDate(fmt.format(now()));
             paymentEventPagoPa.setAmount(notificationPrice.getTotalPrice());
-            List<it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpa.model.PaymentEventPagoPa> paymentEventPagoPaList = new LinkedList<>();
+            List<it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpabundle.model.PaymentEventPagoPa> paymentEventPagoPaList = new LinkedList<>();
             paymentEventPagoPaList.add(paymentEventPagoPa);
             eventsRequestPagoPa.setEvents(paymentEventPagoPaList);
 

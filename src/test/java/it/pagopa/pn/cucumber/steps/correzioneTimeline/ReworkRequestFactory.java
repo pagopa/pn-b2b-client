@@ -4,7 +4,7 @@ import it.pagopa.pn.client.b2b.generated.openapi.clients.delivery.rework.model.I
 import it.pagopa.pn.client.b2b.generated.openapi.clients.delivery.rework.model.RestartAttemptRequest;
 import it.pagopa.pn.client.b2b.generated.openapi.clients.delivery.rework.model.ReworkRequest;
 import it.pagopa.pn.client.b2b.generated.openapi.clients.delivery.rework.model.UpdateReworkRequest;
-import it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpa.model.FullSentNotificationV29;
+import it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpabundle.model.FullSentNotificationV29;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
