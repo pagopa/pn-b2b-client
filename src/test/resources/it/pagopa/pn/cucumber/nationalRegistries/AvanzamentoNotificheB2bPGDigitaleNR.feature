@@ -314,7 +314,7 @@ Feature: avanzamento b2b notifica  digitale PG con chiamata a National Registry 
 
 
   @workflowDigitale @fallbackINAD @mockNR
-  Scenario: [TC_RICERCA_DOMICILIO_DIGITALE_PG_INIPEC_INAD_1] Invio verso PG con ricerca indirizzo IPA - INIPEC e INAD nessun indirizzo valido su INAD
+  Scenario: [ooTC_RICERCA_DOMICILIO_DIGITALE_PG_INIPEC_INAD_1] Invio verso PG con ricerca indirizzo IPA - INIPEC e INAD nessun indirizzo valido su INAD
     Given viene generata una nuova notifica
       | subject            | invio notifica con cucumber |
       | senderDenomination | Comune di milano            |
@@ -334,6 +334,16 @@ Feature: avanzamento b2b notifica  digitale PG con chiamata a National Registry 
       | details_digitalAddressSource | GENERAL  |
       | details_sentAttemptMade      | 0        |
       | details_isAvailable          | false    |
+    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
+      | iun   | auto                          |
+      | error | Invoking external service IPA |
+    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
+      | iun   | auto         |
+      | log   | IniPEC       |
+      | error | valid pec: 0 |
+    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
+      | iun   | auto                                     |
+      | error | no valid pec found for recipientType: PG |
     Then si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
       | registry | nextRegistry |
       | INIPEC   | INAD         |

@@ -48,6 +48,8 @@ import it.pagopa.pn.cucumber.steps.delayer.planner.DelayerPlanner;
 import it.pagopa.pn.cucumber.steps.delayer.service.DelayerMockService;
 import it.pagopa.pn.cucumber.steps.delayer.service.DelayerSevice;
 import it.pagopa.pn.cucumber.steps.delayer.service.DelayerSkipSenderLimitService;
+import it.pagopa.pn.cucumber.steps.esitiNationalRegistry.service.NationalRegistryBatchService;
+import it.pagopa.pn.cucumber.steps.esitiNationalRegistry.service.NationalRegistryRequestService;
 import it.pagopa.pn.cucumber.steps.pa.service.PtEntiDelegantiService;
 import it.pagopa.pn.cucumber.steps.delayer.utils.DelayerPaperDeliveryUtils;
 import it.pagopa.pn.cucumber.steps.delayer.validator.DelayerValidator;
@@ -336,7 +338,9 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         PaymentEventsScenarioContext.class,
         PagoPaPaymentEventService.class,
         PaymentErrorQueueService.class,
-        PaymentEventsSettings.class
+        PaymentEventsSettings.class,
+        NationalRegistryBatchService.class,
+        NationalRegistryRequestService.class
 })
 @EnableScheduling
 @EnableConfigurationProperties

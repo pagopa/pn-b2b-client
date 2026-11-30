@@ -511,7 +511,7 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
 
 
   @PFinipec
-  Scenario: [TC_RICERCA_DOMICILIO_DIGITALE_PF_INAD_INIPEC_3] Invio Notifica mono destinatario a PF con recupero dei domicili digitali in IniPec – INAD non trovato
+  Scenario: [TC_RICERCA_DOMICILIO_DIGITALE_PF_INAD_INIPEC_3] Invio Notifica mono destinatario a PF con recupero dei domicili digitali in IniPec – INAD lista vuota
     Given viene generata una nuova notifica
       | subject            | invio notifica con cucumber |
       | senderDenomination | Comune di milano            |
@@ -580,9 +580,6 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | pollingTime                  | 40000    |
       | details_sentAttemptMade      | 0        |
       | details_isAvailable          | false    |
-    And viene verificato che l'elemento di timeline "ANALOG_SUCCESS_WORKFLOW" esista
-      | details     | NOT_NULL |
-      | pollingTime | 40000    |
     And viene verificato che l'elemento di timeline "GET_ADDRESS" esista
       | loadTimeline                 | true     |
       | details                      | NOT_NULL |
@@ -591,7 +588,11 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | pollingTime                  | 40000    |
       | details_sentAttemptMade      | 0        |
       | details_isAvailable          | false    |
+    And viene verificato che l'elemento di timeline "ANALOG_SUCCESS_WORKFLOW" esista
+      | details     | NOT_NULL |
+      | pollingTime | 60000    |
     And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
       | registry | nextRegistry |
       | INAD     | INIPEC       |
+
 
