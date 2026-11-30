@@ -184,6 +184,7 @@ Feature: finalità agevolata, purpose template GET
 
     Examples:
       | offset | limit | purposeTitle | creatorIds | eserviceIds | states  | targetTenantKind | handlesPersonalData | statusCode |
+    # offset invalid
       | -1     | 10    | %actual      | %actual    | %actual     | %actual | %actual          | true                | 400        |
 
     Examples:
