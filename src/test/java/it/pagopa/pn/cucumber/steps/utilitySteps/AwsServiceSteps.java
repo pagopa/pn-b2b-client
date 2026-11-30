@@ -1,5 +1,6 @@
 package it.pagopa.pn.cucumber.steps.utilitySteps;
 
+import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -18,15 +19,10 @@ import software.amazon.awssdk.services.cloudwatchlogs.model.FilterLogEventsRespo
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.QueryResponse;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.fail;
 import static org.awaitility.Awaitility.await;
 
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
@@ -215,6 +211,73 @@ public class AwsServiceSteps {
                 assertThat(queryResponse.items())
                         .as("La response non deve contenere elementi per trackingId %s", trackingId)
                         .isEmpty();
+            }
+
+        } catch (AssertionError assertionError) {
+            sharedSteps.throwAssertionErrorWithIUN(assertionError);
+        }
+    }
+
+
+    @Then("si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti")
+    public void checkNationalRegistriesInDynamoDB(DataTable dataTable) {
+
+        Map<String, String> expectedRegistries = dataTable.asMaps().get(0);
+
+        String expectedRegistry = expectedRegistries.get("registry");
+        String expectedNextRegistry = expectedRegistries.get("nextRegistry");
+
+        String correlationId = "NATIONAL_REGISTRY_CALL.IUN_LVWR-QJWG-XEYE-202611-M-1.RECINDEX_0.DELIVERYMODE_DIGITAL.CONTACTPHASE_CHOOSE_DELIVERY.ATTEMPT_0";
+        String.format(
+                "NATIONAL_REGISTRY_CALL.IUN_%s.RECINDEX_0.DELIVERYMODE_DIGITAL.CONTACTPHASE_CHOOSE_DELIVERY.ATTEMPT_0",
+                sharedSteps.getNotificationIun()
+        );
+
+        QueryResponse queryResponse = dynamoDbService.call(
+                DynamoTableName.NATIONAL_REGISTRIES_REQUESTS,
+                Map.of(
+                        ":v_correlationId",
+                        AttributeValue.builder()
+                                .s(correlationId)
+                                .build()
+                )
+        );
+
+        log.info(
+                "Elementi trovati con correlationId {}: {}",
+                correlationId,
+                queryResponse.count()
+        );
+
+        try {
+
+            assertThat(queryResponse.items())
+                    .as("La response non contiene nessun elemento per correlationId %s", correlationId)
+                    .isNotEmpty();
+
+            Map<String, AttributeValue> firstItem = queryResponse.items().stream()
+                    .sorted(Comparator.comparing(
+                            item -> item.get("createdAt").s()
+                    ))
+                    .findFirst()
+                    .orElseThrow();
+
+            String foundRegistry = firstItem.get("registry").s();
+            String foundNextRegistry = firstItem.get("nextRegistry").s();
+
+            assertThat(foundRegistry)
+                    .as("Registry atteso: %s - Trovato: %s",
+                            expectedRegistry,
+                            foundRegistry)
+                    .contains(expectedRegistry);
+
+            if (expectedNextRegistry != null && !expectedNextRegistry.isBlank()) {
+
+                assertThat(foundNextRegistry)
+                        .as("NextRegistry atteso: %s - Trovati: %s",
+                                expectedNextRegistry,
+                                foundNextRegistry)
+                        .contains(expectedNextRegistry);
             }
 
         } catch (AssertionError assertionError) {
