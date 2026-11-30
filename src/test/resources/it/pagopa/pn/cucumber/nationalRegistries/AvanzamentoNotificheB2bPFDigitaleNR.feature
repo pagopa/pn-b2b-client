@@ -19,6 +19,10 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | details_recIndex             | 0        |
       | details_sentAttemptMade      | 0        |
     And vengono letti gli eventi fino all'elemento di timeline della notifica "DIGITAL_SUCCESS_WORKFLOW"
+    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
+      | registry |
+      | INAD     |
+
 
   @workflowDigitale @mockNR
   Scenario: [B2B_TIMELINE_7597_1_1] Invio Notifica mono destinatario a PF con recupero del domicilio digitale – INAD Trovato - Mock
@@ -39,6 +43,9 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | details_recIndex             | 0        |
       | details_sentAttemptMade      | 0        |
     And vengono letti gli eventi fino all'elemento di timeline della notifica "DIGITAL_SUCCESS_WORKFLOW"
+    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
+      | registry |
+      | INAD     |
 
   @workflowDigitale @mockNR
   Scenario: [B2B_TIMELINE_7597_1_2] Invio Notifica mono destinatario a PF con recupero del domicilio digitale - INAD Mock KO
@@ -54,6 +61,9 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     Then vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "COMPLETELY_UNREACHABLE"
+    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
+      | registry | nextRegistry |
+      | INAD     | INIPEC       |
 
   #2 (MITTENTE) Invio Notifica mono destinatario a PF con recupero del domicilio digitale - IPA risponde OK
   #Accedere a PN mittente e inviare una notifica mono destinatario PF non inserendo alcun domicilio digitale (ne piattaforma ne speciale)
@@ -83,6 +93,9 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | details_recIndex             | 0        |
       | details_sentAttemptMade      | 0        |
     And vengono letti gli eventi fino all'elemento di timeline della notifica "DIGITAL_SUCCESS_WORKFLOW"
+    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
+      | registry |
+      | INAD     |
 
   @liberiProfessionisti # scenario 10
   Scenario: [B2B_TIMELINE_RECAPITI_PF_3] Invio Notifica multi destinatario a PF con recupero del domicilio digitale - IPA risponde OK
@@ -118,6 +131,9 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | details_digitalAddressSource | GENERAL                                               |
       | details_sentAttemptMade      | 0                                                     |
     And vengono letti gli eventi fino all'elemento di timeline della notifica "DIGITAL_SUCCESS_WORKFLOW"
+    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
+      | registry |
+      | INAD     |
 
   #OK------------>
   @workflowDigitale @mockNR
@@ -444,14 +460,10 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | details_digitalAddressSource | GENERAL  |
       | details_sentAttemptMade      | 0        |
       | details_isAvailable          | true     |
-        # verifica errore 404 in INAD
-    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
-      | iun   | auto                  |
-      | error | INAD - CF non trovato |
-    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
-      | iun  | auto                         |
-      | log1 | pushing message for clientId |
-      | log4 | from source: INIPEC          |
+    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
+      | registry | nextRegistry |
+      | INAD     | INIPEC       |
+
 
   @PFinipec
   Scenario: [TC_RICERCA_DOMICILIO_DIGITALE_PF_INAD_INIPEC_2] Invio Notifica mono destinatario a PF con recupero dei domicili digitali profesionali in IniPec – INAD non trovato
@@ -493,14 +505,10 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | details_digitalAddressSource | GENERAL  |
       | details_sentAttemptMade      | 0        |
       | details_isAvailable          | true     |
-    #     verifica errore 404 in INAD
-    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
-      | iun   | auto                  |
-      | error | INAD - CF non trovato |
-    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
-      | iun  | auto                         |
-      | log1 | pushing message for clientId |
-      | log4 | from source: INIPEC          |
+    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
+      | registry | nextRegistry |
+      | INAD     | INIPEC       |
+
 
   @PFinipec
   Scenario: [TC_RICERCA_DOMICILIO_DIGITALE_PF_INAD_INIPEC_3] Invio Notifica mono destinatario a PF con recupero dei domicili digitali in IniPec – INAD non trovato
@@ -542,13 +550,9 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | pollingTime                  | 40000    |
       | details_sentAttemptMade      | 0        |
       | details_isAvailable          | true     |
-    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
-      | iun  | auto                         |
-      | log1 | pushing message for clientId |
-      | log4 | from source: INIPEC          |
-    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
-      | iun   | auto                  |
-      | error | INAD - CF non trovato |
+    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
+      | registry | nextRegistry |
+      | INAD     | INIPEC       |
 
 
   @PFinipec
@@ -587,11 +591,7 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | pollingTime                  | 40000    |
       | details_sentAttemptMade      | 0        |
       | details_isAvailable          | false    |
-    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
-      | iun  | auto                         |
-      | log1 | pushing message for clientId |
-      | log4 | from source: INIPEC          |
-    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
-      | iun   | auto                  |
-      | error | INAD - CF non trovato |
+    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
+      | registry | nextRegistry |
+      | INAD     | INIPEC       |
 

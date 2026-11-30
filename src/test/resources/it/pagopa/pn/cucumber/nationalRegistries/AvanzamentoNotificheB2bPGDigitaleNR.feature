@@ -224,6 +224,9 @@ Feature: avanzamento b2b notifica  digitale PG con chiamata a National Registry 
       | details_recIndex             | 0        |
       | details_sentAttemptMade      | 0        |
     And vengono letti gli eventi fino all'elemento di timeline della notifica "DIGITAL_SUCCESS_WORKFLOW"
+    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
+      | registry |
+      | INIPEC   |
 
 
   @workflowDigitale  @mockNR
@@ -246,6 +249,9 @@ Feature: avanzamento b2b notifica  digitale PG con chiamata a National Registry 
       | details_recIndex             | 0        |
       | details_sentAttemptMade      | 0        |
     And vengono letti gli eventi fino all'elemento di timeline della notifica "DIGITAL_SUCCESS_WORKFLOW"
+    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
+      | registry |
+      | INIPEC   |
 
   @hotfix26_2
   Scenario Outline: [B2B_HOTFIX_26.2_1] Verifica che in presenza dei taxId utilizzati, poiché Public Registry restituisce indirizzi incompleti, non viene effettuato il secondo tentativo
@@ -268,6 +274,9 @@ Feature: avanzamento b2b notifica  digitale PG con chiamata a National Registry 
       | details_sentAttemptMade | 0        |
       | details_responseStatus  | KO       |
     Then vengono letti gli eventi fino all'elemento di timeline della notifica "PREPARE_ANALOG_DOMICILE" al tentativo "ATTEMPT_1"
+    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
+      | registry |
+      | INIPEC   |
     Examples:
       | taxId       |
       #toponimo - Via - Civico null (NON DEVE FARE IL SECONDO TENTATIVO, ERROR: PNADDR003)
@@ -299,7 +308,9 @@ Feature: avanzamento b2b notifica  digitale PG con chiamata a National Registry 
       | details_recIndex             | 0        |
       | details_sentAttemptMade      | 0        |
     And vengono letti gli eventi fino all'elemento di timeline della notifica "DIGITAL_SUCCESS_WORKFLOW"
-
+    Then si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
+      | registry | nextRegistry |
+      | INIPEC   | INAD         |
 
 
   @workflowDigitale @fallbackINAD @mockNR
@@ -323,16 +334,9 @@ Feature: avanzamento b2b notifica  digitale PG con chiamata a National Registry 
       | details_digitalAddressSource | GENERAL  |
       | details_sentAttemptMade      | 0        |
       | details_isAvailable          | false    |
-    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
-      | iun   | auto                          |
-      | error | Invoking external service IPA |
-    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
-      | iun   | auto                        |
-      | log   | INIPEC - nextSource: [INAD] |
-      | error | digital Address not found   |
-    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
-      | iun   | auto                  |
-      | error | INAD - CF non trovato |
+    Then si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
+      | registry | nextRegistry |
+      | INIPEC   | INAD         |
 
 
   @workflowDigitale @fallbackINAD @mockNR
@@ -356,12 +360,9 @@ Feature: avanzamento b2b notifica  digitale PG con chiamata a National Registry 
       | details_digitalAddressSource | GENERAL  |
       | details_sentAttemptMade      | 0        |
       | details_isAvailable          | false    |
-    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
-      | iun   | auto                          |
-      | error | Invoking external service IPA |
-    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
-      | iun   | auto                  |
-      | error | INAD - CF non trovato |
+    Then si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
+      | registry | nextRegistry |
+      | INIPEC   | INAD         |
 
 
   @workflowDigitale @fallbackINAD @mockNR
@@ -389,12 +390,9 @@ Feature: avanzamento b2b notifica  digitale PG con chiamata a National Registry 
       | details_digitalAddressSource | GENERAL  |
       | details_sentAttemptMade      | 0        |
       | details_isAvailable          | false    |
-    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
-      | iun   | auto                          |
-      | error | Invoking external service IPA |
-    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
-      | iun   | auto                  |
-      | error | INAD - CF non trovato |
+    Then si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
+      | registry | nextRegistry |
+      | INIPEC   | INAD         |
 
 
   @workflowDigitale @fallbackINAD @mockNR
@@ -418,9 +416,6 @@ Feature: avanzamento b2b notifica  digitale PG con chiamata a National Registry 
       | details_digitalAddressSource | GENERAL  |
       | details_sentAttemptMade      | 0        |
       | details_isAvailable          | true     |
-    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
-      | iun   | auto                          |
-      | error | Invoking external service IPA |
-    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
-      | iun   | auto                                |
-      | error | retrieved digital address from INAD |
+    Then si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
+      | registry | nextRegistry |
+      | INIPEC   | INAD         |

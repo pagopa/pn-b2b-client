@@ -1,7 +1,7 @@
 Feature: avanzamento b2b notifica PF analogico con chiamata a National Registry (INAD-IPA-INIPEC)
   #DOMICILIO DIGITALE:
-  #PF ---> INAD
-  #PG ---> IPA/INIPEC
+  #PF ---> INAD/INIPEC
+  #PG ---> IPA/INIPEC/INAD
 
   #DOMICILIO FISICO:
   #PF ---> ANPR
@@ -31,7 +31,10 @@ Feature: avanzamento b2b notifica PF analogico con chiamata a National Registry 
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
    # Then viene verificato che nell'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE" sia presente il campo Digital Address da National Registry
   #  And vengono letti gli eventi fino all'elemento di timeline della notifica "SEND_DIGITAL_FEEDBACK" con responseStatus "OK" e digitalAddressSource "GENERAL"
-    And vengono letti gli eventi fino all'elemento di timeline della notifica "ANALOG_SUCCESS_WORKFLOW"
+    Then vengono letti gli eventi fino all'elemento di timeline della notifica "ANALOG_SUCCESS_WORKFLOW"
+    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
+      | registry |
+      | INAD     |
 
 
   @workflowAnalogico @mockNR
