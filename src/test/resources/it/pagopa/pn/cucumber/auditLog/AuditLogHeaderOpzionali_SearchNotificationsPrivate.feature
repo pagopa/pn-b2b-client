@@ -21,8 +21,9 @@ Feature: Audit log con header opzionali cx_id/cx_type/uid - searchNotificationsP
       | uid    | $NULL    |
     Then verifico la presenza di un audit log su "/aws/ecs/pn-delivery" negli ultimi 20 minuti riportante i seguenti dati nel messaggio
       | tag | AUD_NT_SEARCH_SND |
-      | cx_id | PF-11111111-1111-1111-1111-111111111111 |
-      | exclude | cx_type, uid |
+      | field:cx_id | PF-11111111-1111-1111-1111-111111111111 |
+      | field:cx_type | $NULL |
+      | field:uid | $NULL |
 
   @work-item:QA-18882
   Scenario: [QA-19752_AUD_NT_SEARCH_SND_CXTYPE] searchNotificationsPrivate: quando in richiesta è presente solo cx_type (assenti cx_id e uid), l'audit log AUD_NT_SEARCH_SND riporta esattamente gli header passati, nient'altro
@@ -38,8 +39,9 @@ Feature: Audit log con header opzionali cx_id/cx_type/uid - searchNotificationsP
       | uid    | $NULL    |
     Then verifico la presenza di un audit log su "/aws/ecs/pn-delivery" negli ultimi 20 minuti riportante i seguenti dati nel messaggio
       | tag | AUD_NT_SEARCH_SND |
-      | cx_type | PF |
-      | exclude | cx_id, uid |
+      | field:cx_id | $NULL |
+      | field:cx_type | PF |
+      | field:uid | $NULL |
 
   @work-item:QA-18882
   Scenario: [QA-19752_AUD_NT_SEARCH_SND_UID] searchNotificationsPrivate: quando in richiesta è presente solo uid (assenti cx_id e cx_type), l'audit log AUD_NT_SEARCH_SND riporta esattamente gli header passati, nient'altro
@@ -55,8 +57,9 @@ Feature: Audit log con header opzionali cx_id/cx_type/uid - searchNotificationsP
       | uid    | 22222222-2222-2222-2222-222222222222    |
     Then verifico la presenza di un audit log su "/aws/ecs/pn-delivery" negli ultimi 20 minuti riportante i seguenti dati nel messaggio
       | tag | AUD_NT_SEARCH_SND |
-      | uid | 22222222-2222-2222-2222-222222222222 |
-      | exclude | cx_id, cx_type |
+      | field:cx_id | $NULL |
+      | field:cx_type | $NULL |
+      | field:uid | 22222222-2222-2222-2222-222222222222 |
 
   @work-item:QA-18882
   Scenario: [QA-19752_AUD_NT_SEARCH_SND_CXID_CXTYPE] searchNotificationsPrivate: quando in richiesta sono presenti solo cx_id e cx_type (assente uid), l'audit log AUD_NT_SEARCH_SND riporta esattamente gli header passati, nient'altro
@@ -72,9 +75,9 @@ Feature: Audit log con header opzionali cx_id/cx_type/uid - searchNotificationsP
       | uid    | $NULL    |
     Then verifico la presenza di un audit log su "/aws/ecs/pn-delivery" negli ultimi 20 minuti riportante i seguenti dati nel messaggio
       | tag | AUD_NT_SEARCH_SND |
-      | cx_id | PF-11111111-1111-1111-1111-111111111111 |
-      | cx_type | PF |
-      | exclude | uid |
+      | field:cx_id | PF-11111111-1111-1111-1111-111111111111 |
+      | field:cx_type | PF |
+      | field:uid | $NULL |
 
   @work-item:QA-18882
   Scenario: [QA-19752_AUD_NT_SEARCH_SND_CXID_UID] searchNotificationsPrivate: quando in richiesta sono presenti solo cx_id e uid (assente cx_type), l'audit log AUD_NT_SEARCH_SND riporta esattamente gli header passati, nient'altro
@@ -90,9 +93,9 @@ Feature: Audit log con header opzionali cx_id/cx_type/uid - searchNotificationsP
       | uid    | 22222222-2222-2222-2222-222222222222    |
     Then verifico la presenza di un audit log su "/aws/ecs/pn-delivery" negli ultimi 20 minuti riportante i seguenti dati nel messaggio
       | tag | AUD_NT_SEARCH_SND |
-      | cx_id | PF-11111111-1111-1111-1111-111111111111 |
-      | uid | 22222222-2222-2222-2222-222222222222 |
-      | exclude | cx_type |
+      | field:cx_id | PF-11111111-1111-1111-1111-111111111111 |
+      | field:cx_type | $NULL |
+      | field:uid | 22222222-2222-2222-2222-222222222222 |
 
   @work-item:QA-18882
   Scenario: [QA-19752_AUD_NT_SEARCH_SND_CXTYPE_UID] searchNotificationsPrivate: quando in richiesta sono presenti solo cx_type e uid (assente cx_id), l'audit log AUD_NT_SEARCH_SND riporta esattamente gli header passati, nient'altro
@@ -108,9 +111,9 @@ Feature: Audit log con header opzionali cx_id/cx_type/uid - searchNotificationsP
       | uid    | 22222222-2222-2222-2222-222222222222    |
     Then verifico la presenza di un audit log su "/aws/ecs/pn-delivery" negli ultimi 20 minuti riportante i seguenti dati nel messaggio
       | tag | AUD_NT_SEARCH_SND |
-      | cx_type | PF |
-      | uid | 22222222-2222-2222-2222-222222222222 |
-      | exclude | cx_id |
+      | field:cx_id | $NULL |
+      | field:cx_type | PF |
+      | field:uid | 22222222-2222-2222-2222-222222222222 |
 
   @work-item:QA-18882
   Scenario: [QA-19752_AUD_NT_SEARCH_SND_ALL] searchNotificationsPrivate: quando la richiesta include tutti e tre gli header opzionali cx_id, cx_type e uid, l'audit log AUD_NT_SEARCH_SND riporta esattamente gli header passati, nient'altro
@@ -126,6 +129,6 @@ Feature: Audit log con header opzionali cx_id/cx_type/uid - searchNotificationsP
       | uid    | 22222222-2222-2222-2222-222222222222    |
     Then verifico la presenza di un audit log su "/aws/ecs/pn-delivery" negli ultimi 20 minuti riportante i seguenti dati nel messaggio
       | tag | AUD_NT_SEARCH_SND |
-      | cx_id | PF-11111111-1111-1111-1111-111111111111 |
-      | cx_type | PF |
-      | uid | 22222222-2222-2222-2222-222222222222 |
+      | field:cx_id | PF-11111111-1111-1111-1111-111111111111 |
+      | field:cx_type | PF |
+      | field:uid | 22222222-2222-2222-2222-222222222222 |

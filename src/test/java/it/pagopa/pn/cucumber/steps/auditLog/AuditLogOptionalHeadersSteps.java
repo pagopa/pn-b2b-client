@@ -10,6 +10,7 @@ import it.pagopa.pn.cucumber.steps.SendSharedContext;
 import it.pagopa.pn.cucumber.steps.SharedSteps;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.client.RestClientException;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -52,7 +53,7 @@ public class AuditLogOptionalHeadersSteps {
                     OffsetDateTime.now(ZoneOffset.UTC).minusDays(1), OffsetDateTime.now(ZoneOffset.UTC).plusDays(1),
                     "RSSMRA85T10A562S", 10,
                     headers.uid, headers.cxId, headers.cxType);
-        } catch (Exception e) {
+        } catch (RestClientException e) {
             log.info("searchNotificationsPrivate: chiamata terminata con errore (ignorato ai fini della verifica audit log): {}", e.getMessage());
         }
     }
@@ -65,7 +66,7 @@ public class AuditLogOptionalHeadersSteps {
             auditLogPrivateApiClient.checkAarQrCode(destinatario.getRecipientType(), currentRecipientInternalId(),
                     "QRCODE-" + sharedSteps.getNotificationIun(),
                     headers.uid, headers.cxId, headers.cxType);
-        } catch (Exception e) {
+        } catch (RestClientException e) {
             log.info("checkAarQrCode: chiamata terminata con errore (ignorato ai fini della verifica audit log): {}", e.getMessage());
         }
     }
@@ -77,7 +78,7 @@ public class AuditLogOptionalHeadersSteps {
             auditLogPrivateApiClient.getReceivedNotificationDocumentPrivate(
                     sharedSteps.getNotificationIun(), currentDocIdx(), currentRecipientInternalId(),
                     headers.uid, headers.cxId, headers.cxType);
-        } catch (Exception e) {
+        } catch (RestClientException e) {
             log.info("getReceivedNotificationDocumentPrivate: chiamata terminata con errore (ignorato ai fini della verifica audit log): {}", e.getMessage());
         }
     }
@@ -89,7 +90,7 @@ public class AuditLogOptionalHeadersSteps {
             auditLogPrivateApiClient.getReceivedNotificationAttachmentPrivate(
                     sharedSteps.getNotificationIun(), "F24", currentRecipientInternalId(),
                     headers.uid, headers.cxId, headers.cxType);
-        } catch (Exception e) {
+        } catch (RestClientException e) {
             log.info("getReceivedNotificationAttachmentPrivate: chiamata terminata con errore (ignorato ai fini della verifica audit log): {}", e.getMessage());
         }
     }
@@ -101,7 +102,7 @@ public class AuditLogOptionalHeadersSteps {
             auditLogPrivateApiClient.getLegalFactByIdPrivate(
                     currentRecipientInternalId(), sharedSteps.getNotificationIun(), currentAarLegalFactId(),
                     headers.uid, headers.cxId, headers.cxType);
-        } catch (Exception e) {
+        } catch (RestClientException e) {
             log.info("getLegalFactByIdPrivate: chiamata terminata con errore (ignorato ai fini della verifica audit log): {}", e.getMessage());
         }
     }
@@ -113,7 +114,7 @@ public class AuditLogOptionalHeadersSteps {
             auditLogPrivateApiClient.getNotificationLegalFactsPrivate(
                     currentRecipientInternalId(), sharedSteps.getNotificationIun(),
                     headers.uid, headers.cxId, headers.cxType);
-        } catch (Exception e) {
+        } catch (RestClientException e) {
             log.info("getNotificationLegalFactsPrivate: chiamata terminata con errore (ignorato ai fini della verifica audit log): {}", e.getMessage());
         }
     }
@@ -127,7 +128,7 @@ public class AuditLogOptionalHeadersSteps {
                     sharedSteps.getNotificationIun(), destinatario.getRecipientType(), currentRecipientInternalId(),
                     "ALT", "CUCUMBER-" + UUID.randomUUID(), OffsetDateTime.now(),
                     headers.uid, headers.cxId, headers.cxType);
-        } catch (Exception e) {
+        } catch (RestClientException e) {
             log.info("notifyNotificationRaddRetrieved: chiamata terminata con errore (ignorato ai fini della verifica audit log): {}", e.getMessage());
         }
     }
