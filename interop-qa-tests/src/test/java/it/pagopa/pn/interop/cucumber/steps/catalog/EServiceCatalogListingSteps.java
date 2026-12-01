@@ -209,20 +209,28 @@ public class EServiceCatalogListingSteps {
 
     @When("l'utente richiede una operazione di listing sul catalogo compatto filtrando per stati {string}")
     public void requireCompactEServiceCatalogListByStates(String states) {
-        List<EServiceDescriptorState> stateFilters = java.util.Arrays.stream(states.split(","))
-                .map(String::trim)
-                .map(EServiceDescriptorState::valueOf)
-                .toList();
-        requireCompactEServiceCatalog(0, 200, String.valueOf(sharedStepsContext.getTestSeed()), stateFilters, null, null, null, null);
+        requireCompactEServiceCatalogListByStates(states, String.valueOf(sharedStepsContext.getTestSeed()));
+    }
+
+    /** Filtra il catalogo compatto per stati e nome dell'ultimo e-service creato. */
+    @When("l'utente richiede una operazione di listing sul catalogo compatto filtrando per stati {string} e per il nome dell'ultimo e-service creato")
+    public void requireCompactEServiceCatalogListByStatesAndCreatedName(String states) {
+        String name = eServicesCommonContext.getName();
+        assertThat(name).as("Deve esserci un e-service creato con un nome da cercare").isNotBlank();
+        requireCompactEServiceCatalogListByStates(states, name);
     }
 
     @When("l'utente richiede una operazione di listing sul catalogo compatto filtrando per stati {string} senza filtro sul nome")
     public void requireCompactEServiceCatalogListByStatesWithoutNameFilter(String states) {
+        requireCompactEServiceCatalogListByStates(states, null);
+    }
+
+    private void requireCompactEServiceCatalogListByStates(String states, String query) {
         List<EServiceDescriptorState> stateFilters = java.util.Arrays.stream(states.split(","))
                 .map(String::trim)
                 .map(EServiceDescriptorState::valueOf)
                 .toList();
-        requireCompactEServiceCatalog(0, 200, null, stateFilters, null, null, null, null);
+        requireCompactEServiceCatalog(0, 200, query, stateFilters, null, null, null, null);
     }
 
     private void requireCompactEServiceCatalog(

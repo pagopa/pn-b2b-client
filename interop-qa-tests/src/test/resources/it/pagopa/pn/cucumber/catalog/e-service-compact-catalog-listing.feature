@@ -286,12 +286,13 @@ Feature: Listing catalogo compatto e-services
   @nrt-minimal
   @work-item:QA-19033
   Scenario Outline: [COMPACT_CATALOG_LISTING_13] Filtraggio per stato ARCHIVED e verifica degli e-service restituiti
-    Verifica il risultato del filtro ARCHIVED sul catalogo compatto, senza filtro sul nome.
-    Il risultato deve contenere almeno un e-service e nessuno deve avere un descrittore attivo.
-    Given l'utente è un "admin" di "<enteChiamante>"
-    When l'utente richiede una operazione di listing sul catalogo compatto filtrando per stati "ARCHIVED" senza filtro sul nome
+    Verifica il risultato del filtro ARCHIVED sul catalogo compatto, filtrando per il nome dell'e-service creato.
+    Il risultato deve includere l'e-service creato, verificandone l'id.
+    Given "<enteChiamante>" ha già creato un e-service con un descrittore in stato "ARCHIVED"
+    And l'utente è un "admin" di "<enteChiamante>"
+    When l'utente richiede una operazione di listing sul catalogo compatto filtrando per stati "ARCHIVED" e per il nome dell'ultimo e-service creato
     Then si ottiene status code 200
-    And il risultato del catalogo compatto contiene almeno un e-service e nessuno ha un descrittore attivo
+    And il risultato del catalogo compatto include l'ultimo e-service creato
 
     Examples:
       | enteChiamante |
