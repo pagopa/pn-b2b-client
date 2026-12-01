@@ -510,7 +510,7 @@ release:
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
       # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
       # FACOLTATIVO.
-      size: 3
+      size: 5
 
       # Lista di persone; usare [] se non ancora assegnate.
       # FACOLTATIVO.
@@ -565,7 +565,7 @@ release:
       # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
       # OBBLIGATORIO.
       strategies:
-        - TA VERTICALE
+        - TM VERTICALE
 
       # Giorni uomo di analisi/progettazione e implementazione.
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
@@ -578,9 +578,9 @@ release:
       resources:
         # name: nome della persona; role: TA (automatici) | TM (manuali).
         # OBBLIGATORIO.
-        - name: Matteo Sperati
+        - name: Stefano Capasso
           # OBBLIGATORIO.
-          role: TA
+          role: TM
 
       # Valori: Critical | High | Medium | Low. Priorità della pianificazione QA.
       # OBBLIGATORIO.
