@@ -35,8 +35,8 @@ Feature: Sottomissione di una notifica bonaria.
 
 
   @informalNotificationsValidation @informalSyncValidation
-  Scenario Outline: [NOTIFICHE_LANGUAGES_01_3_A] Come ente mittente invio tento l'invio di una notifica bonaria,
-    specificando lingua del messaggio non conforme. La notifica viene rifiutata.
+  Scenario Outline: [NOTIFICHE_LANGUAGES_01_3_A] Come ente mittente tento l'invio di una notifica bonaria,
+  specificando lingua del messaggio non conforme. La notifica viene rifiutata.
     Given l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
       | campaignId          | FattOrd               |
       | recipientType       | PF                    |
@@ -89,7 +89,7 @@ Feature: Sottomissione di una notifica bonaria.
 
   @informalNotificationsValidation @informalAsyncValidation
   Scenario: [NOTIFICHE_AMOUNT_02_1_B] Come ente mittente invio una notifica bonaria definendo il campo amount e non definendo il campo dueDate.
-    La notifica viene accettata.
+  La notifica viene accettata.
     Given l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
       | campaignId     | FattOrd           |
       | recipientType  | PF                |
@@ -101,8 +101,7 @@ Feature: Sottomissione di una notifica bonaria.
 
 
   @informalNotificationsValidation @informalSyncValidation @informalComboRefactor
-  Scenario: [NOTIFICHE_AMOUNT_02_1_C] Come ente mittente ricevo un errore nel tentativo di invio una notifica bonaria senza definire il campo amount
-  ricevo un errore nel tentativo di invio una notifica bonaria senza definire il campo amount.
+  Scenario: [NOTIFICHE_AMOUNT_02_1_C] Come ente mittente ricevo un errore nel tentativo di inviare una notifica bonaria senza definire il campo amount.
     Given l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
       | campaignId          | FattOrd           |
       | recipientType       | PF                |
@@ -1376,11 +1375,11 @@ Feature: Sottomissione di una notifica bonaria.
       | messageId           | ${NEW-IT-FR}      |
       | additionalLanguages | FR                |
     And destinatario della notifica bonaria
-      | recipientType       | PG             |
-      | taxId               | 20517490320    |
-      | denomination        | Cucumber srl   |
-      | messageId           | ${NEW-IT-FR}  |
-      | additionalLanguages | FR             |
+      | recipientType       | PG           |
+      | taxId               | 20517490320  |
+      | denomination        | Cucumber srl |
+      | messageId           | ${NEW-IT-FR} |
+      | additionalLanguages | FR           |
     When viene inviata una nuova notifica bonaria e si attende che vada in stato "ACCEPTED"
 
 
@@ -1475,11 +1474,11 @@ Feature: Sottomissione di una notifica bonaria.
       | messageId           | ${NEW-IT-FR}      |
       | additionalLanguages | FR                |
     And destinatario della notifica bonaria
-      | recipientType       | PG             |
-      | taxId               | 20517490320    |
-      | denomination        | Cucumber srl   |
-      | messageId           | ${NEW-IT-FR}  |
-      | additionalLanguages | FR             |
+      | recipientType       | PG           |
+      | taxId               | 20517490320  |
+      | denomination        | Cucumber srl |
+      | messageId           | ${NEW-IT-FR} |
+      | additionalLanguages | FR           |
     When viene inviata una nuova notifica bonaria e si attende che vada in stato "ACCEPTED"
 
 
@@ -1536,11 +1535,11 @@ Feature: Sottomissione di una notifica bonaria.
       | messageId           | ${NEW-IT-FR}      |
       | additionalLanguages | DE                |
     And destinatario della notifica bonaria
-      | recipientType       | PG             |
-      | taxId               | 20517490320    |
-      | denomination        | Cucumber srl   |
-      | messageId           | ${NEW-IT-FR}  |
-      | additionalLanguages | FR             |
+      | recipientType       | PG           |
+      | taxId               | 20517490320  |
+      | denomination        | Cucumber srl |
+      | messageId           | ${NEW-IT-FR} |
+      | additionalLanguages | FR           |
     When viene inviata una nuova notifica bonaria e si attende che vada in stato "REFUSED"
     Then la notifica bonaria è stata rifiutata per l'errore: "MESSAGE_LANGUAGE_MISMATCH"
 
