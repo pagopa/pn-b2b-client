@@ -178,11 +178,10 @@ class InlineGroup:
 def effort_badge(size):
     if size is None:
         return Badge('Da stimare', 'grey')
-    value = str(size).removesuffix('.0')
     for limit, label, color in EFFORT_BANDS:
         if size <= limit:
-            return Badge(f'{label} · {value}', color)
-    return Badge(f'XXL · {value}', 'purple')
+            return Badge(label, color)
+    return Badge('XXL', 'purple')
 
 
 def cell(value):
@@ -299,11 +298,13 @@ def render(release, storage=False, manifest_url=None, generated_at=None):
     exclusions = release.get('out_of_scope', [])
     lines += [make_table(['Work item Prodotto', "Motivo dell'esclusione"], [(issue(x['id']), x['reason']) for x in exclusions])
               if exclusions else paragraph('Nessun work item escluso.')]
+    # EM SPACE is visible text outside the colored spans, not collapsible HTML whitespace.
+    legend_gap = '\u2003'
     legend_effort = InlineGroup(tuple(Badge(label, color) for label, color in (
         ('XSS (=0)', 'grey'), ('XS (<=1)', 'grey'), ('S (2-3)', 'blue'),
-        ('M (4-5)', 'green'), ('L (6-7)', 'red'), ('XL (8-10)', 'purple'))))
-    legend_roles = InlineGroup((Badge('TA', 'blue'), Badge('TM', 'green')))
-    legend_strategies = InlineGroup(tuple(Badge(name, color) for name, color in STRATEGY_COLORS.items()))
+        ('M (4-5)', 'green'), ('L (6-7)', 'red'), ('XL (8-10)', 'purple'))), legend_gap)
+    legend_roles = InlineGroup((Badge('TA', 'blue'), Badge('TM', 'green')), legend_gap)
+    legend_strategies = InlineGroup(tuple(Badge(name, color) for name, color in STRATEGY_COLORS.items()), legend_gap)
     compact = lambda content: '<h6>' + content + '</h6>' if storage else content
     explanation = ('Effort size: effort totale attribuito al work item per analisi/progettazione '
                    'e implementazione, espresso in giorni uomo; non è una stima per ogni singola persona. '

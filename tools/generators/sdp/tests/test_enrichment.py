@@ -129,14 +129,14 @@ class EnrichmentTests(unittest.TestCase):
                           (3, 'S'), (3.5, 'M'), (5, 'M'), (5.5, 'L'),
                           (7, 'L'), (7.5, 'XL'), (10, 'XL'), (10.5, 'XXL')]:
             with self.subTest(size=size):
-                self.assertEqual(effort_badge(size).label, f'{tag} · {size:g}')
+                self.assertEqual(effort_badge(size).label, tag)
         self.assertEqual(effort_badge(None).label, 'Da stimare')
 
-    def test_effort_badges_preserve_precision(self):
+    def test_effort_classification_uses_unrounded_estimate(self):
         from sdp_generator import effort_badge
-        for size, expected in [(1.0000001, 'S · 1.0000001'),
-                               (10.000001, 'XXL · 10.000001'),
-                               (3.0, 'S · 3'), (12.0, 'XXL · 12')]:
+        for size, expected in [(1.0000001, 'S'),
+                               (10.000001, 'XXL'),
+                               (3.0, 'S'), (12.0, 'XXL')]:
             with self.subTest(size=size):
                 self.assertEqual(effort_badge(size).label, expected)
 
@@ -147,7 +147,7 @@ class EnrichmentTests(unittest.TestCase):
         root = ET.fromstring('<div>' + output + '</div>')
         row = root.findall('table')[2].findall('./tbody/tr')[1]
         self.assertEqual(row[2].find('h6/span').text, 'TA VERTICALE')
-        self.assertEqual(row[3].find('h6/span').text, 'L · 7')
+        self.assertEqual(row[3].find('h6/span').text, 'L')
         self.assertEqual(row[4].find('h6/span').text, 'TA')
         self.assertNotIn('<script>', output)
         self.assertIn('&lt;script&gt; &amp; Mario', output)
@@ -163,7 +163,8 @@ class EnrichmentTests(unittest.TestCase):
                          ['XSS (=0)', 'XS (<=1)', 'S (2-3)', 'M (4-5)',
                           'L (6-7)', 'XL (8-10)', 'TA', 'TM'])
         for badge in badges[:5]:
-            self.assertEqual(badge.tail, '\u00a0')
+            self.assertEqual(badge.tail, '\u2003')
+        self.assertEqual(badges[6].tail, '\u2003')
         strategies = root.findall('h6')[1].findall('span')
         for badge in strategies[:-1]:
-            self.assertEqual(badge.tail, '\u00a0')
+            self.assertEqual(badge.tail, '\u2003')
