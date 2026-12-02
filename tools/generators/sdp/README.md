@@ -117,6 +117,10 @@ giornaliera alle 18:00 `Europe/Rome`, oltre all’avvio manuale.
 | Release escluse | `draft` (anteprima disponibile) |
 | Release `closed` | Una pubblicazione finale riuscita, poi esclusione dagli aggiornamenti automatici |
 
+I manifest legacy chiusi, privi sia di `product` sia di `quarter`, sono esclusi
+prima della validazione e della pubblicazione, anche se selezionati manualmente.
+Possono così essere conservati come prove storiche senza migrazione al nuovo formato.
+
 La ricerca usa il filtro API per titolo esatto nello spazio della cartella QA,
 senza scaricare i contenuti di tutte le pagine. Il titolo identifica l'SDP:
 non modificarlo manualmente. Se manca viene creata una pagina, se esiste viene

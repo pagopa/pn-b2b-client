@@ -17,6 +17,15 @@ ROOT = Path(__file__).resolve().parents[4]
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_closed_legacy_manifest_is_excluded_before_validation(self):
+        Path('releases/interop/legacy.yaml').write_text(
+            'release:\n  version: legacy\n  status: closed\n  work-items: []\n')
+        active = self.manifest('current', 'in-progress')
+        with patch.dict(os.environ, {'GITHUB_EVENT_NAME': 'schedule'}), patch('run_workflow.generate', return_value=0) as generate, redirect_stdout(io.StringIO()) as log:
+            self.assertEqual(run(), 0)
+        generate.assert_called_once_with([active])
+        self.assertIn('manifest legacy closed, elaborazione esclusa', log.getvalue())
+
     def setUp(self):
         self.release = load_manifest(ROOT / 'releases/template.yaml')
         self.temp = tempfile.TemporaryDirectory()

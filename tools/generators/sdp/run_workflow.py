@@ -7,7 +7,7 @@ import sys
 
 import yaml
 
-from sdp_generator import load_manifest, main as generate
+from sdp_generator import ManifestLoader, load_manifest, main as generate
 
 PRODUCTS = ('send', 'interop')
 
@@ -29,6 +29,12 @@ def run():
         try:
             if not path.resolve().is_relative_to(path.parent.resolve()):
                 raise ValueError('Percorso manifest non valido')
+            data = yaml.load(path.read_text(encoding='utf-8'), Loader=ManifestLoader)
+            header = data.get('release') if isinstance(data, dict) else None
+            if (isinstance(header, dict) and header.get('status') == 'closed'
+                    and 'product' not in header and 'quarter' not in header):
+                print(f'{path}: manifest legacy closed, elaborazione esclusa.')
+                continue
             release = load_manifest(path)
             if release['product'].lower() != path.parent.name:
                 raise ValueError('Prodotto del manifest diverso dalla cartella')
