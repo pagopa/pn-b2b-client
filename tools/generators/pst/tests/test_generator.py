@@ -23,7 +23,7 @@ class GeneratorTest(unittest.TestCase):
         markdown = render_document(cases, qa_epic="QA-123",
                                    work_item_ids=["PN-456"], updated_on=date(2026, 11, 11))
         self.assertIn("| Work-item | PN-456 | Work-item associati |", markdown)
-        self.assertIn("| QA Epic | QA-123 | Release attiva |", markdown)
+        self.assertIn("| QA Epic | QA-123 | Epic associata |", markdown)
         self.assertIn("| Data aggiornamento | 11/11/2026 |", markdown)
         self.assertIn("| Scenari | 1 |", markdown)
         self.assertIn("**DISCLAIMER**", markdown)

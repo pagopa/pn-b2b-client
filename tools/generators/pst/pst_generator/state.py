@@ -37,17 +37,19 @@ def input_fingerprint(repo: Path, config: Path, epic: str, specs: list[tuple[str
         feature_blobs = sorted(record for record in result.stdout.split('\0')
                                if record and record.partition('\t')[2].endswith('.feature'))
         sources.append((name or repo.name, branch, revision, digest('\0'.join(feature_blobs).encode())))
-    from .cli import work_item_ids_for_qa_epic
+    from .cli import work_item_ids_for_qa_epic, release_metadata_for_qa_epic
     value = {'schema': 1, 'epic': epic, 'sources': sources,
              'work_items': work_item_ids_for_qa_epic(repo, epic),
+             'releases': release_metadata_for_qa_epic(repo, epic),
              'config': digest(config.read_bytes()), 'generator': code, 'missing': missing or []}
     return digest(json.dumps(value, sort_keys=True).encode())
 
 
 def document_fingerprint(repo: Path, config: Path, epic: str,
                          missing: list[tuple[str, str]] | None = None) -> str:
-    from .cli import work_item_ids_for_qa_epic
-    value = (3, digest(config.read_bytes()), work_item_ids_for_qa_epic(repo, epic), missing or [])
+    from .cli import work_item_ids_for_qa_epic, release_metadata_for_qa_epic
+    value = (4, digest(config.read_bytes()), work_item_ids_for_qa_epic(repo, epic),
+             release_metadata_for_qa_epic(repo, epic), missing or [])
     return digest(json.dumps(value, sort_keys=True).encode())
 
 
