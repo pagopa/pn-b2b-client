@@ -41,6 +41,7 @@ def generate_pst(repo: Path, qa_epic: str, branch: str | list[str], config_path:
         output_config.get("layout", "cards"),
         output_config.get("technical_details", "none"),
         qa_epic=qa_epic,
+        releases=release_metadata_for_qa_epic(repo, qa_epic),
         work_item_ids=work_item_ids_for_qa_epic(repo, qa_epic),
         excluded_fields=output_config.get("exclude_fields", []),
         field_value_phrases=config.get("field_value_phrases", {}),
@@ -66,6 +67,19 @@ def generate_pst(repo: Path, qa_epic: str, branch: str | list[str], config_path:
         output.write_text(document, encoding="utf-8")
     print(f"Generated {output} with {len(cases)} scenario(s)")
     return len(cases)
+
+
+def release_metadata_for_qa_epic(repo: Path, qa_epic: str) -> list[dict]:
+    releases = []
+    for path in sorted(repo.glob('releases/**/*.yaml')) + sorted(repo.glob('releases/**/*.yml')):
+        release = (yaml.safe_load(path.read_text(encoding='utf-8')) or {}).get('release', {})
+        if release.get('status') == 'in-progress' and any(
+                item.get('qa_epic') == qa_epic for item in release.get('work-items', [])):
+            releases.append({'version': release.get('version') or path.stem,
+                             'product': release.get('product') or path.parent.name.upper(),
+                             'status': release['status'],
+                             'fix_version': release.get('fix_version')})
+    return releases
 
 
 def work_item_ids_for_qa_epic(repo: Path, qa_epic: str) -> list[str]:

@@ -301,6 +301,12 @@ Le Epic non più attive non vengono ancora eliminate automaticamente dal branch.
 
 ## Collegamenti Jira e versioni del PST
 
+La testata riporta prodotto, versione e stato delle release attive che includono
+la QA Epic e la Fix Version, se valorizzata nel manifest. Se l'Epic appartiene
+a più release, ciascuna compare su una riga distinta. Per i manifest precedenti
+senza prodotto o versione si usano la cartella prodotto e il nome del file.
+Le modifiche a questi dati aggiornano il PST anche con scenari invariati.
+
 Durante una rigenerazione, la Action usa `JIRA_CLOUD_ID` e `JIRA_API_TOKEN`, già
 usati da `epic_generator`, per leggere gli stati Jira della QA Epic e dei suoi
 work-item. L'URL per i collegamenti viene ricavato da Jira; la variabile
