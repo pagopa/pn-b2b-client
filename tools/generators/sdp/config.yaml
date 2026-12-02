@@ -1,5 +1,5 @@
 # Configurazione della pubblicazione Confluence.
-# La pianificazione è concordata ma non ancora attivata nel workflow.
+# La pianificazione è definita nel workflow sdp-generator.yml.
 confluence:
   parent_type: folder
   parent_id: "3459022926"
@@ -17,6 +17,7 @@ publication:
   # Segnare la chiusura pubblicata solo dopo un aggiornamento riuscito.
   publish_closed_once: true
 
+# Riferimento descrittivo: modificare anche il trigger nel workflow.
 schedule:
   timezone: Europe/Rome
   time: "18:00"
