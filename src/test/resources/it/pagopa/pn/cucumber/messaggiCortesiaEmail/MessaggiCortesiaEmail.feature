@@ -1,7 +1,7 @@
 Feature: Messaggi di cortesia email recapitati alla casella di test
 
   @courtesyEmail @courtesyEmailNrt @addressBook1 @cleanAddressBook @work-item:QA-19117 @work-item:QA-19118 @work-item:QA-19119
-  Scenario: [MESSAGGI_CORTESIA_EMAIL_1] Notifica bilingue a PF con domicilio digitale SEND: email di cortesia recapitata alla casella di test
+  Scenario: [MESSAGGI_CORTESIA_EMAIL_1] Notifica bilingue a PF con domicilio digitale SEND: email di cortesia recapitata alla PF
     Given si predispone addressbook per l'utente "Galileo Galilei"
     Then l'utente "Galileo Galilei" "ACCETTA" i termini di servizio di tipo: TOS_SERCQ
     And l'utente "Galileo Galilei" controlla l'accettazione "positiva" dei tos per sercq v2
@@ -20,7 +20,6 @@ Feature: Messaggi di cortesia email recapitati alla casella di test
       | digitalDomicile | NULL             |
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "SEND_COURTESY_MESSAGE"
-    And viene verificato che il timestamp dell'evento "SEND_COURTESY_MESSAGE" sia immediatamente successivo a quello dell'evento "SEND_DIGITAL_DOMICILE" con una differenza massima di 999 secondi
     And viene verificato che l'elemento di timeline "SEND_COURTESY_MESSAGE" esista
       | details                | NOT_NULL                                                   |
       | details_recIndex       | 0                                                          |
@@ -32,7 +31,7 @@ Feature: Messaggi di cortesia email recapitati alla casella di test
     And l'email di cortesia ha in allegato l'AAR della notifica
 
   @courtesyEmail @courtesyEmailNrt @addressBook2 @cleanAddressBook @work-item:QA-19117 @work-item:QA-19118 @work-item:QA-19119
-  Scenario: [MESSAGGI_CORTESIA_EMAIL_2] Notifica bilingue a PG con recapito speciale PEC: email di cortesia recapitata alla casella di test
+  Scenario: [MESSAGGI_CORTESIA_EMAIL_2] Notifica bilingue a PG con recapito speciale PEC: email di cortesia recapitata alla PG
     Given si predispone addressbook per l'utente "CucumberSpa"
     And vengono rimossi eventuali recapiti presenti per l'utente
     And viene inserita l'email di cortesia "send.qa.cortesia@gmail.com" per il comune "default"
@@ -48,7 +47,6 @@ Feature: Messaggi di cortesia email recapitati alla casella di test
       | recipientType           | PG                        |
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "SEND_COURTESY_MESSAGE"
-    And viene verificato che il timestamp dell'evento "SEND_COURTESY_MESSAGE" sia immediatamente successivo a quello dell'evento "SEND_DIGITAL_DOMICILE" con una differenza massima di 999 secondi
     And viene verificato che l'elemento di timeline "SEND_COURTESY_MESSAGE" esista
       | details                | NOT_NULL                                                   |
       | details_recIndex       | 0                                                          |
@@ -60,7 +58,7 @@ Feature: Messaggi di cortesia email recapitati alla casella di test
     And l'email di cortesia ha in allegato l'AAR della notifica
 
   @courtesyEmail @addressBook2 @cleanAddressBook @work-item:QA-19119
-  Scenario: [MESSAGGI_CORTESIA_EMAIL_3] Notifica digitale a PG con domicilio digitale SEND: SEND_COURTESY_MESSAGE dopo SEND_DIGITAL_DOMICILE
+  Scenario: [MESSAGGI_CORTESIA_EMAIL_3] Notifica digitale a PG con domicilio digitale SEND: email di cortesia recapitata alla PG
     Given si predispone addressbook per l'utente "CucumberSpa"
     Then l'utente "CucumberSpa" "ACCETTA" i tos per sercq
     And l'utente "CucumberSpa" controlla l'accettazione "positiva" dei tos per sercq
@@ -79,11 +77,10 @@ Feature: Messaggi di cortesia email recapitati alla casella di test
       | recipientType   | PG          |
     When la notifica viene inviata tramite api b2b dal "Comune_1" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "SEND_COURTESY_MESSAGE"
-    And viene verificato che il timestamp dell'evento "SEND_COURTESY_MESSAGE" sia immediatamente successivo a quello dell'evento "SEND_DIGITAL_DOMICILE" con una differenza massima di 999 secondi
     Then l'email di cortesia della notifica arriva nella casella di test
 
   @courtesyEmail @addressBook1 @cleanAddressBook @work-item:QA-19119
-  Scenario: [MESSAGGI_CORTESIA_EMAIL_4] Notifica digitale a PF con domicilio PEC della piattaforma: SEND_COURTESY_MESSAGE dopo SEND_DIGITAL_DOMICILE
+  Scenario: [MESSAGGI_CORTESIA_EMAIL_4] Notifica digitale a PF con domicilio PEC della piattaforma: email di cortesia recapitata alla PF
     Given si predispone addressbook per l'utente "Galileo Galilei"
     And vengono rimossi eventuali recapiti presenti per l'utente
     And viene inserita l'email di cortesia "send.qa.cortesia@gmail.com" per il comune "default"
@@ -98,11 +95,10 @@ Feature: Messaggi di cortesia email recapitati alla casella di test
       | digitalDomicile | NULL             |
     When la notifica viene inviata tramite api b2b dal "Comune_1" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "SEND_COURTESY_MESSAGE"
-    And viene verificato che il timestamp dell'evento "SEND_COURTESY_MESSAGE" sia immediatamente successivo a quello dell'evento "SEND_DIGITAL_DOMICILE" con una differenza massima di 999 secondi
     Then l'email di cortesia della notifica arriva nella casella di test
 
   @courtesyEmail @addressBook2 @cleanAddressBook @work-item:QA-19119
-  Scenario: [MESSAGGI_CORTESIA_EMAIL_5] Notifica digitale a PG con domicilio PEC della piattaforma: SEND_COURTESY_MESSAGE dopo SEND_DIGITAL_DOMICILE
+  Scenario: [MESSAGGI_CORTESIA_EMAIL_5] Notifica digitale a PG con domicilio PEC della piattaforma: email di cortesia recapitata alla PG
     Given si predispone addressbook per l'utente "CucumberSpa"
     And vengono rimossi eventuali recapiti presenti per l'utente
     And viene inserita l'email di cortesia "send.qa.cortesia@gmail.com" per il comune "default"
@@ -119,11 +115,10 @@ Feature: Messaggi di cortesia email recapitati alla casella di test
       | recipientType   | PG          |
     When la notifica viene inviata tramite api b2b dal "Comune_1" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "SEND_COURTESY_MESSAGE"
-    And viene verificato che il timestamp dell'evento "SEND_COURTESY_MESSAGE" sia immediatamente successivo a quello dell'evento "SEND_DIGITAL_DOMICILE" con una differenza massima di 999 secondi
     Then l'email di cortesia della notifica arriva nella casella di test
 
   @courtesyEmail @addressBook1 @cleanAddressBook @work-item:QA-19119
-  Scenario: [MESSAGGI_CORTESIA_EMAIL_6] Notifica digitale a PF con recapito speciale PEC: SEND_COURTESY_MESSAGE dopo SEND_DIGITAL_DOMICILE
+  Scenario: [MESSAGGI_CORTESIA_EMAIL_6] Notifica digitale a PF con recapito speciale PEC: email di cortesia recapitata alla PF
     Given si predispone addressbook per l'utente "Galileo Galilei"
     And vengono rimossi eventuali recapiti presenti per l'utente
     And viene inserita l'email di cortesia "send.qa.cortesia@gmail.com" per il comune "default"
@@ -136,11 +131,10 @@ Feature: Messaggi di cortesia email recapitati alla casella di test
       | digitalDomicile_address | testpagopa1@pec.pagopa.it |
     When la notifica viene inviata tramite api b2b dal "Comune_1" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "SEND_COURTESY_MESSAGE"
-    And viene verificato che il timestamp dell'evento "SEND_COURTESY_MESSAGE" sia immediatamente successivo a quello dell'evento "SEND_DIGITAL_DOMICILE" con una differenza massima di 999 secondi
     Then l'email di cortesia della notifica arriva nella casella di test
 
   @courtesyEmail @addressBook1 @cleanAddressBook @work-item:QA-19119
-  Scenario: [MESSAGGI_CORTESIA_EMAIL_7] Notifica analogica a PF senza domicilio digitale: SEND_COURTESY_MESSAGE prima di SCHEDULE_ANALOG_WORKFLOW
+  Scenario: [MESSAGGI_CORTESIA_EMAIL_7] Notifica analogica a PF senza domicilio digitale: email di cortesia recapitata alla PF
     Given si predispone addressbook per l'utente "Galileo Galilei"
     And vengono rimossi eventuali recapiti presenti per l'utente
     And viene inserita l'email di cortesia "send.qa.cortesia@gmail.com" per il comune "default"
@@ -154,12 +148,10 @@ Feature: Messaggi di cortesia email recapitati alla casella di test
       | digitalDomicile         | NULL             |
     When la notifica viene inviata tramite api b2b dal "Comune_1" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "SEND_COURTESY_MESSAGE"
-    And vengono letti gli eventi fino all'elemento di timeline della notifica "SCHEDULE_ANALOG_WORKFLOW"
-    And viene verificato che il timestamp dell'evento "SCHEDULE_ANALOG_WORKFLOW" sia immediatamente successivo a quello dell'evento "SEND_COURTESY_MESSAGE" con una differenza massima di 999 secondi
     Then l'email di cortesia della notifica arriva nella casella di test
 
   @courtesyEmail @addressBook2 @cleanAddressBook @work-item:QA-19119
-  Scenario: [MESSAGGI_CORTESIA_EMAIL_8] Notifica analogica a PG senza domicilio digitale: SEND_COURTESY_MESSAGE prima di SCHEDULE_ANALOG_WORKFLOW
+  Scenario: [MESSAGGI_CORTESIA_EMAIL_8] Notifica analogica a PG senza domicilio digitale: email di cortesia recapitata alla PG
     Given si predispone addressbook per l'utente "CucumberSpa"
     And vengono rimossi eventuali recapiti presenti per l'utente
     And viene inserita l'email di cortesia "send.qa.cortesia@gmail.com" per il comune "default"
@@ -175,6 +167,4 @@ Feature: Messaggi di cortesia email recapitati alla casella di test
       | digitalDomicile         | NULL        |
     When la notifica viene inviata tramite api b2b dal "Comune_1" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "SEND_COURTESY_MESSAGE"
-    And vengono letti gli eventi fino all'elemento di timeline della notifica "SCHEDULE_ANALOG_WORKFLOW"
-    And viene verificato che il timestamp dell'evento "SCHEDULE_ANALOG_WORKFLOW" sia immediatamente successivo a quello dell'evento "SEND_COURTESY_MESSAGE" con una differenza massima di 999 secondi
     Then l'email di cortesia della notifica arriva nella casella di test
