@@ -64,8 +64,8 @@ def preview(path: Path) -> list[dict]:
             raise ValueError(f"Work item {index} title must be a non-empty string")
         size = item.get("size")
         if size is not None and (type(size) not in (int, float)
-                                 or not math.isfinite(size) or size <= 0):
-            raise ValueError(f"Work item {index} size must be a positive number of days")
+                                 or not math.isfinite(size) or size < 0):
+            raise ValueError(f"Work item {index} size must be a non-negative number of days")
         if epic is not None and epic != "":
             if not isinstance(epic, str) or not re.fullmatch(r"QA-[1-9][0-9]*", epic):
                 raise ValueError(f"Work item {index} has an invalid qa_epic")
@@ -106,7 +106,7 @@ def preview(path: Path) -> list[dict]:
                                "fixVersions": [{"id": "<QA_PROJECT_VERSION_ID>"}],
                                "customfield_10648": {"value": product},
                                **({"timetracking": {"originalEstimate": f"{float(item['size']):g}d"}}
-                                  if item.get("size") is not None else {})}}},
+                                  if item.get("size") is not None and item["size"] > 0 else {})}}},
                 {"method": "POST", "path": "/rest/api/3/issueLink", "body": {
                     "type": {"name": "tests"},
                     "outwardIssue": {"key": product_key},

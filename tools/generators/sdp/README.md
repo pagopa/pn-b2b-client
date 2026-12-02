@@ -44,8 +44,7 @@ le attività, ma non viene mostrato come colonna nell'SDP. Repository e branch s
 e non sono colonne della tabella SDP. Il manifest mantiene l'effort numerico; la colonna effort mostra solo la taglia
 (es. `S`), senza il valore numerico. Il riepilogo continua a sommare le stime del manifest. Le soglie sono XSS = 0, XS fino a 1, S fino a 3, M fino a 5,
 L fino a 7, XL fino a 10, XXL oltre 10. Ogni fascia esclude il limite superiore
-della precedente. Lo zero è previsto dalla legenda, ma resta non ammesso
-dalla validazione attuale; il campo vuoto è Da stimare.
+della precedente. Lo zero è ammesso e indica nessun effort aggiuntivo attribuito al work item; il campo vuoto è Da stimare.
 
 Effort, ruoli e strategie usano badge XHTML con palette condivisa con la legenda,
 in H6 compatto. Nelle legende uno spazio tipografico (EM SPACE) separa i badge, fuori dallo sfondo colorato. TA è blu, TM verde; le strategie seguono i colori della legenda.

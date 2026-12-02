@@ -43,8 +43,12 @@ class SDPTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate(r)
 
+    def test_zero_effort_is_valid(self):
+        self.release['work-items'][0]['size'] = 0
+        validate(self.release)
+
     def test_invalid_data(self):
-        for field, value in [('size', True), ('size', 0), ('size', float('nan')),
+        for field, value in [('size', True), ('size', -1), ('size', float('nan')),
                              ('strategies', ['UNKNOWN']), ('resources', [{}]),
                              ('dependencies', 'not a list'), ('dependencies', 0),
                              ('dependencies', False), ('dependencies', {}),
