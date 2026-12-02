@@ -20,7 +20,8 @@ def source_path(repo: Path, name: str, overrides: dict[str, Path] | None) -> Pat
 
 
 def input_fingerprint(repo: Path, config: Path, epic: str, specs: list[tuple[str, str]],
-                      overrides: dict[str, Path] | None) -> str:
+                      overrides: dict[str, Path] | None,
+                      missing: list[tuple[str, str]] | None = None) -> str:
     generator_dir = Path(__file__).resolve().parent
     tool_dir = generator_dir.parent
     code = {path.name: digest(path.read_bytes()) for path in sorted(generator_dir.glob('*.py'))}
@@ -39,13 +40,14 @@ def input_fingerprint(repo: Path, config: Path, epic: str, specs: list[tuple[str
     from .cli import work_item_ids_for_qa_epic
     value = {'schema': 1, 'epic': epic, 'sources': sources,
              'work_items': work_item_ids_for_qa_epic(repo, epic),
-             'config': digest(config.read_bytes()), 'generator': code}
+             'config': digest(config.read_bytes()), 'generator': code, 'missing': missing or []}
     return digest(json.dumps(value, sort_keys=True).encode())
 
 
-def document_fingerprint(repo: Path, config: Path, epic: str) -> str:
+def document_fingerprint(repo: Path, config: Path, epic: str,
+                         missing: list[tuple[str, str]] | None = None) -> str:
     from .cli import work_item_ids_for_qa_epic
-    value = (2, digest(config.read_bytes()), work_item_ids_for_qa_epic(repo, epic))
+    value = (3, digest(config.read_bytes()), work_item_ids_for_qa_epic(repo, epic), missing or [])
     return digest(json.dumps(value, sort_keys=True).encode())
 
 

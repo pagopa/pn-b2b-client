@@ -150,7 +150,7 @@ Gli scenari sono identificati dal loro ID. Copie con lo stesso contenuto Gherkin
 
 Per versioni diverse si risale ai commit che hanno introdotto il contenuto dello scenario. Una versione viene scelta solo quando le altre la precedono nella storia Git. Commit su altri file e merge che trasportano copie invariate non cambiano questa precedenza; le date non decidono il vincitore.
 
-Modifiche indipendenti producono un conflitto con QA Epic, ID, branch, commit e percorso. Il PST interessato rimane intatto; `generate-all` continua con gli altri PST e termina con codice 1. Il riepilogo viene scritto anche in `GITHUB_STEP_SUMMARY`, quando disponibile. Branch mancanti e storia non interpretabile producono un errore, senza pubblicare un PST parziale.
+Modifiche indipendenti producono un conflitto con QA Epic, ID, branch, commit e percorso. Il PST interessato rimane intatto; `generate-all` continua con gli altri PST e termina con codice 1. Il riepilogo viene scritto anche in `GITHUB_STEP_SUMMARY`, quando disponibile. Una storia non interpretabile produce un errore. I branch mancanti sono indicati come warning e non impediscono di usare le altre fonti disponibili.
 
 Il Markdown riporta le fonti della versione selezionata. La raccolta considera gli scenari presenti: l'assenza di uno scenario in un branch non viene interpretata come richiesta di cancellarlo dalle altre fonti.
 
@@ -275,20 +275,25 @@ e la sua data e aggiorna solo l'impronta degli input. Se gli scenari, la
 configurazione o gli ID cambiano, manca lo stato degli scenari o un file
 prodotto è stato alterato, rigenera.
 Le generazioni precedenti all'introduzione dello stato degli scenari vengono
-aggiornate una volta per registrarlo. Un branch sorgente mancante conserva il
-PST esistente e viene indicato nel riepilogo.
+aggiornate una volta per registrarlo. Se mancano branch, il PST viene generato
+dagli scenari trovati nelle fonti disponibili e la sezione **Warning** elenca
+repository e branch mancanti: il documento potrebbe essere incompleto. Il
+riepilogo della Action riporta gli stessi avvisi. Quando le fonti mancanti
+cambiano o tornano disponibili, il PST viene aggiornato anche se gli scenari
+restano invariati. Se nessuna fonte è disponibile o non vi si trovano scenari
+per l'Epic, il PST precedente viene conservato; se non esiste, non viene creato.
 
 ```mermaid
 flowchart TD
     A["QA Epic della release"] --> B["Calcola l'impronta degli input"]
-    B --> C{"Branch mancante?"}
-    C -- "Sì" --> D["Conserva il PST e segnala"]
-    C -- "No" --> E{"Impronta uguale e file integri?"}
+    B --> C{"Fonti disponibili?"}
+    C -- "No" --> D["Conserva il PST e segnala"]
+    C -- "Sì" --> E{"Impronta uguale e file integri?"}
     E -- "Sì" --> F["PST invariato"]
     E -- "No" --> G["Raccoglie gli scenari della QA Epic"]
     G --> H{"Scenari e dati del PST invariati?"}
     H -- "Sì" --> I["Conserva il PST e aggiorna l'impronta"]
-    H -- "No" --> J["Rigenera il PST e salva lo stato"]
+    H -- "No" --> J["Rigenera il PST con eventuali warning"]
 ```
 Il branch viene aggiornato con un solo commit per esecuzione, se necessario.
 I conflitti lasciano intatti i PST validi precedenti e non bloccano le altre Epic.
