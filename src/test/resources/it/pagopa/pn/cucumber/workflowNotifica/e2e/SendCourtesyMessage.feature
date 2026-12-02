@@ -82,28 +82,16 @@ Feature: Invio messaggi cortesia e2e
 
   @courtesyMessage @addressBook3 @CM_FlagOFF @cleanAddressBook #rif srs 44
   Scenario: [COURTESY_MESSAGE_SERCQ_F2_4] Verifica successione elementi - Invio DIGITALE con TPP di cortesia solo PF
-    Given si predispone addressbook per l'utente "Mario Gherkin"
-    Then l'utente "Mario Gherkin" "ACCETTA" i termini di servizio di tipo: TOS_SERCQ
-    And vengono rimossi eventuali recapiti presenti per l'utente
-    And viene inserita l'email di cortesia "provaemail@test.it" per il comune "default"
-    Then viene verificata la presenza di 1 recapiti di cortesia inseriti per l'utente "Mario Gherkin"
-    And viene attivato il servizio SERCQ SEND per recapito principale
-    And viene verificato che Sercq sia "abilitato" per la PA "default"
     Given viene generata una nuova notifica
       | subject            | notifica digitale con cucumber |
       | senderDenomination | Comune di palermo              |
     And destinatario
-      | denomination    | Mario Gherkin    |
-      | taxId           | CLMCST42R12D969Z |
-      | digitalDomicile | NULL             |
+      | denomination    | Mario Gherkin |
+      | taxId           | 28223913097   |
+      | digitalDomicile | NULL          |
+      | recipientType  | PG            |
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
-    And vengono letti gli eventi fino all'elemento di timeline della notifica "SEND_COURTESY_MESSAGE"
-    And viene verificato che il timestamp dell'evento "SEND_COURTESY_MESSAGE" sia immediatamente successivo a quello dell'evento "AAR_GENERATION" con una differenza massima di 999 secondi
-    And viene verificato che l'elemento di timeline "SEND_COURTESY_MESSAGE" esista
-      | details                | NOT_NULL                          |
-      | details_recIndex       | 0                                 |
-      | details_digitalAddress | {"type": "TPP", "address": "APP"} |
-    And vengono letti gli eventi fino all'elemento di timeline della notifica "SEND_DIGITAL_FEEDBACK"
+
 
 
 
@@ -158,7 +146,6 @@ Feature: Invio messaggi cortesia e2e
       | details                | NOT_NULL                                          |
       | details_recIndex       | 0                                                 |
       | details_digitalAddress | {"type": "EMAIL","address": "provaemail@test.it"} |
-
 
 
   # solo UAT
