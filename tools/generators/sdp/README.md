@@ -41,14 +41,14 @@ Il comando non modifica manifest, Jira o branch.
 
 L'output usa l'ordine del manifest. `sequence` resta nel manifest per identificare
 le attività, ma non viene mostrato come colonna nell'SDP. Repository e branch servono ai generatori
-e non sono colonne della tabella SDP. Il manifest mantiene l'effort numerico; la pagina mostra taglia e valore esatto
-(es. `S · 2.5`). Le soglie sono XSS = 0, XS fino a 1, S fino a 3, M fino a 5,
+e non sono colonne della tabella SDP. Il manifest mantiene l'effort numerico; la colonna effort mostra solo la taglia
+(es. `S`), senza il valore numerico. Il riepilogo continua a sommare le stime del manifest. Le soglie sono XSS = 0, XS fino a 1, S fino a 3, M fino a 5,
 L fino a 7, XL fino a 10, XXL oltre 10. Ogni fascia esclude il limite superiore
 della precedente. Lo zero è previsto dalla legenda, ma resta non ammesso
 dalla validazione attuale; il campo vuoto è Da stimare.
 
 Effort, ruoli e strategie usano badge XHTML con palette condivisa con la legenda,
-in H6 compatto. TA è blu, TM verde; le strategie seguono i colori della legenda.
+in H6 compatto. Nelle legende uno spazio tipografico (EM SPACE) separa i badge, fuori dallo sfondo colorato. TA è blu, TM verde; le strategie seguono i colori della legenda.
 OUT OF QA SCOPE resta una voce esplicativa: le esclusioni si compilano in
 `out_of_scope`, non in `strategies`. Il riquadro della legenda descrive il
 perimetro dell'effort. La resa degli stili inline va verificata su Confluence,
