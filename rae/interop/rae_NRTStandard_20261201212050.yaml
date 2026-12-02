@@ -1,7 +1,7 @@
 rae:
-  release: ''
+  release: '[INTEROP]-2.25.0-RC2'
   scope: NIGHTLY
-  issue_jira: ''
+  issue_jira: 'https://pagopa.atlassian.net/jira/browse/QA-19899'
   data_ora: '2026-12-01T18:05:17Z'
   durata: 03:15:08
   numero_ko: 59
@@ -1131,8 +1131,16 @@ ko:
     	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.EServiceCatalogListingSteps.checkEServiceState(EServiceCatalogListingSteps.java:217)
     	at ✽.l'e-service è in stato "ARCHIVING"(classpath:it/pagopa/pn/cucumber/catalog/e-service-catalog-listing.feature:271)
-  procedure: ''
-  result: ''
+  procedure: |
+    Creare un e-service asincrono pubblicato, clonarlo e pubblicare il clone.
+    Avviare l'archiviazione con 30 giorni di preavviso e controlla lo stato
+    dell'e-service e le informazioni mostrate in catalogo.
+  result: |
+    Il test fallisce durante la verifica dello stato dopo l'avvio dell'archiviazione: 
+    si attende ARCHIVING, ma l'e-service risulta ancora PUBLISHED.
+    Si presume che la causa sia da imputare all'elevato carico di lavoro del server,
+    per cui l'operazione non si è completata nei tempi previsti.
+    La riesecuzione in locale si è conclusa con l'esito atteso.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[INTEROP-EST-057] La modifica di un documento inserendo il nome di un altro documento esistente nell''e-service
@@ -1182,9 +1190,13 @@ ko:
     org.opentest4j.AssertionFailedError: expected: <403> but was: <200>
     	at it.pagopa.pn.interop.cucumber.steps.authorization.ClientCommonSteps.verifyStatusCode(ClientCommonSteps.java:107)
     	at ✽.si ottiene status code 403(classpath:it/pagopa/pn/cucumber/incaricato/consumer.feature:813)
-  procedure: ''
-  result: ''
-  link_prod_bug: ''
+  procedure: |
+    Eseguire lo scenario in locale e verificare che si concluda con successo.
+  result: |
+    L'API di visualizzazione dell'elenco delle deleghe ricevute risponde HTTP 200,
+    mentre lo scenario si aspetta HTTP 403 per l'utente con ruolo API. 
+    In futuri sviluppi questo ruolo non avrà più autorizzazioni per tale operazione.
+  link_prod_bug: https://pagopa.atlassian.net/browse/PIN-9962
   link_suite_bug: ''
 - id_test: '[TC_INCARICATO_86_BIS] Richiamare l’API di visualizzazione elenco deleghe ricevute lato delegato da
     parte di un utente amministratore o non-amministratore [Examples: (senza nome) | Example #1 | line: 854] [cucumber-report-nrt-bff-m2mv2.json]'
@@ -1192,9 +1204,13 @@ ko:
     org.opentest4j.AssertionFailedError: expected: <403> but was: <200>
     	at it.pagopa.pn.interop.cucumber.steps.authorization.ClientCommonSteps.verifyStatusCode(ClientCommonSteps.java:107)
     	at ✽.si ottiene status code 403(classpath:it/pagopa/pn/cucumber/incaricato/consumer.feature:850)
-  procedure: ''
-  result: ''
-  link_prod_bug: ''
+  procedure: |
+    Eseguire lo scenario in locale e verificare che si concluda con successo.
+  result: |
+    L'API di visualizzazione dell'elenco delle deleghe ricevute risponde HTTP 200,
+    mentre lo scenario si aspetta HTTP 403 per l'utente con ruolo API. 
+    In futuri sviluppi questo ruolo non avrà più autorizzazioni per tale operazione.
+  link_prod_bug: https://pagopa.atlassian.net/browse/PIN-9962
   link_suite_bug: ''
 - id_test: '[TC_INCARICATO_90] L''ente NON deve essere in grado di creare una delega per un e-service per il quale
     ha in corso una richiesta di fruizione in stato PENDING [cucumber-report-nrt-bff-m2mv2.json]'
@@ -1202,8 +1218,14 @@ ko:
     org.opentest4j.AssertionFailedError: expected: <409> but was: <403>
     	at it.pagopa.pn.interop.cucumber.steps.authorization.ClientCommonSteps.verifyStatusCode(ClientCommonSteps.java:107)
     	at ✽.si ottiene status code 409(classpath:it/pagopa/pn/cucumber/incaricato/consumer.feature:911)
-  procedure: ''
-  result: ''
+  procedure: |
+    Eseguire lo scenario in locale e verificare che si concluda con successo.
+  result: |
+    La richiesta di delega restituisce HTTP 403 (Tenant not allowed to delegation),
+    mentre lo scenario si aspetta HTTP 409 per la richiesta di fruizione PENDING.
+    Una possibile causa del KO è il parallelismo tra scenari che modificano
+    la disponibilità a ricevere deleghe di uno stesso ente condiviso.
+    L'esecuzione in locale si conclude come atteso.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[LLGG_21] Verifica la pubblicazione di un e-service da parte di un ente delegato all''erogazione settando
@@ -1213,8 +1235,15 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.checkDelegation(DelegationCreateStep.java:308)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.givenDelegatingTenantHasSuccessfullyRequestedDelegation(DelegationCreateStep.java:116)
     	at ✽.l'ente delegante ha inoltrato una richiesta di delega all'ente delegato con successo(classpath:it/pagopa/pn/cucumber/llgg/allineamento-linee-guida.feature:369)
-  procedure: ''
-  result: ''
+  procedure: |
+    Eseguire lo scenario in locale e verificare che si concluda con successo.
+  result: |
+    La procedura si interrompe durante l'inoltro della richiesta di delega:
+    l'API risponde HTTP 403 perché PA2 non risulta abilitata a ricevere deleghe
+    di tipo DelegatedProducer («non è più disponibile a riceverla»).
+    Una possibile causa del KO è il parallelismo tra scenari che modificano
+    la disponibilità a ricevere deleghe di uno stesso ente condiviso.
+    L'esecuzione in locale si conclude come atteso.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_DELEGATIONS_CONSUMER_1] Una delega in fruizione può essere creata da un utente con ruolo M2M-ADMIN
@@ -1255,8 +1284,18 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCommonStep.buildWFAEService(DelegationCommonStep.java:158)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCommonStep.createWFAEService(DelegationCommonStep.java:95)
     	at ✽."PA1" ha già creato un e-service con un descrittore in stato WAITING_FOR_APPROVAL usando "PA2" come delegato(classpath:it/pagopa/pn/cucumber/m2mgateway/documents.feature:57)
-  procedure: ''
-  result: ''
+  procedure: |
+    Creare un e-service per PA1 con un descrittore in stato WAITING_FOR_APPROVAL,
+    usando PA2 come delegato. Poi, come admin M2M-ADMIN di PA2, tentare di caricare
+    l'interfaccia dell'e-service e verifica lo status code restituito.
+  result: |
+    La configurazione dello scenario si interrompe durante la pubblicazione del
+    descrittore: l'API risponde HTTP 403 (Insufficient privileges), indicando che
+    la delega per l'erogazione dell'e-service non è più attiva. 
+    Si presume che altri scenari lanciati in concorrenza abbiano rimosso la disponibilità
+    del tenant a ricevere deleghe.
+    Il tentativo di caricamento dell'interfaccia e la verifica dello status code atteso (409)
+    non vengono raggiunti.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[INTEROP-EST-M2M-DELETE_05_A] Un utente con ruolo M2M-ADMIN NON può effettuare la cancellazione di un
@@ -1449,9 +1488,21 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
     	at it.pagopa.pn.interop.cucumber.steps.notification.NotificationSteps.checkInAppNotificationBody(NotificationSteps.java:365)
     	at ✽.admin di "PA1" ha ricevuto la notifica in-app contenente il link E_SERVICE_EROGAZIONE(classpath:it/pagopa/pn/cucumber/notification/notification-api-body.feature:452)
-  procedure: ''
-  result: ''
-  link_prod_bug: ''
+  procedure: |
+    Creare un e-service template pubblicato con un'istanza dell'e-service in stato PUBLISHED
+    con suffisso "istanza". Modificare il nome del template e verificare la notifica in-app
+    ricevuta dall'admin dell'erogatore, confrontando testo e deep link con quelli attesi.
+  result: |
+    La notifica al fruitore viene restituita con il deep link atteso,
+    ma il testo differisce: riporta 
+    «Ti informiamo che il tuo e-service "eservice-template-528974036-0 - istanza" è stato 
+    rinominato in "eservice-template-528974036-1 - istanza" poiché il nome del suo template 
+    di origine è stato modificato.»
+    anziché 
+    «Ti informiamo che il tuo e-service eservice-template-528974036-0 - istanza è stato 
+    rinominato in eservice-template-528974036-1 - istanza in quanto è stato modificato il 
+    template e-service da cui lo hai generato.».
+  link_prod_bug: https://pagopa.atlassian.net/browse/PIN-11673
   link_suite_bug: ''
 - id_test: '[MANUAL_ARCHIVING_ESERVICE_SUSPENSION_NOTIFICATION_1.1] Erogatore e fruitore ricevono una notifica quando
     l''e-service in stato di archiviazione viene sospeso e quando viene riattivato [cucumber-report-nrt-bff-m2mv2.json]'
