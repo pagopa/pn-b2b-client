@@ -56,6 +56,8 @@ Casistica nota: il test ha pagato un problema di concorrenza tra molteplici test
 
 Analisi dei log: è stato verificato che la creazione di una delega in erogazione a mezzo dell'endpoint POST https://selfcare.qa.interop.pagopa.it/1.0/backend-for-frontend/producers/delegations è fallita con codice d'errore 403 "Tenant not allowed to delegation". È una casistica nota: con ogni probabilità, l'esecuzione del test si è sovrapposta a quella di un altro test che invece NON richiedeva l'abilitazione delle deleghe in erogazione per l'ente coinvolto, guastando così l'esecuzione del test in oggetto.
 
+**LINK SUITE BUG:** https://pagopa.atlassian.net/browse/QA-19759
+
 **ERROR LOG**
 
 ````text
