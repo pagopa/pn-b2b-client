@@ -1,0 +1,51 @@
+"""Run one manually selected SDP or all release manifests on a schedule."""
+
+import os
+from pathlib import Path
+import re
+import sys
+
+import yaml
+
+from sdp_generator import load_manifest, main as generate
+
+PRODUCTS = ('send', 'interop')
+
+
+def run():
+    scheduled = os.environ.get('GITHUB_EVENT_NAME') == 'schedule'
+    if scheduled:
+        paths = sorted(path for product in PRODUCTS
+                       for path in (Path('releases') / product).glob('*.yaml'))
+    else:
+        product = os.environ.get('SDP_PRODUCT', '')
+        release = os.environ.get('SDP_RELEASE', '')
+        if product not in PRODUCTS or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', release):
+            print('Prodotto o nome release non valido', file=sys.stderr)
+            return 1
+        paths = [Path('releases') / product / (release + '.yaml')]
+    failed = False
+    for path in paths:
+        try:
+            if not path.resolve().is_relative_to(path.parent.resolve()):
+                raise ValueError('Percorso manifest non valido')
+            release = load_manifest(path)
+            if release['product'].lower() != path.parent.name:
+                raise ValueError('Prodotto del manifest diverso dalla cartella')
+            if scheduled and release['status'] == 'draft':
+                print(f'{path}: draft, pubblicazione esclusa.')
+                continue
+            args = [str(path)]
+            if not scheduled and os.environ.get('SDP_DRY_RUN') == 'true':
+                args.append('--dry-run')
+            print(f'SDP: {path}', flush=True)
+            if generate(args):
+                failed = True
+        except (OSError, ValueError, yaml.YAMLError) as exc:
+            print(f'Errore SDP {path}: {exc}', file=sys.stderr)
+            failed = True
+    return int(failed)
+
+
+if __name__ == '__main__':
+    sys.exit(run())

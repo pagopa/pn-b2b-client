@@ -2,6 +2,8 @@ package it.pagopa.pn.cucumber.steps;
 
 import io.cucumber.spring.CucumberContextConfiguration;
 import it.pagopa.common.config.AwsConfig;
+import it.pagopa.common.util.CloudWatchLogsService;
+import it.pagopa.pn.client.b2b.audit.AuditLogPrivateApiClient;
 import it.pagopa.pn.cucumber.steps.config.SendHttpCallExecutorConfiguration;
 import it.pagopa.pn.client.b2b.generated.openapi.clients.generate.api.externalregistry.selfcare.privateapi.AooUoIdsApi;
 import it.pagopa.pn.client.b2b.pa.cache.CacheConfig;
@@ -48,6 +50,8 @@ import it.pagopa.pn.cucumber.steps.delayer.planner.DelayerPlanner;
 import it.pagopa.pn.cucumber.steps.delayer.service.DelayerMockService;
 import it.pagopa.pn.cucumber.steps.delayer.service.DelayerSevice;
 import it.pagopa.pn.cucumber.steps.delayer.service.DelayerSkipSenderLimitService;
+import it.pagopa.pn.cucumber.steps.esitiNationalRegistry.service.NationalRegistryBatchService;
+import it.pagopa.pn.cucumber.steps.esitiNationalRegistry.service.NationalRegistryRequestService;
 import it.pagopa.pn.cucumber.steps.pa.service.PtEntiDelegantiService;
 import it.pagopa.pn.cucumber.steps.delayer.utils.DelayerPaperDeliveryUtils;
 import it.pagopa.pn.cucumber.steps.delayer.validator.DelayerValidator;
@@ -276,6 +280,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         PnMandateAppIoClientImpl.class,
         ReworkTimelineClientImpl.class,
         PnPaB2bInternalInformalClientImpl.class,
+        CloudWatchLogsService.class,
+        AuditLogPrivateApiClient.class,
         LambdaInvoker.class,
         TemplateEngineConfigBean.class,
         SchemaValidator.class,
@@ -336,7 +342,9 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         PaymentEventsScenarioContext.class,
         PagoPaPaymentEventService.class,
         PaymentErrorQueueService.class,
-        PaymentEventsSettings.class
+        PaymentEventsSettings.class,
+        NationalRegistryBatchService.class,
+        NationalRegistryRequestService.class
 })
 @EnableScheduling
 @EnableConfigurationProperties

@@ -90,15 +90,25 @@ class PreviewTest(unittest.TestCase):
             manifest.write_text(base + "      qa_epic:\n      branch:\n", encoding="utf-8")
             self.assertEqual(len(preview(manifest)), 1)
 
-    def test_size_must_be_positive_days(self):
-        for value in ("S", "0", "-1", "true"):
+    def test_size_must_be_non_negative_days(self):
+        for value in ("S", "-1", "true"):
             with self.subTest(value=value), tempfile.TemporaryDirectory() as directory:
                 manifest = self.manifest_path(directory)
                 manifest.write_text("release:\n  version: test\n  status: in-progress\n"
                                     "  work-items:\n    - id: PIN-1\n      repo: pn-b2b-client\n      sequence: 1\n"
                                     f"      size: {value}\n      qa_epic:\n      branch:\n", encoding="utf-8")
-                with self.assertRaisesRegex(ValueError, "positive number of days"):
+                with self.assertRaisesRegex(ValueError, "non-negative number of days"):
                     preview(manifest)
+
+    def test_zero_size_is_accepted_without_jira_estimate(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manifest = self.manifest_path(directory)
+            manifest.write_text("release:\n  version: test\n  status: in-progress\n"
+                                "  work-items:\n    - id: PIN-1\n      repo: pn-b2b-client\n      sequence: 1\n"
+                                "      size: 0\n      qa_epic:\n      branch:\n", encoding="utf-8")
+            item = preview(manifest)[0]
+            self.assertEqual(item['size'], 0)
+            self.assertNotIn('timetracking', item['calls'][0]['body']['fields'])
 
     def test_sequence_required_and_pair_unique_before_preview(self):
         for items, message in [

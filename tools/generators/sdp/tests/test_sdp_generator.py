@@ -21,7 +21,7 @@ class SDPTests(unittest.TestCase):
             self.release['status'] = status
             validate(self.release)
             output = render(self.release)
-            self.assertIn(f'Stato release: {status}', output)
+            self.assertIn(f'Stato release:** {status}', output)
             self.assertIn('QA Epic da creare', output)
             self.assertIn('PN-21118', output)
 
@@ -43,10 +43,16 @@ class SDPTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate(r)
 
+    def test_zero_effort_is_valid(self):
+        self.release['work-items'][0]['size'] = 0
+        validate(self.release)
+
     def test_invalid_data(self):
-        for field, value in [('size', True), ('size', 0), ('size', float('nan')),
+        for field, value in [('size', True), ('size', -1), ('size', float('nan')),
                              ('strategies', ['UNKNOWN']), ('resources', [{}]),
-                             ('dependencies', 'not a list'), ('status', 'done')]:
+                             ('dependencies', 'not a list'), ('dependencies', 0),
+                             ('dependencies', False), ('dependencies', {}),
+                             ('dependencies', [123]), ('status', 'done')]:
             with self.subTest(field=field, value=value):
                 r = copy.deepcopy(self.release)
                 r['work-items'][0][field] = value
@@ -55,6 +61,23 @@ class SDPTests(unittest.TestCase):
         self.release['delivery']['test'] = '2026-02-30'
         with self.assertRaises(ValueError):
             validate(self.release)
+
+    def test_optional_dependencies(self):
+        for value in (None, [], ['Ambiente disponibile']):
+            with self.subTest(value=value):
+                r = copy.deepcopy(self.release)
+                for item in r['work-items']:
+                    item['dependencies'] = value
+                validate(r)
+                output = render(r)
+                if value:
+                    self.assertIn('Dipendenze:** Ambiente disponibile', output)
+                else:
+                    self.assertNotIn('Dipendenze:', output)
+        for item in r['work-items']:
+            item.pop('dependencies')
+        validate(r)
+        self.assertNotIn('Dipendenze:', render(r))
 
     def test_missing_optional_data_and_exclusions_only(self):
         self.release['work-items'] = []
@@ -68,7 +91,7 @@ class SDPTests(unittest.TestCase):
         item['title'] = None
         item['notes'] = 'a | b\n<script>bad</script>'
         output = render(self.release)
-        self.assertIn('Non disponibile (Jira non interrogato)', output)
+        self.assertIn('Jira non interrogato', output)
         self.assertIn('Titolo da recuperare da Jira', output)
         self.assertIn('a &#124; b<br>&lt;script&gt;', output)
         self.assertNotIn('<script>', output)
@@ -85,9 +108,9 @@ class SDPTests(unittest.TestCase):
             self.assertIn('Errore SDP:', result.stderr)
 
     def test_cli_template(self):
-        result = subprocess.run([sys.executable, str(SCRIPT), str(ROOT / 'releases/template.yaml')], capture_output=True, text=True)
+        result = subprocess.run([sys.executable, str(SCRIPT), str(ROOT / 'releases/template.yaml'), '--dry-run'], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue(result.stdout.startswith('# Service Delivery Plan'))
+        self.assertTrue(result.stdout.startswith('**Trimestre:**'))
 
 
 if __name__ == '__main__':

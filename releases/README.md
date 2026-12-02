@@ -124,7 +124,7 @@ release:
         - TEST DI CARICO
 
       # Giorni uomo di analisi/progettazione e implementazione.
-      # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
+      # Numero non negativo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
       # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
       # FACOLTATIVO.
       size: 7
@@ -238,12 +238,12 @@ di avvio saranno implementati in futuro.
 | `qa_epic` | Chiave della QA Epic, se già esistente; altrimenti lasciare il campo vuoto, senza rimuoverlo. |
 | `branch` | Branch QA degli scenari, se già esistente; altrimenti lasciare il campo vuoto, senza rimuoverlo. |
 | `strategies` | Lista delle strategie di test previste; vedere il vocabolario sotto. |
-| `size` | Stima numerica positiva in giorni uomo, anche frazionaria (`2.5`). Comprende analisi/progettazione e implementazione, esclude esecuzione e analisi esiti. Non usare taglie come `S` o `M`. Se non stimata, lasciare vuoto. |
+| `size` | Stima numerica non negativa in giorni uomo, anche frazionaria (`2.5`). Comprende analisi/progettazione e implementazione, esclude esecuzione e analisi esiti. Non usare taglie come `S` o `M`. Zero indica nessun effort aggiuntivo attribuito al work item (ad esempio NRT condivisa); se non stimata, lasciare vuoto. |
 | `resources` | Lista delle persone pianificate, ognuna con `name` e `role`: `TA` per test automatici, `TM` per test manuali. Se non assegnate, usare `[]`. |
 | `priority` | Priorità QA: `Critical`, `High`, `Medium`, `Low`. È un dato di pianificazione, non una sincronizzazione automatica della priorità Jira. |
 | `notes` | Note operative, inclusa eventuale complessità della fase di esecuzione. |
 | `risks` | Rischi noti per il lavoro QA. |
-| `dependencies` | Lista di prerequisiti o dipendenze. Usare `[]` quando non presenti. |
+| `dependencies` | Lista di prerequisiti o dipendenze. Se non presenti, il campo può essere omesso, lasciato vuoto (`dependencies:`) oppure valorizzato con `[]`. |
 
 Per i testi lunghi usare `>` come nel template. Per `notes` e `risks` senza
 contenuto lasciare il valore vuoto. I campi mancanti non devono essere
