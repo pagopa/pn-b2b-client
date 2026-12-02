@@ -14,7 +14,12 @@ PRODUCTS = ('send', 'interop')
 
 def run():
     scheduled = os.environ.get('GITHUB_EVENT_NAME') == 'schedule'
-    if scheduled:
+    scope = os.environ.get('SDP_SCOPE') or 'single'
+    if not scheduled and scope not in {'single', 'all-active'}:
+        print('Modalità SDP non valida', file=sys.stderr)
+        return 1
+    all_active = scheduled or scope == 'all-active'
+    if all_active:
         paths = sorted(path for product in PRODUCTS
                        for path in (Path('releases') / product).glob('*.yaml'))
     else:
@@ -38,7 +43,7 @@ def run():
             release = load_manifest(path)
             if release['product'].lower() != path.parent.name:
                 raise ValueError('Prodotto del manifest diverso dalla cartella')
-            if scheduled and release['status'] == 'draft':
+            if all_active and release['status'] == 'draft':
                 print(f'{path}: draft, pubblicazione esclusa.')
                 continue
             args = [str(path)]

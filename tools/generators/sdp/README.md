@@ -159,8 +159,13 @@ quelle già finalizzate vengono saltate prima delle letture Jira/GitHub.
 Un errore su un manifest non blocca gli altri, ma rende fallita la run complessiva.
 
 
-Da **Actions → sdp_generator → Run workflow**, selezionare il branch,
-il prodotto (`send` o `interop`) e il nome del manifest senza `.yaml`.
+Da **Actions → Generate SDP → Run workflow**, selezionare il branch e `scope`:
+
+- `single`: specificare prodotto (`send` o `interop`) e nome del manifest senza
+  `.yaml`; entrambi sono necessari in questa modalità.
+- `all-active`: elabora le stesse release della schedulazione, incluse le
+  chiusure finali previste. Prodotto e nome del manifest vengono ignorati.
+
 Lasciare `dry_run` disattivato per pubblicare, attivarlo per l'anteprima.
 Il workflow usa `vars.JIRA_CLOUD_ID`, `secrets.CONFLUENCE_API_TOKEN`,
 `secrets.JIRA_API_TOKEN` e il token GitHub in sola lettura.
