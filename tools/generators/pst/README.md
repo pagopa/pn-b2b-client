@@ -38,6 +38,12 @@ presentazione del documento. L'ID viene letto dal titolo dello scenario, ad esem
 `[TIMELINE_REWORK_2]`. Ogni caso contiene precondizioni, dati rilevanti, operazione,
 risultato atteso e tracciabilità.
 
+Le descrizioni degli scenari possono contenere commenti intermedi prima del
+primo passo. Il generatore ignora quei commenti solo nella copia in memoria
+passata al parser, conservando descrizione e numeri di riga. I feature sorgenti,
+le DocString e le tabelle restano intatti; testo libero dopo l'inizio dei passi
+continua a essere segnalato come errore di sintassi.
+
 I tre dizionari di `config.yaml` sono: `business_terms` per i nomi dei campi e le
 intestazioni di `Examples`, `value_terms` per i valori delle tabelle e i valori
 esatti tra virgolette nel testo, `status_terms` per i codici HTTP. Le sostituzioni
