@@ -1022,10 +1022,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.setDelegationAvailability(DelegationCreateStep.java:240)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.tenantGrantsProducerDelegationAvailability(DelegationCreateStep.java:190)
     	at ✽.l'ente "PA1" concede la disponibilità a ricevere deleghe in erogazione(classpath:it/pagopa/pn/cucumber/catalog/delegation-archiving.feature:287)
-  procedure: ''
-  result: ''
+  procedure: |
+    Esegui lo scenario in locale e verifica che si concluda con successo.
+
+  result: |
+    Lo scenario, fallito in NRT, si conclude con successo nel rerun locale.
+
+    Una possibile causa del KO è il parallelismo tra scenari che modificano
+    la disponibilità a ricevere deleghe di uno stesso ente condiviso. Una
+    modifica concorrente può alterare la precondizione del test e produrre
+    un falso KO. I log disponibili non identificano la modifica responsabile
+    di questa specifica esecuzione.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19759
 - id_test: '[DELEGATION_ARCHIVING_CLONING_1.2] Ente delegato e delegante NON possono duplicare un e-service in delega
     in erogazione in stato ARCHIVING o ARCHIVING_SUSPENDED [Examples: (senza nome) | Example #1 | line: 1652] [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
@@ -1071,9 +1080,13 @@ ko:
     	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
     	at it.pagopa.pn.interop.cucumber.steps.authorization.ClientCommonSteps.accuratelyVerifyStatusCode(ClientCommonSteps.java:149)
     	at ✽.si ottiene response status code 403(classpath:it/pagopa/pn/cucumber/catalog/delegation-archiving.feature:1648)
-  procedure: ''
-  result: ''
-  link_prod_bug: ''
+  procedure: |
+    Verifica nello scenario che il delegante, tenti di clonare l'e-service PUBLISHED dopo l'accettazione
+    della delega da parte del delegato. Confronta la risposta con il 403 atteso.
+  result: |
+    L'erogatore delegante riesce a clonare l'e-service con delega in erogazione
+    attiva: il test rileva HTTP 200 anziché il 403 atteso.
+  link_prod_bug: https://pagopa.atlassian.net/browse/PIN-11228
   link_suite_bug: ''
 - id_test: '[DELEGATION_ARCHIVING_CLONING_1.3] Ente delegato e delegante NON possono duplicare descrittore di un
     e-service in delega in erogazione in stato DEPRECATED [Examples: (senza nome) | Example #1 | line: 1676] [cucumber-report-nrt-bff-m2mv2.json]'
@@ -1085,9 +1098,13 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.setDelegationAvailability(DelegationCreateStep.java:240)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.tenantGrantsProducerDelegationAvailability(DelegationCreateStep.java:190)
     	at ✽.l'ente "PA2" concede la disponibilità a ricevere deleghe in erogazione(classpath:it/pagopa/pn/cucumber/catalog/delegation-archiving.feature:1667)
-  procedure: ''
-  result: ''
-  link_prod_bug: ''
+  procedure: |
+    Verifica nello scenario che il delegante, tenti di clonare l'e-service PUBLISHED dopo l'accettazione
+    della delega da parte del delegato. Confronta la risposta con il 403 atteso.
+  result: |
+    L'erogatore delegante riesce a clonare l'e-service con delega in erogazione
+    attiva: il test rileva HTTP 200 anziché il 403 atteso.
+  link_prod_bug: https://pagopa.atlassian.net/browse/PIN-11228
   link_suite_bug: ''
 - id_test: '[DELEGATION_ARCHIVING_CLONING_1.4] Ente delegato e delegante NON possono duplicare descrittore di un
     e-service in delega in erogazione in stato ARCHIVED [Examples: (senza nome) | Example #1 | line: 1699] [cucumber-report-nrt-bff-m2mv2.json]'
@@ -1098,9 +1115,13 @@ ko:
     	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
     	at it.pagopa.pn.interop.cucumber.steps.authorization.ClientCommonSteps.accuratelyVerifyStatusCode(ClientCommonSteps.java:149)
     	at ✽.si ottiene response status code 403(classpath:it/pagopa/pn/cucumber/catalog/delegation-archiving.feature:1695)
-  procedure: ''
-  result: ''
-  link_prod_bug: ''
+  procedure: |
+    Verifica nello scenario che il delegante, tenti di clonare l'e-service PUBLISHED dopo l'accettazione
+    della delega da parte del delegato. Confronta la risposta con il 403 atteso.
+  result: |
+    L'erogatore delegante riesce a clonare l'e-service con delega in erogazione
+    attiva: il test rileva HTTP 200 anziché il 403 atteso.
+  link_prod_bug: https://pagopa.atlassian.net/browse/PIN-11228
   link_suite_bug: ''
 - id_test: '[CATALOG_LISTING_11] Verifica assenza di info template su e-service asincrono clonato [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
