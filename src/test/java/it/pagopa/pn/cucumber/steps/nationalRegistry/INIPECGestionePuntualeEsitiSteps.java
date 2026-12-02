@@ -10,15 +10,19 @@ import it.pagopa.pn.client.b2b.pa.domain.DynamoTableName;
 import it.pagopa.pn.client.b2b.pa.service.DynamoDbService;
 import it.pagopa.pn.client.b2b.pa.service.SqsService;
 import it.pagopa.pn.cucumber.steps.SharedSteps;
+import it.pagopa.pn.cucumber.steps.esitiNationalRegistry.service.NationalRegistryBatchService;
+import it.pagopa.pn.cucumber.steps.esitiNationalRegistry.service.NationalRegistryRequestService;
 import it.pagopa.pn.cucumber.utils.SqsMessageUtils;
 import lombok.extern.slf4j.Slf4j;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.awssdk.services.dynamodb.model.QueryResponse;
 import software.amazon.awssdk.services.sqs.model.Message;
 
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -53,15 +57,24 @@ public class INIPECGestionePuntualeEsitiSteps {
         return Eservice.valueOf(value);
     }
 
+    @ParameterType("NOT_WORKED|WORKING|WORKED|ERROR")
+    public RequestStatus requestStatus(String value) {
+        return RequestStatus.valueOf(value);
+    }
+
     /**
      * Valori del campo {@code sendStatus} sull'indice usato dalla query su pn-batchRequests.
      */
     private enum SendStatus {
-        SENT, NOT_SENT, SENT_TO_DLQ
+        SENT, NOT_TO_SEND, SENT_TO_DLQ
     }
 
     public enum Eservice {
         INIPEC, INAD
+    }
+
+    private enum RequestStatus {
+        NOT_WORKED, WORKING, WORKED, ERROR
     }
 
     private static final String MIN_LAST_RESERVED = "2000-01-01T00:00:00Z";
@@ -77,6 +90,7 @@ public class INIPECGestionePuntualeEsitiSteps {
     private final SqsService sqsService;
     private final SharedSteps sharedSteps;
     private String notificationSentTimestamp;
+    private static final String MIN_ATTEMPT_AFTER = "2000-01-01T00:00:00Z";
 
     /**
      * Attesa che il dato venga scritto/aggiornato sul DB: fino a 2 minuti, una lettura ogni 5 secondi.
@@ -100,12 +114,115 @@ public class INIPECGestionePuntualeEsitiSteps {
      */
     private static final PollingConfig REGISTRY_REQUEST_POLLING = PollingConfig.of(Duration.ofSeconds(30), Duration.ofSeconds(5));
 
-    public INIPECGestionePuntualeEsitiSteps(DynamoDbService dynamoDbService, SqsService sqsService, SharedSteps sharedSteps) {
+    private final NationalRegistryBatchService nationalRegistryBatchService;
+    private final NationalRegistryRequestService nationalRegistryRequestService;
+
+    public INIPECGestionePuntualeEsitiSteps(DynamoDbService dynamoDbService, SqsService sqsService, SharedSteps sharedSteps, NationalRegistryBatchService nationalRegistryBatchService, NationalRegistryRequestService nationalRegistryRequestService) {
         this.dynamoDbService = dynamoDbService;
         this.sqsService = sqsService;
         this.sharedSteps = sharedSteps;
+        this.nationalRegistryBatchService = nationalRegistryBatchService;
+        this.nationalRegistryRequestService = nationalRegistryRequestService;
     }
 
+    // Le query restituiscono la lista grezza: Poller ritenta solo sulle AssertionError del Consumer,
+    // quindi tutte le asserzioni (anche quelle sulla cardinalità) vanno nel Consumer, non nel Supplier.
+    private List<Map<String, AttributeValue>> retrieveNationalRegistryBatchesByBatchId(String batchId) {
+
+        Map<String, AttributeValue> attributes = Map.of(":v_batchId", AttributeValue.builder().s(batchId).build());
+        QueryResponse response = dynamoDbService.call(DynamoTableName.NATIONAL_REGISTRIES_BATCHES, attributes);
+        return response.items();
+    }
+
+    @Then("la risposta sul registro {eservice} per il cf {string} non contiene recapiti")
+    public void verifyResponseWithoutAddresses(Eservice eservice, String cf) {
+
+        Consumer<Map<String, AttributeValue>> requestAssertions = request -> {
+            assertThat(request.get("status").s()).isEqualTo(RequestStatus.WORKED.name());
+            String response = request.containsKey("originalResponse") ? request.get("originalResponse").s() : null;
+            assertThat(response).as("Risposta non presente").isNotBlank();
+            if (eservice == Eservice.INAD) {
+                assertThat(response).contains("\"digitalAddress\":[]");
+            }
+            if (eservice == Eservice.INIPEC) {
+                assertThat(response).contains("\"pecProfessionista\":[]").contains("\"pecImpresa\":\"\"");
+            }
+        };
+        Poller.pollUntil(() -> retrieveRequest(eservice, cf), requestAssertions, DB_POLLING);
+    }
+
+    /**
+     * Attende la request con batchId valorizzato, poi il relativo batch, su cui applica {@code batchAssertions}.
+     */
+    private Map<String, AttributeValue> retrieveBatch(Eservice eservice, String cf) {
+        Consumer<List<Map<String, AttributeValue>>> requestAssertions = items -> assertThat(nationalRegistryBatchService.hasBatchId(items.get(0))).as("cf=%s: batchId non ancora valorizzato", cf).isTrue();
+        return nationalRegistryBatchService.waitBatch(() -> List.of(retrieveRequest(eservice, cf)), requestAssertions, DB_POLLING);
+    }
+
+    // Step dedicati alle tabelle target:
+
+    @Then("la richiesta verso il servizio {eservice} per il cf {string} risulta in errore")
+    public void verifyRequestInError(Eservice eservice, String cf) {
+        verifyRequestStatus(eservice, cf, RequestStatus.ERROR);
+    }
+
+    @Then("il batch associato alla richiesta verso {eservice} per il cf {string} risulta in errore")
+    public void verifyBatchInError(Eservice eservice, String cf) {
+
+        Map<String, AttributeValue> batch = retrieveBatch(eservice, cf);
+        assertThat(batch.get("status").s()).as("Il batch deve risultare in errore").isEqualTo(STATUS_ERROR);
+    }
+
+    @Then("il ritentativo della chiamata verso {eservice} per il cf {string} risulta correttamente registrato")
+    public void verifyBatchInRetry(Eservice eservice, String cf) {
+
+        Map<String, AttributeValue> batch = retrieveBatch(eservice, cf);
+        assertThat(batch.get("registry").s()).as("Registro atteso").isEqualTo(eservice.name());
+        assertThat(getNumber(batch, "errorRetryCount") > 0 || getNumber(batch, "inProgressRetryCount") > 0).as("Atteso almeno un retry registrato sul batch").isTrue();
+    }
+
+    private static int getNumber(Map<String, AttributeValue> item, String field) {
+        AttributeValue value = item.get(field);
+        if (value == null) {
+            return 0;
+        }
+        String number = value.n();
+        if (number == null || number.isBlank()) {
+            return 0;
+        }
+        return Integer.parseInt(number);
+    }
+
+    @Then("il retry della richiesta verso {eservice} per il cf {string} risulta correttamente registrato")
+    public void verifyRequestRetryCount(Eservice eservice, String cf) {
+
+        Consumer<Map<String, AttributeValue>> requestAssertions = request -> assertThat(getNumber(request, "retryCount")).as("Atteso almeno un retry sulla richiesta").isGreaterThanOrEqualTo(1);
+        Poller.pollUntil(() -> retrieveRequest(eservice, cf), requestAssertions, DB_POLLING);
+    }
+
+    @Then("la richiesta verso il servizio {eservice} per il cf {string} risulta in stato {requestStatus}")
+    public void verifyRequestStatus(Eservice eservice, String cf, RequestStatus expectedStatus) {
+
+        Consumer<Map<String, AttributeValue>> requestAssertions = request -> assertThat(request.get("status").s()).as("Stato atteso").isEqualTo(expectedStatus.name());
+        Poller.pollUntil(() -> retrieveRequest(eservice, cf), requestAssertions, DB_POLLING);
+    }
+
+    @Then("il batch associato alla richiesta verso {eservice} per il cf {string} risulta in stato {requestStatus}")
+    public void verifyBatchStatus(Eservice eservice, String cf, RequestStatus expectedStatus) {
+
+        Map<String, AttributeValue> batch = retrieveBatch(eservice, cf);
+        assertThat(batch.get("registry").s()).as("Registro atteso").isEqualTo(eservice.name());
+        assertThat(batch.get("status").s()).as("Stato atteso").isEqualTo(expectedStatus.name());
+    }
+
+    private Map<String, AttributeValue> retrieveRequest(Eservice eservice, String cf) {
+        String correlationId = sharedSteps.getCorrelationId();
+        List<Map<String, AttributeValue>> items = nationalRegistryRequestService.retrieveRequests(correlationId, eservice);
+        return nationalRegistryRequestService.assertSingleRequest(items, eservice, correlationId, cf);
+    }
+    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+    // Step dedicati alle tabelle legacy:
 
     @Then("la richiesta INIPEC per il cf {string} risulta INVIATA al primo tentativo")
     public void requestSentWithoutRetry(String cf) {
@@ -129,7 +246,7 @@ public class INIPECGestionePuntualeEsitiSteps {
     public void requestRequeuedForRetry(String cf) {
         // Ripete query + assert finché il dato non è presente su DB come NOT_SENT con retry > 0, oppure scade il timeout.
         Poller.pollUntil(
-                () -> retrieveBatchRequestItemsBySendStatus(cf, SendStatus.NOT_SENT),
+                () -> retrieveBatchRequestItemsBySendStatus(cf, SendStatus.NOT_TO_SEND),
                 items -> {
                     assertThat(items)
                             .as("Nessuna richiesta NOT_SENT trovata per cf=%s nella finestra temporale", cf)
@@ -259,7 +376,7 @@ public class INIPECGestionePuntualeEsitiSteps {
                                     .as("cf=%s: nessun messaggio in %s per correlationId=%s", cf, NATIONAL_REGISTRY_GATEWAY_INPUTS_DLQ, correlationId)
                                     .anyMatch(message -> SqsMessageUtils.hasTaxId(message, cf)
                                             && SqsMessageUtils.fieldMatches(message, "correlationId",
-                                                    id -> !id.isEmpty() && correlationId.startsWith(id))));
+                                            id -> !id.isEmpty() && correlationId.startsWith(id))));
                 },
                 DLQ_QUEUE_POLLING);
     }
@@ -304,8 +421,7 @@ public class INIPECGestionePuntualeEsitiSteps {
      * Numero totale di richieste per il CF, sia SENT sia NOT_SENT, nella finestra temporale.
      */
     private int countAnySendStatus(String cf) {
-        return retrieveBatchRequestItemsBySendStatus(cf, SendStatus.SENT).size()
-                + retrieveBatchRequestItemsBySendStatus(cf, SendStatus.NOT_SENT).size();
+        return retrieveBatchRequestItemsBySendStatus(cf, SendStatus.SENT).size() + retrieveBatchRequestItemsBySendStatus(cf, SendStatus.NOT_TO_SEND).size();
     }
 
     /**
@@ -319,42 +435,33 @@ public class INIPECGestionePuntualeEsitiSteps {
 
         // Parametri della query sull'indice sendStatus-lastReserved-index:
         // sendStatus = :v_sendStatus AND lastReserved > :v_lastReserved
-        Map<String, AttributeValue> attributeValues = Map.of(
-                ":v_sendStatus", AttributeValue.builder().s(sendStatus.name()).build(),
-                ":v_lastReserved", AttributeValue.builder().s(notificationSentTimestamp).build()
-        );
+        Map<String, AttributeValue> attributeValues = Map.of(":v_sendStatus", AttributeValue.builder().s(sendStatus.name()).build(), ":v_lastReserved", AttributeValue.builder().s(notificationSentTimestamp).build());
 
-        List<Map<String, AttributeValue>> items = dynamoDbService.callAllPages(
-                DynamoTableName.BATCH_REQUESTS_WITH_INDEX_SEND_STATUS,
-                attributeValues
-        );
+        List<Map<String, AttributeValue>> items = dynamoDbService.callAllPages(DynamoTableName.BATCH_REQUESTS_WITH_INDEX_SEND_STATUS, attributeValues);
 
         // La query indicizza su sendStatus/lastReserved: filtriamo qui per CF.
-        return items.stream()
-                .filter(item -> item.containsKey("cf")
-                        && cf.equals(item.get("cf").s()))
-                .toList();
+        return items.stream().filter(item -> item.containsKey("cf") && cf.equals(item.get("cf").s())).toList();
     }
 
     @Then("risulta una richiesta {eservice} per il cf {string}")
     public void verifyRegistryRequestExists(Eservice eservice, String cf) {
 
-        String iun = sharedSteps.getNotificationIun();
-
-        Poller.pollUntil(
-                () -> retrieveRegistryRequests(cf, eservice, iun),
-                items -> {
-                    assertThat(items).as("Nessuna richiesta %s trovata per cf=%s e iun=%s", eservice, cf, iun).isNotEmpty();
-                },
-                REGISTRY_REQUEST_POLLING);
+        verifyRegistryRequest(eservice, cf, SendStatus.SENT, request ->
+                assertThat(request.get("sendStatus").s())
+                        .isEqualTo(SendStatus.SENT.name()));
     }
 
-    private List<Map<String, AttributeValue>> retrieveRegistryRequests(String cf, Eservice eservice, String iun) {
+    @Then("risulta una richiesta {eservice} per il cf {string} non inviata")
+    public void verifyRegistryRequestNotSent(Eservice eservice, String cf) {
 
-        Map<String, AttributeValue> attributeValues = Map.of(
-                ":v_sendStatus", AttributeValue.builder().s(SendStatus.SENT.name()).build(),
-                ":v_lastReserved", AttributeValue.builder().s(MIN_LAST_RESERVED).build()
-        );
+        verifyRegistryRequest(eservice, cf, SendStatus.NOT_TO_SEND, request ->
+                assertThat(request.get("sendStatus").s())
+                        .isEqualTo(SendStatus.NOT_TO_SEND.name()));
+    }
+
+    private List<Map<String, AttributeValue>> retrieveRegistryRequests(String cf, Eservice eservice, String iun, SendStatus sendStatus) {
+
+        Map<String, AttributeValue> attributeValues = Map.of(":v_sendStatus", AttributeValue.builder().s(sendStatus.name()).build(), ":v_lastReserved", AttributeValue.builder().s(MIN_LAST_RESERVED).build());
         List<Map<String, AttributeValue>> items = dynamoDbService.callAllPages(DynamoTableName.BATCH_REQUESTS_WITH_INDEX_SEND_STATUS, attributeValues);
 
         return items.stream()
@@ -362,6 +469,14 @@ public class INIPECGestionePuntualeEsitiSteps {
                 .filter(item -> eservice.name().equals(item.get("eservice").s()))
                 .filter(item -> item.get("correlationId").s().contains(iun))
                 .toList();
+    }
+
+    private void verifyRegistryRequest(Eservice eservice, String cf, SendStatus sendStatus, Consumer<Map<String, AttributeValue>> assertions) {
+
+        Poller.pollUntil(() -> retrieveRegistryRequests(cf, eservice, sharedSteps.getNotificationIun(), sendStatus), items -> {
+            assertThat(items).hasSize(1);
+            assertions.accept(items.get(0));
+        }, REGISTRY_REQUEST_POLLING);
     }
 }
 
