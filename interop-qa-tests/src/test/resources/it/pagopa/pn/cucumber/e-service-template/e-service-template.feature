@@ -4,7 +4,7 @@ Feature: Test API of e-service template
   @sad-path
   @e-service-template-create
   Scenario Outline: [INTEROP-EST-001] La creazione di un e-service template NON può essere fatta da un ente NON in veste di ADMIN o API
-    Given l'utente è un "<ruolo>" di "PA1"
+    Given l'utente è un "<ruolo>" di "PA2"
     When l'utente effettua la creazione di un e-service template in modalità <modo> in stato di DRAFT
     Then si ottiene response status code 403
     Examples:
@@ -12,11 +12,24 @@ Feature: Test API of e-service template
       | security | erogazione |
       | support  | erogazione |
 
-    @e-service-template-receive-bff
+    @nuovi-operatori-update
     Examples:
       | ruolo    | modo       |
-      | security | ricezione  |
-      | support  | ricezione  |
+      | reviewer | erogazione |
+      | viewer   | erogazione |
+
+    @e-service-template-receive-bff
+    Examples:
+      | ruolo    | modo      |
+      | security | ricezione |
+      | support  | ricezione |
+
+    @e-service-template-receive-bff
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    | modo      |
+      | reviewer | ricezione |
+      | viewer   | ricezione |
 
   @happy-path
   @e-service-template-create
@@ -32,9 +45,9 @@ Feature: Test API of e-service template
 
     @e-service-template-receive-bff
     Examples:
-      | ruolo | modo       |
-      | admin | ricezione  |
-      | api   | ricezione  |
+      | ruolo | modo      |
+      | admin | ricezione |
+      | api   | ricezione |
 
   @sad-path
   @e-service-template-receive-bff
@@ -53,15 +66,21 @@ Feature: Test API of e-service template
   @sad-path
   @e-service-template-version-suspend
   Scenario Outline: [INTEROP-EST-006] La sospensione di un e-service template NON può essere fatta da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di PUBLISHED
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente effettua la sospensione dell'e-service template
     Then si ottiene response status code 403
     Examples:
       | ruolo    |
       | security |
       | support  |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    |
+      | reviewer |
+      | viewer   |
 
   @happy-path
   @e-service-template-version-suspend
@@ -80,15 +99,21 @@ Feature: Test API of e-service template
   @sad-path
   @e-service-template-version-activate
   Scenario Outline: [INTEROP-EST-008] La riattivazione di un e-service template NON può essere fatta da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di SUSPENDED
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente effettua la riattivazione dell'e-service template
     Then si ottiene response status code 403
     Examples:
       | ruolo    |
       | security |
       | support  |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    |
+      | reviewer |
+      | viewer   |
 
   @happy-path
   @e-service-template-version-activate
@@ -114,9 +139,9 @@ Feature: Test API of e-service template
   @sad-path
   @e-service-template-update
   Scenario Outline: [INTEROP-EST-010] La modifica di un e-service template NON può essere fatta da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di <stato>
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta delle modifiche all'e-service template
     Then si ottiene response status code 403
     Examples:
@@ -127,6 +152,16 @@ Feature: Test API of e-service template
       | support  | PUBLISHED |
       | security | SUSPENDED |
       | support  | SUSPENDED |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    | stato     |
+      | reviewer | DRAFT     |
+      | reviewer | PUBLISHED |
+      | reviewer | SUSPENDED |
+      | viewer   | DRAFT     |
+      | viewer   | PUBLISHED |
+      | viewer   | SUSPENDED |
 
   @happy-path
   @e-service-template-update
@@ -195,9 +230,9 @@ Feature: Test API of e-service template
   @sad-path
   @e-service-template-version-update
   Scenario Outline: [INTEROP-EST-016] La modifica di una versione di un e-service template NON può essere fatta da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di <stato>
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta delle modifiche alla versione dell'e-service template
     Then si ottiene response status code 403
     Examples:
@@ -208,6 +243,16 @@ Feature: Test API of e-service template
       | support  | PUBLISHED |
       | security | SUSPENDED |
       | support  | SUSPENDED |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    | stato     |
+      | reviewer | DRAFT     |
+      | reviewer | PUBLISHED |
+      | reviewer | SUSPENDED |
+      | viewer   | DRAFT     |
+      | viewer   | PUBLISHED |
+      | viewer   | SUSPENDED |
 
   @happy-path
   @e-service-template-version-update
@@ -277,9 +322,9 @@ Feature: Test API of e-service template
   @e-service-template-receive-bff
   @e-service-template-riskAnalysis-add
   Scenario Outline: [INTEROP-EST-021] L'aggiunta di una risk analysis a un e-service template NON può essere fatta da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità ricezione in stato di <stato>
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta l'aggiunta di una risk analysis all'e-service template
     Then si ottiene response status code 403
     Examples:
@@ -290,6 +335,16 @@ Feature: Test API of e-service template
       | support  | PUBLISHED |
       | security | SUSPENDED |
       | support  | SUSPENDED |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    | stato     |
+      | reviewer | DRAFT     |
+      | reviewer | PUBLISHED |
+      | reviewer | SUSPENDED |
+      | viewer   | DRAFT     |
+      | viewer   | PUBLISHED |
+      | viewer   | SUSPENDED |
 
   @happy-path
   @e-service-template-receive-bff
@@ -367,16 +422,22 @@ Feature: Test API of e-service template
   @e-service-template-receive-bff
   @e-service-template-riskAnalysis-delete
   Scenario Outline: [INTEROP-EST-028] La cancellazione di una risk analysis di un e-service template in stato DRAFT NON può essere fatta da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità ricezione in stato di <stato>
     And l'utente effettua l'aggiunta di una risk analysis all'e-service template con successo
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta la cancellazione della risk analysis dell'e-service template
     Then si ottiene response status code 403
     Examples:
       | ruolo    | stato |
       | security | DRAFT |
       | support  | DRAFT |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    | stato |
+      | reviewer | DRAFT |
+      | viewer   | DRAFT |
 
   @happy-path
   @e-service-template-receive-bff
@@ -429,9 +490,9 @@ Feature: Test API of e-service template
   @e-service-template-receive-bff
   @e-service-template-riskAnalysis-update
   Scenario Outline: [INTEROP-EST-033] La modifica di una risk analysis di un e-service template NON può essere fatta da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità ricezione in stato di <stato>
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta la modifica della risk analysis dell'e-service template
     Then si ottiene response status code 403
     Examples:
@@ -442,6 +503,16 @@ Feature: Test API of e-service template
       | support  | PUBLISHED |
       | security | SUSPENDED |
       | support  | SUSPENDED |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    | stato     |
+      | reviewer | DRAFT     |
+      | reviewer | PUBLISHED |
+      | reviewer | SUSPENDED |
+      | viewer   | DRAFT     |
+      | viewer   | PUBLISHED |
+      | viewer   | SUSPENDED |
 
   @happy-path
   @e-service-template-receive-bff
@@ -494,9 +565,9 @@ Feature: Test API of e-service template
   @sad-path
   @e-service-template-version-document-create
   Scenario Outline: [INTEROP-EST-038] L'aggiunta di un documento/interfaccia a una versione di un e-service template NON può essere fatta da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di <stato>
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta l'aggiunta di un documento di tipo <kind> alla versione dell'e-service template
     Then si ottiene response status code 403
     Examples:
@@ -513,6 +584,12 @@ Feature: Test API of e-service template
       | support  | PUBLISHED | INTERFACE |
       | security | SUSPENDED | INTERFACE |
       | support  | SUSPENDED | INTERFACE |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    | stato | kind     |
+      | reviewer | DRAFT | DOCUMENT |
+      | viewer   | DRAFT | DOCUMENT |
 
   @happy-path
   @e-service-template-version-document-create
@@ -609,10 +686,10 @@ Feature: Test API of e-service template
   @sad-path
   @e-service-template-version-document-read
   Scenario Outline: [INTEROP-EST-046-A] Il reperimento di un documento/interfaccia di un e-service template NON può essere fatto da un ente NON in veste di ADMIN, API o SUPPORT
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di <stato>
     And l'utente effettua l'aggiunta di un documento di tipo <kind> alla versione dell'e-service template con successo
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta il reperimento del documento dalla versione dell'e-service template
     Then si ottiene response status code 403
     Examples:
@@ -621,6 +698,14 @@ Feature: Test API of e-service template
       | security | PUBLISHED | DOCUMENT  |
       | security | SUSPENDED | DOCUMENT  |
       | security | DRAFT     | INTERFACE |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    | stato     | kind      |
+      | reviewer | DRAFT     | DOCUMENT  |
+      | reviewer | PUBLISHED | DOCUMENT  |
+      | reviewer | SUSPENDED | DOCUMENT  |
+      | reviewer | DRAFT     | INTERFACE |
 
   # Si differenzia dallo scenario precedente perché tratta i casi di reperimento di interfacce per templates pubblicati o sospesi:
     # in questo caso non c'è bisogno dello steop 'l'utente effettua l'aggiunta di un documento di tipo <kind> alla versione dell'e-service template con successo'
@@ -631,15 +716,21 @@ Feature: Test API of e-service template
   @sad-path
   @e-service-template-version-document-read
   Scenario Outline: [INTEROP-EST-046-B] Il reperimento di un documento/interfaccia di un e-service template NON può essere fatto da un ente NON in veste di ADMIN, API o SUPPORT
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di <stato>
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta il reperimento del documento dalla versione dell'e-service template
     Then si ottiene response status code 403
     Examples:
       | ruolo    | stato     |
       | security | PUBLISHED |
       | security | SUSPENDED |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    | stato     |
+      | reviewer | PUBLISHED |
+      | reviewer | SUSPENDED |
 
   # 01/04/2025: 'support' non più tra i ruoli preclusi, come affermato qui
     # https://pagopaspa.slack.com/archives/C085C3D1U84/p1743516899961919
@@ -742,10 +833,10 @@ Feature: Test API of e-service template
   @sad-path
   @e-service-template-version-document-update
   Scenario Outline: [INTEROP-EST-051-A] La modifica di un documento/interfaccia di un e-service template in qualsiasi stato NON può essere fatta da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di <stato>
     And l'utente effettua l'aggiunta di un documento di tipo <kind> alla versione dell'e-service template con successo
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta la modifica del documento dell'e-service template
     Then si ottiene response status code 403
     Examples:
@@ -759,6 +850,14 @@ Feature: Test API of e-service template
       | security | DRAFT     | INTERFACE |
       | support  | DRAFT     | INTERFACE |
 
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    | stato | kind      |
+      | reviewer | DRAFT | DOCUMENT  |
+      | reviewer | DRAFT | INTERFACE |
+      | viewer   | DRAFT | DOCUMENT  |
+      | viewer   | DRAFT | INTERFACE |
+
   # Si differenzia dallo scenario precedente perché tratta i casi di modifica di interfacce per templates pubblicati o sospesi:
     # in questo caso non c'è bisogno dello step 'l'utente effettua l'aggiunta di un documento di tipo <kind> alla versione dell'e-service template con successo'
     # essendo il caricamento dell'interfaccia implicito in 'l'utente effettua la creazione di un e-service template in modalità erogazione in stato di <stato>'
@@ -766,9 +865,9 @@ Feature: Test API of e-service template
   @sad-path
   @e-service-template-version-document-update
   Scenario Outline: [INTEROP-EST-051-B] La modifica di un documento/interfaccia di un e-service template in qualsiasi stato NON può essere fatta da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di <stato>
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta la modifica del documento dell'e-service template
     Then si ottiene response status code 403
     Examples:
@@ -777,6 +876,12 @@ Feature: Test API of e-service template
       | support  | PUBLISHED |
       | security | SUSPENDED |
       | support  | SUSPENDED |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    | stato     |
+      | reviewer | PUBLISHED |
+      | viewer   | PUBLISHED |
 
   # DEV. NOTE 20/03/2025: la modifica che viene effettuata è solo quella del nome del documento,
   # in quanto è al momento l'unico parametro a disposizione
@@ -801,6 +906,8 @@ Feature: Test API of e-service template
       | admin        | SUSPENDED | DOCUMENT  |
       | api          | SUSPENDED | DOCUMENT  |
       | api,security | SUSPENDED | DOCUMENT  |
+
+      # Ticket aperto https://pagopa.atlassian.net/browse/PIN-11001
       | admin        | DRAFT     | INTERFACE |
       | api          | DRAFT     | INTERFACE |
       | api,security | DRAFT     | INTERFACE |
@@ -873,18 +980,19 @@ Feature: Test API of e-service template
     When l'utente tenta la modifica di un documento di tipo <kind1> inserendo il nome di un altro documento di tipo <kind2>
     Then si ottiene response status code 409
     Examples:
-      | kind1    | kind2     |
-      | DOCUMENT | DOCUMENT  |
+      | kind1     | kind2     |
+      | DOCUMENT  | DOCUMENT  |
       #| INTERFACE | INTERFACE |  <-- combinazione impossibile, testata in uno scenario precedente
-      | DOCUMENT | INTERFACE |
+      | INTERFACE | DOCUMENT  |
+      | DOCUMENT  | INTERFACE |
 
   @sad-path
   @e-service-template-version-document-delete
   Scenario Outline: [INTEROP-EST-058-A] La cancellazione di un documento/interfaccia di un e-service template NON può essere effettuata da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di <stato>
     And l'utente effettua l'aggiunta di un documento di tipo <kind> alla versione dell'e-service template con successo
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta la cancellazione del documento dell'e-service template
     Then si ottiene response status code 403
     Examples:
@@ -898,6 +1006,14 @@ Feature: Test API of e-service template
       | security | DRAFT     | INTERFACE |
       | support  | DRAFT     | INTERFACE |
 
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    | stato | kind      |
+      | reviewer | DRAFT | DOCUMENT  |
+      | reviewer | DRAFT | INTERFACE |
+      | viewer   | DRAFT | DOCUMENT  |
+      | viewer   | DRAFT | INTERFACE |
+
   # Si differenzia dallo scenario precedente perché tratta i casi di cancellazione di interfacce per templates pubblicati o sospesi:
     # in questo caso non c'è bisogno dello step 'l'utente effettua l'aggiunta di un documento di tipo <kind> alla versione dell'e-service template con successo'
     # essendo il caricamento dell'interfaccia implicito in 'l'utente effettua la creazione di un e-service template in modalità erogazione in stato di <stato>'
@@ -905,9 +1021,9 @@ Feature: Test API of e-service template
   @sad-path
   @e-service-template-version-document-delete
   Scenario Outline: [INTEROP-EST-058-B] La cancellazione di un documento/interfaccia di un e-service template NON può essere effettuata da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di <stato>
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta la cancellazione del documento dell'e-service template
     Then si ottiene response status code 403
     Examples:
@@ -916,6 +1032,14 @@ Feature: Test API of e-service template
       | support  | PUBLISHED |
       | security | SUSPENDED |
       | support  | SUSPENDED |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    | stato     |
+      | reviewer | PUBLISHED |
+      | reviewer | SUSPENDED |
+      | viewer   | PUBLISHED |
+      | viewer   | SUSPENDED |
 
   @happy-path
   @e-service-template-version-document-delete
@@ -1029,16 +1153,22 @@ Feature: Test API of e-service template
   @sad-path
   @e-service-template-version-publish
   Scenario Outline: [INTEROP-EST-066] La pubblicazione di una versione di un e-service template in stato DRAFT, in modalità erogazione e con annesso un documento di interfaccia NON può essere effettuata da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di DRAFT
     And l'utente effettua l'aggiunta di un documento di tipo INTERFACE alla versione dell'e-service template con successo
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta la pubblicazione della versione dell'e-service template
     Then si ottiene response status code 403
     Examples:
       | ruolo    |
       | security |
       | support  |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    |
+      | reviewer |
+      | viewer   |
 
   # TODO 21/03/2025 somiglianza con alcuni scenari precedenti, verificare ed eventualmente rimuovere test identici
   @happy-path
@@ -1061,16 +1191,22 @@ Feature: Test API of e-service template
   @e-service-template-receive-bff
   @e-service-template-version-publish
   Scenario Outline: [INTEROP-EST-068] La pubblicazione di una versione di un e-service template in stato DRAFT, in modalità ricezione, con annesso un documento di interfaccia e di una risk analysis NON può essere effettuata da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità ricezione in stato di DRAFT
     And l'utente effettua l'aggiunta di un documento di tipo INTERFACE alla versione dell'e-service template con successo
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta la pubblicazione della versione dell'e-service template
     Then si ottiene response status code 403
     Examples:
       | ruolo    |
       | security |
       | support  |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    |
+      | reviewer |
+      | viewer   |
 
   @happy-path
   @e-service-template-receive-bff
@@ -1108,9 +1244,9 @@ Feature: Test API of e-service template
     When l'utente tenta la pubblicazione della versione dell'e-service template
     Then si ottiene response status code 404
     Examples:
-      | modo        |
-      | erogazione  |
-      | ricezione   |
+      | modo       |
+      | erogazione |
+      | ricezione  |
 
   @sad-path
   @e-service-template-version-publish
@@ -1194,10 +1330,10 @@ Feature: Test API of e-service template
   @sad-path
   @e-service-template-version-delete
   Scenario Outline: [INTEROP-EST-079] La cancellazione di una versione di un e-service template in stato PUBLISHED non può essere effettuata da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di PUBLISHED
     And l'utente effettua la creazione di una ulteriore versione nell'e-service template con successo
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta la cancellazione della versione dell'e-service template
     Then si ottiene response status code 403
       # TODO in realtà sarebbe sensata anche la verifica di casi negativi come questo, del tipo: And la cancellazione della versione dell'e-service template non è stata effettuata
@@ -1206,6 +1342,12 @@ Feature: Test API of e-service template
       | ruolo    |
       | security |
       | support  |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    |
+      | reviewer |
+      | viewer   |
 
   # Ticket aperto: https://pagopa.atlassian.net/browse/PIN-8052
   @sad-path
@@ -1283,15 +1425,21 @@ Feature: Test API of e-service template
   @sad-path
   @e-service-template-version-suspend
   Scenario Outline: [INTEROP-EST-087] La sospensione di una versione di un e-service template in stato PUBLISHED NON può essere effettuata da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di PUBLISHED
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta la sospensione della versione dell'e-service template
     Then si ottiene response status code 403
     Examples:
       | ruolo    |
       | security |
       | support  |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    |
+      | reviewer |
+      | viewer   |
 
   @sad-path
   @e-service-template-version-suspend
@@ -1347,15 +1495,21 @@ Feature: Test API of e-service template
   @sad-path
   @e-service-template-version-activate
   Scenario Outline: [INTEROP-EST-093] La riattivazione di una versione di un e-service template in stato SUSPENDED NON può essere effettuata da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di SUSPENDED
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta la riattivazione della versione dell'e-service template
     Then si ottiene response status code 403
     Examples:
       | ruolo    |
       | security |
       | support  |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    |
+      | reviewer |
+      | viewer   |
 
   @sad-path
   @e-service-template-version-activate
@@ -1402,9 +1556,9 @@ Feature: Test API of e-service template
   @sad-path
   @e-service-template-name-update
   Scenario Outline: [INTEROP-EST-098] La modifica del nome di un e-service template in stato PUBLISHED o SUSPENDED NON può essere effettuata da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di <stato>
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta la modifica del nome dell'e-service template
     Then si ottiene response status code 403
     Examples:
@@ -1413,6 +1567,14 @@ Feature: Test API of e-service template
       | support  | PUBLISHED |
       | security | SUSPENDED |
       | support  | SUSPENDED |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    | stato     |
+      | reviewer | PUBLISHED |
+      | reviewer | SUSPENDED |
+      | viewer   | PUBLISHED |
+      | viewer   | SUSPENDED |
 
   # TODO: a volte per incoerenze di stato restituisce 400, altre volte - come in questo caso - 409.
     # Bisogna identificare con precisione incoerenze di questo tipo.
@@ -1526,9 +1688,9 @@ Feature: Test API of e-service template
   @sad-path
   @e-service-template-intendedTarget-update
   Scenario Outline: [INTEROP-EST-106] La modifica della descrizione dello scopo di un e-service template in stato PUBLISHED o SUSPENDED NON può essere effettuata da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di <stato>
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta la modifica della descrizione dello scopo dell'e-service template
     Then si ottiene response status code 403
     Examples:
@@ -1537,6 +1699,14 @@ Feature: Test API of e-service template
       | support  | PUBLISHED |
       | security | SUSPENDED |
       | support  | SUSPENDED |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    | stato     |
+      | reviewer | PUBLISHED |
+      | reviewer | SUSPENDED |
+      | viewer   | PUBLISHED |
+      | viewer   | SUSPENDED |
 
   @sad-path
   @e-service-template-intendedTarget-update
@@ -1622,9 +1792,9 @@ Feature: Test API of e-service template
   @sad-path
   @e-service-template-description-update
   Scenario Outline: [INTEROP-EST-114] La modifica della descrizione di un e-service template in stato PUBLISHED o SUSPENDED NON può essere effettuata da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di <stato>
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta la modifica della descrizione dell'e-service template
     Then si ottiene response status code 403
     Examples:
@@ -1633,6 +1803,14 @@ Feature: Test API of e-service template
       | support  | PUBLISHED |
       | security | SUSPENDED |
       | support  | SUSPENDED |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    | stato     |
+      | reviewer | PUBLISHED |
+      | reviewer | SUSPENDED |
+      | viewer   | PUBLISHED |
+      | viewer   | SUSPENDED |
 
   @sad-path
   @e-service-template-description-update
@@ -1717,15 +1895,24 @@ Feature: Test API of e-service template
 
   @sad-path
   @e-service-template-version-quotas-update
+  @nuovi-operatori-update
   Scenario Outline: [INTEROP-EST-122] La modifica delle quote di una versione di un e-service template in stato PUBLISHED o SUSPENDED NON può essere effettuata da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di <stato>
 
-    When l'utente è un "security" di "PA1"
+    When l'utente è un "security" di "PA2"
     And l'utente tenta la modifica delle quote della versione dell'e-service template
     Then si ottiene response status code 403
 
-    When l'utente è un "support" di "PA1"
+    When l'utente è un "support" di "PA2"
+    And l'utente tenta la modifica delle quote della versione dell'e-service template
+    Then si ottiene response status code 403
+
+    When l'utente è un "reviewer" di "PA2"
+    And l'utente tenta la modifica delle quote della versione dell'e-service template
+    Then si ottiene response status code 403
+
+    When l'utente è un "viewer" di "PA2"
     And l'utente tenta la modifica delle quote della versione dell'e-service template
     Then si ottiene response status code 403
     Examples:
@@ -1825,14 +2012,14 @@ Feature: Test API of e-service template
   @sad-path
   @e-service-template-version-attributes-update @certifiedAttribute
   Scenario Outline: [INTEROP-EST-129-PUB] La modifica degli attributi di una versione di un e-service template in stato PUBLISHED NON può essere effettuata da un ente NON in veste di ADMIN o API
-    Given "GSP" ha creato un attributo certificato e lo ha assegnato a "PA1"
-    And l'utente è un "admin" di "PA1"
+    Given "GSP" ha creato un attributo certificato e lo ha assegnato a "PA2"
+    And l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di DRAFT
     And l'utente effettua l'aggiunta di un documento di tipo INTERFACE alla versione dell'e-service template con successo
     And l'utente effettua l'aggiunta dell'attributo creato alla versione dell'e-service template con successo
     And l'utente effettua la pubblicazione della versione dell'e-service template con successo
-    And "GSP" ha creato un attributo certificato e lo ha assegnato a "PA1"
-    When l'utente è un "<ruolo>" di "PA1"
+    And "GSP" ha creato un attributo certificato e lo ha assegnato a "PA2"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta di aggiungere l'attributo creato alla versione dell'e-service template usando l'API specifica
     Then si ottiene response status code 403
     Examples:
@@ -1840,24 +2027,36 @@ Feature: Test API of e-service template
       | security |
       | support  |
 
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    |
+      | reviewer |
+      | viewer   |
+
   @sad-path
   @e-service-template-version-attributes-update @certifiedAttribute
   Scenario Outline: [INTEROP-EST-129-SUS] La modifica degli attributi di una versione di un e-service template in stato SUSPENDED NON può essere effettuata da un ente NON in veste di ADMIN o API
-    Given "GSP" ha creato un attributo certificato e lo ha assegnato a "PA1"
-    And l'utente è un "admin" di "PA1"
+    Given "GSP" ha creato un attributo certificato e lo ha assegnato a "PA2"
+    And l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di DRAFT
     And l'utente effettua l'aggiunta di un documento di tipo INTERFACE alla versione dell'e-service template con successo
     And l'utente effettua l'aggiunta dell'attributo creato alla versione dell'e-service template con successo
     And l'utente effettua la pubblicazione della versione dell'e-service template con successo
     And l'utente effettua la sospensione della versione dell'e-service template con successo
-    And "GSP" ha creato un attributo certificato e lo ha assegnato a "PA1"
-    When l'utente è un "<ruolo>" di "PA1"
+    And "GSP" ha creato un attributo certificato e lo ha assegnato a "PA2"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta di aggiungere l'attributo creato alla versione dell'e-service template usando l'API specifica
     Then si ottiene response status code 403
     Examples:
       | ruolo    |
       | security |
       | support  |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    |
+      | reviewer |
+      | viewer   |
 
   @sad-path
   @e-service-template-version-attributes-update @certifiedAttribute
@@ -1964,9 +2163,9 @@ Feature: Test API of e-service template
   @sad-path
   @e-service-template-version-create
   Scenario Outline: [INTEROP-EST-136] La creazione di una nuova versione di un e-service template NON può essere effettuata da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di <stato>
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta la creazione di una ulteriore versione nell'e-service template
     Then si ottiene response status code 403
     Examples:
@@ -1975,6 +2174,14 @@ Feature: Test API of e-service template
       | support  | PUBLISHED |
       | security | SUSPENDED |
       | support  | SUSPENDED |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    | stato     |
+      | reviewer | PUBLISHED |
+      | reviewer | SUSPENDED |
+      | viewer   | PUBLISHED |
+      | viewer   | SUSPENDED |
 
   @sad-path
   @e-service-template-version-create
@@ -1996,6 +2203,27 @@ Feature: Test API of e-service template
       | stato     |
       | PUBLISHED |
       | SUSPENDED |
+
+  @e-service-template-version-create
+  Scenario Outline: [ESERVICE_TEMPLATE_CREATE_VERSION_DESCRIPTION_2] La creazione di un e-service template non va a buon fine se la descrizione della sua versione contiene meno di 10 caratteri
+    Given l'utente è un "admin" di "PA1"
+    And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di DRAFT
+    When l'utente effettua la creazione di un e-service template con la descrizione della versione impostata a "<descrizione>"
+    Then si ottiene lo status code <risultato>
+
+    Examples:
+      | descrizione | risultato |
+      | %null%      | 400       |
+      | %empty%     | 400       |
+      | 123456789   | 400       |
+      | 1234567890  | 201       |
+
+  @dailyCallsThreshold
+  @e-service-template-version-create
+  Scenario: [ESERVICE_TEMPLATE_CREATE_VERSION_DAILY_CALLS] Durante la creazione di un template e-service è possibile definire i limiti giornalieri di chiamata.
+    Given l'utente è un "admin" di "PA1"
+    When l'utente effettua la creazione di un e-service template con dailyCallsPerConsumer uguale a 100 e dailyCallsTotal uguale a 1000
+    Then l'e-service template creato ha una dailyCallsPerConsumer uguale a 100 e dailyCallsTotal uguale a 1000
 
   @sad-path
   @e-service-template-version-create
@@ -2219,29 +2447,42 @@ Feature: Test API of e-service template
 
     @e-service-template-receive-bff
     Examples:
-      | ruolo        | modo       |
-      | admin        | ricezione  |
-      | api          | ricezione  |
-      | api,security | ricezione  |
+      | ruolo        | modo      |
+      | admin        | ricezione |
+      | api          | ricezione |
+      | api,security | ricezione |
 
   @sad-path
   @e-service-template-instance-create
   Scenario Outline: [INTEROP-EST-156] La creazione di un nuovo e-service a partire da un template attivo NON può essere effettuata da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità <modo> in stato di PUBLISHED
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta la creazione di un nuovo e-service a partire dal template indicando solo le specifiche strettamente necessarie
     Then si ottiene response status code 403
     Examples:
-      | ruolo     | modo        |
-      | security  | erogazione  |
-      | support   | erogazione  |
+      | ruolo    | modo       |
+      | security | erogazione |
+      | support  | erogazione |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    | modo       |
+      | reviewer | erogazione |
+      | viewer   | erogazione |
 
     @e-service-template-receive-bff
     Examples:
-      | ruolo     | modo        |
-      | security  | ricezione   |
-      | support   | ricezione   |
+      | ruolo    | modo      |
+      | security | ricezione |
+      | support  | ricezione |
+
+    @e-service-template-receive-bff
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    | modo      |
+      | reviewer | ricezione |
+      | viewer   | ricezione |
 
   # NOTA 16/04/2025: non mappato in SRS https://pagopa.atlassian.net/wiki/spaces/PDNDI/pages/1429864566/SRS+Template+e-service
   @happy-path
@@ -2261,27 +2502,19 @@ Feature: Test API of e-service template
 
     @e-service-template-receive-bff
     Examples:
-      | ruolo        | modo       |
-      | admin        | ricezione  |
-      | api          | ricezione  |
-      | api,security | ricezione  |
+      | ruolo        | modo      |
+      | admin        | ricezione |
+      | api          | ricezione |
+      | api,security | ricezione |
 
-  @sad-path
+  @happy-path
   @e-service-template-instance-create
-  Scenario Outline: [INTEROP-EST-157-B] La creazione di più di un e-service a partire da un template attivo non può essere effettuata
+  Scenario: [INTEROP-EST-157-C] La creazione di un nuovo e-service a partire da un template indicando valori non permessi non può essere effettuata
     Given l'utente è un "admin" di "PA1"
-    And l'utente effettua la creazione di un e-service template in modalità <modo> in stato di PUBLISHED
-    And l'utente effettua la creazione di un nuovo e-service a partire dal template con successo indicando tutte le specifiche
-    When l'utente tenta la creazione di un nuovo e-service a partire dal template indicando tutte le specifiche
-    Then si ottiene response status code 409
-    Examples:
-      | modo        |
-      | erogazione  |
-
-    @e-service-template-receive-bff
-    Examples:
-      | modo        |
-      | ricezione   |
+    And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di PUBLISHED
+    When l'utente è un "admin" di "PA1"
+    And l'utente tenta la creazione di un nuovo e-service a partire dal template indicando specifiche non permesse
+    Then si ottiene response status code 400
 
   @sad-path
   @e-service-template-instance-create
@@ -2291,15 +2524,15 @@ Feature: Test API of e-service template
     When l'utente tenta la creazione di un nuovo e-service a partire dal template indicando solo le specifiche strettamente necessarie
     Then si ottiene response status code 400
     Examples:
-      | stato     | modo        |
-      | DRAFT     | erogazione  |
-      | SUSPENDED | erogazione  |
+      | stato     | modo       |
+      | DRAFT     | erogazione |
+      | SUSPENDED | erogazione |
 
     @e-service-template-receive-bff
     Examples:
-      | stato     | modo        |
-      | DRAFT     | ricezione   |
-      | SUSPENDED | ricezione   |
+      | stato     | modo      |
+      | DRAFT     | ricezione |
+      | SUSPENDED | ricezione |
 
   @sad-path
   @e-service-template-instance-create
@@ -2309,13 +2542,13 @@ Feature: Test API of e-service template
     When l'utente tenta la creazione di un nuovo e-service indicando un template inesistente
     Then si ottiene response status code 404
     Examples:
-      | modo        |
-      | erogazione  |
+      | modo       |
+      | erogazione |
 
     @e-service-template-receive-bff
     Examples:
-      | modo        |
-      | ricezione   |
+      | modo      |
+      | ricezione |
 
   # NOTA: un e-service creato a partire da un template è anche detto "istanza" del template
   @happy-path
@@ -2336,34 +2569,43 @@ Feature: Test API of e-service template
 
     @e-service-template-receive-bff
     Examples:
-      | ruolo        | modo       |
+      | ruolo        | modo      |
       | admin        | ricezione |
       | api          | ricezione |
       | api,security | ricezione |
 
   @sad-path
   @e-service-template-instance-upgrade
+  @nuovi-operatori-update
   Scenario Outline: [INTEROP-EST-161] L'aggiornamento di un'istanza di un template all'ultima versione dell'e-service template NON può essere effettuata da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità <modo> in stato di PUBLISHED
     And l'utente effettua la creazione di un nuovo e-service a partire dal template con successo indicando solo le specifiche strettamente necessarie
     And l'utente effettua la creazione di una ulteriore versione nell'e-service template con successo
 
-    When l'utente è un "security" di "PA1"
+    When l'utente è un "security" di "PA2"
     And l'utente tenta l'aggiornamento dell'istanza dell'e-service template all'ultima versione
     Then si ottiene response status code 403
 
-    When l'utente è un "support" di "PA1"
+    When l'utente è un "support" di "PA2"
+    And l'utente tenta l'aggiornamento dell'istanza dell'e-service template all'ultima versione
+    Then si ottiene response status code 403
+
+    When l'utente è un "reviewer" di "PA2"
+    And l'utente tenta l'aggiornamento dell'istanza dell'e-service template all'ultima versione
+    Then si ottiene response status code 403
+
+    When l'utente è un "viewer" di "PA2"
     And l'utente tenta l'aggiornamento dell'istanza dell'e-service template all'ultima versione
     Then si ottiene response status code 403
     Examples:
-      | modo        |
-      | erogazione  |
+      | modo       |
+      | erogazione |
 
     @e-service-template-receive-bff
     Examples:
-      | modo        |
-      | ricezione   |
+      | modo      |
+      | ricezione |
 
   @sad-path
   @e-service-template-instance-upgrade
@@ -2381,13 +2623,13 @@ Feature: Test API of e-service template
     When l'utente tenta l'aggiornamento dell'istanza dell'e-service template all'ultima versione
     Then si ottiene response status code 400
     Examples:
-      | modo        |
-      | erogazione  |
+      | modo       |
+      | erogazione |
 
     @e-service-template-receive-bff
     Examples:
-      | modo        |
-      | ricezione   |
+      | modo      |
+      | ricezione |
 
   @sad-path
   @e-service-template-instance-upgrade
@@ -2649,18 +2891,18 @@ Feature: Test API of e-service template
 
     @e-service-template-receive-bff
     Examples:
-      | ruolo        | modo       |
-      | admin        | ricezione  |
-      | api          | ricezione  |
-      | api,security | ricezione  |
+      | ruolo        | modo      |
+      | admin        | ricezione |
+      | api          | ricezione |
+      | api,security | ricezione |
 
   @sad-path
   @e-service-template-instance-update
   Scenario Outline: [INTEROP-EST-188] La modifica dei campi di un'istanza di un e-service template NON può essere effettuata da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità <modo> in stato di PUBLISHED
     And l'utente effettua la creazione di un nuovo e-service in stato DRAFT a partire dal template con successo indicando solo le specifiche strettamente necessarie
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta la modifica dei campi dell'istanza dell'e-service template
     Then si ottiene response status code 403
     Examples:
@@ -2668,11 +2910,24 @@ Feature: Test API of e-service template
       | security | erogazione |
       | support  | erogazione |
 
-    @e-service-template-receive-bff
+    @nuovi-operatori-update
     Examples:
       | ruolo    | modo       |
-      | security | ricezione  |
-      | support  | ricezione  |
+      | reviewer | erogazione |
+      | viewer   | erogazione |
+
+    @e-service-template-receive-bff
+    Examples:
+      | ruolo    | modo      |
+      | security | ricezione |
+      | support  | ricezione |
+
+    @e-service-template-receive-bff
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    | modo      |
+      | reviewer | ricezione |
+      | viewer   | ricezione |
 
   @sad-path
   @e-service-template-instance-update
@@ -2683,15 +2938,15 @@ Feature: Test API of e-service template
     When l'utente tenta la modifica dei campi dell'istanza dell'e-service template
     Then si ottiene response status code 400
     Examples:
-      | stato     | modo        |
-      | PUBLISHED | erogazione  |
-      | SUSPENDED | erogazione  |
+      | stato     | modo       |
+      | PUBLISHED | erogazione |
+      | SUSPENDED | erogazione |
 
     @e-service-template-receive-bff
     Examples:
-      | stato     | modo        |
-      | PUBLISHED | ricezione   |
-      | SUSPENDED | ricezione   |
+      | stato     | modo      |
+      | PUBLISHED | ricezione |
+      | SUSPENDED | ricezione |
 
   @sad-path
   @e-service-template-instance-update @e-service-template-instance-update-concurrent-tag
@@ -2703,13 +2958,13 @@ Feature: Test API of e-service template
     When l'utente tenta la modifica dei campi dell'istanza dell'e-service template
     Then si ottiene response status code 400
     Examples:
-      | modo        |
-      | erogazione  |
+      | modo       |
+      | erogazione |
 
     @e-service-template-receive-bff
     Examples:
-      | modo        |
-      | ricezione   |
+      | modo      |
+      | ricezione |
 
   @sad-path
   @e-service-template-instance-update
@@ -2730,13 +2985,13 @@ Feature: Test API of e-service template
     When l'utente tenta la modifica dei campi dell'istanza dell'e-service template indicando una specifica vuota
     Then si ottiene response status code 200
     Examples:
-      | modo        |
-      | erogazione  |
+      | modo       |
+      | erogazione |
 
     @e-service-template-receive-bff
     Examples:
-      | modo        |
-      | ricezione   |
+      | modo      |
+      | ricezione |
 
   @sad-path
   @e-service-template-instance-update
@@ -2748,13 +3003,13 @@ Feature: Test API of e-service template
     And l'utente tenta la modifica dei campi dell'istanza dell'e-service template
     Then si ottiene response status code 403
     Examples:
-      | modo        |
-      | erogazione  |
+      | modo       |
+      | erogazione |
 
     @e-service-template-receive-bff
     Examples:
-      | modo        |
-      | ricezione   |
+      | modo      |
+      | ricezione |
 
   @happy-path
   @e-service-template-instance-descriptor-update
@@ -2774,18 +3029,18 @@ Feature: Test API of e-service template
 
     @e-service-template-receive-bff
     Examples:
-      | ruolo        | modo       |
-      | admin        | ricezione  |
-      | api          | ricezione  |
-      | api,security | ricezione  |
+      | ruolo        | modo      |
+      | admin        | ricezione |
+      | api          | ricezione |
+      | api,security | ricezione |
 
   @sad-path
   @e-service-template-instance-descriptor-update
   Scenario Outline: [INTEROP-EST-195] La modifica del descriptor in stato DRAFT di un'istanza di un e-service template NON può essere effettuata da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità <modo> in stato di PUBLISHED
     And l'utente effettua la creazione di un nuovo e-service in stato DRAFT a partire dal template con successo indicando solo le specifiche strettamente necessarie
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta la modifica del descriptor in stato DRAFT dell'istanza dell'e-service template
     Then si ottiene response status code 403
     Examples:
@@ -2793,11 +3048,24 @@ Feature: Test API of e-service template
       | security | erogazione |
       | support  | erogazione |
 
-    @e-service-template-receive-bff
+    @nuovi-operatori-update
     Examples:
       | ruolo    | modo       |
-      | security | ricezione  |
-      | support  | ricezione  |
+      | reviewer | erogazione |
+      | viewer   | erogazione |
+
+    @e-service-template-receive-bff
+    Examples:
+      | ruolo    | modo      |
+      | security | ricezione |
+      | support  | ricezione |
+
+    @e-service-template-receive-bff
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    | modo      |
+      | reviewer | ricezione |
+      | viewer   | ricezione |
 
   @sad-path
   @e-service-template-instance-descriptor-update
@@ -2814,9 +3082,9 @@ Feature: Test API of e-service template
 
     @e-service-template-receive-bff
     Examples:
-      | stato     | modo       |
-      | PUBLISHED | ricezione  |
-      | SUSPENDED | ricezione  |
+      | stato     | modo      |
+      | PUBLISHED | ricezione |
+      | SUSPENDED | ricezione |
 
   @sad-path
   @e-service-template-instance-descriptor-update
@@ -2827,13 +3095,13 @@ Feature: Test API of e-service template
     When l'utente tenta la modifica di un descriptor in stato DRAFT inesistente dell'istanza dell'e-service template
     Then si ottiene response status code 404
     Examples:
-      | modo        |
-      | erogazione  |
+      | modo       |
+      | erogazione |
 
     @e-service-template-receive-bff
     Examples:
-      | modo        |
-      | ricezione   |
+      | modo      |
+      | ricezione |
 
   @sad-path
   @e-service-template-instance-descriptor-update
@@ -2844,13 +3112,13 @@ Feature: Test API of e-service template
     When l'utente tenta la modifica del descriptor in stato DRAFT dell'istanza dell'e-service template indicando una specifica vuota
     Then si ottiene response status code 400
     Examples:
-      | modo        |
-      | erogazione  |
+      | modo       |
+      | erogazione |
 
     @e-service-template-receive-bff
     Examples:
-      | modo        |
-      | ricezione   |
+      | modo      |
+      | ricezione |
 
   @sad-path
   @e-service-template-instance-descriptor-update
@@ -2862,13 +3130,13 @@ Feature: Test API of e-service template
     And l'utente tenta la modifica del descriptor in stato DRAFT dell'istanza dell'e-service template
     Then si ottiene response status code 403
     Examples:
-      | modo        |
-      | erogazione  |
+      | modo       |
+      | erogazione |
 
     @e-service-template-receive-bff
     Examples:
-      | modo        |
-      | ricezione   |
+      | modo      |
+      | ricezione |
 
   @happy-path
   @e-service-template-instance-descriptor-update
@@ -2881,57 +3149,70 @@ Feature: Test API of e-service template
     Then si ottiene response status code 200
     And il descriptor dell'istanza dell'e-service template è stato modificato correttamente
     Examples:
-      | ruolo        | stato      | modo        |
-      | admin        | PUBLISHED  | erogazione  |
-      | api          | PUBLISHED  | erogazione  |
-      | api,security | PUBLISHED  | erogazione  |
-      | admin        | SUSPENDED  | erogazione  |
-      | api          | SUSPENDED  | erogazione  |
-      | api,security | SUSPENDED  | erogazione  |
-      | admin        | DEPRECATED | erogazione  |
-      | api          | DEPRECATED | erogazione  |
-      | api,security | DEPRECATED | erogazione  |
+      | ruolo        | stato      | modo       |
+      | admin        | PUBLISHED  | erogazione |
+      | api          | PUBLISHED  | erogazione |
+      | api,security | PUBLISHED  | erogazione |
+      | admin        | SUSPENDED  | erogazione |
+      | api          | SUSPENDED  | erogazione |
+      | api,security | SUSPENDED  | erogazione |
+      | admin        | DEPRECATED | erogazione |
+      | api          | DEPRECATED | erogazione |
+      | api,security | DEPRECATED | erogazione |
 
     @e-service-template-receive-bff
     Examples:
-      | ruolo        | stato      | modo        |
-      | admin        | PUBLISHED  | ricezione   |
-      | api          | PUBLISHED  | ricezione   |
-      | api,security | PUBLISHED  | ricezione   |
-      | admin        | SUSPENDED  | ricezione   |
-      | api          | SUSPENDED  | ricezione   |
-      | api,security | SUSPENDED  | ricezione   |
-      | admin        | DEPRECATED | ricezione   |
-      | api          | DEPRECATED | ricezione   |
-      | api,security | DEPRECATED | ricezione   |
+      | ruolo        | stato      | modo      |
+      | admin        | PUBLISHED  | ricezione |
+      | api          | PUBLISHED  | ricezione |
+      | api,security | PUBLISHED  | ricezione |
+      | admin        | SUSPENDED  | ricezione |
+      | api          | SUSPENDED  | ricezione |
+      | api,security | SUSPENDED  | ricezione |
+      | admin        | DEPRECATED | ricezione |
+      | api          | DEPRECATED | ricezione |
+      | api,security | DEPRECATED | ricezione |
 
   @sad-path
   @e-service-template-instance-descriptor-update
   Scenario Outline: [INTEROP-EST-202] La modifica del descriptor di un'istanza di un e-service template NON può essere effettuata da un ente NON in veste di ADMIN o API
-    Given l'utente è un "admin" di "PA1"
+    Given l'utente è un "admin" di "PA2"
     And l'utente effettua la creazione di un e-service template in modalità <modo> in stato di PUBLISHED
     And l'utente effettua la creazione di un nuovo e-service in stato <stato> a partire dal template con successo indicando solo le specifiche strettamente necessarie
-    When l'utente è un "<ruolo>" di "PA1"
+    When l'utente è un "<ruolo>" di "PA2"
     And l'utente tenta la modifica del descriptor dell'istanza dell'e-service template
     Then si ottiene response status code 403
     Examples:
-      | ruolo    | stato      | modo        |
-      | security | PUBLISHED  | erogazione  |
-      | support  | PUBLISHED  | erogazione  |
-      | security | SUSPENDED  | erogazione  |
-      | support  | SUSPENDED  | erogazione  |
-      | security | DEPRECATED | erogazione  |
-      | support  | DEPRECATED | erogazione  |
+      | ruolo    | stato      | modo       |
+      | security | PUBLISHED  | erogazione |
+      | support  | PUBLISHED  | erogazione |
+      | security | SUSPENDED  | erogazione |
+      | support  | SUSPENDED  | erogazione |
+      | security | DEPRECATED | erogazione |
+      | support  | DEPRECATED | erogazione |
+
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    | stato     | modo       |
+      | reviewer | PUBLISHED | erogazione |
+      | viewer   | PUBLISHED | erogazione |
 
     @e-service-template-receive-bff
     Examples:
-      | ruolo    | stato      | modo        |
-      | security | PUBLISHED  | ricezione  |
-      | support  | PUBLISHED  | ricezione  |
-      | security | SUSPENDED  | ricezione  |
-      | support  | SUSPENDED  | ricezione  |
-      | security | DEPRECATED | ricezione  |
-      | support  | DEPRECATED | ricezione  |
+      | ruolo    | stato      | modo      |
+      | security | PUBLISHED  | ricezione |
+      | support  | PUBLISHED  | ricezione |
+      | security | SUSPENDED  | ricezione |
+      | support  | SUSPENDED  | ricezione |
+      | security | DEPRECATED | ricezione |
+      | support  | DEPRECATED | ricezione |
+
+    @e-service-template-receive-bff
+    @nuovi-operatori-update
+    Examples:
+      | ruolo    | stato     | modo      |
+      | reviewer | PUBLISHED | ricezione |
+      | viewer   | PUBLISHED | ricezione |
 
   @sad-path
   @e-service-template-instance-descriptor-update
@@ -2942,13 +3223,13 @@ Feature: Test API of e-service template
     When l'utente tenta la modifica del descriptor dell'istanza dell'e-service template
     Then si ottiene response status code 400
     Examples:
-      | modo        |
-      | erogazione  |
+      | modo       |
+      | erogazione |
 
     @e-service-template-receive-bff
     Examples:
-      | modo        |
-      | ricezione   |
+      | modo      |
+      | ricezione |
 
   @sad-path
   @e-service-template-instance-descriptor-update
@@ -2966,10 +3247,10 @@ Feature: Test API of e-service template
 
     @e-service-template-receive-bff
     Examples:
-      | stato      | modo       |
-      | PUBLISHED  | ricezione  |
-      | SUSPENDED  | ricezione  |
-      | DEPRECATED | ricezione  |
+      | stato      | modo      |
+      | PUBLISHED  | ricezione |
+      | SUSPENDED  | ricezione |
+      | DEPRECATED | ricezione |
 
   @sad-path
   @e-service-template-instance-descriptor-update
@@ -2988,10 +3269,10 @@ Feature: Test API of e-service template
 
     @e-service-template-receive-bff
     Examples:
-      | stato      | modo       |
-      | PUBLISHED  | ricezione  |
-      | SUSPENDED  | ricezione  |
-      | DEPRECATED | ricezione  |
+      | stato      | modo      |
+      | PUBLISHED  | ricezione |
+      | SUSPENDED  | ricezione |
+      | DEPRECATED | ricezione |
 
   @sad-path
   @e-service-template-instance-descriptor-update
@@ -3002,13 +3283,13 @@ Feature: Test API of e-service template
     When l'utente tenta la modifica di un descriptor inesistente dell'istanza dell'e-service template
     Then si ottiene response status code 404
     Examples:
-      | modo        |
-      | erogazione  |
+      | modo       |
+      | erogazione |
 
     @e-service-template-receive-bff
     Examples:
-      | modo        |
-      | ricezione   |
+      | modo      |
+      | ricezione |
 
   @sad-path
   @e-service-template-instance-descriptor-update
@@ -3026,10 +3307,10 @@ Feature: Test API of e-service template
 
     @e-service-template-receive-bff
     Examples:
-      | stato      | modo       |
-      | PUBLISHED  | ricezione  |
-      | SUSPENDED  | ricezione  |
-      | DEPRECATED | ricezione  |
+      | stato      | modo      |
+      | PUBLISHED  | ricezione |
+      | SUSPENDED  | ricezione |
+      | DEPRECATED | ricezione |
 
   # Ticket aperto https://pagopa.atlassian.net/browse/PIN-8743
   @e-service-template-instance-upgrade
@@ -3043,10 +3324,230 @@ Feature: Test API of e-service template
     Then si ottiene response status code 400
     And l'interfaccia dell'istanza dell'e-service template non ha subito mutamenti
     Examples:
-      | modo        |
-      | erogazione  |
+      | modo       |
+      | erogazione |
 
     @e-service-template-receive-bff
     Examples:
-      | modo        |
-      | ricezione   |
+      | modo      |
+      | ricezione |
+
+  @happy-path
+  @e-service-template-instance-read
+  Scenario: [INTEROP-EST-209] La visualizzazione dell'elenco delle istanze di un e-service template restituisce le istanze filtrate correttamente in base al producerName
+    Given l'utente è un "admin" di "PA1"
+    And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di PUBLISHED
+    And l'utente è un "admin" di "PA2"
+    And l'utente effettua la creazione di un nuovo e-service in stato PUBLISHED a partire dal template con successo indicando solo le specifiche strettamente necessarie
+    And l'utente è un "admin" di "GSP"
+    And l'utente effettua la creazione di un nuovo e-service in stato PUBLISHED a partire dal template con successo indicando solo le specifiche strettamente necessarie
+    When l'utente è un "admin" di "PA1"
+    And l'utente tenta la visualizzazione dell'elenco delle istanze dell'e-service template filtrando per offset 0, limit 10 e producerName "GSP"
+    Then si ottiene response status code 200
+    And l'elenco delle istanze e-service template restituite contiene l'ultimo e-service template istanziato
+
+  @happy-path
+  @e-service-template-instance-read
+  Scenario Outline: [INTEROP-EST-210] La visualizzazione dell'elenco delle istanze di un e-service template restituisce una lista vuota nel caso in cui il filtro producerName contenga un tenant che non ha instanziato il template in questione
+    Given l'utente è un "admin" di "PA1"
+    And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di PUBLISHED
+    And l'utente è un "admin" di "GSP"
+    And l'utente effettua la creazione di un nuovo e-service in stato PUBLISHED a partire dal template con successo indicando solo le specifiche strettamente necessarie
+    And l'utente è un "admin" di "PA2"
+    And l'utente effettua la creazione di un nuovo e-service in stato PUBLISHED a partire dal template con successo indicando solo le specifiche strettamente necessarie
+    When l'utente è un "admin" di "PA1"
+    And l'utente tenta la visualizzazione dell'elenco delle istanze dell'e-service template filtrando per offset 0, limit 10 e producerName "<ente>"
+    Then si ottiene response status code 200
+    And l'elenco delle istanze dell'e-service template è vuoto
+
+    Examples:
+      | ente    |
+      | Privato |
+      | %random |
+
+  Scenario: [ESERVICE_MY_INSTANCES_RETRIEVE_7] Verifica non sia possibile accedere ad un e-service template in stato DRAFT appartenente ad un tenant differente
+    Given l'utente è un "admin" di "PA1"
+    And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di DRAFT con nome "E-Service"
+    When l'utente è un "admin" di "PA2"
+    And l'utente recupera le proprie istanze e-service template create dall'e-service template "%actual"
+    Then si ottiene response status code 404
+
+  @eservice_description_max_length
+  Scenario: [ESERVICE_TEMPLATE_CREATE_DESCRIPTION_MAX_LENGTH_1] La creazione di un e-service template in DRAFT può essere fatta utilizzando la dimensione massima della descrizione
+    Given l'utente è un "admin" di "PA1"
+    When l'utente effettua la creazione di un e-service template in modalità erogazione in stato di DRAFT con nome "max-descr" e descrizione di 400 caratteri
+    And si ottiene response status code 200
+    Then l'e-service template creato ha una descrizione di 400 caratteri
+
+  @eservice_description_max_length
+  Scenario: [ESERVICE_TEMPLATE_CREATE_DESCRIPTION_MAX_LENGTH_2] La creazione di un e-service template in DRAFT non va a buon fine se viene superata la dimensione massima consentita per la descrizione
+    Given l'utente è un "admin" di "PA1"
+    When l'utente effettua la creazione di un e-service template in modalità erogazione in stato di DRAFT con nome "max-descr" e descrizione di 401 caratteri
+    Then si ottiene response status code 400
+
+  @eservice_description_max_length
+  Scenario: [ESERVICE_TEMPLATE_CREATE_DESCRIPTION_MAX_LENGTH_3] La creazione di un e-service template in stato PUBLISHED può essere fatta utilizzando la dimensione massima della descrizione
+    Given l'utente è un "admin" di "PA1"
+    When l'utente effettua la creazione di un e-service template in modalità erogazione in stato di PUBLISHED con nome "max-descr" e descrizione di 400 caratteri
+    And si ottiene response status code 200
+    Then l'e-service template creato ha una descrizione di 400 caratteri
+
+  @eservice_description_max_length
+  Scenario: [ESERVICE_TEMPLATE_CREATE_DESCRIPTION_MAX_LENGTH_4] La creazione di un e-service template in stato PUBLISHED non va a buon fine se viene superata la dimensione massima consentita per la descrizione
+    Given l'utente è un "admin" di "PA1"
+    When l'utente effettua la creazione di un e-service template in modalità erogazione in stato di PUBLISHED con nome "max-descr" e descrizione di 401 caratteri
+    Then si ottiene response status code 400
+
+  @eservice_description_max_length
+  Scenario: [ESERVICE_TEMPLATE_UPDATE_DESCRIPTION_MAX_LENGTH_5] L'aggiornamento della descrizione di un e-service template in DRAFT può essere fatta utilizzando la dimensione massima
+    Given l'utente è un "admin" di "PA1"
+    And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di DRAFT con nome "max-descr" e descrizione di 20 caratteri
+    And si ottiene response status code 200
+    When l'utente aggiorna la descrizione dell'e-service template in stato DRAFT con una descrizione di 400 caratteri
+    And si ottiene response status code 204
+    Then l'e-service template creato ha una descrizione di 400 caratteri
+
+  @eservice_description_max_length
+  Scenario: [ESERVICE_TEMPLATE_UPDATE_DESCRIPTION_MAX_LENGTH_6] L'aggiornamento della descrizione di un e-service template in DRAFT genera un errore se viene superata la dimensione massima consentita
+    Given l'utente è un "admin" di "PA1"
+    And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di DRAFT con nome "max-descr" e descrizione di 20 caratteri
+    And si ottiene response status code 200
+    When l'utente aggiorna la descrizione dell'e-service template in stato DRAFT con una descrizione di 401 caratteri
+    Then si ottiene response status code 400
+
+  @eservice_description_max_length
+  Scenario: [ESERVICE_TEMPLATE_UPDATE_DESCRIPTION_MAX_LENGTH_7] L'aggiornamento della descrizione di un e-service template in PUBLISHED può essere fatta utilizzando la dimensione massima
+    Given l'utente è un "admin" di "PA1"
+    And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di PUBLISHED con nome "max-descr" e descrizione di 20 caratteri
+    And si ottiene response status code 200
+    When l'utente aggiorna la descrizione dell'e-service template in stato PUBLISHED con una descrizione di 400 caratteri
+    And si ottiene response status code 200
+    Then l'e-service template creato ha una descrizione di 400 caratteri
+
+  @eservice_description_max_length
+  Scenario: [ESERVICE_TEMPLATE_UPDATE_DESCRIPTION_MAX_LENGTH_8] L'aggiornamento della descrizione di un e-service template in PUBLISHED genera un errore se viene superata la dimensione massima consentita
+    Given l'utente è un "admin" di "PA1"
+    And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di PUBLISHED con nome "max-descr" e descrizione di 20 caratteri
+    And si ottiene response status code 200
+    When l'utente aggiorna la descrizione dell'e-service template in stato PUBLISHED con una descrizione di 401 caratteri
+    Then si ottiene response status code 400
+
+  @certifiedDiscreteAttribute
+  @certifiedDiscreteAttributeFlagOn
+  Scenario: [CERT_DISCRETE_ATTR_ESERVICE_TEMPL_1] Configurazione e associazione con successo di attributi certificati discreti
+  a un template e-service in stato DRAFT (logiche OR e AND incluse)
+
+    Given l'utente è un "admin" di "PA1"
+    And l'utente richiede una operazione di listing degli attributi certificati discreti disponibili
+    And l'utente "PA1" possiede almeno un attributo certificato discreto
+    When l'utente è un "admin" di "PA2"
+    And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di DRAFT
+    And l'utente tenta di aggiungere i seguenti attributi alla versione dell'e-service template:
+      | kind               | group | comparator | value   |
+      | CERTIFIED_DISCRETE | 0     | GTE        | 1000000 |
+      | CERTIFIED          | 0     |            |         |
+      | CERTIFIED          | 1     |            |         |
+      | CERTIFIED_DISCRETE | 1     | GTE        | 500000  |
+      | CERTIFIED          | 1     |            |         |
+      | DECLARED           | 0     |            |         |
+    And si ottiene response status code 200
+    Then gli attributi del template e-service hanno la seguente configurazione:
+      | kind               | group | comparator | value   |
+      | CERTIFIED_DISCRETE | 0     | GTE        | 1000000 |
+      | CERTIFIED          | 0     |            |         |
+      | CERTIFIED          | 1     |            |         |
+      | CERTIFIED_DISCRETE | 1     | GTE        | 500000  |
+      | CERTIFIED          | 1     |            |         |
+      | DECLARED           | 0     |            |         |
+
+  @certifiedDiscreteAttribute
+  @certifiedDiscreteAttributeFlagOn
+  Scenario: [CERT_DISCRETE_ATTR_ESERVICE_TEMPL_2] La modifica della soglia e del comparatore di un attributo certificato discreto
+  su un template e-service già pubblicato non va a buon fine.
+
+    Given l'utente è un "admin" di "PA1"
+    And l'utente richiede una operazione di listing degli attributi certificati discreti disponibili
+    And l'utente "PA1" possiede almeno un attributo certificato discreto
+    And l'utente è un "admin" di "PA2"
+    And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di DRAFT
+    And l'utente tenta di aggiungere i seguenti attributi alla versione dell'e-service template:
+      | kind               | group | comparator | value   |
+      | CERTIFIED_DISCRETE | 0     | GTE        | 1000000 |
+    And si ottiene response status code 200
+    And gli attributi del template e-service hanno la seguente configurazione:
+      | kind               | group | comparator | value   |
+      | CERTIFIED_DISCRETE | 0     | GTE        | 1000000 |
+    And l'utente effettua l'aggiunta di un documento di tipo INTERFACE alla versione dell'e-service template con successo
+    And l'utente effettua la pubblicazione dell'e-service template
+    And l'e-service template è in stato di PUBLISHED
+    When l'utente modifica il primo attributo certificato discreto nel primo gruppo degli attributi certificati con discrete threshold 10 e discrete comparator a "LT"
+    Then si ottiene response status code 400
+
+  @certifiedDiscreteAttribute
+  @certifiedDiscreteAttributeFlagOn
+  Scenario: [CERT_DISCRETE_ATTR_ESERVICE_TEMPL_NO_DUPLICATED] Un e-service template in stato DRAFT non può avere lo stesso
+  attributo certificato discreto nello stesso gruppo (logiche OR non consentite).
+
+    Given l'utente è un "admin" di "PA1"
+    And l'utente richiede una operazione di listing degli attributi certificati discreti disponibili
+    And l'utente "PA1" possiede almeno un attributo certificato discreto
+    When l'utente è un "admin" di "PA2"
+    And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di DRAFT
+    When l'utente tenta di aggiungere i seguenti attributi alla versione dell'e-service template:
+      | kind               | group | comparator | value   |
+      | CERTIFIED_DISCRETE | 0     | GTE        | 1000000 |
+      | CERTIFIED_DISCRETE | 0     | LTE        | 2000000 |
+    Then si ottiene response status code 400
+
+  @sad-path
+  @e-service-template-version-activate
+  @adeguamento-analisi-rischio
+  Scenario Outline: [INTEROP-EST-TK-01] A seguito del cambiamento di tenant kind si tenta di ri-attivare un e-service template
+    Given l'utente è un "admin" di "<ente>"
+    And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di SUSPENDED
+    And il tenant kind dell'ente "<ente>" viene impostato a "<kind>"
+    When l'utente tenta la riattivazione della versione dell'e-service template
+    Then si ottiene response status code 204
+    And la riattivazione della versione dell'e-service template è stata effettuata correttamente
+    Examples:
+      | ente    | kind    |
+      | PA4     | PRIVATE |
+      | PA4     | GSP     |
+      | GSP2    | PA      |
+      | Privato | PA      |
+
+  @happy-path
+  @e-service-template-receive-bff
+  @e-service-template-riskAnalysis-update
+  @adeguamento-analisi-rischio
+  Scenario Outline: [INTEROP-EST-TK-02] A seguito del cambiamento di tenant kind si tenta modificare la risk analysis dell'e-service template
+    Given l'utente è un "admin" di "<ente>"
+    And l'utente effettua la creazione di un e-service template in modalità ricezione in stato di DRAFT
+    And il tenant kind dell'ente "<ente>" viene impostato a "<kind>"
+    When l'utente tenta la modifica della risk analysis dell'e-service template indicandone una coerente con il tenant kind "<kind>"
+    Then si ottiene response status code 204
+    And la modifica della risk analysis dell'e-service è stata effettuata correttamente
+    Examples:
+      | ente    | kind    |
+      | PA4     | PRIVATE |
+      | PA4     | GSP     |
+      | GSP2    | PA      |
+      | Privato | PA      |
+
+  @happy-path
+  @e-service-template-receive-bff
+  @e-service-template-riskAnalysis-update
+  @adeguamento-analisi-rischio
+  Scenario Outline: [INTEROP-EST-TK-03] A seguito del cambiamento di tenant kind si tenta di eliminare la risk analysis dell'e-service template
+    Given l'utente è un "admin" di "<ente>"
+    And l'utente effettua la creazione di un e-service template in modalità ricezione in stato di DRAFT
+    And il tenant kind dell'ente "<ente>" viene impostato a "<kind>"
+    When l'utente tenta la cancellazione della risk analysis dell'e-service template
+    Then si ottiene response status code 200
+    And la cancellazione della risk analysis dell'e-service è stata effettuata correttamente
+    Examples:
+      | ente    | kind    |
+      | PA4     | PRIVATE |
+      | PA4     | GSP     |
+      | GSP2    | PA      |
+      | Privato | PA      |

@@ -5,9 +5,9 @@ import it.pagopa.pn.client.b2b.pa.polling.dto.PnPollingResponseV29;
 import it.pagopa.pn.client.b2b.pa.service.IPnPaB2bClient;
 import it.pagopa.pn.cucumber.steps.SharedSteps;
 import it.pagopa.pn.cucumber.steps.pa.utilityVersions.NotificationUtilsV25;
-import it.pagopa.pn.cucumber.steps.utilitySteps.Costanti;
-import it.pagopa.pn.cucumber.steps.utilitySteps.Destinatario;
-import it.pagopa.pn.cucumber.utils.FiscalCodeGenerator;
+import it.pagopa.pn.client.b2b.pa.domain.Costanti;
+import it.pagopa.pn.client.b2b.pa.domain.Destinatario;
+import it.pagopa.pn.client.b2b.pa.utils.FiscalCodeGenerator;
 import it.pagopa.pn.cucumber.utils.NotificationValue;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
@@ -21,9 +21,7 @@ import java.util.*;
 
 import static it.pagopa.pn.cucumber.steps.SharedSteps.threadWait;
 import static it.pagopa.pn.cucumber.steps.pa.utilityVersions.B2bUtils.*;
-import static it.pagopa.pn.cucumber.steps.utilitySteps.Costanti.*;
-import static it.pagopa.pn.cucumber.steps.utilitySteps.Destinatario.DESTINATARIO_NESSUNO;
-import static it.pagopa.pn.cucumber.steps.utilitySteps.Destinatario.DESTINATARIO_SIGNOR_CASUALE;
+import static it.pagopa.pn.client.b2b.pa.domain.Costanti.*;
 import static it.pagopa.pn.cucumber.utils.NotificationValue.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
@@ -108,7 +106,7 @@ public class NotificationStepsV25 implements NotificationStepsInterface {
 
     @Override
     public void addRecipientToNotification(Destinatario destinatario, Map<String, String> data) {
-        if (destinatario != null && destinatario.equals(DESTINATARIO_NESSUNO)) return;
+        if (destinatario != null && destinatario.isNessuno()) return;
         NotificationRecipientV24 notificationRecipient = utils.convertNotificationRecipient(data);
         if (notificationRequest.getNotificationFeePolicy() == NotificationFeePolicy.DELIVERY_MODE
                 && NotificationValue.getValue(data, NotificationValue.PAYMENT.key) != null) {
@@ -121,7 +119,7 @@ public class NotificationStepsV25 implements NotificationStepsInterface {
         }
         if (destinatario != null) {
             notificationRecipient.setDenomination(destinatario.getDenomination());
-            notificationRecipient.setTaxId(destinatario.equals(DESTINATARIO_SIGNOR_CASUALE) ?
+            notificationRecipient.setTaxId(destinatario.isSignorCasuale() ?
                     FiscalCodeGenerator.generateCF(System.nanoTime()) : destinatario.getTaxId());
             notificationRecipient.setRecipientType(NotificationRecipientV24.RecipientTypeEnum.valueOf(destinatario.getRecipientType()));
             /* Nei vecchi metodi @And("Destinatario xxx") denomination e taxId venivano sempre settati
@@ -157,6 +155,11 @@ public class NotificationStepsV25 implements NotificationStepsInterface {
     @Override
     public void setSenderTaxId(String senderTaxId) {
         notificationRequest.setSenderTaxId(senderTaxId);
+    }
+
+    @Override
+    public String getSenderTaxId() {
+        return notificationRequest.getSenderTaxId();
     }
 
     @Override
@@ -306,6 +309,12 @@ public class NotificationStepsV25 implements NotificationStepsInterface {
     }
 
     @Override
+    public void addIuvGpdToDestinatario(Integer recIndex, String iuvGpd, Integer recipientPaymentIndex) {
+        NotificationRecipientV24 recipient = notificationRequest.getRecipients().get(recIndex);
+        Objects.requireNonNull(Objects.requireNonNull(recipient.getPayments()).get(recipientPaymentIndex).getPagoPa()).setNoticeCode(iuvGpd);
+    }
+
+    @Override
     public List<String> getDatiPagamento(Integer destinatario, Integer pagamento) {
         FullSentNotificationV28 fullSentNotification = getFullSentNotificationVersioned();
         return Arrays.asList(
@@ -317,15 +326,16 @@ public class NotificationStepsV25 implements NotificationStepsInterface {
     public void waitForTimelineElement(String timelineElementCategory, Integer attempts) {
         TimelineElementV28 timelineElement = null;
         for (int i = 0; i < attempts; i++) {
-            threadWait(sharedSteps.getWorkFlowWait());
             FullSentNotificationV28 fsn = getFullSentNotificationVersioned();
             log.info("NOTIFICATION_TIMELINE: " + fsn.getTimeline());
             timelineElement = fsn.getTimeline()
                     .stream().filter(elem -> Objects.requireNonNull(elem.getCategory().getValue())
-                            .equals(TimelineElementCategoryV23.valueOf(timelineElementCategory).getValue()))
+                            .equals(TimelineElementCategoryV28.valueOf(timelineElementCategory).getValue()))
                     .findAny().orElse(null);
             if (timelineElement != null) {
                 break;
+            } else {
+                threadWait(sharedSteps.getWorkFlowWait());
             }
         }
         assertThat(timelineElement).as("Il timeline element restituito non dev'essere null").isNotNull();
@@ -470,5 +480,10 @@ public class NotificationStepsV25 implements NotificationStepsInterface {
     @Override
     public String getNoticeCode(int recipientIndex) {
         return notificationRequest.getRecipients().get(recipientIndex).getPayments().get(0).getPagoPa().getNoticeCode();
+    }
+
+    @Override
+    public void setApplyCostFalse(int recipientIndex, int paymentIndex) {
+        notificationRequest.getRecipients().get(recipientIndex).getPayments().get(paymentIndex).getPagoPa().setApplyCost(false);
     }
 }

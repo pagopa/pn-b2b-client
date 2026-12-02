@@ -43,8 +43,9 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
   @workflowDigitale @mockNR
   Scenario: [B2B_TIMELINE_7597_1_2] Invio Notifica mono destinatario a PF con recupero del domicilio digitale - INAD Mock KO
     Given viene generata una nuova notifica
-      | subject            | invio notifica con cucumber |
-      | senderDenomination | Comune di milano            |
+      | subject               | invio notifica con cucumber |
+      | senderDenomination    | Comune di milano            |
+      | physicalCommunication | AR_REGISTERED_LETTER        |
     And destinatario
       | denomination            | Test digitale ok         |
       | taxId                   | JPCRPP78D43F165N         |
@@ -233,3 +234,361 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | details_recIndex             | 0        |
       | details_sentAttemptMade      | 0        |
     And vengono letti gli eventi fino all'elemento di timeline della notifica "DIGITAL_SUCCESS_WORKFLOW"
+
+  @PFinipec
+  Scenario: [TC_RICERCA_DOMICILIO_DIGITALE_PF_INAD_1] Invio Notifica mono destinatario a PF con recupero del solo domicilio digitale personale su INAD
+    Given viene generata una nuova notifica
+      | subject            | invio notifica con cucumber |
+      | senderDenomination | Comune di milano            |
+    And destinatario
+      | denomination    | Test digitale ok INAD |
+      | taxId           | PPPPLT80A01H501V      |
+      | digitalDomicile | NULL                  |
+    When la notifica viene inviata tramite api b2b dal "Comune_1" e si attende che lo stato diventi "ACCEPTED"
+    Then viene verificato che nell'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE" sia presente il campo Digital Address da National Registry
+    Then viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | details                      | NOT_NULL |
+      | details_recIndex             | 0        |
+      | pollingTime                  | 40000    |
+      | details_digitalAddressSource | PLATFORM |
+      | details_sentAttemptMade      | 0        |
+      | details_isAvailable          | false    |
+    And viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | loadTimeline                 | true     |
+      | details                      | NOT_NULL |
+      | pollingTime                  | 40000    |
+      | details_recIndex             | 0        |
+      | details_digitalAddressSource | SPECIAL  |
+      | details_sentAttemptMade      | 0        |
+      | details_isAvailable          | false    |
+    And vengono letti gli eventi fino all'elemento di timeline della notifica "DIGITAL_SUCCESS_WORKFLOW"
+    And viene verificato che l'elemento di timeline "DIGITAL_SUCCESS_WORKFLOW" esista
+      | loadTimeline           | true                                         |
+      | legalFactsIds          | [{"category": "DIGITAL_DELIVERY"}]           |
+      | details                | NOT_NULL                                     |
+      | pollingTime            | 40000                                        |
+      | details_digitalAddress | {"address": "example@pec.it", "type": "PEC"} |
+      | details_recIndex       | 0                                            |
+    Then viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | loadTimeline                 | true     |
+      | pollingTime                  | 40000    |
+      | details                      | NOT_NULL |
+      | details_recIndex             | 0        |
+      | details_digitalAddressSource | GENERAL  |
+      | details_sentAttemptMade      | 0        |
+      | details_isAvailable          | true     |
+
+  @PFinipec
+  Scenario: [TC_RICERCA_DOMICILIO_DIGITALE_PF_INAD_2] Invio Notifica mono destinatario a PF con recupero del solo domicilio digitale professionale su INAD
+    Given viene generata una nuova notifica
+      | subject            | invio notifica con cucumber |
+      | senderDenomination | Comune di milano            |
+    And destinatario
+      | denomination    | Test digitale ok |
+      | taxId           | WDSTKB60E09L538U |
+      | digitalDomicile | NULL             |
+    When la notifica viene inviata tramite api b2b dal "Comune_1" e si attende che lo stato diventi "ACCEPTED"
+    Then viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | details                      | NOT_NULL |
+      | details_recIndex             | 0        |
+      | details_digitalAddressSource | PLATFORM |
+      | details_sentAttemptMade      | 0        |
+      | details_isAvailable          | false    |
+    And viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | loadTimeline                 | true     |
+      | details                      | NOT_NULL |
+      | details_recIndex             | 0        |
+      | details_digitalAddressSource | SPECIAL  |
+      | details_sentAttemptMade      | 0        |
+      | details_isAvailable          | false    |
+    And viene verificato che l'elemento di timeline "DIGITAL_SUCCESS_WORKFLOW" esista
+      | loadTimeline           | true                                                    |
+      | legalFactsIds          | [{"category": "DIGITAL_DELIVERY"}]                      |
+      | details                | NOT_NULL                                                |
+      | details_digitalAddress | {"address": "WDSTKB60E09L538U@nopec.it", "type": "PEC"} |
+      | details_recIndex       | 0                                                       |
+    And viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | loadTimeline                 | true     |
+      | details                      | NOT_NULL |
+      | details_recIndex             | 0        |
+      | details_digitalAddressSource | GENERAL  |
+      | details_sentAttemptMade      | 0        |
+      | details_isAvailable          | true     |
+
+  @PFinipec
+  Scenario: [TC_RICERCA_DOMICILIO_DIGITALE_PF_INAD_3] Invio Notifica mono destinatario a PF con recupero di domicili digitali su INAD
+    Given viene generata una nuova notifica
+      | subject            | invio notifica con cucumber |
+      | senderDenomination | Comune di milano            |
+    And destinatario
+      | denomination    | Test digitale ok |
+      | taxId           | DRCMRA80A01H501L |
+      | digitalDomicile | NULL             |
+    When la notifica viene inviata tramite api b2b dal "Comune_1" e si attende che lo stato diventi "ACCEPTED"
+    Then viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | details                      | NOT_NULL |
+      | details_recIndex             | 0        |
+      | details_digitalAddressSource | PLATFORM |
+      | pollingTime                  | 40000    |
+      | details_sentAttemptMade      | 0        |
+      | details_isAvailable          | false    |
+    And viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | loadTimeline                 | true     |
+      | details                      | NOT_NULL |
+      | pollingTime                  | 40000    |
+      | details_recIndex             | 0        |
+      | details_digitalAddressSource | SPECIAL  |
+      | details_sentAttemptMade      | 0        |
+      | details_isAvailable          | false    |
+    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
+      | iun  | auto         |
+      | log1 | pec found: 2 |
+      | log2 | INAD         |
+    And viene verificato che l'elemento di timeline "DIGITAL_SUCCESS_WORKFLOW" esista
+      | loadTimeline           | true                                                   |
+      | legalFactsIds          | [{"category": "DIGITAL_DELIVERY"}]                     |
+      | pollingTime            | 40000                                                  |
+      | details                | NOT_NULL                                               |
+      | details_digitalAddress | {"address": "example@OK-pecSuccess.it", "type": "PEC"} |
+      | details_recIndex       | 0                                                      |
+    And viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | loadTimeline                 | true     |
+      | details                      | NOT_NULL |
+      | details_recIndex             | 0        |
+      | details_digitalAddressSource | GENERAL  |
+      | pollingTime                  | 40000    |
+      | details_sentAttemptMade      | 0        |
+      | details_isAvailable          | true     |
+
+  @PFinipec
+  Scenario: [TC_RICERCA_DOMICILIO_DIGITALE_PF_INAD_4] Invio Notifica mono destinatario a PF con recupero di domicili digitali su INAD e mail personale non valida
+    Given viene generata una nuova notifica
+      | subject            | invio notifica con cucumber |
+      | senderDenomination | Comune di milano            |
+    And destinatario
+      | denomination    | Test digitale ok |
+      | taxId           | CRCPPP80A01H501W |
+      | digitalDomicile | NULL             |
+    When la notifica viene inviata tramite api b2b dal "Comune_1" e si attende che lo stato diventi "ACCEPTED"
+    Then viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | details                      | NOT_NULL |
+      | details_recIndex             | 0        |
+      | details_digitalAddressSource | PLATFORM |
+      | pollingTime                  | 40000    |
+      | details_sentAttemptMade      | 0        |
+      | details_isAvailable          | false    |
+    And viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | loadTimeline                 | true     |
+      | details                      | NOT_NULL |
+      | pollingTime                  | 40000    |
+      | details_recIndex             | 0        |
+      | details_digitalAddressSource | SPECIAL  |
+      | details_sentAttemptMade      | 0        |
+      | details_isAvailable          | false    |
+    And viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | loadTimeline                 | true     |
+      | details                      | NOT_NULL |
+      | details_recIndex             | 0        |
+      | details_digitalAddressSource | GENERAL  |
+      | pollingTime                  | 40000    |
+      | details_sentAttemptMade      | 0        |
+      | details_isAvailable          | true     |
+    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
+      | iun  | auto |
+      | log1 | INAD |
+    And viene verificato che l'elemento di timeline "DIGITAL_SUCCESS_WORKFLOW" esista
+      | loadTimeline           | true                                                |
+      | legalFactsIds          | [{"category": "DIGITAL_DELIVERY"}]                  |
+      | pollingTime            | 40000                                               |
+      | details                | NOT_NULL                                            |
+      | details_digitalAddress | {"address": "professionista@pec.it", "type": "PEC"} |
+      | details_recIndex       | 0                                                   |
+
+
+  @PFinipec
+  Scenario: [TC_RICERCA_DOMICILIO_DIGITALE_PF_INAD_INIPEC_1] Invio Notifica mono destinatario a PF con recupero del domicilio digitale impresa in IniPec – INAD non trovato
+    Given viene generata una nuova notifica
+      | subject            | invio notifica con cucumber |
+      | senderDenomination | Comune di milano            |
+    And destinatario
+      | denomination    | Test digitale ok INIPEC |
+      | taxId           | DRCDVD87M07E243W        |
+      | digitalDomicile | NULL                    |
+    When la notifica viene inviata tramite api b2b dal "Comune_1" e si attende che lo stato diventi "ACCEPTED"
+    Then viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | details                      | NOT_NULL |
+      | details_recIndex             | 0        |
+      | details_digitalAddressSource | PLATFORM |
+      | details_sentAttemptMade      | 0        |
+      | details_isAvailable          | false    |
+    And viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | loadTimeline                 | true     |
+      | details                      | NOT_NULL |
+      | details_recIndex             | 0        |
+      | details_digitalAddressSource | SPECIAL  |
+      | details_sentAttemptMade      | 0        |
+      | details_isAvailable          | false    |
+    And viene verificato che l'elemento di timeline "DIGITAL_SUCCESS_WORKFLOW" esista
+      | loadTimeline           | true                                                  |
+      | legalFactsIds          | [{"category": "DIGITAL_DELIVERY"}]                    |
+      | pollingTime            | 40000                                                 |
+      | details                | NOT_NULL                                              |
+      | details_digitalAddress | {"address": "DRCDVD87M07E243W@pec.it", "type": "PEC"} |
+      | details_recIndex       | 0                                                     |
+    And viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | loadTimeline                 | true     |
+      | details                      | NOT_NULL |
+      | details_recIndex             | 0        |
+      | pollingTime                  | 40000    |
+      | details_digitalAddressSource | GENERAL  |
+      | details_sentAttemptMade      | 0        |
+      | details_isAvailable          | true     |
+        # verifica errore 404 in INAD
+    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
+      | iun   | auto                  |
+      | error | INAD - CF non trovato |
+    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
+      | iun  | auto         |
+      | log2 | IniPEC       |
+      | log1 | valid pec: 1 |
+
+
+  @PFinipec
+  Scenario: [TC_RICERCA_DOMICILIO_DIGITALE_PF_INAD_INIPEC_2] Invio Notifica mono destinatario a PF con recupero dei domicili digitali profesionali in IniPec – INAD non trovato
+    Given viene generata una nuova notifica
+      | subject            | invio notifica con cucumber |
+      | senderDenomination | Comune di milano            |
+    And destinatario
+      | denomination    | Test digitale ok INIPEC |
+      | taxId           | DLGMRA73D41F839C        |
+      | digitalDomicile | NULL                    |
+    When la notifica viene inviata tramite api b2b dal "Comune_1" e si attende che lo stato diventi "ACCEPTED"
+    Then viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | details                      | NOT_NULL |
+      | pollingTime                  | 40000    |
+      | details_recIndex             | 0        |
+      | details_digitalAddressSource | PLATFORM |
+      | details_sentAttemptMade      | 0        |
+      | details_isAvailable          | false    |
+    And viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | loadTimeline                 | true     |
+      | details                      | NOT_NULL |
+      | pollingTime                  | 40000    |
+      | details_recIndex             | 0        |
+      | details_digitalAddressSource | SPECIAL  |
+      | details_sentAttemptMade      | 0        |
+      | details_isAvailable          | false    |
+    And viene verificato che l'elemento di timeline "DIGITAL_SUCCESS_WORKFLOW" esista
+      | loadTimeline           | true                                                 |
+      | legalFactsIds          | [{"category": "DIGITAL_DELIVERY"}]                   |
+      | pollingTime            | 40000                                                |
+      | details                | NOT_NULL                                             |
+      | details_digitalAddress | {"address": "professionista1@pec.it", "type": "PEC"} |
+      | details_recIndex       | 0                                                    |
+    And viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | loadTimeline                 | true     |
+      | details                      | NOT_NULL |
+      | details_recIndex             | 0        |
+      | pollingTime                  | 40000    |
+      | details_digitalAddressSource | GENERAL  |
+      | details_sentAttemptMade      | 0        |
+      | details_isAvailable          | true     |
+    #     verifica errore 404 in INAD
+    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
+      | iun   | auto                                       |
+      | error | PEC not found on INAD, fallback to INI-PEC |
+    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
+      | iun  | auto                     |
+      | log1 | called EService:  INIPEC |
+
+  @PFinipec
+  Scenario: [TC_RICERCA_DOMICILIO_DIGITALE_PF_INAD_INIPEC_3] Invio Notifica mono destinatario a PF con recupero dei domicili digitali in IniPec – INAD lista vuota
+    Given viene generata una nuova notifica
+      | subject            | invio notifica con cucumber |
+      | senderDenomination | Comune di milano            |
+    And destinatario
+      | denomination    | Test digitale ok INIPEC |
+      | taxId           | PRPMGG80A41H501W        |
+      | digitalDomicile | NULL                    |
+    When la notifica viene inviata tramite api b2b dal "Comune_1" e si attende che lo stato diventi "ACCEPTED"
+    Then viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | details                      | NOT_NULL |
+      | details_recIndex             | 0        |
+      | details_digitalAddressSource | PLATFORM |
+      | details_sentAttemptMade      | 0        |
+      | pollingTime                  | 40000    |
+      | details_isAvailable          | false    |
+    And viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | loadTimeline                 | true     |
+      | details                      | NOT_NULL |
+      | details_recIndex             | 0        |
+      | details_digitalAddressSource | SPECIAL  |
+      | details_sentAttemptMade      | 0        |
+      | pollingTime                  | 40000    |
+      | details_isAvailable          | false    |
+    And viene verificato che l'elemento di timeline "DIGITAL_SUCCESS_WORKFLOW" esista
+      | loadTimeline           | true                                         |
+      | legalFactsIds          | [{"category": "DIGITAL_DELIVERY"}]           |
+      | details                | NOT_NULL                                     |
+      | pollingTime            | 40000                                        |
+      | details_digitalAddress | {"address": "esempio@pec.it", "type": "PEC"} |
+      | details_recIndex       | 0                                            |
+    And viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | loadTimeline                 | true     |
+      | details                      | NOT_NULL |
+      | details_recIndex             | 0        |
+      | details_digitalAddressSource | GENERAL  |
+      | pollingTime                  | 40000    |
+      | details_sentAttemptMade      | 0        |
+      | details_isAvailable          | true     |
+    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
+      | iun   | auto                           |
+      | error | inad digital addresses is null |
+    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
+      | iun  | auto   |
+      | log1 | IniPEC |
+
+  @PFinipec
+  Scenario: [TC_RICERCA_DOMICILIO_DIGITALE_PF_INAD_INIPEC_4] Invio Notifica mono destinatario a PF senza recupero di domicili digitali nè in IniPec nè in INAD
+    Given viene generata una nuova notifica
+      | subject            | invio notifica con cucumber |
+      | senderDenomination | Comune di milano            |
+    And destinatario
+      | denomination    | Test inipec-inad - analogico |
+      | taxId           | MRGVPC67R10H501Y             |
+      | digitalDomicile | NULL                         |
+    When la notifica viene inviata tramite api b2b dal "Comune_1" e si attende che lo stato diventi "ACCEPTED"
+    Then viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | details                      | NOT_NULL |
+      | details_recIndex             | 0        |
+      | pollingTime                  | 40000    |
+      | details_digitalAddressSource | PLATFORM |
+      | details_sentAttemptMade      | 0        |
+      | details_isAvailable          | false    |
+    And viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | loadTimeline                 | true     |
+      | details                      | NOT_NULL |
+      | details_recIndex             | 0        |
+      | details_digitalAddressSource | SPECIAL  |
+      | pollingTime                  | 40000    |
+      | details_sentAttemptMade      | 0        |
+      | details_isAvailable          | false    |
+    And viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+      | loadTimeline                 | true     |
+      | details                      | NOT_NULL |
+      | details_recIndex             | 0        |
+      | details_digitalAddressSource | GENERAL  |
+      | pollingTime                  | 40000    |
+      | details_sentAttemptMade      | 0        |
+      | details_isAvailable          | false    |
+    And viene verificato che l'elemento di timeline "ANALOG_SUCCESS_WORKFLOW" esista
+      | details     | NOT_NULL |
+      | pollingTime | 60000    |
+    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
+      | iun  | auto   |
+      | log1 | INIPEC |
+    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
+      | iun   | auto         |
+      | log1  | Service INAD |
+      | error | errors=404   |
+

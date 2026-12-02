@@ -3,6 +3,7 @@ package it.pagopa.pn.interop.cucumber.steps.m2m.apiv3.producer_keychains.utils;
 import com.nimbusds.jose.jwk.KeyType;
 import it.pagopa.interop.authorization.domain.KeyPairDecorator;
 import it.pagopa.interop.authorization.domain.Role;
+import it.pagopa.interop.authorization.service.identity.IdentityService;
 import it.pagopa.interop.authorization.service.utils.KeyPairGeneratorUtil;
 import it.pagopa.interop.generated.openapi.clients.m2mGatewayV3.model.KeySeed;
 import it.pagopa.interop.generated.openapi.clients.m2mGatewayV3.model.KeyUse;
@@ -11,17 +12,74 @@ import it.pagopa.pn.interop.cucumber.steps.m2m.common.utils.AbstractResolver;
 import it.pagopa.pn.interop.cucumber.steps.producer_keychains.model.ProducerKeychainsContext;
 import it.pagopa.pn.interop.cucumber.utility.StepParser;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 import static it.pagopa.interop.authorization.service.DPoPTokenService.generateKeyPair;
 
 public class ProducerKeychainsResolver extends AbstractResolver {
 
     private final ProducerKeychainsContext context;
+    private final IdentityService identityService;
 
     public ProducerKeychainsResolver(ProducerKeychainsContext context, SharedStepsContext sharedStepsContext) {
         super(sharedStepsContext);
         this.context = context;
+        this.identityService = sharedStepsContext.getIdentityService();
+    }
+
+    public String resolveProducerKeychainName(String raw) {
+        return resolveOrParse(
+                raw,
+                (value) -> value,
+                context::getActualName,
+                context::getExpectedName,
+                () -> "producer_keychains_name_m2m_v3_" + ThreadLocalRandom.current().nextInt(0, Integer.MAX_VALUE),
+                () -> ""
+        );
+    }
+
+    public String resolveDescription(String raw) {
+        return resolveOrParse(
+                raw,
+                (value) -> value,
+                context::getActualDescription,
+                context::getExpectedDescription,
+                () -> "producer_keychains_name_m2m_v3_" + ThreadLocalRandom.current().nextInt(0, Integer.MAX_VALUE),
+                () -> ""
+        );
+    }
+
+    public List<UUID> resolveMembers(String raw, String tenant) {
+
+        return resolveOrParse(
+                raw,
+                (input) -> {
+                    String cleaned = input
+                            .trim()
+                            .replaceAll("^\\[|]$", "");
+
+                    if (cleaned.isBlank()) {
+                        return Collections.emptyList();
+                    }
+
+                    List<String> roles = Arrays.stream(cleaned.split(",\\s+"))
+                            .map(String::trim)
+                            .filter(s -> !s.isBlank())
+                            .toList();
+
+                    return roles.stream()
+                            .map(r -> r.equalsIgnoreCase("%random") ? UUID.randomUUID() : identityService.getUserId(tenant, r))
+                            .toList();
+                },
+                context::getActualMembers,
+                context::getExpectedMembers,
+                () -> Collections.singletonList(UUID.randomUUID()),
+                Collections::emptyList
+        );
     }
 
     public KeySeed resolveKeySeed(String keyType, String key, String name, String alg, String use) {
@@ -35,12 +93,52 @@ public class ProducerKeychainsResolver extends AbstractResolver {
         String nUse = StepParser.nullOrValue(use);
 
         KeySeed keySeed = new KeySeed();
-        keySeed.setKey(nKey != null ? bffKeySeed.getKey() : null);
-        keySeed.setName(nName != null ? bffKeySeed.getName() : null);
-        keySeed.setAlg(nAlg != null ? bffKeySeed.getAlg() : null);
-        keySeed.setUse(nUse != null ? KeyUse.valueOf(bffKeySeed.getUse().getValue()) : null);
+        keySeed.setKey(resolveKey(isValidToken(nKey) ? bffKeySeed.getKey() : nKey));
+        keySeed.setName(resolveName(isValidToken(nName) ? bffKeySeed.getName() : nName));
+        keySeed.setAlg(resolveAlg(isValidToken(nAlg) ? bffKeySeed.getAlg() : nAlg));
+        keySeed.setUse(resolveUse(isValidToken(nUse) ? bffKeySeed.getUse().getValue() : nUse));
 
         return keySeed;
+    }
+
+    private boolean isValidToken(String raw){
+        final String VALID_TOKEN = "%valid";
+        return raw != null && raw.equals(VALID_TOKEN);
+    }
+    private String resolveKey(String raw){
+        return resolveOrParse(
+                raw,
+                (value) -> value,
+                () -> context.getActualKeySeed().getKey(),
+                () -> context.getActualKeySeed().getKey()
+        );
+    }
+
+    private String resolveName(String raw){
+        return resolveOrParse(
+                raw,
+                (value) -> value,
+                () -> context.getActualKeySeed().getName(),
+                () -> context.getActualKeySeed().getName()
+        );
+    }
+
+    private String resolveAlg(String raw){
+        return resolveOrParse(
+                raw,
+                (value) -> value,
+                () -> context.getActualKeySeed().getAlg(),
+                () -> context.getActualKeySeed().getAlg()
+        );
+    }
+
+    private KeyUse resolveUse(String raw){
+        return resolveOrParse(
+                raw,
+                (value) -> value != null ? KeyUse.valueOf(value) : null,
+                () -> context.getActualKeySeed().getUse(),
+                () -> context.getActualKeySeed().getUse()
+        );
     }
 
     public UUID resolveKeychain(String raw) {

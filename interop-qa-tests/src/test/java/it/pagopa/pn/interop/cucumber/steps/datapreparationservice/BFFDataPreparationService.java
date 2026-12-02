@@ -1,13 +1,6 @@
 package it.pagopa.pn.interop.cucumber.steps.datapreparationservice;
 
-import static it.pagopa.interop.generated.openapi.clients.bff.model.EServiceDescriptorState.PUBLISHED;
-import static it.pagopa.interop.generated.openapi.clients.bff.model.EServiceMode.RECEIVE;
-import static java.util.Objects.isNull;
-import static java.util.Objects.requireNonNullElse;
-import static org.apache.commons.collections4.IterableUtils.size;
-import static org.apache.commons.lang3.BooleanUtils.isNotTrue;
-import static org.apache.commons.lang3.BooleanUtils.isTrue;
-
+import io.cucumber.datatable.DataTable;
 import it.pagopa.interop.agreement.domain.ClientType;
 import it.pagopa.interop.agreement.domain.EServiceDescriptor;
 import it.pagopa.interop.agreement.service.IAgreementClient;
@@ -18,51 +11,7 @@ import it.pagopa.interop.authorization.service.IAuthorizationClient;
 import it.pagopa.interop.authorization.service.IProducerClient;
 import it.pagopa.interop.authorization.service.utils.PollingService;
 import it.pagopa.interop.common.IHttpExecutor;
-import it.pagopa.interop.generated.openapi.clients.bff.model.Agreement;
-import it.pagopa.interop.generated.openapi.clients.bff.model.AgreementApprovalPolicy;
-import it.pagopa.interop.generated.openapi.clients.bff.model.AgreementPayload;
-import it.pagopa.interop.generated.openapi.clients.bff.model.AgreementRejectionPayload;
-import it.pagopa.interop.generated.openapi.clients.bff.model.AgreementState;
-import it.pagopa.interop.generated.openapi.clients.bff.model.AgreementSubmissionPayload;
-import it.pagopa.interop.generated.openapi.clients.bff.model.Attribute;
-import it.pagopa.interop.generated.openapi.clients.bff.model.AttributeKind;
-import it.pagopa.interop.generated.openapi.clients.bff.model.AttributeSeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.CertifiedAttributeSeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.CertifiedTenantAttributeSeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.ClientSeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.CreatedEServiceDescriptor;
-import it.pagopa.interop.generated.openapi.clients.bff.model.CreatedResource;
-import it.pagopa.interop.generated.openapi.clients.bff.model.DeclaredTenantAttributeSeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.DelegationRef;
-import it.pagopa.interop.generated.openapi.clients.bff.model.DescriptorAttributeSeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.DescriptorAttributesSeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.EServiceDescriptorState;
-import it.pagopa.interop.generated.openapi.clients.bff.model.EServiceMode;
-import it.pagopa.interop.generated.openapi.clients.bff.model.EServiceRiskAnalysis;
-import it.pagopa.interop.generated.openapi.clients.bff.model.EServiceRiskAnalysisSeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.EServiceSeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.EServiceTechnology;
-import it.pagopa.interop.generated.openapi.clients.bff.model.KeySeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.MailKind;
-import it.pagopa.interop.generated.openapi.clients.bff.model.MailSeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.ProducerEServiceDescriptor;
-import it.pagopa.interop.generated.openapi.clients.bff.model.ProducerEServiceDetails;
-import it.pagopa.interop.generated.openapi.clients.bff.model.PublicKey;
-import it.pagopa.interop.generated.openapi.clients.bff.model.PublicKeys;
-import it.pagopa.interop.generated.openapi.clients.bff.model.Purpose;
-import it.pagopa.interop.generated.openapi.clients.bff.model.PurposeAdditionDetailsSeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.PurposeEServiceSeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.PurposeSeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.PurposeVersion;
-import it.pagopa.interop.generated.openapi.clients.bff.model.PurposeVersionSeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.PurposeVersionState;
-import it.pagopa.interop.generated.openapi.clients.bff.model.RejectPurposeVersionPayload;
-import it.pagopa.interop.generated.openapi.clients.bff.model.RiskAnalysisFormConfig;
-import it.pagopa.interop.generated.openapi.clients.bff.model.RiskAnalysisFormSeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.TemplateInstanceInterfaceRESTSeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.UpdateEServiceDescriptorSeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.UpdateEServiceDescriptorTemplateInstanceSeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.VerifiedTenantAttributeSeed;
+import it.pagopa.interop.generated.openapi.clients.bff.model.*;
 import it.pagopa.interop.purpose.RiskAnalysisDataInitializer;
 import it.pagopa.interop.purpose.domain.CreatedEserviceVersion;
 import it.pagopa.interop.purpose.domain.RiskAnalysis;
@@ -70,57 +19,57 @@ import it.pagopa.interop.purpose.domain.RiskAnalysisDataFromJson;
 import it.pagopa.interop.purpose.domain.TEServiceMode;
 import it.pagopa.interop.purpose.service.IPurposeApiClient;
 import it.pagopa.interop.tenant.service.ITenantsApi;
+import it.pagopa.interop.utils.delay_service.DelayService;
 import it.pagopa.pn.interop.cucumber.steps.ClientTokenConfigurator;
 import it.pagopa.pn.interop.cucumber.steps.Document;
 import it.pagopa.pn.interop.cucumber.steps.DocumentMetadata;
 import it.pagopa.pn.interop.cucumber.steps.SharedStepsContext;
-import it.pagopa.pn.interop.cucumber.steps.datapreparationservice.template.AddConsumerDocumentOperation;
-import it.pagopa.pn.interop.cucumber.steps.datapreparationservice.template.ArchiveAgreementOperation;
-import it.pagopa.pn.interop.cucumber.steps.datapreparationservice.template.CreateAgreementOperation;
-import it.pagopa.pn.interop.cucumber.steps.datapreparationservice.template.CreateAgreementWithStateOperation;
-import it.pagopa.pn.interop.cucumber.steps.datapreparationservice.template.CreateAndCheckAgreementOperation;
-import it.pagopa.pn.interop.cucumber.steps.datapreparationservice.template.DataPreparationServiceTemplate;
-import it.pagopa.pn.interop.cucumber.steps.datapreparationservice.template.SubmitAgreementOperation;
-import it.pagopa.pn.interop.cucumber.steps.datapreparationservice.template.SuspendAgreementOperation;
-import it.pagopa.pn.interop.cucumber.steps.datapreparationservice.template.UpperAgreement;
-import it.pagopa.pn.interop.cucumber.steps.datapreparationservice.template.UpperAgreementState;
+import it.pagopa.pn.interop.cucumber.steps.datapreparationservice.template.*;
 import it.pagopa.pn.interop.cucumber.utility.BlobFileCreator;
 import it.pagopa.pn.interop.cucumber.utility.CommonUtils;
-import it.pagopa.pn.interop.cucumber.utility.delay_service.DelayService;
-import java.io.File;
-import java.io.IOException;
-import java.net.URI;
-import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Random;
-import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.BiFunction;
-import javax.annotation.Nullable;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.RandomStringUtils;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.io.File;
+import java.io.IOException;
+import java.net.URI;
+import java.time.OffsetDateTime;
+import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BiFunction;
+
+import static it.pagopa.interop.generated.openapi.clients.bff.model.EServiceDescriptorState.PUBLISHED;
+import static it.pagopa.interop.generated.openapi.clients.bff.model.EServiceMode.RECEIVE;
+import static it.pagopa.pn.interop.cucumber.utility.ResourceUtils.extractUploadPath;
+import static java.util.Objects.isNull;
+import static java.util.Objects.requireNonNullElse;
+import static org.apache.commons.collections4.IterableUtils.size;
+import static org.apache.commons.lang3.BooleanUtils.isNotTrue;
+import static org.apache.commons.lang3.BooleanUtils.isTrue;
 
 @Slf4j
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class BFFDataPreparationService {
+
     @Data
     @Builder
     public static class MutateDescriptorResult {
         private UUID descriptorId;
         private UUID interfaceId;
+        private UUID callbackInterfaceId;
         private List<DocumentMetadata> documentsMetadata;
 
         @Nullable
@@ -158,15 +107,49 @@ public class BFFDataPreparationService {
         DEFAULT_CLIENT_SEED.setMembers(List.of());
     }
 
+    public static boolean isExpectedPersonalData(DataTable answersTable) {
+        List<List<String>> answers = answersTable.asLists().stream().toList();
+        for (List<String> answer : answers) {
+            if ("usesPersonalData".equals(answer.get(0)) && "YES".equals(answer.get(1))) return true;
+        }
+        return false;
+    }
+
+    public static RiskAnalysisFormTemplateSeed generateRiskAnalysisFormTemplateSeedFromFormSeed(RiskAnalysisFormSeed formSeed) {
+        RiskAnalysisFormTemplateSeed formTemplateSeed = new RiskAnalysisFormTemplateSeed();
+        formTemplateSeed.setVersion(formSeed.getVersion());
+
+        List<String> fieldsRequiringSuggestedValues = List.of(
+                "institutionalPurpose", "reasonPolicyNotProvided",
+                "dataProtectionMeasuresParticular", "dataProtectionMeasures"
+        );
+
+        Map<String, RiskAnalysisTemplateAnswerSeed> templateAnswers = new HashMap<>();
+        for (Map.Entry<String, List<String>> entry : formSeed.getAnswers().entrySet()) {
+            RiskAnalysisTemplateAnswerSeed seed = new RiskAnalysisTemplateAnswerSeed();
+            seed.setEditable(false);
+            if (fieldsRequiringSuggestedValues.contains(entry.getKey())) {
+                seed.setValues(List.of());
+                seed.setSuggestedValues(entry.getValue());
+            } else {
+                seed.setValues(entry.getValue());
+                seed.setSuggestedValues(List.of());
+            }
+            templateAnswers.put(entry.getKey(), seed);
+        }
+        formTemplateSeed.setAnswers(templateAnswers);
+
+        return formTemplateSeed;
+    }
+
     public BFFDataPreparationService(
-        ClientTokenConfigurator clientTokenConfigurator,
-        RiskAnalysisDataInitializer riskAnalysisDataInitializer,
-        SharedStepsContext sharedStepsContext,
-        BlobFileCreator blobFileCreator,
-        CommonUtils commonUtils,
-        it.pagopa.interop.authorization.service.DataPreparationService mainDataPrepService,
-        DelayService delayService)
-    {
+            ClientTokenConfigurator clientTokenConfigurator,
+            RiskAnalysisDataInitializer riskAnalysisDataInitializer,
+            SharedStepsContext sharedStepsContext,
+            BlobFileCreator blobFileCreator,
+            CommonUtils commonUtils,
+            it.pagopa.interop.authorization.service.DataPreparationService mainDataPrepService,
+            DelayService delayService) {
         this.authorizationClient = clientTokenConfigurator.getAuthorizationClient();
         this.agreementClient = clientTokenConfigurator.getAgreementClient();
         this.attributeApiClient = clientTokenConfigurator.getAttributeApiClient();
@@ -183,11 +166,14 @@ public class BFFDataPreparationService {
 
         this.mainDataPrepService = mainDataPrepService;
         this.mainDataPrepService.setAuthorizationClient(this.authorizationClient);
+        this.mainDataPrepService.setHttpCallExecutor(httpCallExecutor);
 
         this.template = new DataPreparationServiceTemplate(
-            this.httpCallExecutor,
-            this.pollingService,
-            this.commonUtils
+                clientTokenConfigurator,
+                this.httpCallExecutor,
+                this.pollingService,
+                this.commonUtils,
+                sharedStepsContext
         );
 
         this.delayService = delayService;
@@ -400,9 +386,12 @@ public class BFFDataPreparationService {
                     httpCallExecutor.performCall(() -> attributeApiClient.createVerifiedAttribute(new AttributeSeed().description(DESCRIPTION_TEST).name(actualName)));
             case DECLARED ->
                     httpCallExecutor.performCall(() -> attributeApiClient.createDeclaredAttribute(new AttributeSeed().description(DESCRIPTION_TEST).name(actualName)));
+            case CERTIFIED_DISCRETE ->
+                    httpCallExecutor.performCall(() -> attributeApiClient.createCertifiedDiscreteAttribute(new AttributeSeed().description(DESCRIPTION_TEST).name(actualName)));
             default -> throw new IllegalArgumentException("Invalid attributeKind: " + attributeKind);
         }
         assertValidResponse();
+        sharedStepsContext.getAttributeCommonContext().setAttributeName(actualName);
 
         pollingService.makePolling(
                 () -> attributeApiClient.getAttributes(1, 0, List.of(attributeKind), actualName, null),
@@ -465,9 +454,41 @@ public class BFFDataPreparationService {
         );
     }
 
+    public EServiceDescriptor createEServiceInState(EServiceSeed partialEserviceSeed, UpdateEServiceDescriptorSeed partialDescriptorSeed, @Nonnull EServiceState eServiceState) {
+        if(EServiceState.ARCHIVED.equals(eServiceState)) {
+            /* NOTE 11/11/2026: il passaggio dell'e-service (non di un suo descriptor, dell'intero e-service)
+             * in stato ARCHIVED non è al momento fattibile programmaticamente; per avere un e-service in stato
+             * ARCHIVED bisogna considerare esclusivamente quelli creati durante il workflow di data-preparation.  */
+            throw new UnsupportedOperationException("Al momento non è possibile portare un e-service in stato " +
+                    "ARCHIVED programmaticamente; per avere un e-service in stato ARCHIVED bisogna considerare " +
+                    "esclusivamente quelli creati durante il workflow di data-preparation.");
+        }
+        EServiceDescriptor eServiceDescriptor = this.createEServiceAndDraftDescriptor(partialEserviceSeed, partialDescriptorSeed);
+        if(EServiceState.ARCHIVING.equals(eServiceState)) {
+            this.bringDescriptorToGivenState(eServiceDescriptor.getEServiceId(),
+                    eServiceDescriptor.getDescriptorId(), EServiceDescriptorState.valueOf(
+                            EServiceState.PUBLISHED.toString()), false);
+            this.archiveActiveEService(eServiceDescriptor.getEServiceId());
+        } else if(EServiceState.ARCHIVING_SUSPENDED.equals(eServiceState)) {
+            this.bringDescriptorToGivenState(eServiceDescriptor.getEServiceId(),
+                    eServiceDescriptor.getDescriptorId(), EServiceDescriptorState.valueOf(
+                            EServiceState.SUSPENDED.toString()), false);
+            this.archiveSuspendedEService(eServiceDescriptor.getEServiceId());
+        } else {
+            this.bringDescriptorToGivenState(eServiceDescriptor.getEServiceId(),
+                    eServiceDescriptor.getDescriptorId(), EServiceDescriptorState.valueOf(
+                            eServiceState.toString()), false);
+        }
+        return eServiceDescriptor;
+    }
+
     public EServiceDescriptor createEServiceAndDraftDescriptor(EServiceSeed partialEserviceSeed, UpdateEServiceDescriptorSeed partialDescriptorSeed) {
+        return createEServiceAndDraftDescriptor(partialEserviceSeed, partialDescriptorSeed, "e-service");
+    }
+
+    public EServiceDescriptor createEServiceAndDraftDescriptor(EServiceSeed partialEserviceSeed, UpdateEServiceDescriptorSeed partialDescriptorSeed, String eServicePrefix) {
         EServiceSeed defaultEserviceSeed = new EServiceSeed()
-                .name(String.format("e-service %d", ThreadLocalRandom.current().nextInt(0, Integer.MAX_VALUE)))
+.name(String.format("%s %d", eServicePrefix, ThreadLocalRandom.current().nextInt(0, Integer.MAX_VALUE)))
                 .description("Descrizione e-service")
                 .technology(EServiceTechnology.REST)
                 .mode(EServiceMode.DELIVER)
@@ -475,11 +496,60 @@ public class BFFDataPreparationService {
                 .isClientAccessDelegable(false)
                 .personalData(false);
         EServiceSeed eServiceSeed = merge(defaultEserviceSeed, partialEserviceSeed);
+        sharedStepsContext.getEServicesCommonContext().setEServiceSeed(eServiceSeed);
 
         httpCallExecutor.performCall(() -> eServiceClient.createEService(eServiceSeed));
         assertValidResponse();
         UUID eserviceId = ((CreatedEServiceDescriptor) httpCallExecutor.getResponse()).getId();
         UUID descriptorId = ((CreatedEServiceDescriptor) httpCallExecutor.getResponse()).getDescriptorId();
+
+        pollingService.makePolling(
+                () -> httpCallExecutor.performCall(() -> producerClient.getProducerEServiceDescriptor(eserviceId, descriptorId)),
+                res -> res != HttpStatus.NOT_FOUND,
+                ERROR_RETRIEVING_PRODUCER_DESCRIPTOR
+        );
+
+        ProducerEServiceDescriptor producerEServiceDescriptor = (ProducerEServiceDescriptor) httpCallExecutor.getResponse();
+        sharedStepsContext.getEServicesCommonContext().setName(producerEServiceDescriptor.getEservice().getName());
+        sharedStepsContext.getEServicesCommonContext().setDescription(producerEServiceDescriptor.getEservice().getDescription());
+
+        updateDraftDescriptor(eserviceId, descriptorId, partialDescriptorSeed);
+        return new EServiceDescriptor(eserviceId, descriptorId);
+    }
+
+    public EServiceDescriptor createEServiceAndDraftDescriptorSpecifyingConsumerDelegationFlags(EServiceSeed partialEserviceSeed, UpdateEServiceDescriptorSeed partialDescriptorSeed, Boolean isConsumerDelegable, Boolean isClientAccessDelegable) {
+        EServiceSeed defaultEserviceSeed = new EServiceSeed()
+                .name(String.format("e-service %d", ThreadLocalRandom.current().nextInt(0, Integer.MAX_VALUE)))
+                .description("Descrizione e-service")
+                .technology(EServiceTechnology.REST)
+                .mode(EServiceMode.DELIVER)
+                .isConsumerDelegable(isConsumerDelegable)
+                .isClientAccessDelegable(isClientAccessDelegable)
+                .personalData(false);
+        EServiceSeed eServiceSeed = merge(defaultEserviceSeed, partialEserviceSeed);
+        sharedStepsContext.getEServicesCommonContext().setEServiceSeed(eServiceSeed);
+
+        httpCallExecutor.performCall(() -> eServiceClient.createEService(eServiceSeed));
+        assertValidResponse();
+        UUID eserviceId = ((CreatedEServiceDescriptor) httpCallExecutor.getResponse()).getId();
+        UUID descriptorId = ((CreatedEServiceDescriptor) httpCallExecutor.getResponse()).getDescriptorId();
+
+        HttpStatus eServiceDetailsStatus = pollingService.makePolling(
+                () -> httpCallExecutor.performCall(() -> producerClient.getProducerEServiceDetails(eserviceId)),
+                status -> {
+                    if(status.isError()) return false;
+
+                    ProducerEServiceDetails eServiceDetails = (ProducerEServiceDetails) httpCallExecutor.getResponse();
+                    return eServiceDetails.getIsConsumerDelegable() != null && eServiceDetails.getIsConsumerDelegable().equals(isConsumerDelegable) &&
+                            eServiceDetails.getIsClientAccessDelegable() != null && eServiceDetails.getIsClientAccessDelegable().equals(isClientAccessDelegable);
+                },
+                "Impossibile aggiornare i flag di delega dell'e-service"
+        );
+
+        if (eServiceDetailsStatus.is2xxSuccessful() && httpCallExecutor.getResponse() instanceof ProducerEServiceDetails eServiceDetails) {
+            sharedStepsContext.getEServicesCommonContext().setIsConsumerDelegable(eServiceDetails.getIsConsumerDelegable());
+            sharedStepsContext.getEServicesCommonContext().setIsClientAccessDelegable(eServiceDetails.getIsClientAccessDelegable());
+        }
 
         pollingService.makePolling(
                 () -> httpCallExecutor.performCall(() -> producerClient.getProducerEServiceDescriptor(eserviceId, descriptorId)),
@@ -501,6 +571,7 @@ public class BFFDataPreparationService {
                 .isClientAccessDelegable(false);
         EServiceSeed eServiceSeed = merge(defaultEserviceSeed, partialEserviceSeed);
         eServiceSeed.setPersonalData(personalData);
+        sharedStepsContext.getEServicesCommonContext().setEServiceSeed(eServiceSeed);
 
         httpCallExecutor.performCall(() -> eServiceClient.createEService(eServiceSeed));
         assertValidResponse();
@@ -519,39 +590,37 @@ public class BFFDataPreparationService {
 
     public void updateDraftDescriptor(UUID eServiceId, UUID descriptorId, UpdateEServiceDescriptorSeed partialDescriptorSeed) {
         ProducerEServiceDescriptor descriptor = producerClient.getProducerEServiceDescriptor(eServiceId, descriptorId);
+
+        DescriptorAttributesSeed descriptorAttributesSeed = new DescriptorAttributesSeed();
+        descriptorAttributesSeed.setCertified(
+                sharedStepsContext.getAttributeCommonContext().mapAttributes(descriptor.getAttributes().getCertified())
+        );
+        descriptorAttributesSeed.setDeclared(
+                sharedStepsContext.getAttributeCommonContext().mapAttributes(descriptor.getAttributes().getDeclared())
+        );
+        descriptorAttributesSeed.setVerified(
+                sharedStepsContext.getAttributeCommonContext().mapAttributes(descriptor.getAttributes().getVerified())
+        );
+
         UpdateEServiceDescriptorSeed currentDescriptorSeed = new UpdateEServiceDescriptorSeed()
                 .agreementApprovalPolicy(descriptor.getAgreementApprovalPolicy())
                 .attributes(
-                        new DescriptorAttributesSeed()
-                                .addCertifiedItem(descriptor.getAttributes().getCertified().stream()
-                                        .flatMap(List::stream).
-                                        map(attr -> new DescriptorAttributeSeed()
-                                                .id(attr.getId())
-                                                .explicitAttributeVerification(attr.getExplicitAttributeVerification()))
-                                        .toList())
-                                .addDeclaredItem(descriptor.getAttributes().getDeclared().stream()
-                                        .flatMap(List::stream).
-                                        map(attr -> new DescriptorAttributeSeed()
-                                                .id(attr.getId())
-                                                .explicitAttributeVerification(attr.getExplicitAttributeVerification()))
-                                        .toList())
-                                .addVerifiedItem(descriptor.getAttributes().getVerified().stream()
-                                        .flatMap(List::stream).
-                                        map(attr -> new DescriptorAttributeSeed()
-                                                .id(attr.getId())
-                                                .explicitAttributeVerification(attr.getExplicitAttributeVerification()))
-                                        .toList())
+                        descriptorAttributesSeed
                 )
                 .dailyCallsPerConsumer(descriptor.getDailyCallsPerConsumer())
                 .dailyCallsTotal(descriptor.getDailyCallsTotal())
                 .audience(descriptor.getAudience())
-                .voucherLifespan(descriptor.getVoucherLifespan());
+                .voucherLifespan(descriptor.getVoucherLifespan())
+                .asyncExchangeProperties(descriptor.getAsyncExchangeProperties());
 
         UpdateEServiceDescriptorSeed descriptorSeed = mergeDescriptorSeed(currentDescriptorSeed, partialDescriptorSeed)
-                .dailyCallsPerConsumer(50).dailyCallsTotal(1000).audience(List.of("pagopa.it"));
+            .audience(List.of("pagopa.it"));
+
+        sharedStepsContext.getEServicesCommonContext().setAsyncExchangeProperties(descriptorSeed.getAsyncExchangeProperties());
 
         httpCallExecutor.performCall(() -> eServiceClient.updateDraftDescriptor(eServiceId, descriptorId, descriptorSeed));
         assertValidResponse();
+        sharedStepsContext.getEServicesCommonContext().setDescriptorSeed(descriptorId, descriptorSeed);
         try {
             Thread.sleep(2000);
         } catch (InterruptedException e) {
@@ -560,11 +629,23 @@ public class BFFDataPreparationService {
     }
 
     public void updateTemplateInstanceDraftDescriptor(UUID eServiceId, UUID descriptorId) {
+        updateTemplateInstanceDraftDescriptor(eServiceId, descriptorId, false);
+    }
+
+    public void updateTemplateInstanceDraftDescriptor(UUID eServiceId, UUID descriptorId, boolean isAsync) {
         UpdateEServiceDescriptorTemplateInstanceSeed seed = new UpdateEServiceDescriptorTemplateInstanceSeed()
             .dailyCallsPerConsumer(10)
             .dailyCallsTotal(100)
             .addAudienceItem("some audience item")
             .agreementApprovalPolicy(AgreementApprovalPolicy.AUTOMATIC);
+
+        if (isAsync) {
+            AsyncExchangePropertiesInstanceSeed asyncSeed = new AsyncExchangePropertiesInstanceSeed();
+            asyncSeed.setResponseTime(100);
+            asyncSeed.setResourceAvailableTime(100);
+            asyncSeed.setMaxResultSet(100);
+            seed.setAsyncExchangeProperties(asyncSeed);
+        }
 
         httpCallExecutor.performCall(() -> eServiceClient.updateDraftDescriptorTemplateInstanceWithHttpInfo(eServiceId, descriptorId, seed));
         assertValidResponse();
@@ -576,7 +657,15 @@ public class BFFDataPreparationService {
     }
 
     public MutateDescriptorResult bringDescriptorToGivenState(UUID eServiceId, UUID descriptorId, EServiceDescriptorState descriptorState, boolean withDocument) {
-        return bringDescriptorToGivenState(eServiceId, descriptorId, descriptorState, withDocument ? 1 : 0, null, null);
+        return bringDescriptorToGivenState(eServiceId, descriptorId, descriptorState, withDocument ? 1 : 0, null, null, false, true);
+    }
+
+    public MutateDescriptorResult bringDescriptorToGivenState(UUID eServiceId, UUID descriptorId, EServiceDescriptorState descriptorState, boolean withDocument, boolean addCallbackInterface) {
+        return bringDescriptorToGivenState(eServiceId, descriptorId, descriptorState, withDocument ? 1 : 0, null, null, addCallbackInterface, true);
+    }
+
+    public MutateDescriptorResult tryToBringDescriptorToGivenState(UUID eServiceId, UUID descriptorId, EServiceDescriptorState descriptorState, boolean withDocument) {
+        return bringDescriptorToGivenState(eServiceId, descriptorId, descriptorState, withDocument ? 1 : 0, null, null, false, false);
     }
 
     public MutateDescriptorResult bringDescriptorToGivenState(
@@ -585,7 +674,9 @@ public class BFFDataPreparationService {
         EServiceDescriptorState descriptorState,
         int documents,
         @Nullable String documentNamePrefix,
-        @Nullable String documentPrettyNamePrefix
+        @Nullable String documentPrettyNamePrefix,
+        @Nullable Boolean addCallbackInterface,
+        boolean successRequired
     ) {
         MutateDescriptorResult.MutateDescriptorResultBuilder resultBuilder = MutateDescriptorResult.builder();
 
@@ -604,7 +695,7 @@ public class BFFDataPreparationService {
 
                 return docId;
             }
-        ).stream().map(Document::getMetadata).toList();
+        ).stream().map(Document::getMetadata).collect(java.util.stream.Collectors.toCollection(ArrayList::new));
 
         resultBuilder.descriptorId(descriptorId);
         resultBuilder.documentsMetadata(documentsMetadata);
@@ -615,8 +706,19 @@ public class BFFDataPreparationService {
         UUID interfaceId = addInterfaceToDescriptor(eServiceId, descriptorId);
         resultBuilder.interfaceId(interfaceId);
 
+        // 2.1. Add callback interface to descriptor
+        if (addCallbackInterface != null && addCallbackInterface) {
+            UUID callbackInterfaceId = addCallbackInterfaceToDescriptor(eServiceId, descriptorId);
+            resultBuilder.callbackInterfaceId(callbackInterfaceId);
+        }
+
         // 3. Publish Descriptor
-        publishDescriptor(eServiceId, descriptorId);
+        if (successRequired) {
+            publishDescriptor(eServiceId, descriptorId);
+        } else {
+            tryToPublishDescriptor(eServiceId, descriptorId);
+            if (httpCallExecutor.getResponseStatus().isError()) return null;
+        }
         if (descriptorState == EServiceDescriptorState.PUBLISHED) return resultBuilder.build();
 
         // 4. Suspend Descriptor
@@ -636,6 +738,11 @@ public class BFFDataPreparationService {
 
         // Add interface to secondDescriptor
         addInterfaceToDescriptor(eServiceId, secondDescriptorId);
+
+        // Add callback interface to secondDescriptor
+        if (addCallbackInterface != null && addCallbackInterface) {
+            addCallbackInterfaceToDescriptor(eServiceId, secondDescriptorId);
+        }
 
         // Publish secondDescriptor
         publishDescriptor(eServiceId, secondDescriptorId);
@@ -659,8 +766,8 @@ public class BFFDataPreparationService {
             String documentContent = """
                 Random document QA test - %s - %d""".formatted(uuid, i);
             int documentIndex = i + 1;
-            Resource tempFileResource = blobFileCreator.createBlobWithTempFile(
-                namePrefix + documentIndex + " - ", documentContent.getBytes());
+            Resource tempFileResource = blobFileCreator.createBlobTempFileWithExtension(
+                namePrefix + documentIndex + " - ", "txt", documentContent.getBytes());
             String prettyName = prettyNamePrefix + " - " + documentIndex;
 
             UUID documentId = documentUploader.apply(prettyName, tempFileResource);
@@ -668,6 +775,7 @@ public class BFFDataPreparationService {
                 .id(documentId)
                 .name(tempFileResource.getFilename())
                 .prettyName(prettyName)
+                .uploadPath(extractUploadPath(tempFileResource))
                 .createdAt(OffsetDateTime.now())
                 .build();
             documents.add(Document.of(metadata, tempFileResource));
@@ -751,7 +859,8 @@ public class BFFDataPreparationService {
     }
 
     public UUID addInterfaceToDescriptor(UUID eServiceId, UUID descriptorId) {
-        Resource resource = blobFileCreator.createBlobFile("src/main/resources/origin-interface.yaml", "interface.yaml");
+        String interfaceUploadPath = "src/main/resources/origin-interface.yaml";
+        Resource resource = blobFileCreator.createBlobFile(interfaceUploadPath, "interface.yaml");
         httpCallExecutor.performCall(() -> eServiceClient.createEServiceDocument(eServiceId, descriptorId, "INTERFACE", "Interfaccia", resource));
         assertValidResponse();
 
@@ -761,14 +870,37 @@ public class BFFDataPreparationService {
                 ERROR_RETRIEVING_PRODUCER_DESCRIPTOR
         );
 
+        sharedStepsContext.getEServicesCommonContext().setInterfaceUploadPath(extractUploadPath(resource));
+
+        return ((CreatedResource) httpCallExecutor.getResponse()).getId();
+    }
+
+    public UUID addCallbackInterfaceToDescriptor(UUID eServiceId, UUID descriptorId) {
+        // volutamente diverso dal file usato per l'interfaccia principale
+        String callbackInterfaceUploadPath = "src/main/resources/interface1.yaml";
+        Resource resource = blobFileCreator.createBlobFile(callbackInterfaceUploadPath, "interface.yaml");
+        httpCallExecutor.performCall(() -> eServiceClient.createEServiceDocument(eServiceId, descriptorId, "ASYNC_EXCHANGE_CALLBACK_INTERFACE", "Interfaccia Callback", resource));
+        assertValidResponse();
+
+        pollingService.makePolling(
+                () -> producerClient.getProducerEServiceDescriptor(eServiceId, descriptorId),
+                res -> res.getAsyncExchangeCallbackInterface() != null,
+                ERROR_RETRIEVING_PRODUCER_DESCRIPTOR
+        );
+
+        sharedStepsContext.getEServicesCommonContext().setCallbackInterfaceUploadPath(extractUploadPath(resource));
+
         return ((CreatedResource) httpCallExecutor.getResponse()).getId();
     }
 
     public void interpolateInterfaceToDescriptor(UUID eServiceId, UUID descriptorId) {
+        TemplateInstanceInterfaceServerUrlSeed serverUrl =
+            new TemplateInstanceInterfaceServerUrlSeed().url(URI.create("http://www.some.url.it"));
+
         TemplateInstanceInterfaceRESTSeed seed = new TemplateInstanceInterfaceRESTSeed()
             .contactName("Some contact name")
             .contactEmail("some@contact-email.it")
-            .addServerUrlsItem(URI.create("http://www.some.url.it"));
+            .addServerUrlsItem(serverUrl);
         httpCallExecutor.performCall(() -> eServiceClient.addEServiceTemplateInstanceInterfaceRestWithHttpInfo(eServiceId, descriptorId, seed));
         assertValidResponse();
 
@@ -794,13 +926,22 @@ public class BFFDataPreparationService {
         );
     }
 
+    public void tryToPublishDescriptor(UUID eServiceId, UUID descriptorId) {
+        updateDraftDescriptor(eServiceId, descriptorId,
+                new UpdateEServiceDescriptorSeed().audience(List.of("pagopa.it")));
+        httpCallExecutor.performCall(() -> eServiceClient.publishDescriptor(eServiceId, descriptorId));
+    }
+
     public void publishTemplateInstanceDescriptor(UUID eServiceId, UUID descriptorId) {
         updateTemplateInstanceDraftDescriptor(eServiceId, descriptorId);
         httpCallExecutor.performCall(() -> eServiceClient.publishDescriptor(eServiceId, descriptorId));
         assertValidResponse();
         pollingService.makePolling(
             () -> producerClient.getProducerEServiceDescriptor(eServiceId, descriptorId),
-            res -> res.getState() == EServiceDescriptorState.PUBLISHED,
+            res -> {
+                sharedStepsContext.getEServicesCommonContext().setName(res.getEservice().getName());
+                return res.getState() == EServiceDescriptorState.PUBLISHED;
+            },
             ERROR_RETRIEVING_PRODUCER_DESCRIPTOR
         );
     }
@@ -821,7 +962,10 @@ public class BFFDataPreparationService {
         assertValidResponse();
         pollingService.makePolling(
                 () -> producerClient.getProducerEServiceDescriptor(eServiceId, descriptorId),
-                res -> res.getState() == EServiceDescriptorState.SUSPENDED,
+                res -> (
+                        res.getState() == EServiceDescriptorState.SUSPENDED ||
+                        res.getState() == EServiceDescriptorState.ARCHIVING_SUSPENDED
+                ),
                 ERROR_RETRIEVING_PRODUCER_DESCRIPTOR
         );
     }
@@ -838,8 +982,41 @@ public class BFFDataPreparationService {
         return descriptorId;
     }
 
+    public void archiveActiveEService(UUID eServiceId) {
+        EServiceDescriptorState expectedFinalDescriptorState = EServiceDescriptorState.ARCHIVING;
+        archiveEService(eServiceId, expectedFinalDescriptorState);
+    }
+
+    public void archiveSuspendedEService(UUID eServiceId) {
+        EServiceDescriptorState expectedFinalDescriptorState = EServiceDescriptorState.ARCHIVING_SUSPENDED;
+        archiveEService(eServiceId, expectedFinalDescriptorState);
+    }
+
+    private void archiveEService(UUID eServiceId, EServiceDescriptorState expectedFinalDescriptorState) {
+        EServiceArchivingSeed archivingSeed = new EServiceArchivingSeed()
+                .archivingReason("archiving reason - " + RandomStringUtils.insecure().nextAlphanumeric(3))
+                .gracePeriodDays(GracePeriodDays.NUMBER_30);
+        httpCallExecutor.performCall(
+                () -> eServiceClient.scheduleArchiveEService(
+                        eServiceId,
+                        archivingSeed),
+                ResponseEntity::getStatusCode
+        );
+        pollingService.makePolling(
+                () -> httpCallExecutor.performCall(() -> eServiceClient.getProducerEServiceDetailsWithHttpInfo(eServiceId).getBody().getLatestActiveDescriptorId()),
+                HttpStatus::is2xxSuccessful,
+                "Non è stato possibile recuperare l'ID del descriptor più recente dell'e-service"
+        );
+        UUID descriptorId = ((UUID) httpCallExecutor.getResponse());
+        pollingService.makePolling(
+                () -> httpCallExecutor.performCall(() -> producerClient.getProducerEServiceDescriptor(eServiceId, descriptorId)),
+                res -> res.is2xxSuccessful() && ((ProducerEServiceDescriptor) httpCallExecutor.getResponse()).getState() == expectedFinalDescriptorState,
+                "Non è stato possibile recuperare lo stato del descriptor più recente dell'e-service, oppure questo non è in stato " + expectedFinalDescriptorState
+        );
+    }
+
     public RiskAnalysis getRiskAnalysis(String tenantType, boolean completed) {
-        String templateType = (tenantType.equals("PA1") || tenantType.equals("PA2")) ? "PA" : "Privato/GSP";
+        String templateType = tenantType.startsWith("PA") ? "PA" : "Privato/GSP";
         RiskAnalysisDataFromJson.RiskAnalysisTemplate riskAnalysisTemplate = riskAnalysisDataInitializer.getRiskAnalysisData().get(templateType);
         RiskAnalysisDataFromJson.RiskAnalysisAttributes riskAnalysisAttributes = (completed) ? riskAnalysisTemplate.getCompleted() : riskAnalysisTemplate.getUncompleted();
         httpCallExecutor.performCall(purposeApiClient::retrieveLatestRiskAnalysisConfiguration);
@@ -848,11 +1025,30 @@ public class BFFDataPreparationService {
         return new RiskAnalysis(String.format("finalità_test_%d", new Random().nextInt()), new RiskAnalysisFormSeed().version(version).answers(riskAnalysisAttributes.toMap()));
     }
 
+    public RiskAnalysisFormSeed getRiskAnalysisByExample(@NonNull String tenantKind, @NonNull DataPreparationServiceTemplate.RiskAnalysisExample example) {
+        return template.getRiskAnalysisByExample(tenantKind, example);
+    }
+
+    public RiskAnalysisFormTemplateSeed getRiskAnalysisTemplateByExample(@NonNull String suffix, @NonNull DataPreparationServiceTemplate.RiskAnalysisExample example) {
+        return template.getRiskAnalysisTemplateByExample(suffix, example);
+    }
+
+    public RiskAnalysis getRiskAnalysisSpecifyingAnswers(RiskAnalysisDataFromJson.RiskAnalysisAttributes riskAnalysisAttributes) {
+        httpCallExecutor.performCall(purposeApiClient::retrieveLatestRiskAnalysisConfiguration);
+        assertValidResponse();
+        String version = ((RiskAnalysisFormConfig) httpCallExecutor.getResponse()).getVersion();
+        return new RiskAnalysis(String.format("finalità_test_%d", new Random().nextInt()), new RiskAnalysisFormSeed().version(version).answers(riskAnalysisAttributes.toMap()));
+    }
+
     public CreatedEserviceVersion createPurposeWithGivenState(int testSeed, EServiceMode eServiceMode, PurposeVersionState purposeState, TEServiceMode teServiceMode) {
-        return createPurposeWithGivenState(testSeed, eServiceMode, purposeState, teServiceMode, null);
+        return createPurposeWithGivenState(testSeed, eServiceMode, purposeState, teServiceMode, null, true);
     }
 
     public CreatedEserviceVersion createPurposeWithGivenState(int testSeed, EServiceMode eServiceMode, PurposeVersionState purposeState, TEServiceMode teServiceMode, DelegationRef delegationRef) {
+        return createPurposeWithGivenState(testSeed, eServiceMode, purposeState, teServiceMode, delegationRef, true);
+    }
+
+    public CreatedEserviceVersion createPurposeWithGivenState(int testSeed, EServiceMode eServiceMode, PurposeVersionState purposeState, TEServiceMode teServiceMode, DelegationRef delegationRef, boolean successRequired) {
         // 1. Define default values
         String title = String.format("purpose title - QA - %d - %d", testSeed, ThreadLocalRandom.current().nextInt(0, Integer.MAX_VALUE));
         String description = "description of the purpose - QA";
@@ -894,6 +1090,8 @@ public class BFFDataPreparationService {
             httpCallExecutor.performCall(() -> purposeApiClient.createPurpose(purposeSeed));
             if (httpCallExecutor.getResponseStatus().is2xxSuccessful()) {
                 sharedStepsContext.getPurposeCommonContext().addCreatedPurpose(purposeSeed);
+            } else {
+                if (!successRequired) return null;
             }
         }
         assertValidResponse();
@@ -1059,8 +1257,25 @@ public class BFFDataPreparationService {
         );
     }
 
-    public void activateAgreement(UUID agreementId, ClientType reactivatedBy, DelegationRef delegationRef) {
-        httpCallExecutor.performCall(() -> agreementClient.activateAgreement(agreementId, delegationRef));
+    public void approveAgreement(UUID agreementId, DelegationRef delegationRef) {
+        httpCallExecutor.performCall(() -> agreementClient.approveAgreement(agreementId, delegationRef));
+        assertValidResponse();
+        pollingService.makePolling(
+            () -> agreementClient.getAgreementById(agreementId),
+            res -> res.getState() == AgreementState.ACTIVE,
+            "There was an error while approving the agreement"
+        );
+    }
+
+    public void approveAgreementFailing(UUID agreementId, DelegationRef delegationRef, int failureCode) {
+        httpCallExecutor.performCall(() -> agreementClient.approveAgreement(agreementId, delegationRef));
+        Assertions.assertEquals(failureCode, httpCallExecutor.getResponseStatus().value(),
+                "Response status code"
+        );
+    }
+
+    public void unsuspendAgreement(UUID agreementId, ClientType reactivatedBy, DelegationRef delegationRef) {
+        httpCallExecutor.performCall(() -> agreementClient.unsuspendAgreement(agreementId, delegationRef));
         assertValidResponse();
         pollingService.makePolling(
             () -> agreementClient.getAgreementById(agreementId),
@@ -1074,7 +1289,7 @@ public class BFFDataPreparationService {
                 }
                 return isActive;
             },
-            "There was an error while activating the agreement"
+            "There was an error while unsuspending the agreement"
         );
     }
 
@@ -1089,7 +1304,7 @@ public class BFFDataPreparationService {
     }
 
     public void revokeVerifiedAttributeToTenant(UUID tenantId, UUID attributeId, UUID agreementId, UUID revokerId) {
-        httpCallExecutor.performCall(() -> tenantsApi.revokeVerifiedAttribute(tenantId, attributeId, agreementId));
+        httpCallExecutor.performCall(() -> tenantsApi.revokeVerifiedAttribute(tenantId, attributeId, agreementId, null));
         assertValidResponse();
         pollingService.makePolling(
             () -> tenantsApi.getVerifiedAttributes(tenantId),
@@ -1122,7 +1337,7 @@ public class BFFDataPreparationService {
             ERROR_RETRIEVING_AGREEMENT
         );
 
-        sharedStepsContext.setAgreementId(newAgreementId);
+        sharedStepsContext.getAgreementCommonContext().setAgreementId(newAgreementId);
     }
 
     public void deleteClientKeyById(UUID clientId, String keyId) {
@@ -1165,6 +1380,7 @@ public class BFFDataPreparationService {
                 ERROR_RETRIEVING_PRODUCER_DESCRIPTOR
         );
     }
+
     public void waitRiskAnalysisDocument() {
         pollingService.makePolling(
                 () -> purposeApiClient.getPurpose(UUID.fromString(sharedStepsContext.getPurposeCommonContext().getPurposeId())),
@@ -1176,8 +1392,16 @@ public class BFFDataPreparationService {
     }
 
     public UUID addRiskAnalysisToEService(UUID eServiceId, EServiceRiskAnalysisSeed eServiceRiskAnalysisSeed) {
+        return addRiskAnalysisToEService(eServiceId, eServiceRiskAnalysisSeed, true);
+    }
+
+    public UUID addRiskAnalysisToEService(UUID eServiceId, EServiceRiskAnalysisSeed eServiceRiskAnalysisSeed, boolean successRequired) {
         httpCallExecutor.performCall(() -> eServiceClient.addRiskAnalysisToEService(eServiceId, eServiceRiskAnalysisSeed));
-        assertValidResponse();
+        if (successRequired) {
+            assertValidResponse();
+        } else {
+            if (httpCallExecutor.getResponseStatus().isError()) return null;
+        }
 
         pollingService.makePolling(
                 () -> httpCallExecutor.performCall(
@@ -1195,7 +1419,9 @@ public class BFFDataPreparationService {
     }
 
     public void addEmailToTenant(UUID tenantId, MailSeed mailSeed) {
-        httpCallExecutor.performCall(() -> tenantsApi.addTenantMail(tenantId, mailSeed.kind(MailKind.CONTACT_EMAIL)));
+        httpCallExecutor.performCall(
+                () -> tenantsApi.addTenantMailWithHttpInfo(tenantId, mailSeed.kind(MailKind.CONTACT_EMAIL)),
+                ResponseEntity::getStatusCode);
         assertValidResponse();
 
         pollingService.makePolling(
@@ -1227,6 +1453,7 @@ public class BFFDataPreparationService {
         eServiceSeed.setIsConsumerDelegable(useOrDefault(partialClientSeed.getIsConsumerDelegable(), defaultClientSeed.getIsConsumerDelegable()));
         eServiceSeed.setIsClientAccessDelegable(useOrDefault(partialClientSeed.getIsClientAccessDelegable(), defaultClientSeed.getIsClientAccessDelegable()));
         eServiceSeed.setPersonalData(useOrDefault(partialClientSeed.getPersonalData(), defaultClientSeed.getPersonalData()));
+        eServiceSeed.setAsyncExchange(useOrDefault(partialClientSeed.getAsyncExchange(), defaultClientSeed.getAsyncExchange()));
         return eServiceSeed;
     }
 
@@ -1237,6 +1464,9 @@ public class BFFDataPreparationService {
         descriptorSeed.setAudience(useOrDefault(partialDescriptorSeed.getAudience(), defaultDescriptorSeed.getAudience()));
         descriptorSeed.setVoucherLifespan(useOrDefault(partialDescriptorSeed.getVoucherLifespan(), defaultDescriptorSeed.getVoucherLifespan()));
         descriptorSeed.setAgreementApprovalPolicy(useOrDefault(partialDescriptorSeed.getAgreementApprovalPolicy(), defaultDescriptorSeed.getAgreementApprovalPolicy()));
+        descriptorSeed.setDailyCallsTotal(useOrDefault(partialDescriptorSeed.getDailyCallsTotal(), defaultDescriptorSeed.getDailyCallsTotal()));
+        descriptorSeed.setDailyCallsPerConsumer(useOrDefault(partialDescriptorSeed.getDailyCallsPerConsumer(), defaultDescriptorSeed.getDailyCallsPerConsumer()));
+        descriptorSeed.setAsyncExchangeProperties(useOrDefault(partialDescriptorSeed.getAsyncExchangeProperties(), defaultDescriptorSeed.getAsyncExchangeProperties()));
         return descriptorSeed;
     }
 

@@ -10,22 +10,20 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import it.pagopa.pn.client.b2b.appIo.generated.openapi.clients.externalAppIO.model.ThirdPartyMessage;
-import it.pagopa.pn.client.b2b.generated.openapi.clients.external.generate.model.external.bff.pa.recipient.BffNotificationsResponse;
-import it.pagopa.pn.client.b2b.generated.openapi.clients.external.generate.model.external.bff.pa.recipient.NotificationSearchRow;
 import it.pagopa.pn.client.b2b.generated.openapi.clients.mandateIo.model.CIEValidationData;
 import it.pagopa.pn.client.b2b.generated.openapi.clients.mandateIo.model.MandateCreationRequest;
 import it.pagopa.pn.client.b2b.generated.openapi.clients.mandateIo.model.MandateCreationResponse;
 import it.pagopa.pn.client.b2b.generated.openapi.clients.mandateIo.model.MandateDto;
 import it.pagopa.pn.client.b2b.pa.exception.PnB2bException;
-import it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpa.model.FullSentNotificationV28;
 import it.pagopa.pn.client.b2b.pa.service.IPnAppIOB2bClient;
 import it.pagopa.pn.client.b2b.pa.service.IPnMandateAppIoClient;
 import it.pagopa.pn.client.b2b.pa.service.impl.PnMandateAppIoClientImpl;
-import it.pagopa.pn.client.web.generated.openapi.clients.externalMandate.model.AcceptRequestDto;
+import it.pagopa.pn.client.web.generated.openapi.clients.internal.mandate.model.AcceptRequestDto;
 import it.pagopa.pn.cucumber.steps.SharedSteps;
+import it.pagopa.pn.cucumber.steps.pa.utilityVersions.B2bUtils;
 import it.pagopa.pn.cucumber.steps.utilitySteps.CieGeneratorTool;
-import it.pagopa.pn.cucumber.steps.utilitySteps.Costanti;
-import it.pagopa.pn.cucumber.steps.utilitySteps.Destinatario;
+import it.pagopa.pn.client.b2b.pa.domain.Destinatario;
+import it.pagopa.pn.cucumber.steps.utilitySteps.Environment;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.assertj.core.api.Assertions;
@@ -35,13 +33,10 @@ import org.springframework.web.client.HttpStatusCodeException;
 
 import java.nio.file.Path;
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-import static java.time.OffsetDateTime.now;
 import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 
 @Slf4j
@@ -66,9 +61,9 @@ public class DelegheTemporaneeSteps {
 
     private MandateDto mandateDtoB2b;
 
-    private List<it.pagopa.pn.client.web.generated.openapi.clients.externalMandate.model.MandateDto> mandatesByDelegate;
+    private List<it.pagopa.pn.client.web.generated.openapi.clients.internal.mandate.model.MandateDto> mandatesByDelegate;
 
-    private List<it.pagopa.pn.client.web.generated.openapi.clients.externalMandate.model.MandateDto> mandatesByDelegator;
+    private List<it.pagopa.pn.client.web.generated.openapi.clients.internal.mandate.model.MandateDto> mandatesByDelegator;
 
     private HttpStatusCodeException error;
 
@@ -105,10 +100,10 @@ public class DelegheTemporaneeSteps {
         ricezioneNotificheWebDelegheSteps.setBearerToken(delegate.getDenomination());
         String delegatorTaxId = delegator.getTaxId();
 
-        List<it.pagopa.pn.client.web.generated.openapi.clients.externalMandate.model.MandateDto> mandateList = ricezioneNotificheWebDelegheSteps.getWebMandateClient().searchMandatesByDelegate(delegatorTaxId, null);
+        List<it.pagopa.pn.client.web.generated.openapi.clients.internal.mandate.model.MandateDto> mandateList = ricezioneNotificheWebDelegheSteps.getWebMandateClient().searchMandatesByDelegate(delegatorTaxId, null);
 
-        it.pagopa.pn.client.web.generated.openapi.clients.externalMandate.model.MandateDto mandateDto = null;
-        for (it.pagopa.pn.client.web.generated.openapi.clients.externalMandate.model.MandateDto mandate : mandateList) {
+        it.pagopa.pn.client.web.generated.openapi.clients.internal.mandate.model.MandateDto mandateDto = null;
+        for (it.pagopa.pn.client.web.generated.openapi.clients.internal.mandate.model.MandateDto mandate : mandateList) {
             log.debug("MANDATE-LIST: {}", mandateList);
             if (Objects.requireNonNull(mandate.getDelegator()).getFiscalCode() != null && mandate.getDelegator().getFiscalCode().equalsIgnoreCase(delegatorTaxId)) {
                 mandateDto = mandate;
@@ -137,12 +132,13 @@ public class DelegheTemporaneeSteps {
         switch (inputParamsType.toUpperCase()) {
             case "TAXID NULL" -> taxId = null;
             case "EMPTY REQUEST BODY" -> mandateCreationRequest = null;
-            case "CX TAX ID E LOLLIPOP USER ID NON COINCIDENTI" -> taxId = Costanti.GALILEO_GALILEI_TAX_ID;
+            case "CX TAX ID E LOLLIPOP USER ID NON COINCIDENTI" ->
+                    taxId = sharedSteps.getDestinatarioRegistry().DESTINATARIO_GALILEO_GALILEI.getTaxId();
         }
         try {
             mandateCreationResponse = mandateAppIoClient.createIOMandate(
-                    taxId, null, null, null, null,
-                    null, null, lollipopUserId, null, null,
+                    taxId, null, null, "PublicKey", null,
+                    null, "AuthJwt", lollipopUserId, null, null,
                     mandateCreationRequest);
             checkMandateCreation();
         } catch (HttpStatusCodeException e) {
@@ -151,13 +147,13 @@ public class DelegheTemporaneeSteps {
     }
 
     private void setQrCode(String inputParamsType) {
-        String environment = sharedSteps.getContext().getEnvironment().getActiveProfiles()[0];
-        String environmentPath;
-        switch (environment) {
-            case "dev" -> environmentPath = "http://cittadini.dev.notifichedigitali.it/io";
-            case "test" -> environmentPath = "http://cittadini.test.notifichedigitali.it/io";
-            case "uat" -> environmentPath = "https://cittadini.uat.notifichedigitali.it/io/";
-            default -> throw new IllegalArgumentException("Invalid environment name: " + environment);
+        Environment env = B2bUtils.getEnvironment(sharedSteps.getContext());
+        String environmentPath = "";
+        switch (env) {
+            case DEV -> environmentPath = "http://cittadini.dev.notifichedigitali.it/io";
+            case TEST -> environmentPath = "http://cittadini.test.notifichedigitali.it/io";
+            case UAT -> environmentPath = "https://cittadini.uat.notifichedigitali.it/io/";
+            case HOTFIX -> environmentPath = "https://cittadini.hotfix.notifichedigitali.it/io/";
         }
         environmentPath += "?aar=";
         switch (inputParamsType.toUpperCase()) {
@@ -214,7 +210,8 @@ public class DelegheTemporaneeSteps {
                 mrtdDataDg1 = replacement + mrtdDataDg1.substring(1);
                 cieValidationData.getNisData().setPubKey(mrtdDataDg1);
             }
-            case "CX TAX ID E LOLLIPOP USER ID NON COINCIDENTI" -> lollipopUserId = Costanti.GALILEO_GALILEI_TAX_ID;
+            case "CX TAX ID E LOLLIPOP USER ID NON COINCIDENTI" ->
+                    lollipopUserId = sharedSteps.getDestinatarioRegistry().DESTINATARIO_GALILEO_GALILEI.getTaxId();
         }
         try {
             mandateAppIoClient.acceptIOMandate(
@@ -222,10 +219,10 @@ public class DelegheTemporaneeSteps {
                     mandateId,
                     null,
                     null,
+                    "PublicKey",
                     null,
                     null,
-                    null,
-                    null,
+                    "AuthJwt",
                     lollipopUserId,
                     null,
                     null,
@@ -257,7 +254,8 @@ public class DelegheTemporaneeSteps {
         String cieOwnerTaxId = delegatorTaxId;
         switch (inputParamsType.toUpperCase()) {
             case "DATI DI UNA CIE SCADUTA" -> expirationDate = LocalDate.now().minusYears(1L);
-            case "DATI CIE DI UTENTE DIVERSO DAL DESTINATARIO" -> cieOwnerTaxId = Costanti.GALILEO_GALILEI_TAX_ID;
+            case "DATI CIE DI UTENTE DIVERSO DAL DESTINATARIO" ->
+                    cieOwnerTaxId = sharedSteps.getDestinatarioRegistry().DESTINATARIO_GALILEO_GALILEI.getTaxId();
             case "SIGNED NONCE ERRATO" -> nonce = "00000";
         }
         return cieGeneratorTool.generateCieValidationData(path, delegatorTaxId, cieOwnerTaxId, expirationDate, nonce);
@@ -269,7 +267,7 @@ public class DelegheTemporaneeSteps {
         assertThat(error).as("L'operazione non dovrebbe aver prodotto errori").isNull();
         //converto il mandate creato nel corrispettivo di mandateWeb e lo setto alla classe RicezioneNotificheWebDelegheSteps
         //in questo modo posso riciclare i metodi utilizzati per le deleghe permanenti, senza dover duplicare codice
-        it.pagopa.pn.client.web.generated.openapi.clients.externalMandate.model.MandateDto mandateWeb = deepCopy(mandateDtoB2b, it.pagopa.pn.client.web.generated.openapi.clients.externalMandate.model.MandateDto.class);
+        it.pagopa.pn.client.web.generated.openapi.clients.internal.mandate.model.MandateDto mandateWeb = deepCopy(mandateDtoB2b, it.pagopa.pn.client.web.generated.openapi.clients.internal.mandate.model.MandateDto.class);
         ricezioneNotificheWebDelegheSteps.setMandateToSearch(mandateWeb);
     }
 
@@ -293,7 +291,7 @@ public class DelegheTemporaneeSteps {
     @Then("la lista di deleghe del {isDelegate} {string} {contains} la delega temporanea creata")
     public void checkPresenceTemporaryMandateInList(boolean isDelegate, String user, boolean contains) {
         ricezioneNotificheWebDelegheSteps.setBearerToken(user);
-        it.pagopa.pn.client.web.generated.openapi.clients.externalMandate.model.MandateDto mandateFound;
+        it.pagopa.pn.client.web.generated.openapi.clients.internal.mandate.model.MandateDto mandateFound;
         try {
             if (isDelegate) {
                 mandatesByDelegate = ricezioneNotificheWebDelegheSteps.getWebMandateClient().listMandatesByDelegate1(null);
@@ -316,28 +314,6 @@ public class DelegheTemporaneeSteps {
         } catch (HttpStatusCodeException e) {
             this.error = e;
         }
-    }
-
-    @And("{string} recupera lato web PA una notifica vecchia 120 o più giorni inviata a {destinatario}")
-    public void retrieveNotification120DaysOldByIunWebPaSide(String paName, Destinatario recipient) {
-        sharedSteps.setPA(paName);
-        String recipientTaxId = recipient.getTaxId();
-        OffsetDateTime todayDate = now().atZoneSameInstant(ZoneId.of("UTC")).toOffsetDateTime();
-        BffNotificationsResponse bffNotificationsResponse = sharedSteps.getWebPaClient().searchSentNotification(
-                todayDate.minusDays(130),
-                todayDate.minusDays(120),
-                recipientTaxId, null, null, null, 50, null);
-        assertThat(bffNotificationsResponse).as("La bffNotificationResponse non dev'essere null").isNotNull();
-        assertThat(bffNotificationsResponse.getResultsPage()).as("La lista di notifiche vecchie 120 giorni non dev'essere null").isNotNull();
-        assertThat(bffNotificationsResponse.getResultsPage()).as("La lista di notifiche vecchie 120 giorni non dev'essere vuota").isNotEmpty();
-        NotificationSearchRow result = bffNotificationsResponse.getResultsPage().stream().filter(
-                        n -> n.getRecipients().size() == 1 && n.getRecipients().contains(recipientTaxId))
-                .findFirst().orElse(null);
-        assertThat(result).as("Nessuna notifica trovato con il solo destinatario " + recipientTaxId).isNotNull();
-        FullSentNotificationV28 notifica120 = sharedSteps.getSentNotificationLastVersionByIun(result.getIun());
-        sharedSteps.setNotificationIun(notifica120.getIun());
-        log.info("IUN OLDER 120 GG: " + notifica120.getIun());
-        log.info("RECIPIENTS OLDER 120 GG: " + notifica120.getRecipients().stream().map(r -> r.getTaxId()).toList());
     }
 
     private <T> T deepCopy(Object obj, Class<T> toClass) {

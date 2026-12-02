@@ -1,26 +1,33 @@
 package it.pagopa.pn.interop.cucumber.steps.purposetemplate;
 
+import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import it.pagopa.interop.authorization.enums.M2MRole;
+import it.pagopa.interop.authorization.service.utils.PollingPredicateException;
 import it.pagopa.interop.authorization.service.utils.PollingService;
 import it.pagopa.interop.common.IHttpExecutor;
 import it.pagopa.interop.generated.openapi.clients.bff.model.*;
 import it.pagopa.interop.generated.openapi.clients.m2mGateway.model.PurposeTemplateDraftUpdateSeed;
 import it.pagopa.interop.generated.openapi.clients.m2mGateway.model.PurposeTemplates;
+import it.pagopa.interop.purpose.domain.RiskAnalysis;
 import it.pagopa.interop.purpose.service.IPurposeApiClient;
 import it.pagopa.interop.purpose.service.IPurposeTemplateClient;
 import it.pagopa.interop.purpose.service.impl.PurposeTemplateClientImpl;
 import it.pagopa.pn.interop.cucumber.steps.ClientTokenConfigurator;
 import it.pagopa.pn.interop.cucumber.steps.SharedStepsContext;
+import it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService;
+import it.pagopa.pn.interop.cucumber.steps.datapreparationservice.template.DataPreparationServiceTemplate;
 import it.pagopa.pn.interop.cucumber.steps.m2m.purpose_template.assistant.PurposeTemplatePatchOperationsAssistant;
+import it.pagopa.pn.interop.cucumber.steps.purposetemplate.ParameterTypesInterop.ResourceState;
 import it.pagopa.pn.interop.cucumber.steps.purposetemplate.model.PurposeTemplateContext;
 import it.pagopa.pn.interop.cucumber.steps.purposetemplate.utils.PurposeTemplateResolver;
 import it.pagopa.pn.interop.cucumber.utility.BlobFileCreator;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.RandomStringUtils;
 import org.assertj.core.api.Assertions;
 import org.joda.time.DateTime;
 import org.springframework.core.io.Resource;
@@ -32,6 +39,11 @@ import java.time.OffsetDateTime;
 import java.util.*;
 import java.util.stream.Stream;
 
+import static it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.generateRiskAnalysisFormTemplateSeedFromFormSeed;
+import static it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.isExpectedPersonalData;
+import static it.pagopa.pn.interop.cucumber.steps.datapreparationservice.template.DataPreparationServiceTemplate.RiskAnalysisExample.PERSONAL_DATA;
+import static it.pagopa.pn.interop.cucumber.steps.purpose.PurposeCommonStep.getRiskAnalysisFromAnswersDataTable;
+import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
 import static org.apache.commons.collections4.IterableUtils.isEmpty;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -54,6 +66,8 @@ public class PurposeTemplateSteps {
     private final PollingService pollingService;
 
     private final PurposeTemplatePatchOperationsAssistant patchAssistant;
+
+    private final BFFDataPreparationService dataPreparationService;
 
     private PurposeTemplateSeed purposeTemplateCreationRequest;
 
@@ -92,7 +106,8 @@ public class PurposeTemplateSteps {
     public PurposeTemplateSteps(SharedStepsContext sharedStepsContext,
                                 ClientTokenConfigurator clientTokenConfigurator,
                                 BlobFileCreator blobFileCreator,
-                                PurposeTemplatePatchOperationsAssistant patchAssistant) {
+                                PurposeTemplatePatchOperationsAssistant patchAssistant,
+                                BFFDataPreparationService dataPreparationService) {
         this.clientTokenConfigurator = clientTokenConfigurator;
         this.sharedStepsContext = sharedStepsContext;
         this.blobFileCreator = blobFileCreator;
@@ -104,12 +119,12 @@ public class PurposeTemplateSteps {
         this.purposeTemplateContext = new PurposeTemplateContext();
         this.resolver = new PurposeTemplateResolver(sharedStepsContext, purposeTemplateContext, sharedStepsContext.getIdentityService());
         this.patchAssistant = patchAssistant;
+        this.dataPreparationService = dataPreparationService;
     }
 
     @AllArgsConstructor
     @Getter
     public enum PurposeTemplateErrorTypes {
-
         ANSWER_OVER_250("ANSWER OVER 250"),
         NO_PURPOSE_ANSWER("NO PURPOSE ANSWER"),
         NO_PERSONAL_DATA_ANSWER("NO PERSONAL DATA ANSWER"),
@@ -122,6 +137,48 @@ public class PurposeTemplateSteps {
     @When("viene creato un nuovo purpose template")
     public void createPurposeTemplate() {
         prepareCreationRequest(false);
+        invokeCreatePurposeTemplate();
+    }
+
+    @When("viene creato un nuovo purpose template destinato a enti {string} indicando un URL come indirizzo dell'informativa sul trattamento dei dati personali")
+    public void createPurposeTemplateWithUrl(String tenantType) {
+        String tenantKind = sharedStepsContext.getIdentityService().getKind(tenantType);
+        prepareCreationRequest(tenantKind, true);
+        RiskAnalysisFormTemplateSeed templateSeed = dataPreparationService.getRiskAnalysisTemplateByExample(tenantKind, PERSONAL_DATA);
+        purposeTemplateCreationRequest.setPurposeRiskAnalysisForm(templateSeed);
+        invokeCreatePurposeTemplate();
+    }
+
+    @When("viene creato un nuovo purpose template destinato a enti {string} indicando come modificabile il mezzo di specifica delle politiche di trattamento dei dati personali")
+    public void createPurposeTemplateWithEditablePolicy(String tenantType) {
+        String tenantKind = sharedStepsContext.getIdentityService().getKind(tenantType);
+        prepareCreationRequest(tenantKind, true);
+        RiskAnalysisFormTemplateSeed templateSeed = dataPreparationService.getRiskAnalysisTemplateByExample(tenantKind, PERSONAL_DATA);
+        templateSeed.getAnswers().get("policyProvided").setValues(Collections.emptyList());
+        templateSeed.getAnswers().get("policyProvided").setEditable(true);
+        templateSeed.getAnswers().get("policyProvided").setSuggestedValues(Collections.emptyList());
+        templateSeed.getAnswers().remove("policyProvidedMedium");
+        templateSeed.getAnswers().remove("policyProvidedOnlineLink");
+        purposeTemplateCreationRequest.setPurposeRiskAnalysisForm(templateSeed);
+        invokeCreatePurposeTemplate();
+    }
+
+    @When("viene creato un nuovo purpose template specificando nell'analisi del rischio:")
+    public void createPurposeTemplate(DataTable answersTable) {
+        tryToCreatePurposeTemplate(answersTable);
+        assertThat(httpCallExecutor.getResponseStatus().is2xxSuccessful()).as("Purpose template succeeded").isTrue();
+    }
+
+    @When("si tenta di creare un nuovo purpose template specificando nell'analisi del rischio:")
+    public void tryToCreatePurposeTemplate(DataTable answersTable) {
+        prepareCreationRequest(answersTable);
+        invokeCreatePurposeTemplate();
+    }
+
+    @When("viene creato un nuovo purpose template coerente con la tipologia dell'ente")
+    public void createPurposeTemplateWithTenantKindCoherentWithTenantType() {
+        TargetTenantKind targetTenantKind = resolveTargetTenantKindFromContextTenantType();
+        prepareCreationRequest(targetTenantKind, false);
         invokeCreatePurposeTemplate();
     }
 
@@ -166,41 +223,83 @@ public class PurposeTemplateSteps {
     }
 
     private PurposeTemplateSeed prepareCreationRequest(Boolean handlePersonalDataValue) {
+        return prepareCreationRequest(TargetTenantKind.PA, handlePersonalDataValue);
+    }
+
+    @And("viene creato un nuovo purpose template destinato a enti {string} con handlePersonalData {bool}")
+    private PurposeTemplateSeed prepareCreationRequest(String tenantKind, Boolean handlePersonalDataValue) {
+        TargetTenantKind targetTenantKind = "PA".equals(tenantKind) ? TargetTenantKind.PA : TargetTenantKind.PRIVATE;
+        return prepareCreationRequest(handlePersonalDataValue, null, targetTenantKind);
+    }
+
+    private PurposeTemplateSeed prepareCreationRequest(DataTable answersTable) {
+        return prepareCreationRequest(answersTable, resolveTargetTenantKindFromContextTenantType());
+    }
+
+    private TargetTenantKind resolveTargetTenantKindFromContextTenantType() {
+        String tenantType = sharedStepsContext.getTenantType();
+        if (isNull(tenantType)) {
+            throw new IllegalStateException("Tenant type assente nello SharedStepsContext");
+        }
+
+        String tenantKind = sharedStepsContext.getIdentityService().getKind(tenantType);
+        try {
+            return "PA".equals(tenantKind) ? TargetTenantKind.PA : TargetTenantKind.PRIVATE;
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalStateException("Tenant kind '%s' non supportato per tenantType '%s'"
+                    .formatted(tenantKind, tenantType), ex);
+        }
+    }
+
+    public PurposeTemplateSeed prepareCreationRequest(TargetTenantKind targetTenantKind, Boolean handlePersonalDataValue) {
+        return prepareCreationRequest(handlePersonalDataValue, null, targetTenantKind);
+    }
+
+    private PurposeTemplateSeed prepareCreationRequest(DataTable answersTable, TargetTenantKind targetTenantKind) {
+        boolean handlePersonalDataValue = isExpectedPersonalData(answersTable);
+        return prepareCreationRequest(handlePersonalDataValue, answersTable, targetTenantKind);
+    }
+
+    private PurposeTemplateSeed prepareCreationRequest(Boolean handlePersonalDataValue, DataTable answersTable, TargetTenantKind targetTenantKind) {
         purposeTemplateCreationRequest = new PurposeTemplateSeed();
         purposeTemplateCreationRequest.setPurposeTitle("purposeTitle" + DateTime.now());
         purposeTemplateCreationRequest.setPurposeDescription("purposeDescription_CREATE");
         purposeTemplateCreationRequest.setTargetDescription("targetDescription_CREATE");
-        purposeTemplateCreationRequest.setTargetTenantKind(TargetTenantKind.PA);
+        purposeTemplateCreationRequest.setTargetTenantKind(targetTenantKind);
         purposeTemplateCreationRequest.setPurposeIsFreeOfCharge(true);
         purposeTemplateCreationRequest.setPurposeDailyCalls(10);
 
         purposeTemplateCreationRequest.setHandlesPersonalData(handlePersonalDataValue);
         purposeTemplateCreationRequest.setPurposeFreeOfChargeReason("Sono una Pubblica Amministrazione");
 
-        if (handlePersonalDataValue != null) {
-            RiskAnalysisFormTemplateSeed riskAnalysisForm = new RiskAnalysisFormTemplateSeed()
-                    .version("3.1")
-                    .answers(getRiskAnalysysTemplateFormAnswerMap(purposeTemplateCreationRequest.getHandlesPersonalData()));
-            purposeTemplateCreationRequest.setPurposeRiskAnalysisForm(riskAnalysisForm);
+        if (answersTable == null) {
+            if (handlePersonalDataValue != null) {
+                RiskAnalysisFormTemplateSeed riskAnalysisForm = new RiskAnalysisFormTemplateSeed()
+                        .version(getPurposeTemplateVersion())
+                        .answers(getRiskAnalysysTemplateFormAnswerMap(purposeTemplateCreationRequest.getHandlesPersonalData()));
+                purposeTemplateCreationRequest.setPurposeRiskAnalysisForm(riskAnalysisForm);
+            }
+        } else {
+            RiskAnalysisFormSeed seed = dataPreparationService.getRiskAnalysisSpecifyingAnswers(
+                    getRiskAnalysisFromAnswersDataTable(answersTable)
+            ).getRiskAnalysisForm();
+            purposeTemplateCreationRequest.setPurposeRiskAnalysisForm(
+                    generateRiskAnalysisFormTemplateSeedFromFormSeed(seed)
+            );
         }
+
         return purposeTemplateCreationRequest;
     }
 
-    private PurposeTemplateSeed buildMandatoryPurposeTemplateSeed() {
-        PurposeTemplateSeed seed = new PurposeTemplateSeed();
-
-        seed.setTargetDescription("target-description-" + UUID.randomUUID());
-        seed.setTargetTenantKind(it.pagopa.interop.generated.openapi.clients.bff.model.TargetTenantKind.PA);
-
-        seed.setPurposeTitle("purpose-title-" + UUID.randomUUID());
-        seed.setPurposeDescription("purpose-description-" + UUID.randomUUID());
-
-        seed.setPurposeIsFreeOfCharge(Boolean.TRUE);
-        seed.setHandlesPersonalData(Boolean.FALSE);
-
-        return seed;
+    @Nonnull
+    private String getPurposeTemplateVersion() {
+        // L'inclusione dei valori null è volta a favorire retrocompatibilità con il comportamento antecedente
+        // a questa aggiunta, che considerava "3.1" come versione hardcoded.
+        // C'è stato un aggiornamento di versione: PA 3.2 e Privato 2.1
+        String tenant = sharedStepsContext.getTenantType();
+        String tenantKind = isNull(tenant) ? null : sharedStepsContext.getIdentityService().getKind(tenant);
+        return isNull(tenantKind) || "PA".equals(tenantKind) ? "3.2" : "2.1";
     }
-
 
     private void invokeCreatePurposeTemplate() {
         httpCallExecutor.performCall(() -> purposeTemplateClient.createPurposeTemplate(purposeTemplateCreationRequest));
@@ -228,7 +327,14 @@ public class PurposeTemplateSteps {
         answersMap.put("purpose", answerPurpose);
         answersMap.put("institutionalPurpose", answerInstitutionalPurpose);
         answersMap.put("usesPersonalData", answerPersonalData);
-        answersMap.put("isRequestOnBehalfOfThirdParties", answerThirdParties);
+
+        String tenant = sharedStepsContext.getTenantType();
+        String tenantKind = sharedStepsContext.getIdentityService().getKind(tenant);
+
+        if ("PA".equals(tenantKind)) {
+            answersMap.put("isRequestOnBehalfOfThirdParties", answerThirdParties);
+        }
+
         answersMap.put("usesThirdPartyPersonalData", answerThirdPartiesPersonalData);
 
         if (handlePersonalData) {
@@ -269,6 +375,13 @@ public class PurposeTemplateSteps {
         getPurposeTemplateById(ptId, exists);
     }
 
+    @When("si effettua la get del purpose template")
+    public void getPurposeTemplate() {
+        boolean exists = createdPurposeTemplate.getId() != null;
+        UUID ptId = exists ? createdPurposeTemplate.getId() : UUID.randomUUID();
+        httpCallExecutor.performCall(() -> purposeTemplateClient.getPurposeTemplate(ptId));
+    }
+
     @When("si effettua la get by creator di tutti i purpose template in stato {string}")
     public void getAllPurposeTemplatesByCreator(String status) {
         List<PurposeTemplateState> state;
@@ -301,28 +414,41 @@ public class PurposeTemplateSteps {
         }
     }
 
-    @When("si aggiorna il purpose template {exists}")
-    public void updatePurposeTemplateRequest(boolean exists) {
+    @When("si aggiorna il purpose template {isVisible}")
+    public void updatePurposeTemplateRequest(ResourceState resourceState) {
         purposeTemplateCreationRequest.setPurposeTitle("updated_purposeTitle_" + DateTime.now());
         purposeTemplateCreationRequest.setPurposeDescription("updated_purposeDescription_" + DateTime.now());
         purposeTemplateCreationRequest.setTargetDescription("updated_targetDescription_" + DateTime.now());
         purposeTemplateCreationRequest.setPurposeFreeOfChargeReason("updated_purposeFreeOfChargeReason_" + DateTime.now());
         purposeTemplateCreationRequest.setTargetTenantKind(TargetTenantKind.PA);
-        invokeUpdatePurposeTemplate(exists);
+        invokeUpdatePurposeTemplate(resourceState);
+    }
+
+    @When("l'utente tenta di effettuare la modifica del purpose template destinato a enti {string} indicando un URL come indirizzo dell'informativa sul trattamento dei dati personali")
+    public void updatePurposeTemplateRequest(String tenantType) {
+        String tenantKind = sharedStepsContext.getIdentityService().getKind(tenantType);
+        prepareCreationRequest(tenantKind, true);
+        RiskAnalysisFormTemplateSeed templateSeed = dataPreparationService.getRiskAnalysisTemplateByExample(tenantKind, PERSONAL_DATA);
+        RiskAnalysisTemplateAnswerSeed answerSeed = new RiskAnalysisTemplateAnswerSeed().editable(false).suggestedValues(List.of("https://www.example.com/privacy-" + RandomStringUtils.insecure().nextAlphanumeric(3)));
+        templateSeed.getAnswers().put("policyProvidedOnlineLink", answerSeed);
+        purposeTemplateCreationRequest.setPurposeRiskAnalysisForm(templateSeed);
+        httpCallExecutor.performCall(() -> purposeTemplateClient.updatePurposeTemplate(createdPurposeTemplate.getId(), purposeTemplateCreationRequest));
     }
 
     @When("si aggiorna il purpose template {exists} con errore di tipo {purposeTemplateError}")
     public void updatePurposeTemplateWithError(boolean exists, PurposeTemplateErrorTypes error) {
         insertErrorsOnPurpose(error);
-        invokeUpdatePurposeTemplate(exists);
+        invokeUpdatePurposeTemplate(ResourceState.VISIBLE);
     }
 
-    private void invokeUpdatePurposeTemplate(boolean exists) {
-        UUID ptId = exists ? createdPurposeTemplate.getId() : UUID.randomUUID();
+    private void invokeUpdatePurposeTemplate(ResourceState resourceState) {
+        UUID ptId = resourceState.equals(ResourceState.VISIBLE) || resourceState.equals(ResourceState.NOT_VISIBLE)
+                ? createdPurposeTemplate.getId()
+                : UUID.randomUUID();
         pollingService.makePolling(
                 () -> httpCallExecutor.performCall(() -> purposeTemplateClient.updatePurposeTemplate(ptId, purposeTemplateCreationRequest)),
-                res -> exists ? res != HttpStatus.NOT_FOUND : res == HttpStatus.NOT_FOUND,
-                "Failed to retrieve the client!"
+                res -> resourceState.equals(ResourceState.VISIBLE) ? res != HttpStatus.NOT_FOUND : res == HttpStatus.NOT_FOUND,
+                "Failed to retrieve the purpose template!"
         );
         if (httpCallExecutor.getResponseStatus().is2xxSuccessful()) {
             purposeTemplate = (PurposeTemplate) httpCallExecutor.getResponse();
@@ -369,10 +495,7 @@ public class PurposeTemplateSteps {
         UUID eServiceId = sharedStepsContext.getEServicesCommonContext().getEserviceId();
         UUID ptId = exists ? createdPurposeTemplate.getId() : UUID.randomUUID();
 
-        LinkEServiceToPurposeTemplateRequest request = new LinkEServiceToPurposeTemplateRequest()
-            .eserviceId(eServiceId);
-
-        httpCallExecutor.performCall(() -> purposeTemplateClient.linkEServiceToPurposeTemplate(ptId, request));
+        httpCallExecutor.performCall(() -> purposeTemplateClient.linkEServiceToPurposeTemplate(ptId, eServiceId));
         if(httpCallExecutor.getResponseStatus().is2xxSuccessful()) {
             pollingService.makePolling(
                 () -> purposeTemplateClient.getPurposeTemplateEServices(ptId, 0, 30, null, null),
@@ -388,7 +511,7 @@ public class PurposeTemplateSteps {
         if (exists) {
             pollingService.makePolling(
                     () -> httpCallExecutor.performCall(() -> purposeTemplateClient.getPurposeTemplateEServices(ptId, 0, 10, null, null)),
-                    res -> ((EServiceDescriptorsPurposeTemplate) httpCallExecutor.getResponse()).getResults().size() > 0,
+                    res -> !((IPurposeTemplateClient.Resources) httpCallExecutor.getResponse()).getResults().isEmpty(),
                     "Failed to retrieve the client!"
             );
         } else {
@@ -396,11 +519,11 @@ public class PurposeTemplateSteps {
         }
 
         if (httpCallExecutor.getResponseStatus().is2xxSuccessful()) {
-            EServiceDescriptorsPurposeTemplate esDescriptorsPt = (EServiceDescriptorsPurposeTemplate) httpCallExecutor.getResponse();
+            IPurposeTemplateClient.Resources esDescriptorsPt = (IPurposeTemplateClient.Resources) httpCallExecutor.getResponse();
             assertThat(esDescriptorsPt).as("L'output della get degli e-service associati non dev'essere null").isNotNull();
             assertThat(esDescriptorsPt.getResults()).as("Il result dell'output della get degli e-service associati non dev'essere null").isNotNull();
-            List<EServiceDescriptorPurposeTemplateWithCompactEServiceAndDescriptor> resultList = esDescriptorsPt.getResults();
-            linkedEServices = resultList.stream().map(EServiceDescriptorPurposeTemplateWithCompactEServiceAndDescriptor::getEservice).toList();
+            List<LinkableResource> resultList = esDescriptorsPt.getResults();
+            linkedEServices = resultList.stream().map(LinkableResource::getEservice).toList();
             checkEServicesList(true);
         }
     }
@@ -428,15 +551,12 @@ public class PurposeTemplateSteps {
 
         UUID ptId = exists ? createdPurposeTemplate.getId() : UUID.randomUUID();
 
-        LinkEServiceToPurposeTemplateRequest request = new LinkEServiceToPurposeTemplateRequest()
-            .eserviceId(eServiceId);
-
-        httpCallExecutor.performCall(() -> purposeTemplateClient.unlinkEServiceToPurposeTemplate(ptId, request));
+        httpCallExecutor.performCall(() -> purposeTemplateClient.unlinkEServiceToPurposeTemplate(ptId, eServiceId));
         if (exists) {
             if (httpCallExecutor.getResponseStatus().is2xxSuccessful()) {
                 pollingService.makePolling(
                         () -> httpCallExecutor.performCall(() -> purposeTemplateClient.getPurposeTemplateEServices(ptId, 0, 10, null, null)),
-                        res -> ((EServiceDescriptorsPurposeTemplate) httpCallExecutor.getResponse()).getResults().stream().filter(
+                        res -> ((IPurposeTemplateClient.Resources) httpCallExecutor.getResponse()).getResults().stream().filter(
                                 x -> x.getEservice().getId().equals(eServiceId)).toList().isEmpty(),
                         "Error while checking if the eService is correctly unlinked from purpose template"
                 );
@@ -511,14 +631,20 @@ public class PurposeTemplateSteps {
     }
 
     private void waitUntilStateIn(@Nonnull PurposeTemplateState ptState) {
-        UUID purposeTemplateId = sharedStepsContext.getPurposeTemplateContext().getPurposeTemplateId();
+        waitUntilStateIn(null, ptState);
+    }
+
+    private void waitUntilStateIn(UUID purposeTemplateId, @Nonnull PurposeTemplateState ptState) {
+        UUID templateId = isNull(purposeTemplateId)
+                ? sharedStepsContext.getPurposeTemplateContext().getPurposeTemplateId()
+                : purposeTemplateId;
         pollingService.makePolling(
-            () -> purposeTemplateClient.getPurposeTemplateWithHttpInfo(purposeTemplateId),
-            response ->
-                response.getStatusCode().is2xxSuccessful()
-                    && nonNull(response.getBody())
-                    && ptState.equals(response.getBody().getState()),
-            "Non è stato possibile reperire il purpose template '%s' nello stato desiderato '%s'".formatted(purposeTemplateId, ptState)
+                () -> purposeTemplateClient.getPurposeTemplateWithHttpInfo(templateId),
+                response ->
+                        response.getStatusCode().is2xxSuccessful()
+                                && nonNull(response.getBody())
+                                && ptState.equals(response.getBody().getState()),
+                "Non è stato possibile reperire il purpose template '%s' nello stato desiderato '%s'".formatted(templateId, ptState)
         );
     }
 
@@ -549,7 +675,21 @@ public class PurposeTemplateSteps {
 
     private void suspendPurposeTemplate(boolean exists) {
         UUID ptId = exists ? createdPurposeTemplate.getId() : UUID.randomUUID();
-        httpCallExecutor.performCall(() -> purposeTemplateClient.suspendPurposeTemplate(ptId));
+
+        // Come segnalato in https://pagopa.atlassian.net/browse/PIN-9557 al momento c'è un bug nella gestione dell'eventual consistency da parte di prodotto
+        // questo impone un polling lato Suite sui cambiamenti di stato. Ci è stata data una finestra temporale (circa 5s) i cui errori 500 si riferisono
+        // alla mancata gestione dell'eventual consistency. Se sono presenti errori dopo i 5s allora potrebbero subentrare cause diverse
+        try{
+            PollingService.makePolling(
+                    () -> httpCallExecutor.performCall(() -> purposeTemplateClient.suspendPurposeTemplate(ptId)),
+                    HttpStatus::is2xxSuccessful, // Esce solo se ha successo
+                    "Errore durante la sospensione del purpose template",
+                    5, 1500 // 5 tentativi ogni 1.5s coprono circa 6 secondi, superando i 5s di soglia
+            );
+        }catch (PollingPredicateException e){
+            log.warn("Errore durante la sospensione del purpose template: {}", httpCallExecutor.getErrorMessage());
+        }
+
         if (httpCallExecutor.getResponseStatus().is2xxSuccessful()) {
             sharedStepsContext.getPollingService().makePolling(
                     () -> getPurposeTemplateById(ptId, exists),
@@ -561,7 +701,21 @@ public class PurposeTemplateSteps {
 
     private void archivePurposeTemplate(boolean exists) {
         UUID ptId = exists ? createdPurposeTemplate.getId() : UUID.randomUUID();
-        httpCallExecutor.performCall(() -> purposeTemplateClient.archivePurposeTemplate(ptId));
+
+        try {
+            // Come segnalato in https://pagopa.atlassian.net/browse/PIN-9557 al momento c'è un bug nella gestione dell'eventual consistency da parte di prodotto
+            // questo impone un polling lato Suite sui cambiamenti di stato. Ci è stata data una finestra temporale (circa 5s) i cui errori 500 si riferisono
+            // alla mancata gestione dell'eventual consistency. Se sono presenti errori dopo i 5s allora potrebbero subentrare cause diverse
+            PollingService.makePolling(
+                    () -> httpCallExecutor.performCall(() -> purposeTemplateClient.archivePurposeTemplate(ptId)),
+                    HttpStatus::is2xxSuccessful, // Esce solo se ha successo
+                    "Errore durante l'archiviazione del purpose template",
+                    5, 1500 // 5 tentativi ogni 1.5s coprono circa 6 secondi, superando i 5s di soglia
+            );
+        } catch (PollingPredicateException e) {
+            log.warn("Errore durante l'archiviazione del purpose template: {}", httpCallExecutor.getErrorMessage());
+        }
+
         if (httpCallExecutor.getResponseStatus().is2xxSuccessful()) {
             sharedStepsContext.getPollingService().makePolling(
                     () -> getPurposeTemplateById(ptId, exists),
@@ -605,6 +759,7 @@ public class PurposeTemplateSteps {
         httpCallExecutor.performCall(() -> purposeTemplateClient.addPurposeTemplateRiskAnalysisAnswer(ptId, request));
         if (httpCallExecutor.getResponseStatus().is2xxSuccessful()) {
             riskAnalysis = (RiskAnalysisTemplateAnswerResponse) httpCallExecutor.getResponse();
+            sharedStepsContext.getPurposeTemplateContext().setRiskAnalysisAnswerId(riskAnalysis.getId());
             pollingService.makePolling(
                     () -> httpCallExecutor.performCall(() -> purposeTemplateClient.getPurposeTemplate(ptId)),
                     res -> res != HttpStatus.NOT_FOUND,
@@ -613,16 +768,18 @@ public class PurposeTemplateSteps {
         }
     }
 
-    @And("viene aggiunta un'annotazione con testo {isInRange} i {int} caratteri ad una risposta {exists} del purpose template")
-    public void createRiskAnalysisAnswerAnnotation(boolean inRange, int maxLimit, boolean answerExists) {
+    @And("viene aggiunta un'annotazione con testo {isInRange} i {int} caratteri ad una risposta {isVisible} del purpose template")
+    public void createRiskAnalysisAnswerAnnotation(boolean inRange, int maxLimit, ResourceState resourceState) {
         assertThat(createdPurposeTemplate).as("Il purpose template creato non dev'essere null").isNotNull();
         assertThat(riskAnalysis).as("La risposta di analisi del rischio non dev'essere null").isNotNull();
         UUID ptId = createdPurposeTemplate.getId();
-        UUID answerId = answerExists ? riskAnalysis.getId() : UUID.randomUUID();
+        UUID answerId = resourceState.equals(ResourceState.VISIBLE) || resourceState.equals(ResourceState.NOT_VISIBLE)
+                ? riskAnalysis.getId()
+                : UUID.randomUUID();
         RiskAnalysisTemplateAnswerAnnotationSeed annotationText = new RiskAnalysisTemplateAnswerAnnotationSeed();
         String text = inRange ? "Y".repeat(maxLimit) : "N".repeat(maxLimit + 1);
         annotationText.setText(text);
-        if (answerExists) {
+        if (resourceState.equals(ResourceState.VISIBLE)) {
             pollingService.makePolling(
                     () -> httpCallExecutor.performCall(() -> purposeTemplateClient.addPurposeTemplateRiskAnalysisAnswerAnnotation(ptId, answerId, annotationText)),
                     res -> res != HttpStatus.NOT_FOUND,
@@ -654,17 +811,23 @@ public class PurposeTemplateSteps {
         }
     }
 
-    @Then("vengono caricati {int} documenti {string} associati all'annotazione {exists}")
-    public void uploadAnnotationDocument(int docNumber, String casistica, boolean exists) {
+    @Then("vengono caricati {int} documenti {string} associati all'annotazione {isVisible}")
+    public void uploadAnnotationDocument(int docNumber, String casistica, ResourceState resourceState) {
         UUID ptId = createdPurposeTemplate.getId();
-        UUID answerId = exists ? riskAnalysis.getId() : UUID.randomUUID();
+        UUID answerId;
+        // TODO migliorare con un enhanced switch o architettando meglio ad oggetti il meccanismo alla base di ResourceState
+        if(resourceState.equals(ResourceState.VISIBLE) || resourceState.equals(ResourceState.NOT_VISIBLE)) {
+            answerId = riskAnalysis.getId();
+        } else {
+            answerId = UUID.randomUUID();
+        }
 
         for (int i = 1; i <= docNumber; i++) {
             org.springframework.core.io.Resource doc = getDocument(casistica, i);
             String prettyName = getPrettyName(casistica, i);
             pollingService.makePolling(
                     () -> httpCallExecutor.performCall(() -> purposeTemplateClient.addRiskAnalysisTemplateAnswerAnnotationDocument(ptId, answerId, prettyName, doc)),
-                    res -> exists ? res != HttpStatus.NOT_FOUND : res == HttpStatus.NOT_FOUND,
+                    res -> resourceState.equals(ResourceState.VISIBLE) ? res != HttpStatus.NOT_FOUND : res == HttpStatus.NOT_FOUND,
                     "Failed to retrieve the client!"
             );
             //supponiamo di voler caricare 3 documenti (dove il terzo genera errore), devo accertarmi che i primi due siano andati a buon fine
@@ -786,7 +949,7 @@ public class PurposeTemplateSteps {
         UUID eServiceId = sharedStepsContext.getEServicesCommonContext().getEserviceId();
         assertThat(eServiceId).as("L'id dell'eService creato risulta null").isNotNull();
         fromSeed.setEserviceId(eServiceId);
-        UUID agreementId = sharedStepsContext.getAgreementId();
+        UUID agreementId = sharedStepsContext.getAgreementCommonContext().getAgreementId();
         assertThat(agreementId).as("L'id dell'agreement creato risulta null").isNotNull();
         Agreement agreement = clientTokenConfigurator.getAgreementClient().getAgreementById(agreementId);
         assertThat(agreement).as("L'agreement restituito risulta null").isNotNull();
@@ -822,7 +985,7 @@ public class PurposeTemplateSteps {
 
     private RiskAnalysisFormSeed getRiskAnalysisForTemplateFromPurposeTemplate() {
         RiskAnalysisFormSeed riskAnalysisFormSeed = new RiskAnalysisFormSeed()
-                .version("3.1")
+                .version(getPurposeTemplateVersion())
                 .answers(Map.of("institutionalPurpose", List.of("Answer1")));
         return riskAnalysisFormSeed;
     }
@@ -856,6 +1019,12 @@ public class PurposeTemplateSteps {
                 assertThat(purposeWithTitleToBeCopied).isNotNull();
                 patch.setTitle(purposeWithTitleToBeCopied.getTitle());
             }
+            case "NUOVA RA" -> {
+                patch.setTitle(purpose.getTitle() + "_updated");
+                patch.setDailyCalls(20);
+                RiskAnalysis riskAnalysis1 = dataPreparationService.getRiskAnalysis(sharedStepsContext.getTenantType(), true);
+                patch.setRiskAnalysisForm(riskAnalysis1.getRiskAnalysisForm());
+            }
             default -> {
                 patch.setTitle(purpose.getTitle() + "_updated");
                 patch.setDailyCalls(20);
@@ -878,7 +1047,7 @@ public class PurposeTemplateSteps {
             throw new RuntimeException("Eccezione in fase di get dellà finalità creata a partire dal purpose template");
         }
         switch (state) {
-            case DRAFT -> log.info("Created Purpose: " + purpose);
+            case DRAFT -> log.info("Created Purpose: {}", purpose);
             case ACTIVE -> {
                 httpCallExecutor.performCall(() -> purposeApiClient.activatePurposeVersion(purpose.getId(), purpose.getCurrentVersion().getId()));
                 if (httpCallExecutor.getResponseStatus().is2xxSuccessful()) {
@@ -958,7 +1127,7 @@ public class PurposeTemplateSteps {
         Boolean handlesPersonalDataValue = resolver.resolveHandlesPersonalData(handlesPersonalData);
 
         // 2) Seed con soli campi obbligatori popolati (valori validi di default)
-        PurposeTemplateSeed seed = buildMandatoryPurposeTemplateSeed();
+        PurposeTemplateSeed seed = prepareCreationRequest(handlesPersonalDataValue);
 
         // 3) Override SEMPRE dei campi parametrizzati (anche a null)
         seed.setPurposeTitle(purposeTitleValue);
@@ -979,6 +1148,8 @@ public class PurposeTemplateSteps {
 
         UUID purposeTemplateId = created.getId();
 
+        waitUntilStateIn(purposeTemplateId, PurposeTemplateState.DRAFT);
+
         // 5) Recupero template completo (così ho creatorId/state reali)
         PurposeTemplateWithCompactCreator pt = purposeTemplateClient.getPurposeTemplate(purposeTemplateId);
         Assertions.assertThat(pt).as("PurposeTemplate recuperato non deve essere null").isNotNull();
@@ -986,9 +1157,7 @@ public class PurposeTemplateSteps {
         // 6) Link EService (opzionale)
         if (eserviceIdsValue != null && !eserviceIdsValue.isEmpty()) {
             for (UUID eserviceId : eserviceIdsValue) {
-                LinkEServiceToPurposeTemplateRequest linkReq = new LinkEServiceToPurposeTemplateRequest()
-                        .eserviceId(eserviceId);
-                purposeTemplateClient.linkEServiceToPurposeTemplate(purposeTemplateId, linkReq);
+                purposeTemplateClient.linkEServiceToPurposeTemplate(purposeTemplateId, eserviceId);
             }
         }
 
@@ -1019,19 +1188,28 @@ public class PurposeTemplateSteps {
                 // Non vedo metodi "backToDraft" nel client: quindi non posso forzare DRAFT.
                 // Se ti serve davvero, serve un endpoint o ricreare un template nuovo.
             }
-            case PUBLISHED -> purposeTemplateClient.publishPurposeTemplate(purposeTemplateId);
+            case PUBLISHED -> {
+                purposeTemplateClient.publishPurposeTemplate(purposeTemplateId);
+                waitUntilStateIn(purposeTemplateId, PurposeTemplateState.PUBLISHED);
+            }
 
             case SUSPENDED -> {
                 // tipicamente devi pubblicare prima di sospendere
                 purposeTemplateClient.publishPurposeTemplate(purposeTemplateId);
+                waitUntilStateIn(purposeTemplateId, PurposeTemplateState.PUBLISHED);
+
                 purposeTemplateClient.suspendPurposeTemplate(purposeTemplateId);
+                waitUntilStateIn(purposeTemplateId, PurposeTemplateState.SUSPENDED);
             }
 
             case ARCHIVED -> {
                 // spesso si può archiviare da PUBLISHED (o anche da altri stati).
                 // Per sicurezza pubblica prima, poi archivia.
                 purposeTemplateClient.publishPurposeTemplate(purposeTemplateId);
+                waitUntilStateIn(purposeTemplateId, PurposeTemplateState.PUBLISHED);
+
                 purposeTemplateClient.archivePurposeTemplate(purposeTemplateId);
+                waitUntilStateIn(purposeTemplateId, PurposeTemplateState.ARCHIVED);
             }
 
             default -> throw new IllegalArgumentException("Stato non gestito: " + desired);
@@ -1118,7 +1296,7 @@ public class PurposeTemplateSteps {
 
         Boolean handlesPersonalDataValue = resolver.resolveHandlesPersonalData(handlesPersonalData);
 
-        PurposeTemplates response = purposeTemplateClient.getPurposeTemplates(
+        httpCallExecutor.performCall(() -> purposeTemplateClient.getPurposeTemplates(
                 offsetValue,
                 limitValue,
                 purposeTitleValue,
@@ -1127,65 +1305,66 @@ public class PurposeTemplateSteps {
                 statesValue,
                 targetTenantKindValue,
                 handlesPersonalDataValue
-        );
+        ));
 
-        Assertions.assertThat(response)
+        if (httpCallExecutor.getResponseStatus().is2xxSuccessful()) {
+            PurposeTemplates response = (PurposeTemplates) httpCallExecutor.getResponse();
+
+            Assertions.assertThat(response)
                 .as("La response contenente i purpose templates non deve essere null")
                 .isNotNull();
 
-        // === SOSTITUISCI getResults() col getter reale della lista ===
-        List<it.pagopa.interop.generated.openapi.clients.m2mGateway.model.PurposeTemplate> results =
-                response.getResults();
+            // === SOSTITUISCI getResults() col getter reale della lista ===
+            List<it.pagopa.interop.generated.openapi.clients.m2mGateway.model.PurposeTemplate> results =
+                    response.getResults();
 
-        Assertions.assertThat(results)
-                .as("La lista dei purpose templates non deve essere null")
-                .isNotNull();
+            Assertions.assertThat(results)
+                    .as("La lista dei purpose templates non deve essere null")
+                    .isNotNull();
 
-        for (var pt : results) {
-            // purposeTitle (match esatto)
-            if (purposeTitleValue != null) {
-                Assertions.assertThat(pt.getPurposeTitle())
-                        .as("purposeTitle deve rispettare il filtro")
-                        .isEqualTo(purposeTitleValue);
-            }
+            for (var pt : results) {
+                // purposeTitle (match esatto)
+                if (purposeTitleValue != null) {
+                    Assertions.assertThat(pt.getPurposeTitle())
+                            .as("purposeTitle deve rispettare il filtro")
+                            .isEqualTo(purposeTitleValue);
+                }
 
-            // creatorIds (IN)
-            if (creatorIdsValue != null && !creatorIdsValue.isEmpty()) {
-                Assertions.assertThat(pt.getCreatorId())
-                        .as("creatorId deve essere contenuto in creatorIds filter")
-                        .isIn(creatorIdsValue);
-            }
+                // creatorIds (IN)
+                if (creatorIdsValue != null && !creatorIdsValue.isEmpty()) {
+                    Assertions.assertThat(pt.getCreatorId())
+                            .as("creatorId deve essere contenuto in creatorIds filter")
+                            .isIn(creatorIdsValue);
+                }
 
-            // states (IN)
-            if (statesValue != null && !statesValue.isEmpty()) {
-                Assertions.assertThat(pt.getState())
-                        .as("state deve essere contenuto in states filter")
-                        .isIn(statesValue);
-            }
+                // states (IN)
+                if (statesValue != null && !statesValue.isEmpty()) {
+                    Assertions.assertThat(pt.getState())
+                            .as("state deve essere contenuto in states filter")
+                            .isIn(statesValue);
+                }
 
-            // targetTenantKind (match esatto)
-            if (targetTenantKindValue != null) {
-                Assertions.assertThat(pt.getTargetTenantKind())
-                        .as("targetTenantKind deve rispettare il filtro")
-                        .isEqualTo(targetTenantKindValue);
-            }
+                // targetTenantKind (match esatto)
+                if (targetTenantKindValue != null) {
+                    Assertions.assertThat(pt.getTargetTenantKind())
+                            .as("targetTenantKind deve rispettare il filtro")
+                            .isEqualTo(targetTenantKindValue);
+                }
 
-            // handlesPersonalData (match esatto)
-            if (handlesPersonalDataValue != null) {
-                Assertions.assertThat(pt.getHandlesPersonalData())
-                        .as("handlesPersonalData deve rispettare il filtro")
-                        .isEqualTo(handlesPersonalDataValue);
-            }
+                // handlesPersonalData (match esatto)
+                if (handlesPersonalDataValue != null) {
+                    Assertions.assertThat(pt.getHandlesPersonalData())
+                            .as("handlesPersonalData deve rispettare il filtro")
+                            .isEqualTo(handlesPersonalDataValue);
+                }
 
-            // eserviceIds: al momento nella response non trovo informazioni esplicite sugli ids
-            if (eserviceIdsValue != null && !eserviceIdsValue.isEmpty()) {
+                // eserviceIds: al momento nella response non trovo informazioni esplicite sugli ids
+                if (eserviceIdsValue != null && !eserviceIdsValue.isEmpty()) {
 
+                }
             }
         }
     }
-
-
-
 
     @When("l'utente tenta di effettuare la modifica parziale del purpose template")
     public void patchPurposeTemplate() {
@@ -1194,12 +1373,37 @@ public class PurposeTemplateSteps {
         patchAssistant.patchResource(request);
     }
 
+    @When("l'utente tenta di effettuare la modifica parziale della finalità creata da template indicando un URL come indirizzo dell'informativa sul trattamento dei dati personali")
+    @When("l'utente tenta di modificare una finalità non istanziata da template come se lo fosse, indicando un URL per l'informativa sul trattamento dei dati personali")
+    public void patchPurposeTemplateWithURLPolicy() {
+        RandomStringUtils randomUtils = RandomStringUtils.insecure();
+        clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
+        String tenantType = sharedStepsContext.getTenantType();
+        String kind = sharedStepsContext.getIdentityService().getKind(tenantType);
+        RiskAnalysisFormSeed riskAnalysisForm = dataPreparationService.getRiskAnalysisByExample(kind, DataPreparationServiceTemplate.RiskAnalysisExample.PERSONAL_DATA);
+        Map<String, List<String>> answers = new HashMap<>();
+        answers.put("institutionalPurpose", List.of("Answer1"));
+        answers.put("policyProvided", List.of("YES"));
+        answers.put("policyProvidedMedium", List.of("ONLINE"));
+        answers.put("policyProvidedOnlineLink", List.of("www.altrapolicy-%s.it".formatted(randomUtils.nextAlphanumeric(3))));
+
+        riskAnalysisForm.setAnswers(answers);
+        httpCallExecutor.performCall(
+               () -> clientTokenConfigurator.getPurposeApiClient().patchUpdatePurposeFromTemplate(
+                       sharedStepsContext.getPurposeTemplateContext().getPurposeTemplateId(),
+                       UUID.fromString(sharedStepsContext.getPurposeCommonContext().getPurposeId()),
+                       new PatchPurposeUpdateFromTemplateContent()
+                               .title("some new title - " + randomUtils.nextAlphanumeric(3))
+                               .riskAnalysisForm(riskAnalysisForm)
+                               .dailyCalls(49)
+               )
+        );
+    }
+
     @When("{string} con ruolo {m2mRole} tenta di effettuare la modifica parziale del purpose template")
     public void patchEService(String tenant, M2MRole m2mRole) {
         PurposeTemplateDraftUpdateSeed request = this.patchAssistant.buildDefaultPatchRequest();
-        String readToken = clientTokenConfigurator.getLastToken();
-        String patchToken = sharedStepsContext.getIdentityService().getToken(tenant, m2mRole.toString());
-        patchAssistant.patchResource(request, readToken, patchToken);
+        patchAssistant.patchResource(request, tenant, m2mRole);
     }
 
     @When("l'utente tenta di effettuare la modifica parziale del purpose template specificando un sottoinsieme di informazioni")

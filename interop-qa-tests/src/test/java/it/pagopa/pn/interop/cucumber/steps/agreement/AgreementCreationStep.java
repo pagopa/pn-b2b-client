@@ -1,5 +1,6 @@
 package it.pagopa.pn.interop.cucumber.steps.agreement;
 
+import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.When;
 import it.pagopa.interop.agreement.domain.EServiceDescriptor;
@@ -18,10 +19,12 @@ import it.pagopa.pn.interop.cucumber.steps.SharedStepsContext;
 import it.pagopa.pn.interop.cucumber.steps.common.EServicesCommonContext;
 import it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService;
 import it.pagopa.pn.interop.cucumber.steps.delegate.DelegationRole;
+
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -63,7 +66,7 @@ public class AgreementCreationStep {
     @Given("{string} ha già rifiutato quella richiesta di fruizione")
     public void tenantHasDeclinedThatRequest(String tenantType) {
         clientTokenConfigurator.setBearerToken(identityService.getToken(tenantType, null));
-        dataPreparationService.rejectAgreement(sharedStepsContext.getAgreementId());
+        dataPreparationService.rejectAgreement(sharedStepsContext.getAgreementCommonContext().getAgreementId());
     }
 
     @Given("il {delegationRole} ha già rifiutato quella richiesta di fruizione")
@@ -80,10 +83,10 @@ public class AgreementCreationStep {
     private void agreementCreationRequest(UUID delegationId) {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
         Optional<UUID> agreementId = dataPreparationService.createAgreement(
-            sharedStepsContext.getEServicesCommonContext().getEserviceId(),
-            sharedStepsContext.getEServicesCommonContext().getDescriptorId(),
-            delegationId);
-        sharedStepsContext.setAgreementId(agreementId.orElse(null));
+                sharedStepsContext.getEServicesCommonContext().getEserviceId(),
+                sharedStepsContext.getEServicesCommonContext().getDescriptorId(),
+                delegationId);
+        sharedStepsContext.getAgreementCommonContext().setAgreementId(agreementId.orElse(null));
     }
 
     @Given("{string} ha già creato e inviato una richiesta di fruizione per quell'e-service ed è in attesa di approvazione")
@@ -109,18 +112,18 @@ public class AgreementCreationStep {
     public void wrongDelegationRequestForServiceAlreadySubmittedAndPendingApproval() {
         log.info("Actual delegation context: {}", sharedStepsContext.getDelegationCommonContext());
         UUID delegationId = Objects.requireNonNull(
-            sharedStepsContext.getDelegationCommonContext().getAuxDelegationId(),
-            "Auxiliary delegation not found");
+                sharedStepsContext.getDelegationCommonContext().getAuxDelegationId(),
+                "Auxiliary delegation not found");
         agreementCreationRequest(delegationId);
     }
 
     private void agreementProcessRequest(String token, UUID delegationId) {
         clientTokenConfigurator.setBearerToken(token);
         UUID agreementId = dataPreparationService.createAndCheckAgreement(
-            sharedStepsContext.getEServicesCommonContext().getEserviceId(),
-            sharedStepsContext.getEServicesCommonContext().getDescriptorId(),
-            delegationId);
-        sharedStepsContext.setAgreementId(agreementId);
+                sharedStepsContext.getEServicesCommonContext().getEserviceId(),
+                sharedStepsContext.getEServicesCommonContext().getDescriptorId(),
+                delegationId);
+        sharedStepsContext.getAgreementCommonContext().setAgreementId(agreementId);
 
         dataPreparationService.submitAgreement(agreementId, AgreementState.PENDING);
     }
@@ -153,11 +156,12 @@ public class AgreementCreationStep {
         dataPreparationService.revokeCertifiedAttributeToTenant(tenantId, sharedStepsContext.getAttributeCommonContext().getAttributeId());
     }
 
+    @And("la richiesta di fruizione è in stato {string}")
     @Given("la richiesta di fruizione è passata in stato {string}")
     public void verifyAgreementState(String agreementState) {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
         sharedStepsContext.getPollingService().makePolling(
-                () -> clientTokenConfigurator.getAgreementClient().getAgreementById(sharedStepsContext.getAgreementId()),
+                () -> clientTokenConfigurator.getAgreementClient().getAgreementById(sharedStepsContext.getAgreementCommonContext().getAgreementId()),
                 res -> res.getState().getValue().equals(agreementState),
                 String.format("The agreement is not in the expected state %s", agreementState)
         );
@@ -185,11 +189,20 @@ public class AgreementCreationStep {
 
     @Given("{string} ha già pubblicato una nuova versione per quell'e-service")
     public void tenantHasAlreadyPublishedNewEServiceVersion(String tenantType) {
+        bringDescriptorToGivenState(tenantType, EServiceDescriptorState.PUBLISHED, false);
+    }
+
+    @Given("{string} ha già pubblicato una nuova versione per quell'e-service asincrono")
+    public void tenantHasAlreadyPublishedNewAsyncEServiceVersion(String tenantType) {
+        bringDescriptorToGivenState(tenantType, EServiceDescriptorState.PUBLISHED, true);
+    }
+
+    private void bringDescriptorToGivenState(String tenantType, EServiceDescriptorState state, boolean isAsync) {
         clientTokenConfigurator.setBearerToken(identityService.getToken(tenantType, null));
         EServicesCommonContext eServicesCommonContext = sharedStepsContext.getEServicesCommonContext();
         eServicesCommonContext.setOldDescriptorId(eServicesCommonContext.getDescriptorId());
         eServicesCommonContext.setDescriptorId(dataPreparationService.createNextDraftDescriptor(eServicesCommonContext.getEserviceId()));
         dataPreparationService.bringDescriptorToGivenState(eServicesCommonContext.getEserviceId(), eServicesCommonContext.getDescriptorId(),
-                EServiceDescriptorState.PUBLISHED, false);
+                state, false, isAsync);
     }
 }

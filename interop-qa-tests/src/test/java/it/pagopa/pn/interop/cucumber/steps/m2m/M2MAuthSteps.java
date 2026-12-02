@@ -9,10 +9,11 @@ import it.pagopa.interop.authorization.enums.M2MRole;
 import it.pagopa.interop.authorization.service.DPoPTokenService;
 import it.pagopa.interop.authorization.service.identity.IdentityService;
 import it.pagopa.interop.authorization.service.utils.JWTUtils;
-import it.pagopa.interop.config.springconfig.springconfig.ApiProfile;
+import it.pagopa.interop.conf.api_profile.ApiProfile;
 import it.pagopa.pn.interop.cucumber.steps.ClientTokenConfigurator;
 import it.pagopa.pn.interop.cucumber.steps.SharedStepsContext;
 import it.pagopa.pn.interop.cucumber.steps.delegate.DelegationRole;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Map;
 import java.util.UUID;
@@ -33,6 +34,7 @@ public class M2MAuthSteps {
     private final IdentityService identityService;
     private final ApiProfile apiProfile;
 
+    @Autowired
     public M2MAuthSteps(
             ClientTokenConfigurator clientTokenConfigurator,
             SharedStepsContext sharedStepsContext,
@@ -47,11 +49,19 @@ public class M2MAuthSteps {
     @Given("l'utente è un {m2mRole} dell'ente {delegationRole}")
     public void authenticateM2MDelegationUser(M2MRole m2MRole, DelegationRole delegationRole) {
         String tenantType = sharedStepsContext.getDelegationCommonContext().getTenantBy(delegationRole);
-        authenticateM2MUser("admin", tenantType, m2MRole);
+        doAuthenticateM2MUser("admin", tenantType, m2MRole, clientTokenConfigurator, sharedStepsContext, identityService, apiProfile);
     }
 
     @Given("l'utente è un {string} di {string} con ruolo M2M {m2mRole}")
     public void authenticateM2MUser(String selfcareRole, String tenant, M2MRole m2MRole) {
+        doAuthenticateM2MUser(selfcareRole, tenant, m2MRole, clientTokenConfigurator, sharedStepsContext, identityService, apiProfile);
+    }
+
+    public static void doAuthenticateM2MUser(String selfcareRole, String tenant, M2MRole m2MRole,
+                                            ClientTokenConfigurator clientTokenConfigurator,
+                                            SharedStepsContext sharedStepsContext,
+                                            IdentityService identityService,
+                                            ApiProfile apiProfile) {
         ApiProfile.ApiMode mode = apiProfile.getApiMode();
         ApiProfile.ApiM2MVersion version = apiProfile.getApiM2MVersion();
 
@@ -82,10 +92,10 @@ public class M2MAuthSteps {
         sharedStepsContext.setRole(Role.fromValue(roleUpper));
         sharedStepsContext.setTenantType(tenant);
         sharedStepsContext.getClientCommonContext().addClient(clientId);
+        sharedStepsContext.setApiSet(ApiProfile.ApiSet.M2M);
     }
 
     @Given("viene impostato per l'utente un token m2m non valido")
-    @Given("viene impostato per l'utente un token non valido")
     public void setExpiredM2MAuth() {
         ApiProfile.ApiMode mode = apiProfile.getApiMode();
         ApiProfile.ApiM2MVersion version = apiProfile.getApiM2MVersion();
@@ -98,27 +108,44 @@ public class M2MAuthSteps {
 
         if (useDpop) {
             Auth auth = sharedStepsContext.getAuth();
-            auth.getDpopHeaderPolicy().setMode(DpopHeaderPolicy.Mode.INVALID_AUTH);
+
+            DpopHeaderPolicy policy = new DpopHeaderPolicy();
+            policy.setMode(DpopHeaderPolicy.Mode.INVALID_AUTH);
+
+            auth.setDpopHeaderPolicy(policy);
             clientTokenConfigurator.setAuth(auth);
         }
 
         if (useBearer) {
-            clientTokenConfigurator.setBearerToken(INVALID_AUTH_TOKEN);
-            sharedStepsContext.setUserToken(INVALID_AUTH_TOKEN);
+            setExpiredBFFAuth();
         }
+    }
+
+    @Given("viene impostato per l'utente un token non valido")
+    public void setExpiredBFFAuth(){
+        clientTokenConfigurator.setBearerToken(INVALID_AUTH_TOKEN);
+        sharedStepsContext.setUserToken(INVALID_AUTH_TOKEN);
     }
 
     @Given("viene rimosso l'header di autenticazione DPoP")
     public void removeDpopAuthHeaders() {
         Auth auth = sharedStepsContext.getAuth();
-        auth.getDpopHeaderPolicy().setMode(DpopHeaderPolicy.Mode.MISSING_AUTH);
+
+        DpopHeaderPolicy policy = new DpopHeaderPolicy();
+        policy.setMode(DpopHeaderPolicy.Mode.MISSING_AUTH);
+
+        auth.setDpopHeaderPolicy(policy);
         clientTokenConfigurator.setAuth(auth);
     }
 
     @Given("viene rimosso l'header DPoP proof")
     public void removeDpopProofHeader() {
         Auth auth = sharedStepsContext.getAuth();
-        auth.getDpopHeaderPolicy().setMode(DpopHeaderPolicy.Mode.MISSING_DPOP);
+
+        DpopHeaderPolicy policy = new DpopHeaderPolicy();
+        policy.setMode(DpopHeaderPolicy.Mode.MISSING_DPOP);
+
+        auth.setDpopHeaderPolicy(policy);
         clientTokenConfigurator.setAuth(auth);
     }
 

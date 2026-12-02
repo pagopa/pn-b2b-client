@@ -1,8 +1,6 @@
 package it.pagopa.pn.interop.cucumber.steps.m2m.eservice_template;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
-
+import io.cucumber.datatable.DataTable;
 import io.cucumber.java.ParameterType;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
@@ -11,29 +9,33 @@ import it.pagopa.interop.authorization.enums.M2MRole;
 import it.pagopa.interop.authorization.service.utils.PollingService;
 import it.pagopa.interop.common.IHttpExecutor;
 import it.pagopa.interop.e_service_template.IM2MEServiceTemplateClient;
+import it.pagopa.interop.e_service_template.IM2MEServiceTemplateClient.EServiceTemplateDescriptionPatchRequest;
 import it.pagopa.interop.e_service_template.IM2MEServiceTemplateClient.EServiceTemplatePatchRequest;
 import it.pagopa.interop.e_service_template.IM2MEServiceTemplateClient.EServiceTemplateVersionCreationRequest;
 import it.pagopa.interop.e_service_template.IM2MEServiceTemplateClient.EServiceTemplateVersionPatchRequest;
 import it.pagopa.interop.e_service_template.IM2MEServiceTemplateClient.EServiceTemplateVersionQuotasPatchRequest;
-import it.pagopa.interop.generated.openapi.clients.bff.model.CreatedEServiceTemplateVersion;
-import it.pagopa.interop.generated.openapi.clients.bff.model.EServiceTemplateSeed;
-import it.pagopa.interop.generated.openapi.clients.m2mGateway.model.AgreementApprovalPolicy;
-import it.pagopa.interop.generated.openapi.clients.m2mGateway.model.EServiceTechnology;
-import it.pagopa.interop.generated.openapi.clients.m2mGateway.model.EServiceTemplateVersion;
-import it.pagopa.interop.generated.openapi.clients.m2mGateway.model.EServiceTemplateVersionState;
-import it.pagopa.interop.generated.openapi.clients.m2mGateway.model.EServiceTemplateVersions;
+import it.pagopa.interop.generated.openapi.clients.m2mGateway.model.*;
 import it.pagopa.pn.interop.cucumber.steps.ClientTokenConfigurator;
 import it.pagopa.pn.interop.cucumber.steps.SharedStepsContext;
+import it.pagopa.pn.interop.cucumber.steps.common.EServiceTemplateInfo;
 import it.pagopa.pn.interop.cucumber.steps.datapreparationservice.M2MDataPreparationService;
 import it.pagopa.pn.interop.cucumber.steps.m2m.eservice_template.assistant.EServiceTemplatePatchOperationsAssistant;
+import it.pagopa.pn.interop.cucumber.steps.m2m.eservice_template.helpers.EServiceTemplateSeedFactory;
 import it.pagopa.pn.interop.cucumber.steps.m2m.eservice_template.mapper.EServiceTemplateMapper;
 import it.pagopa.pn.interop.cucumber.steps.m2m.eservice_template.version.assistant.EServiceTemplateVersionPatchOperationsAssistant;
 import it.pagopa.pn.interop.cucumber.steps.m2m.eservice_template.version.assistant.EServiceTemplateVersionQuotasPatchOperationsAssistant;
-import it.pagopa.pn.interop.cucumber.utility.delay_service.DelayService;
+import it.pagopa.interop.utils.delay_service.DelayService;
+import org.apache.commons.lang3.RandomStringUtils;
+import org.jeasy.random.randomizers.text.StringRandomizer;
+import org.springframework.http.HttpStatus;
+
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
-import org.springframework.http.HttpStatus;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 public class EserviceTemplateSteps {
     public enum EServiceTemplateVersionsSnapshotType { VECCHIO, NUOVO }
@@ -53,6 +55,7 @@ public class EserviceTemplateSteps {
     private final EServiceTemplateVersionPatchOperationsAssistant versionPatchAssistant;
     private final EServiceTemplateVersionQuotasPatchOperationsAssistant versionQuotasPatchAssistant;
     private final EServiceTemplateMapper templateMapper;
+    private final EServiceTemplateSeedFactory eServiceTemplateSeedFactory;
 
     private EServiceTemplateVersions oldVersionsSnapshot;
     private EServiceTemplateVersions newVersionsSnapshot;
@@ -66,7 +69,8 @@ public class EserviceTemplateSteps {
         EServiceTemplatePatchOperationsAssistant patchAssistant,
         EServiceTemplateVersionPatchOperationsAssistant versionPatchAssistant,
         EServiceTemplateVersionQuotasPatchOperationsAssistant versionQuotasPatchAssistant,
-        EServiceTemplateMapper templateMapper
+        EServiceTemplateMapper templateMapper,
+        EServiceTemplateSeedFactory eServiceTemplateSeedFactory
     ) {
         this.sharedStepsContext = sharedStepsContext;
         this.dataPreparationService = dataPreparationService;
@@ -78,17 +82,113 @@ public class EserviceTemplateSteps {
         this.versionPatchAssistant = versionPatchAssistant;
         this.versionQuotasPatchAssistant = versionQuotasPatchAssistant;
         this.templateMapper = templateMapper;
+        this.eServiceTemplateSeedFactory = eServiceTemplateSeedFactory;
     }
 
-    @And("viene effettuata la creazione dei template e-service:")
-    public void createEserviceTemplate() {
-        //
-        EServiceTemplateSeed eServiceTemplateSeed = new EServiceTemplateSeed();
+    private void setCreatedEServiceTemplateInCommonContext(EServiceTemplate eServiceTemplate, EServiceTemplateVersion eServiceTemplateVersion) {
+        EServiceTemplateInfo eServiceTemplateInfo = new EServiceTemplateInfo(
+                eServiceTemplate.getName(),
+                eServiceTemplate.getIntendedTarget(),
+                eServiceTemplate.getDescription(),
+                null,
+                null,
+                eServiceTemplate.getId(),
+                eServiceTemplateVersion.getId(),
+                null,
+                null,
+                false
+        );
+        sharedStepsContext.getEServiceTemplateStepContext().getTemplatesManaged().add(eServiceTemplateInfo);
+    }
 
-        // Esegue le creazione
-        CreatedEServiceTemplateVersion version = dataPreparationService.createEServiceTemplate(eServiceTemplateSeed);
+    @When("l'utente tenta la creazione dell'e-service template con la configurazione predefinita")
+    public void createEServiceTemplateWithDefaultConfiguration() {
+        EServiceTemplateSeed eServiceTemplateSeed = eServiceTemplateSeedFactory.defaultEServiceTemplateSeed();
+        httpCallExecutor.performCall(() -> dataPreparationService.createEServiceTemplate(eServiceTemplateSeed));
 
-        // Aggiorna il context
+        if (httpCallExecutor.getResponseStatus().is2xxSuccessful()) {
+            EServiceTemplate eServiceTemplate = (EServiceTemplate) httpCallExecutor.getResponse();
+            httpCallExecutor.performCall(() -> dataPreparationService.getEServiceTemplateVersions(eServiceTemplate.getId()));
+            EServiceTemplateVersion eServiceTemplateVersion = ((EServiceTemplateVersions) httpCallExecutor.getResponse()).getResults().get(0);
+            this.setCreatedEServiceTemplateInCommonContext(eServiceTemplate, eServiceTemplateVersion);
+        }
+    }
+
+    @When("l'utente tenta la creazione dell'e-service template con la configurazione predefinita e con la descrizione della versione impostata a {string}")
+    public void createEServiceTemplateWithVersionDescription(String versionDescriptionContent) {
+        EServiceTemplateSeed eServiceTemplateSeed = eServiceTemplateSeedFactory.defaultEServiceTemplateSeed();
+        String value = switch (versionDescriptionContent) {
+            case "%null%" -> null;
+            case "%empty%" -> "";
+            default -> versionDescriptionContent;
+        };
+        eServiceTemplateSeed.getVersion().setDescription(value);
+        httpCallExecutor.performCall(() -> dataPreparationService.createEServiceTemplate(eServiceTemplateSeed));
+
+        if (httpCallExecutor.getResponseStatus().is2xxSuccessful()) {
+            EServiceTemplate eServiceTemplate = (EServiceTemplate) httpCallExecutor.getResponse();
+            httpCallExecutor.performCall(() -> dataPreparationService.getEServiceTemplateVersions(eServiceTemplate.getId()));
+            EServiceTemplateVersion eServiceTemplateVersion = ((EServiceTemplateVersions) httpCallExecutor.getResponse()).getResults().get(0);
+            this.setCreatedEServiceTemplateInCommonContext(eServiceTemplate, eServiceTemplateVersion);
+        }
+    }
+
+    @When("l'utente tenta la creazione del template e-service con la seguente configurazione:")
+    public void createEServiceTemplate(DataTable dataTable) {
+
+        EServiceTemplateSeed eServiceTemplateSeed = eServiceTemplateSeedFactory.defaultEServiceTemplateSeed();
+
+        Map<String, String> data = dataTable.asMap(String.class, String.class);
+        if (data.containsKey("description-length")) {
+            int descriptionLength = Integer.parseInt(data.get("description-length"));
+            eServiceTemplateSeed.description((new StringRandomizer(descriptionLength, descriptionLength, System.currentTimeMillis())).getRandomValue());
+        }
+
+        httpCallExecutor.performCall(() -> dataPreparationService.createEServiceTemplate(eServiceTemplateSeed));
+
+        if (httpCallExecutor.getResponseStatus().is2xxSuccessful()) {
+            EServiceTemplate eServiceTemplate = (EServiceTemplate) httpCallExecutor.getResponse();
+            httpCallExecutor.performCall(() -> dataPreparationService.getEServiceTemplateVersions(eServiceTemplate.getId()));
+            EServiceTemplateVersion eServiceTemplateVersion = ((EServiceTemplateVersions) httpCallExecutor.getResponse()).getResults().get(0);
+            this.setCreatedEServiceTemplateInCommonContext(eServiceTemplate, eServiceTemplateVersion);
+        }
+    }
+
+    @When("l'utente tenta la modifica della descrizione dell'e-service template in stato {eServiceTemplateVersionStateM2M} con una descrizione di {int} caratteri")
+    public void updateEServiceTemplateDescription(EServiceTemplateVersionState eServiceTemplateVersionState, int descriptionLength) {
+
+        UUID eServiceTemplateId = sharedStepsContext.getEServiceTemplateStepContext()
+                .getLastTemplateManaged()
+                .getId();
+        String description = (new StringRandomizer(descriptionLength, descriptionLength, System.currentTimeMillis())).getRandomValue();
+
+        switch (eServiceTemplateVersionState) {
+            case DRAFT -> {
+                EServiceTemplatePatchRequest request = this.patchAssistant.buildDefaultPatchRequest();
+                request.setDescription(description);
+                httpCallExecutor.performCall(() -> m2mEServiceTemplateClient.patchEServiceTemplate(eServiceTemplateId, request));
+            }
+            case PUBLISHED -> {
+                EServiceTemplateDescriptionPatchRequest request = EServiceTemplateDescriptionPatchRequest.builder()
+                        .description(description)
+                        .build();
+                httpCallExecutor.performCall(() -> m2mEServiceTemplateClient.patchEServiceTemplateDescription(eServiceTemplateId, request));
+            }
+            default -> throw new IllegalArgumentException("L'e-service template deve essere in uno stato valido: DRAFT o PUBLISHED");
+        }
+    }
+
+    @When("l'utente modifica il personal data flag dell'e-service template con {bool}")
+    public void modifyPersonalDataFlag(boolean personalDataFlag) {
+        UUID eServiceTemplateId = sharedStepsContext.getEServiceTemplateStepContext()
+            .getLastTemplateManaged()
+            .getId();
+
+        var request = EServiceTemplatePatchRequest.builder()
+                .personalData(personalDataFlag)
+                .build();
+
+        httpCallExecutor.performCall(() -> m2mEServiceTemplateClient.patchEServiceTemplate(eServiceTemplateId, request));
     }
 
     @When("l'utente tenta di recuperare i metadati dei documenti associati all'e-service template")
@@ -183,16 +283,15 @@ public class EserviceTemplateSteps {
     @When("{string} con ruolo {m2mRole} tenta di effettuare la modifica parziale dell'e-service template")
     public void patchEService(String tenant, M2MRole m2mRole) {
         EServiceTemplatePatchRequest request = this.patchAssistant.buildDefaultPatchRequest();
-        String token = sharedStepsContext.getIdentityService().getToken(tenant, m2mRole.toString());
-        patchAssistant.patchResource(request, token);
+        patchAssistant.patchResource(request, tenant, m2mRole);
     }
 
     @When("l'utente tenta di effettuare la modifica parziale dell'e-service template specificando un sottoinsieme di informazioni")
     public void patchEServiceTemplateSubset() {
-        UUID uuid = UUID.randomUUID();
+        String id = RandomStringUtils.insecure().nextAlphanumeric(5);
         EServiceTemplatePatchRequest request = EServiceTemplatePatchRequest.builder()
-            .name("minimal patched name - " + uuid)
-            .description("minimal patched descr - " + uuid)
+            .name("minimal patched name - " + id)
+            .description("minimal patched descr - " + id)
             .technology(EServiceTechnology.REST)
             .build();
         patchAssistant.patchResource(request);
@@ -233,15 +332,14 @@ public class EserviceTemplateSteps {
     @When("{string} con ruolo {m2mRole} tenta di effettuare la modifica parziale dell'ultima versione dell'e-service template")
     public void patchEServiceTemplateVersion(String tenant, M2MRole m2mRole) {
         EServiceTemplateVersionPatchRequest request = this.versionPatchAssistant.buildDefaultPatchRequest();
-        String token = sharedStepsContext.getIdentityService().getToken(tenant, m2mRole.toString());
-        versionPatchAssistant.patchResource(request, token);
+        versionPatchAssistant.patchResource(request, tenant, m2mRole);
     }
 
     @When("l'utente tenta di effettuare la modifica parziale dell'ultima versione dell'e-service template specificando un sottoinsieme di informazioni")
     public void patchEServiceTemplateVersionSubset() {
         UUID uuid = UUID.randomUUID();
         EServiceTemplateVersionPatchRequest request = EServiceTemplateVersionPatchRequest.builder()
-            .voucherLifespan(new Random().nextInt(10, 10000))
+            .voucherLifespan(new Random().nextInt(60, 10000))
             .description("some minimal patched description - " + uuid)
             .build();
         versionPatchAssistant.patchResource(request);
@@ -350,6 +448,27 @@ public class EserviceTemplateSteps {
             case VECCHIO -> this.oldVersionsSnapshot = eserviceTemplateVersions;
             case NUOVO -> this.newVersionsSnapshot = eserviceTemplateVersions;
             default -> throw new IllegalArgumentException("Non previsto un comportamento per il valore " + type);
+        }
+    }
+
+    @And("l'utente tenta di recuperare le versioni dell'e-service template")
+    public void getEServiceTemplateVersions() {
+        UUID templateId = sharedStepsContext.getEServiceTemplateStepContext().getLastTemplateManaged().getId();
+        getEServiceTemplateVersion(templateId);
+    }
+
+    @And("l'utente tenta di recuperare le versioni dell'e-service template indicando un template id inesistente")
+    public void getNonExistentEServiceTemplateVersions() {
+        UUID templateId = UUID.randomUUID();
+        getEServiceTemplateVersion(templateId);
+    }
+
+    private void getEServiceTemplateVersion(UUID templateId) {
+        delayService.delay();
+        httpCallExecutor.performCall(() -> m2mEServiceTemplateClient.getEserviceTemplateVersions(
+                templateId));
+        if (httpCallExecutor.getResponseStatus().is2xxSuccessful()) {
+            this.newVersionsSnapshot = (EServiceTemplateVersions) httpCallExecutor.getResponse();
         }
     }
 

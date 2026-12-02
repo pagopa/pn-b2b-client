@@ -39,6 +39,7 @@ Feature: avanzamento notifiche webhook b2b V23
   @webhookV23 @precondition @cleanWebhook @webhook1
   Scenario: [B2B-STREAM_ES1.1_112] Creazione con replaceID di uno stream notifica senza gruppo uguale al precedente stream con eventType "TIMELINE" utilizzando un apikey master. (replacedStreamId settato) con controllo EventId incrementale e senza duplicati.
     Given si predispone addressbook per l'utente "Galileo Galilei"
+    And vengono rimossi eventuali recapiti presenti per l'utente
     And viene inserita l'email di cortesia "provaemail@test.it" per il comune "default"
     Given viene generata una nuova notifica
       | subject            | invio notifica con cucumber |
@@ -74,6 +75,24 @@ Feature: avanzamento notifiche webhook b2b V23
     And vengono letti gli eventi fino all'elemento di timeline della notifica "REFINEMENT"
     Then vengono letti gli eventi dello stream del "Comune_1" fino all'elemento di timeline "REFINEMENT" con la versione "V23" e apiKey aggiornata con position 0
     And Si verifica che l'elemento di timeline "SCHEDULE_REFINEMENT" "abbia" il timestamp uguale a quello di "REFINEMENT" presente nel webhook con la versione "V23"
+    And viene modificato lo stato dell'apiKey in "BLOCK"
+    And l'apiKey viene cancellata
+
+  #https://pagopa.atlassian.net/browse/PN-18519
+  @webhookV23 @precondition @cleanWebhook @webhook4
+  Scenario: [B2B_STREAM_V23_STATUS_NOT_PRESENT] Si creano delle notifiche che hanno uno status che non è presente nella versione V23 e si verifica che lo stream possa essere consumato correttamente senza problemi
+    And si predispone 1 nuovo stream denominato "stream-test" con eventType "STATUS" con versione "V23"
+    And Viene creata una nuova apiKey per il comune "Comune_Son" senza gruppo
+    And viene impostata l'apikey appena generata
+    And viene aggiornata la apiKey utilizzata per gli stream
+    When si crea il nuovo stream per il "Comune_Son" con versione "V23" e filtro status "DELIVERING"
+    Given vengono create 49 notifiche con destinatario Mario Gherkin per la pa "Comune_Son" e si aspetta che raggiungano l'elemento di timeline della notifica "ANALOG_WORKFLOW_RECIPIENT_DECEASED"
+      | subject                 | invio notifica con cucumber |
+      | senderDenomination      | Comune di Palermo           |
+      | physicalCommunication   | REGISTERED_LETTER_890       |
+      | physicalAddress_address | @FAIL_DECEDUTO_890          |
+      | digitalDomicile         | NULL                        |
+    And vengono letti gli eventi dello stream che contenga 49 eventi con la versione "V23"
     And viene modificato lo stato dell'apiKey in "BLOCK"
     And l'apiKey viene cancellata
 
@@ -116,7 +135,7 @@ Feature: avanzamento notifiche webhook b2b V23
 
     #COMUNE 2
 
-  @webhookV23 @precondition @cleanWebhook @webhook3
+  @webhookV23 @precondition @cleanWebhook @webhook2
   Scenario: [B2B-STREAM_ES1.3_128] Consumo di uno stream notifica con gruppo, con eventType "TIMELINE"  utilizzando un apikey master.
     Given viene generata una nuova notifica
       | subject            | invio notifica con cucumber |
@@ -150,7 +169,7 @@ Feature: avanzamento notifiche webhook b2b V23
     And l'apiKey viene cancellata
 
 
-  @webhookV23 @precondition @cleanWebhook @webhook3
+  @webhookV23 @precondition @cleanWebhook @webhook2
   Scenario: [B2B-STREAM_ES1.3_125_1] Consumo di uno stream notifica disabilitato senza gruppo, con eventType "STATUS"  utilizzando un apikey master (caso errato).
     Given viene generata una nuova notifica
       | subject            | invio notifica con cucumber |
@@ -170,7 +189,7 @@ Feature: avanzamento notifiche webhook b2b V23
     And l'apiKey viene cancellata
 
 
-  @webhookV23 @precondition @cleanWebhook @webhook3
+  @webhookV23 @precondition @cleanWebhook @webhook2
   Scenario: [B2B-STREAM_ES1.2_124] Verifica corretta scrittura degli eventi di una notifica creata con un apikey master, dove l’evento stesso deve essere salvato solo negli stream senza gruppi.
     Given viene generata una nuova notifica
       | subject            | invio notifica con cucumber |
@@ -196,7 +215,7 @@ Feature: avanzamento notifiche webhook b2b V23
     And viene modificato lo stato dell'apiKey in "BLOCK"
     And l'apiKey viene cancellata
 
-  @webhookV23 @precondition @cleanWebhook @webhook3
+  @webhookV23 @precondition @cleanWebhook @webhook2
   Scenario: [B2B-STREAM_ES1.2_126] Invio notifica digitale ed attesa elemento di timeline REQUEST_ACCEPTED_scenario positivo e verifica legalfactIds valorizzato -PN-10278
     Given viene generata una nuova notifica
       | subject            | invio notifica con cucumber |
@@ -212,7 +231,7 @@ Feature: avanzamento notifiche webhook b2b V23
 
   #COMUNE MULTI
 
-  @webhookV23 @precondition @cleanWebhook @webhook2
+  @webhookV23 @precondition @cleanWebhook @webhook3
   Scenario: [B2B-STREAM_ES1.3_50_1] Consumo di uno stream notifica analogica senza gruppo, con eventType "TIMELINE"  utilizzando un apikey master e verifica corrispondenza tra i detail del webhook e quelli della timeline.
     Given viene generata una nuova notifica
       | subject               | notifica analogica con cucumber |
@@ -241,7 +260,7 @@ Feature: avanzamento notifiche webhook b2b V23
     And l'apiKey viene cancellata
 
 
-  @webhookV23 @precondition @cleanWebhook @webhook2
+  @webhookV23 @precondition @cleanWebhook @webhook3
   Scenario: [B2B-STREAM_ES3.1_146_2]  Lettura e verifica de-anonimizzazione con un apiKey con gruppo degli eventi di timeline di una notifica analogica inviata con un apikey con gruppo e salvati in uno stream dell'ente con gruppo (Stesso gruppo)
     Given viene generata una nuova notifica
       | subject               | notifica analogica con cucumber |
@@ -268,7 +287,7 @@ Feature: avanzamento notifiche webhook b2b V23
     And viene modificato lo stato dell'apiKey in "BLOCK"
     And l'apiKey viene cancellata
 
-  @webhookV23 @precondition @cleanWebhook @webhook2
+  @webhookV23 @precondition @cleanWebhook @webhook3
   Scenario: [B2B-STREAM_ES1.2_123] Creazione di stream con apiKey con gruppi differenti e verifica corretta scrittura degli eventi di notifiche create con le stesse apiKey.
     Given viene generata una nuova notifica
       | subject            | invio notifica con cucumber |
@@ -295,7 +314,7 @@ Feature: avanzamento notifiche webhook b2b V23
     And l'apiKey viene cancellata
 
 
-  @webhookV23 @precondition @cleanWebhook @webhook2
+  @webhookV23 @precondition @cleanWebhook @webhook3
   Scenario: [B2B-STREAM_ES1.3_162] Creazione di uno stream senza gruppo con la V10 e  lettura Eventi di timeline o di cambio di stato con la versione V10 utilizzando un apikey con gruppi. -PN-10218.
     Given viene generata una nuova notifica
       | subject            | invio notifica con cucumber |
@@ -379,7 +398,7 @@ Feature: avanzamento notifiche webhook b2b V23
       | senderDenomination | Comune di Palermo           |
     And destinatario Mario Gherkin
     And si predispone 1 nuovo stream denominato "stream-test" con eventType "TIMELINE" con versione "V10"
-    And si crea il nuovo stream per il "Comune_1" con versione "V10" e filtro di timeline "NOTIFICATION_RADD_RETRIEVED"
+    And si crea il nuovo stream per il "Comune_1" con versione "V10" e filtro timeline "NOTIFICATION_RADD_RETRIEVED"
     And lo stream è stato creato e viene correttamente recuperato dal sistema tramite stream id con versione "V10"
     And Il cittadino Mario Cucumber come destinatario 0 mostra il QRCode "corretto"
     And L'operatore scansione il qrCode per recuperare gli atti da radd alternative
@@ -394,7 +413,7 @@ Feature: avanzamento notifiche webhook b2b V23
     And viene modificato lo stato dell'apiKey in "BLOCK"
     And l'apiKey viene cancellata
 
-  @webhookV23 @webhookHeader @precondition @cleanWebhook @webhook2
+  @webhookV23 @webhookHeader @precondition @cleanWebhook @webhook3
   Scenario Outline: [B2B-STREAM_RETRY_AFTER_V23] Creazione di stream con apiKey e controllo che il retry after dell'header venga modificato quando la consume restituisce elementi.
     Given viene generata una nuova notifica
       | subject               | notifica analogica con cucumber |
@@ -422,6 +441,25 @@ Feature: avanzamento notifiche webhook b2b V23
       | paName       | retryAfterValue |
       | Comune_Multi | 60000           |
       | Comune_1     | 70000           |
+
+  @webhookV23 @precondition @cleanWebhook @webhook3
+  Scenario: [B2B-STREAM_NOTIFICATION_CANCELLED] Creazione di uno stream con apiKey e controllo che la consume restituisca l'elemento di timeline "NOTIFICATION_CANCELLED" correttamente popolato
+  Dato uno stream creato con apiKey per il comune "Comune_Multi" e una notifica inviata tramite API b2b
+  quando la notifica viene accettata e successivamente annullata
+  allora l'elemento di timeline "NOTIFICATION_CANCELLED" viene letto sia dalla timeline della notifica che dallo stream, con i details (notRefinedRecipientIndexes) correttamente popolati
+
+    Given viene generata una nuova notifica con la versione "V23"
+      | subject            | invio notifica con cucumber |
+      | senderDenomination | Comune di milano            |
+    And destinatario Mario Cucumber
+    And si predispone 1 nuovo stream denominato "stream-test" con eventType "TIMELINE" con versione "V23"
+    And Viene creata una nuova apiKey per il comune "Comune_Multi" con il primo gruppo disponibile
+    And si crea il nuovo stream con versione "V23" per il "Comune_Multi" con un gruppo disponibile "FIRST"
+    When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi ACCEPTED e successivamente annullata
+    Then vengono letti gli eventi fino all'elemento di timeline della notifica "NOTIFICATION_CANCELLED"
+    And vengono letti gli eventi dello stream del "Comune_Multi" fino all'elemento di timeline "NOTIFICATION_CANCELLED" con la versione "V23"
+    And viene modificato lo stato dell'apiKey in "BLOCK"
+    And l'apiKey viene cancellata
 
 
 

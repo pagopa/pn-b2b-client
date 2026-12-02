@@ -1,22 +1,10 @@
 package it.pagopa.pn.interop.cucumber.steps.e_service_template.shared;
 
-import it.pagopa.interop.generated.openapi.clients.bff.model.CompactDescriptor;
-import it.pagopa.interop.generated.openapi.clients.bff.model.CreatedResource;
-import it.pagopa.interop.generated.openapi.clients.bff.model.DescriptorAttributesSeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.EServiceTemplateAttributesSeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.EServiceTemplateRiskAnalysisSeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.RiskAnalysisFormSeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.UpdateEServiceTemplateVersionSeed;
+import it.pagopa.interop.generated.openapi.clients.bff.model.*;
 import it.pagopa.pn.interop.cucumber.steps.DocumentMetadata;
 import it.pagopa.pn.interop.cucumber.steps.common.EServiceTemplateDocumentInfo;
 import it.pagopa.pn.interop.cucumber.steps.common.EServiceTemplateInfo;
-import java.lang.reflect.Field;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import lombok.AccessLevel;
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
@@ -27,12 +15,17 @@ import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+
 @Data
 @Getter
 @Setter
 @Component
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class EServiceTemplateStepContext {
+    private String producerName;
     private List<EServiceTemplateInfo> templatesManaged = new ArrayList<>();
     private EServiceTemplateDocumentInfo lastAddedDocument;
     private UpdateEServiceTemplateVersionSeed lastTemplateVersionUpdateSeed;
@@ -40,7 +33,9 @@ public class EServiceTemplateStepContext {
 
     // TODO si somigliano troppo, sceglierne uno
     private UUID lastEServiceIdCreatedFromTemplate;
-    private CreatedResource lastEServiceCreatedFromTemplate;
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private List<CreatedEServiceDescriptor> eServiceCreatedFromTemplates = new ArrayList<>();
 
     // TODO si somigliano troppo, sceglierne uno
     private CompactDescriptor lastEServiceDescriptorCreatedFromTemplate;
@@ -48,6 +43,7 @@ public class EServiceTemplateStepContext {
 
     private DescriptorAttributesSeed lastDescriptorAttributesSeed;
     private String lastEServiceNameCreatedFromTemplate;
+    private String lastUsedEServiceTemplateNameSeed;
 
     private final EasyRandomParameters easyRandomParameters = new EasyRandomParameters()
         .seed(123L)
@@ -81,6 +77,8 @@ public class EServiceTemplateStepContext {
 
     private String modifiedTemplateName;
 
+    private EServiceTechnology technology = EServiceTechnology.REST; // DEFAULT a REST principalmente per mantenere retrocompatibilità prima dell'introduzione di questo attributo
+
     private static boolean isAnswersFieldInRiskAnalysisFormSeed(Field field) {
         return field.getName().equals("answers") && field.getDeclaringClass().equals(
             RiskAnalysisFormSeed.class);
@@ -97,6 +95,19 @@ public class EServiceTemplateStepContext {
         }
 
         return map;
+    }
+
+    public CreatedEServiceDescriptor getLastEServiceCreatedFromTemplate() {
+        return lastOf(eServiceCreatedFromTemplates);
+    }
+
+    public void setLastEServiceCreatedFromTemplate(CreatedEServiceDescriptor eServiceCreatedFromTemplate) {
+        this.eServiceCreatedFromTemplates.add(eServiceCreatedFromTemplate);
+    }
+
+    public CreatedEServiceDescriptor getEServiceCreatedFromTemplateWithIndex(int indexFromLast) {
+        if (this.eServiceCreatedFromTemplates.size() < indexFromLast) return null;
+        return this.eServiceCreatedFromTemplates.get(this.eServiceCreatedFromTemplates.size() - (indexFromLast + 1));
     }
 
     public int incrementLastAddedRiskAnalysisIndex() {
@@ -126,4 +137,5 @@ public class EServiceTemplateStepContext {
     private <T> T lastOf(List<T> list) {
         return IterableUtils.isEmpty(list) ? null : list.get(list.size() - 1);
     }
+
 }

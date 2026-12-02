@@ -1,10 +1,5 @@
 package it.pagopa.pn.interop.cucumber.steps.m2m.attribute;
 
-import static java.time.temporal.ChronoUnit.SECONDS;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.within;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
-
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -12,20 +7,22 @@ import it.pagopa.interop.agreement.service.IM2MTenantClient;
 import it.pagopa.interop.attribute.service.IM2MVerifiedAttributeClient;
 import it.pagopa.interop.authorization.service.identity.IdentityService;
 import it.pagopa.interop.common.IHttpExecutor;
-import it.pagopa.interop.generated.openapi.clients.m2mGateway.model.TenantVerifiedAttributeRevoker;
-import it.pagopa.interop.generated.openapi.clients.m2mGateway.model.TenantVerifiedAttributeRevokers;
-import it.pagopa.interop.generated.openapi.clients.m2mGateway.model.TenantVerifiedAttributeVerifier;
-import it.pagopa.interop.generated.openapi.clients.m2mGateway.model.TenantVerifiedAttributeVerifiers;
-import it.pagopa.interop.generated.openapi.clients.m2mGateway.model.VerifiedAttribute;
-import it.pagopa.interop.generated.openapi.clients.m2mGateway.model.VerifiedAttributeSeed;
+import it.pagopa.interop.generated.openapi.clients.bff.model.VerifiedTenantAttributeSeed;
+import it.pagopa.interop.generated.openapi.clients.m2mGateway.model.*;
 import it.pagopa.pn.interop.cucumber.steps.ClientTokenConfigurator;
 import it.pagopa.pn.interop.cucumber.steps.SharedStepsContext;
 import it.pagopa.pn.interop.cucumber.steps.m2m.common.AbstractCommonSteps;
-import it.pagopa.pn.interop.cucumber.utility.delay_service.DelayService;
+import it.pagopa.interop.utils.delay_service.DelayService;
+
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+
+import static java.time.temporal.ChronoUnit.SECONDS;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 public class VerifiedAttributeSteps extends AbstractCommonSteps<VerifiedAttribute, UUID> {
 
@@ -98,6 +95,15 @@ public class VerifiedAttributeSteps extends AbstractCommonSteps<VerifiedAttribut
         recuperaVerifiers(organizationId, verifiedAttributeId);
     }
 
+    @When("l'utente tenta di recuperare la lista di enti che hanno verificato l'attributo all'ente {string}")
+    public void recuperaVerifiers(String tenant) {
+        delayService.delay();
+        UUID organizationId = sharedStepsContext.getIdentityService().getOrganizationId(tenant);
+        UUID verifiedAttributeId = sharedStepsContext.getAttributeCommonContext().getAttributeId();
+
+        recuperaVerifiers(organizationId, verifiedAttributeId);
+    }
+
     @When("l'utente tenta di recuperare la lista di enti che hanno verificato l'attributo indicando un ente inesistente")
     public void recuperaVerifiersEnteInesistente() {
         UUID organizationId = UUID.randomUUID();
@@ -141,6 +147,15 @@ public class VerifiedAttributeSteps extends AbstractCommonSteps<VerifiedAttribut
         recuperaRevokers(organizationId, verifiedAttributeId);
     }
 
+    @When("l'utente tenta di recuperare la lista di enti che hanno revocato l'attributo all'ente {string}")
+    public void recuperaRevokers(String tenant) {
+        delayService.delay();
+        UUID organizationId = sharedStepsContext.getIdentityService().getOrganizationId(tenant);
+        UUID verifiedAttributeId = sharedStepsContext.getAttributeCommonContext().getAttributeId();
+
+        recuperaRevokers(organizationId, verifiedAttributeId);
+    }
+
     @When("l'utente tenta di recuperare la lista di enti che hanno revocato l'attributo indicando un ente inesistente")
     public void recuperaRevokersEnteInesistente() {
         UUID organizationId = UUID.randomUUID();
@@ -172,6 +187,87 @@ public class VerifiedAttributeSteps extends AbstractCommonSteps<VerifiedAttribut
         assertThat(actualRevokers)
             .as("Verifica che gli enti revocatori attesi siano quelli effettivamente restituiti")
             .containsExactlyInAnyOrderElementsOf(expectedRevokers);
+    }
+
+    @When("via M2M l'utente assegna a {string} l'attributo verificato precedentemente creato")
+    public void assignVerifiedAttribute(String tenantType) {
+        UUID tenantId = sharedStepsContext.getIdentityService().getOrganizationId(tenantType);
+        UUID attributeId = sharedStepsContext.getAttributeCommonContext().getAttributeId();
+        httpExecutor.performCall(
+                () -> tenantClient.assignTenantVerifiedAttribute(
+                        tenantId,
+                        attributeId,
+                        sharedStepsContext.getAgreementCommonContext().getAgreementId(),
+                        null
+                )
+        );
+    }
+
+    @When("via M2M il delegato all'erogazione assegna a {string} l'attributo verificato precedentemente creato")
+    public void delegatedProducerAssignVerifiedAttribute(String tenantType) {
+        // Lo step prevede che sia impostato il tenant effettivamente delegato dallo step precedente
+        delegatedProducerAssignVerifiedAttribute(
+                tenantType, sharedStepsContext.getDelegationCommonContext().getDelegationId()
+        );
+    }
+
+    @When("via M2M specificando un ID delega casuale l'utente assegna a {string} l'attributo verificato precedentemente creato")
+    public void producerAssignVerifiedAttributeWithRandomDelegationId(String tenantType) {
+        delegatedProducerAssignVerifiedAttribute(tenantType, UUID.randomUUID());
+    }
+
+    private void delegatedProducerAssignVerifiedAttribute(String tenantType, UUID delegationId) {
+        UUID tenantId = sharedStepsContext.getIdentityService().getOrganizationId(tenantType);
+        UUID attributeId = sharedStepsContext.getAttributeCommonContext().getAttributeId();
+        sharedStepsContext.getAttributeCommonContext().setAttributeConsumerTenant(tenantType);
+        sharedStepsContext.getHttpCallExecutor().performCall(
+                () -> tenantClient.assignTenantVerifiedAttribute(
+                        tenantId,
+                        delegationId,
+                        attributeId,
+                        sharedStepsContext.getAgreementCommonContext().getAgreementId(),
+                        null
+                )
+        );
+    }
+
+    @When("via M2M l'utente revoca l'attributo precedentemente verificato")
+    public void revokeAttributePreviouslyCreated() {
+        UUID tenantId = sharedStepsContext.getIdentityService().getOrganizationId(
+                sharedStepsContext.getAttributeCommonContext().getAttributeConsumerTenant()
+        );
+        httpExecutor.performCall(
+                () -> tenantClient.revokeTenantVerifiedAttribute(
+                        tenantId,
+                        sharedStepsContext.getAttributeCommonContext().getAttributeId(),
+                        sharedStepsContext.getAgreementCommonContext().getAgreementId())
+        );
+    }
+
+    @When("via M2M il delegato all'erogazione revoca l'attributo precedentemente verificato")
+    public void delegatedProducerRevokeAttributePreviouslyCreated() {
+        // Lo step prevede che sia impostato il tenant effettivamente delegato dallo step precedente
+        delegatedProducerRevokeAttributePreviouslyCreated(
+                sharedStepsContext.getDelegationCommonContext().getDelegationId()
+        );
+    }
+
+    @When("via M2M specificando un ID delega casuale l'utente revoca l'attributo precedentemente verificato")
+    public void delegatedProducerRevokeAttributePreviouslyCreatedWithRandomDelegationId() {
+        delegatedProducerRevokeAttributePreviouslyCreated(UUID.randomUUID());
+    }
+
+    private void delegatedProducerRevokeAttributePreviouslyCreated(UUID delegationId) {
+        UUID tenantId = sharedStepsContext.getIdentityService().getOrganizationId(
+                sharedStepsContext.getAttributeCommonContext().getAttributeConsumerTenant()
+        );
+        httpExecutor.performCall(
+                () -> tenantClient.revokeTenantVerifiedAttribute(
+                        tenantId,
+                        delegationId,
+                        sharedStepsContext.getAttributeCommonContext().getAttributeId(),
+                        sharedStepsContext.getAgreementCommonContext().getAgreementId())
+        );
     }
 
     @Override

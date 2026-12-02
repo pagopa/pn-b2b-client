@@ -62,8 +62,10 @@ Feature: Radd Alternative
     Then la scansione si conclude correttamente su radd alternative
     And vengono caricati i documento di identità del cittadino su radd alternative
     And Vengono visualizzati sia gli atti sia le attestazioni opponibili riferiti alla notifica associata all'AAR da radd alternative
-    And l'operazione di download degli atti si conclude correttamente su radd alternative
-    And l'operazione di download restituisce 7 documenti
+    And l'operazione di download degli atti restituisce i seguenti risultati su radd alternative:
+      | numeroDocumentiFrontespizio | 1 |
+      | numeroDocumentiLegalFact    | 1 |
+      | numeroDocumentiAtto         | 3 |
 
   @raddAlt @zip
   Scenario: [RADD-ALT_ACT-56] PF - Scansione QR code esistente associato al CF corretto, per una notifica con allegato di pagamento (solo F24)
@@ -89,8 +91,10 @@ Feature: Radd Alternative
     Then la scansione si conclude correttamente su radd alternative
     And vengono caricati i documento di identità del cittadino su radd alternative
     And Vengono visualizzati sia gli atti sia le attestazioni opponibili riferiti alla notifica associata all'AAR da radd alternative
-    And l'operazione di download degli atti si conclude correttamente su radd alternative
-    And l'operazione di download restituisce 6 documenti
+    And l'operazione di download degli atti restituisce i seguenti risultati su radd alternative:
+      | numeroDocumentiFrontespizio | 1 |
+      | numeroDocumentiLegalFact    | 1 |
+      | numeroDocumentiAtto         | 2 |
     And viene conclusa la visualizzati di atti ed attestazioni della notifica su radd alternative
     And la chiusura delle transazione per il recupero degli aar non genera errori su radd alternative
 
@@ -185,15 +189,6 @@ Feature: Radd Alternative
 # FLUSSO ACT su PF con QrCode - error cases
 
   @raddAlt
-  Scenario: [RADD-ALT_ACT-2] PF - Scansione QR code esistente associato al CF corretto, ma relativo a una notifica con perfezionamento > 120 giorni
-    When Il cittadino Mario Cucumber come destinatario 0 mostra il QRCode "dopo 120gg"
-    Then L'operatore scansione il qrCode per recuperare gli atti da radd alternative
-    And la scansione si conclude correttamente su radd alternative
-    And vengono caricati i documento di identità del cittadino su radd alternative
-    And Vengono visualizzati sia gli atti sia le attestazioni opponibili riferiti alla notifica associata all'AAR da radd alternative
-    And l'operazione di download degli atti genera un errore "documenti non disponibili" con codice 4 su radd alternative
-
-  @raddAlt
   Scenario: [RADD-ALT_ACT-3] PF - Scansione QR code inesistente
     Given viene generata una nuova notifica
       | subject            | invio notifica con cucumber radd alternative |
@@ -249,7 +244,7 @@ Feature: Radd Alternative
     And la scansione si conclude correttamente su radd alternative
     And si inizia il processo di caricamento dei documento di identità del cittadino ma non si porta a conclusione su radd alternative
     Then Vengono visualizzati sia gli atti sia le attestazioni opponibili riferiti alla notifica associata all'AAR da radd alternative
-    And l'operazione di download degli atti genera un errore "documenti non disponibili" con codice 4 su radd alternative
+    And l'operazione di download degli atti restituisce 3 documenti e si conclude con errore "documenti non disponibili" e codice 4 su radd alternative
 
   @raddAlt @zip
   Scenario: [RADD-ALT_ACT-88] PF - Interruzione processo recupero atti e avvio nuovo processo su stessa notifica
@@ -322,8 +317,10 @@ Feature: Radd Alternative
     And la scansione si conclude correttamente su radd alternative
     And vengono caricati i documento di identità del cittadino su radd alternative
     Then Vengono visualizzati sia gli atti sia le attestazioni opponibili riferiti alla notifica associata all'AAR da radd alternative
-    And l'operazione di download degli atti si conclude correttamente su radd alternative
-    And l'operazione di download restituisce 6 documenti
+    And l'operazione di download degli atti restituisce i seguenti risultati su radd alternative:
+      | numeroDocumentiFrontespizio | 1 |
+      | numeroDocumentiLegalFact    | 2 |
+      | numeroDocumentiAtto         | 3 |
     And viene conclusa la visualizzati di atti ed attestazioni della notifica su radd alternative
     And la chiusura delle transazione per il recupero degli aar non genera errori su radd alternative
 
@@ -349,8 +346,10 @@ Feature: Radd Alternative
     And la scansione si conclude correttamente su radd alternative
     And vengono caricati i documento di identità del cittadino su radd alternative
     Then Vengono visualizzati sia gli atti sia le attestazioni opponibili riferiti alla notifica associata all'AAR da radd alternative
-    And l'operazione di download degli atti si conclude correttamente su radd alternative
-    And l'operazione di download restituisce 5 documenti
+    And l'operazione di download degli atti restituisce i seguenti risultati su radd alternative:
+      | numeroDocumentiFrontespizio | 1 |
+      | numeroDocumentiLegalFact    | 2 |
+      | numeroDocumentiAtto         | 2 |
     And viene conclusa la visualizzati di atti ed attestazioni della notifica su radd alternative
     And la chiusura delle transazione per il recupero degli aar non genera errori su radd alternative
 
@@ -395,14 +394,18 @@ Feature: Radd Alternative
 
 # FLUSSO ACT su PG con QrCode - error cases
 
-  @raddAlt
+  @raddAlt @work-item:QA-19302
   Scenario: [RADD-ALT_ACT-13] PG - Scansione QR code esistente associato al CF corretto, ma relativo a una notifica con perfezionamento > 120 giorni.
     When Il cittadino CucumberSpa come destinatario 0 mostra il QRCode "dopo 120gg"
     Then L'operatore scansione il qrCode per recuperare gli atti da radd alternative
     And la scansione si conclude correttamente su radd alternative
     And vengono caricati i documento di identità del cittadino su radd alternative
     And Vengono visualizzati sia gli atti sia le attestazioni opponibili riferiti alla notifica associata all'AAR da radd alternative
-    And l'operazione di download degli atti genera un errore "documenti non disponibili" con codice 4 su radd alternative
+    And l'operazione di download degli atti restituisce i seguenti risultati su radd alternative:
+      | codiceRisposta              | 4                         |
+      | descrizione                 | documenti non disponibili |
+      | numeroDocumentiFrontespizio | 1                         |
+      | numeroDocumentiLegalFact    | 2                         |
 
   @raddAlt
   Scenario: [RADD-ALT_ACT-14] PG - Scansione QR code inesistente
@@ -444,7 +447,7 @@ Feature: Radd Alternative
     And la scansione si conclude correttamente su radd alternative
     And si inizia il processo di caricamento dei documento di identità del cittadino ma non si porta a conclusione su radd alternative
     Then Vengono visualizzati sia gli atti sia le attestazioni opponibili riferiti alla notifica associata all'AAR da radd alternative
-    And l'operazione di download degli atti genera un errore "documenti non disponibili" con codice 4 su radd alternative
+    And l'operazione di download degli atti restituisce 3 documenti e si conclude con errore "documenti non disponibili" e codice 4 su radd alternative
 
   @raddAlt @zip
   Scenario: [RADD-ALT_ACT-89] PG - Interruzione processo recupero atti e avvio nuovo processo su stessa notifica
@@ -505,8 +508,10 @@ Feature: Radd Alternative
     And la scansione si conclude correttamente su radd alternative
     And vengono caricati i documento di identità del cittadino su radd alternative
     Then Vengono visualizzati sia gli atti sia le attestazioni opponibili riferiti alla notifica associata all'AAR da radd alternative
-    And l'operazione di download degli atti si conclude correttamente su radd alternative
-    And l'operazione di download restituisce 6 documenti
+    And l'operazione di download degli atti restituisce i seguenti risultati su radd alternative:
+      | numeroDocumentiFrontespizio | 1 |
+      | numeroDocumentiLegalFact    | 2 |
+      | numeroDocumentiAtto         | 3 |
     And viene conclusa la visualizzati di atti ed attestazioni della notifica su radd alternative
     And la chiusura delle transazione per il recupero degli aar non genera errori su radd alternative
     Then  Il cittadino CucumberSpa come destinatario 1 mostra il QRCode "corretto"
@@ -514,8 +519,10 @@ Feature: Radd Alternative
     And la scansione si conclude correttamente su radd alternative
     And vengono caricati i documento di identità del cittadino su radd alternative
     Then Vengono visualizzati sia gli atti sia le attestazioni opponibili riferiti alla notifica associata all'AAR da radd alternative
-    And l'operazione di download degli atti si conclude correttamente su radd alternative
-    And l'operazione di download restituisce 6 documenti
+    And l'operazione di download degli atti restituisce i seguenti risultati su radd alternative:
+      | numeroDocumentiFrontespizio | 1 |
+      | numeroDocumentiLegalFact    | 2 |
+      | numeroDocumentiAtto         | 3 |
     And viene conclusa la visualizzati di atti ed attestazioni della notifica su radd alternative
 
 # FLUSSO ACT su PF con IUN - successfully cases
@@ -559,8 +566,10 @@ Feature: Radd Alternative
     And la lettura si conclude correttamente su radd alternative
     And vengono caricati i documento di identità del cittadino su radd alternative
     Then Vengono visualizzati sia gli atti sia le attestazioni opponibili riferiti alla notifica associata all'AAR da radd alternative
-    And l'operazione di download degli atti si conclude correttamente su radd alternative
-    And l'operazione di download restituisce 6 documenti
+    And l'operazione di download degli atti restituisce i seguenti risultati su radd alternative:
+      | numeroDocumentiFrontespizio | 1 |
+      | numeroDocumentiLegalFact    | 1 |
+      | numeroDocumentiAtto         | 2 |
     And viene conclusa la visualizzati di atti ed attestazioni della notifica su radd alternative
     And la chiusura delle transazione per il recupero degli aar non genera errori su radd alternative
 
@@ -587,8 +596,10 @@ Feature: Radd Alternative
     And la lettura si conclude correttamente su radd alternative
     And vengono caricati i documento di identità del cittadino su radd alternative
     Then Vengono visualizzati sia gli atti sia le attestazioni opponibili riferiti alla notifica associata all'AAR da radd alternative
-    And l'operazione di download degli atti si conclude correttamente su radd alternative
-    And l'operazione di download restituisce 9 documenti
+    And l'operazione di download degli atti restituisce i seguenti risultati su radd alternative:
+      | numeroDocumentiFrontespizio | 1 |
+      | numeroDocumentiLegalFact    | 1 |
+      | numeroDocumentiAtto         | 5 |
     And viene conclusa la visualizzati di atti ed attestazioni della notifica su radd alternative
     And la chiusura delle transazione per il recupero degli aar non genera errori su radd alternative
 
@@ -682,8 +693,10 @@ Feature: Radd Alternative
     And la lettura si conclude correttamente su radd alternative
     And vengono caricati i documento di identità del cittadino su radd alternative
     Then Vengono visualizzati sia gli atti sia le attestazioni opponibili riferiti alla notifica associata all'AAR da radd alternative
-    And l'operazione di download degli atti si conclude correttamente su radd alternative
-    And l'operazione di download restituisce 5 documenti
+    And l'operazione di download degli atti restituisce i seguenti risultati su radd alternative:
+      | numeroDocumentiFrontespizio | 1 |
+      | numeroDocumentiLegalFact    | 2 |
+      | numeroDocumentiAtto         | 2 |
     And viene conclusa la visualizzati di atti ed attestazioni della notifica su radd alternative
     And la chiusura delle transazione per il recupero degli aar non genera errori su radd alternative
 
@@ -708,8 +721,10 @@ Feature: Radd Alternative
     And la lettura si conclude correttamente su radd alternative
     And vengono caricati i documento di identità del cittadino su radd alternative
     Then Vengono visualizzati sia gli atti sia le attestazioni opponibili riferiti alla notifica associata all'AAR da radd alternative
-    And l'operazione di download degli atti si conclude correttamente su radd alternative
-    And l'operazione di download restituisce 8 documenti
+    And l'operazione di download degli atti restituisce i seguenti risultati su radd alternative:
+      | numeroDocumentiFrontespizio | 1 |
+      | numeroDocumentiLegalFact    | 2 |
+      | numeroDocumentiAtto         | 5 |
     And viene conclusa la visualizzati di atti ed attestazioni della notifica su radd alternative
     And la chiusura delle transazione per il recupero degli aar non genera errori su radd alternative
 
@@ -798,10 +813,11 @@ Feature: Radd Alternative
   @raddAlt @authFleet
   Scenario: [RADD-ALT_AOR-64] PF - Notifiche Disponibili associate al CF corretto fornito dal destinatario (irreperibile totale) con allegato Avviso PagoPA e F24
     Given viene generata una nuova notifica
-      | subject            | invio notifica con cucumber radd alternative |
-      | senderDenomination | Comune di Palermo                            |
-      | feePolicy          | DELIVERY_MODE                                |
-      | paFee              | 0                                            |
+      | subject               | invio notifica con cucumber radd alternative |
+      | senderDenomination    | Comune di Palermo                            |
+      | feePolicy             | DELIVERY_MODE                                |
+      | paFee                 | 0                                            |
+      | physicalCommunication | AR_REGISTERED_LETTER                         |
     And destinatario Signor Casuale e:
       | digitalDomicile         | NULL                          |
       | physicalAddress_address | Via@FAIL-Irreperibile_AR      |
@@ -824,10 +840,11 @@ Feature: Radd Alternative
   @raddAlt
   Scenario: [RADD-ALT_AOR-67] PF - Notifiche Disponibili associate al CF corretto fornito dal destinatario (irreperibile totale) con allegati due o più Avvisi PagoPA e due o più F24
     Given viene generata una nuova notifica
-      | subject            | invio notifica con cucumber radd alternative |
-      | senderDenomination | Comune di Palermo                            |
-      | feePolicy          | DELIVERY_MODE                                |
-      | paFee              | 0                                            |
+      | subject               | invio notifica con cucumber radd alternative |
+      | senderDenomination    | Comune di Palermo                            |
+      | feePolicy             | DELIVERY_MODE                                |
+      | paFee                 | 0                                            |
+      | physicalCommunication | AR_REGISTERED_LETTER                         |
     And destinatario Signor Casuale e:
       | digitalDomicile         | NULL                                         |
       | physicalAddress_address | Via NationalRegistries @fail-Irreperibile_AR |
@@ -850,10 +867,11 @@ Feature: Radd Alternative
   @raddAlt
   Scenario: [RADD-ALT_AOR-65] PF - Notifiche Disponibili associate al CF corretto fornito dal destinatario (irreperibile totale) con allegato F24
     Given viene generata una nuova notifica
-      | subject            | invio notifica con cucumber radd alternative |
-      | senderDenomination | Comune di Palermo                            |
-      | feePolicy          | DELIVERY_MODE                                |
-      | paFee              | 0                                            |
+      | subject               | invio notifica con cucumber radd alternative |
+      | senderDenomination    | Comune di Palermo                            |
+      | feePolicy             | DELIVERY_MODE                                |
+      | paFee                 | 0                                            |
+      | physicalCommunication | AR_REGISTERED_LETTER                         |
     And destinatario Signor Casuale e:
       | digitalDomicile         | NULL                                         |
       | physicalAddress_address | Via NationalRegistries @fail-Irreperibile_AR |
@@ -876,10 +894,11 @@ Feature: Radd Alternative
   @raddAlt
   Scenario: [RADD-ALT_AOR-66] PF - Notifiche Disponibili associate al CF corretto fornito dal destinatario (irreperibile totale) con allegato un Avviso PagoPA
     Given viene generata una nuova notifica
-      | subject            | invio notifica con cucumber radd alternative |
-      | senderDenomination | Comune di Palermo                            |
-      | feePolicy          | DELIVERY_MODE                                |
-      | paFee              | 0                                            |
+      | subject               | invio notifica con cucumber radd alternative |
+      | senderDenomination    | Comune di Palermo                            |
+      | feePolicy             | DELIVERY_MODE                                |
+      | paFee                 | 0                                            |
+      | physicalCommunication | AR_REGISTERED_LETTER                         |
     And destinatario Signor Casuale e:
       | digitalDomicile         | NULL                                         |
       | physicalAddress_address | Via NationalRegistries @fail-Irreperibile_AR |
@@ -920,8 +939,9 @@ Feature: Radd Alternative
   @raddAlt @zip
   Scenario: [RADD-ALT_AOR-29] PF - Visualizzazione AAR di notifiche i cui documenti sono già stati stampati, ma inibizione stampa documenti associati alla notifica
     Given viene generata una nuova notifica
-      | subject            | invio notifica con cucumber radd alternative |
-      | senderDenomination | Comune di milano                             |
+      | subject               | invio notifica con cucumber radd alternative |
+      | senderDenomination    | Comune di milano                             |
+      | physicalCommunication | AR_REGISTERED_LETTER                         |
     And destinatario Signor Casuale e:
       | digitalDomicile         | NULL                                         |
       | physicalAddress_address | Via NationalRegistries @fail-Irreperibile_AR |
@@ -940,8 +960,9 @@ Feature: Radd Alternative
   @raddAlt @zip
   Scenario: [RADD-ALT_AOR-92] PF - Visualizzazione AAR di notifiche i cui documenti sono già stati stampati, ma inibizione 2 volte
     Given viene generata una nuova notifica
-      | subject            | invio notifica con cucumber radd alternative |
-      | senderDenomination | Comune di milano                             |
+      | subject               | invio notifica con cucumber radd alternative |
+      | senderDenomination    | Comune di milano                             |
+      | physicalCommunication | AR_REGISTERED_LETTER                         |
     And destinatario Signor Casuale e:
       | digitalDomicile         | NULL                                         |
       | physicalAddress_address | Via NationalRegistries @fail-Irreperibile_AR |
@@ -959,8 +980,9 @@ Feature: Radd Alternative
   @raddAlt @zip
   Scenario: [RADD-ALT_AOR-93] PF - Visualizzazione AAR di notifiche i cui documenti sono già stati stampati, inibizione poi complete
     Given viene generata una nuova notifica
-      | subject            | invio notifica con cucumber radd alternative |
-      | senderDenomination | Comune di milano                             |
+      | subject               | invio notifica con cucumber radd alternative |
+      | senderDenomination    | Comune di milano                             |
+      | physicalCommunication | AR_REGISTERED_LETTER                         |
     And destinatario Signor Casuale e:
       | digitalDomicile         | NULL                                         |
       | physicalAddress_address | Via NationalRegistries @fail-Irreperibile_AR |
@@ -1258,8 +1280,9 @@ Feature: Radd Alternative
   @raddAlt @zip
   Scenario: [RADD-ALT_AOR-76] PF -  Start di una AOR transaction con stesso operationId da cxId diversi - ricezione OK
     Given viene generata una nuova notifica
-      | subject            | invio notifica con cucumber radd alternative |
-      | senderDenomination | Comune di Palermo                            |
+      | subject               | invio notifica con cucumber radd alternative |
+      | senderDenomination    | Comune di Palermo                            |
+      | physicalCommunication | AR_REGISTERED_LETTER                         |
     And destinatario Signor Casuale e:
       | digitalDomicile         | NULL                                         |
       | physicalAddress_address | Via NationalRegistries @fail-Irreperibile_AR |
@@ -1284,8 +1307,9 @@ Feature: Radd Alternative
   @raddAlt @zip
   Scenario: [RADD-ALT_ACT-78] PF - Verifica restituzione al cittadino del documento Frontespizio (nome e cognome del destinatario) come primo documento del plico
     Given viene generata una nuova notifica
-      | subject            | invio notifica con cucumber radd alternative |
-      | senderDenomination | Comune di Palermo                            |
+      | subject               | invio notifica con cucumber radd alternative |
+      | senderDenomination    | Comune di Palermo                            |
+      | physicalCommunication | AR_REGISTERED_LETTER                         |
     And destinatario Signor Casuale e:
       | digitalDomicile         | NULL                                         |
       | physicalAddress_address | Via NationalRegistries @fail-Irreperibile_AR |
@@ -1400,7 +1424,86 @@ Feature: Radd Alternative
       | CITIZEN        | CF               |
       | Mario Cucumber | FRMTTR76M06B715E |
 
+  @raddAlt
+  Scenario: [RADD-ALT_ACT-20A] PF - Scansione QR code esistente associato al CF corretto, ma relativo a una notifica con perfezionamento > 120 giorni
+    When Il cittadino Mario Gherkin come destinatario 0 mostra il QRCode "dopo 120gg"
+    Then L'operatore scansione il qrCode per recuperare gli atti da radd alternative
+    And la scansione si conclude correttamente su radd alternative
+    And vengono caricati i documento di identità del cittadino su radd alternative
+    And Vengono visualizzati sia gli atti sia le attestazioni opponibili riferiti alla notifica associata all'AAR da radd alternative
+    And l'operazione di download non restituisce atti, generando un errore "documenti non disponibili" con codice 4 su radd alternative
 
 
+  @raddAlt @work-item:QA-19302
+  Scenario: [RADD-ALT_ACT-20B] PF - Scansione QR code esistente associato al CF corretto, ma relativo a una notifica con perfezionamento > 120 giorni
+    When Il cittadino Mario Cucumber come destinatario 0 mostra il QRCode "dopo 120gg"
+    Then L'operatore scansione il qrCode per recuperare gli atti da radd alternative
+    And la scansione si conclude correttamente su radd alternative
+    And vengono caricati i documento di identità del cittadino su radd alternative
+    And Vengono visualizzati sia gli atti sia le attestazioni opponibili riferiti alla notifica associata all'AAR da radd alternative
+    And l'operazione di download degli atti restituisce i seguenti risultati su radd alternative:
+      | codiceRisposta              | 4                         |
+      | descrizione                 | documenti non disponibili |
+      | numeroDocumentiFrontespizio | 1                         |
+      | numeroDocumentiLegalFact    | 3                         |
 
 
+  @raddAlt @work-item:QA-19302
+  Scenario: [RADD-DOC-SCADUTI-NRT] PG - Scansione QR code esistente, associato al CF corretto, per una notifica con allegato di pagamento (solo F24)
+    Given viene generata una nuova notifica
+      | subject            | invio notifica con cucumber radd alternative |
+      | senderDenomination | Comune di Palermo                            |
+      | feePolicy          | DELIVERY_MODE                                |
+      | paFee              | 0                                            |
+    And destinatario CucumberSpa e:
+      | payment_pagoPaForm   | NULL                 |
+      | payment_f24          | PAYMENT_F24_STANDARD |
+      | title_payment        | F24_STANDARD_PG      |
+      | apply_cost_pagopa    | NO                   |
+      | apply_cost_f24       | SI                   |
+      | payment_multy_number | 1                    |
+    And la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
+    And vengono letti gli eventi fino all'elemento di timeline della notifica "SEND_DIGITAL_DOMICILE"
+    And vengono letti gli eventi fino all'elemento di timeline della notifica "REFINEMENT"
+    And Il cittadino CucumberSpa come destinatario 0 mostra il QRCode "corretto"
+    When L'operatore scansione il qrCode per recuperare gli atti di CucumberSpa
+    And la scansione si conclude correttamente su radd alternative
+    And vengono caricati i documento di identità del cittadino su radd alternative
+    Then Vengono visualizzati sia gli atti sia le attestazioni opponibili riferiti alla notifica associata all'AAR da radd alternative
+    And l'operazione di download degli atti restituisce i seguenti risultati su radd alternative:
+      | numeroDocumentiFrontespizio | 1 |
+      | numeroDocumentiLegalFact    | 1 |
+      | numeroDocumentiAtto         | 2 |
+    And viene conclusa la visualizzati di atti ed attestazioni della notifica su radd alternative
+    And la chiusura delle transazione per il recupero degli aar non genera errori su radd alternative
+
+  @raddAlt @work-item:QA-19302
+  Scenario: [RADD-DOC-SCADUTI-NRT2] PF - Scansione QR code esistente associato al CF corretto, per una notifica con allegato di pagamento (solo F24)
+    Given viene generata una nuova notifica
+      | subject            | invio notifica con cucumber radd alternative |
+      | senderDenomination | Comune di Palermo                            |
+      | feePolicy          | DELIVERY_MODE                                |
+      | paFee              | 0                                            |
+    And destinatario Mario Cucumber e:
+      | digitalDomicile         | NULL                          |
+      | physicalAddress_address | Via @ok_890                   |
+      | payment_pagoPaForm      | NULL                          |
+      | payment_f24             | PAYMENT_F24_STANDARD          |
+      | title_payment           | F24_STANDARD_CLMCST42R12D969Z |
+      | apply_cost_pagopa       | NO                            |
+      | apply_cost_f24          | SI                            |
+      | payment_multy_number    | 1                             |
+    And la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
+    And vengono letti gli eventi fino all'elemento di timeline della notifica "SEND_ANALOG_DOMICILE"
+    And vengono letti gli eventi fino all'elemento di timeline della notifica "REFINEMENT"
+    And Il cittadino Mario Cucumber come destinatario 0 mostra il QRCode "corretto"
+    When L'operatore scansione il qrCode per recuperare gli atti di Mario Cucumber
+    Then la scansione si conclude correttamente su radd alternative
+    And vengono caricati i documento di identità del cittadino su radd alternative
+    And Vengono visualizzati sia gli atti sia le attestazioni opponibili riferiti alla notifica associata all'AAR da radd alternative
+    And l'operazione di download degli atti restituisce i seguenti risultati su radd alternative:
+      | numeroDocumentiFrontespizio | 1 |
+      | numeroDocumentiLegalFact    | 1 |
+      | numeroDocumentiAtto         | 2 |
+    And viene conclusa la visualizzati di atti ed attestazioni della notifica su radd alternative
+    And la chiusura delle transazione per il recupero degli aar non genera errori su radd alternative

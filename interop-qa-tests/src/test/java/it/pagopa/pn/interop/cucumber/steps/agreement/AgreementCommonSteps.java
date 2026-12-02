@@ -1,7 +1,5 @@
 package it.pagopa.pn.interop.cucumber.steps.agreement;
 
-import static java.time.OffsetDateTime.now;
-
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -12,27 +10,20 @@ import it.pagopa.interop.agreement.service.IEServiceClient;
 import it.pagopa.interop.authorization.service.identity.IdentityService;
 import it.pagopa.interop.authorization.service.utils.PollingService;
 import it.pagopa.interop.common.IHttpExecutor;
-import it.pagopa.interop.generated.openapi.clients.bff.model.AgreementApprovalPolicy;
-import it.pagopa.interop.generated.openapi.clients.bff.model.AgreementState;
-import it.pagopa.interop.generated.openapi.clients.bff.model.Attribute;
-import it.pagopa.interop.generated.openapi.clients.bff.model.AttributeKind;
-import it.pagopa.interop.generated.openapi.clients.bff.model.EServiceDescriptorState;
-import it.pagopa.interop.generated.openapi.clients.bff.model.EServiceSeed;
-import it.pagopa.interop.generated.openapi.clients.bff.model.UpdateEServiceDescriptorSeed;
+import it.pagopa.interop.generated.openapi.clients.bff.model.*;
 import it.pagopa.pn.interop.cucumber.steps.ClientTokenConfigurator;
 import it.pagopa.pn.interop.cucumber.steps.SharedStepsContext;
 import it.pagopa.pn.interop.cucumber.steps.common.EServicesCommonContext;
 import it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService;
 import it.pagopa.pn.interop.cucumber.steps.delegate.DelegationRole;
-import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import lombok.Builder;
 import lombok.Data;
+
+import java.time.OffsetDateTime;
+import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
+
+import static java.time.OffsetDateTime.now;
 
 @Data
 public class AgreementCommonSteps {
@@ -65,11 +56,13 @@ public class AgreementCommonSteps {
         private Boolean personalData;
         private Boolean clientAccessDelegable;
         private AgreementApprovalPolicy agreementApprovalPolicy;
+        private Boolean asyncExchange;
     }
 
     @Given("{string} ha una richiesta di fruizione in stato {string} per quell'e-service")
     public void tenantAlreadyHasFruitionRequestWithState(String consumer, String agreementState) {
         String token = identityService.getToken(consumer, null);
+        sharedStepsContext.getTenantCommonContext().setConsumerTenantName(sharedStepsContext.getIdentityService().getTenantName(consumer));
         tenantAlreadyHasFruitionRequestWithState(agreementState, token, null);
     }
 
@@ -96,7 +89,7 @@ public class AgreementCommonSteps {
                 sharedStepsContext.getEServicesCommonContext().getDescriptorId(),
                 delegationId,
                 null);
-        sharedStepsContext.setAgreementId(agreementId);
+        sharedStepsContext.getAgreementCommonContext().setAgreementId(agreementId);
         sharedStepsContext.getAgreementCommonContext().setAgreementCreationTime(now());
     }
 
@@ -135,6 +128,14 @@ public class AgreementCommonSteps {
         tenantHasAlreadyCreatedAndPublishedEService(tenantType, totalEservices, Optional.of(build));
     }
 
+    @Given("{string} ha già creato e pubblicato {int} e-service con asyncExchange {bool}")
+    public void tenantHasAlreadyCreatedAndPublishedEServiceWithAsyncExchange(String tenantType, int totalEservices, Boolean asyncExchange) {
+        Optional<EServiceConfig> eServiceConfig = asyncExchange == null ?
+                Optional.empty() :
+                Optional.of(EServiceConfig.builder().asyncExchange(asyncExchange).build());
+        tenantHasAlreadyCreatedAndPublishedEService(tenantType, totalEservices, eServiceConfig);
+    }
+
     @Given("{string} ha già creato e pubblicato {int} e-service(s) delegabile(i) in fruizione con approvazione {agreementApprovalPolicy}")
     public void tenantHasAlreadyCreatedAndPublishedDelegableEService(String tenantType, int totalEservices, AgreementApprovalPolicy agreementApprovalPolicy) {
         EServiceConfig build = EServiceConfig.builder()
@@ -161,6 +162,19 @@ public class AgreementCommonSteps {
         tenantHasAlreadyCreatedAndPublishedEService(tenantType, totalEservices, Optional.of(build));
     }
 
+    @Given("l'utente tenta di creare un e-service delegabile in fruizione con client del delegato utilizzabile")
+    public void tryCreateDelegableEService() {
+        EServiceSeed eServiceSeed = new EServiceSeed()
+                .name(String.format("e-service %d", ThreadLocalRandom.current().nextInt(0, Integer.MAX_VALUE)))
+                .description("Descrizione e-service")
+                .technology(EServiceTechnology.REST)
+                .mode(EServiceMode.DELIVER)
+                .isConsumerDelegable(true)
+                .isClientAccessDelegable(true)
+                .personalData(false);
+        httpCallExecutor.performCall(() -> eserviceClient.createEService(eServiceSeed));
+    }
+
     public void tenantHasAlreadyCreatedAndPublishedEService(String tenantType, int totalEservices, Optional<EServiceConfig> eServiceConfig) {
         clientTokenConfigurator.setBearerToken(identityService.getToken(tenantType, null));
         // Create e-services and publish descriptors
@@ -175,9 +189,12 @@ public class AgreementCommonSteps {
                     .name(eserviceName)
                     .personalData(eServiceConfig.map(EServiceConfig::getPersonalData).orElse(false))
                     .isConsumerDelegable(eServiceConfig.map(EServiceConfig::getDelegable).orElse(null))
-                    .isClientAccessDelegable(eServiceConfig.map(EServiceConfig::getClientAccessDelegable).orElse(null));
+                    .isClientAccessDelegable(eServiceConfig.map(EServiceConfig::getClientAccessDelegable).orElse(null))
+                    .asyncExchange(eServiceConfig.map(EServiceConfig::getAsyncExchange).orElse(null));
             EServiceDescriptor eServiceDescriptor = dataPreparationService.createEServiceAndDraftDescriptor(
-                    eserviceSeed, new UpdateEServiceDescriptorSeed().agreementApprovalPolicy(eServiceConfig.map(EServiceConfig::getAgreementApprovalPolicy).orElse(null)));
+                    eserviceSeed, new UpdateEServiceDescriptorSeed()
+                            .dailyCallsPerConsumer(50).dailyCallsTotal(1000)
+                            .agreementApprovalPolicy(eServiceConfig.map(EServiceConfig::getAgreementApprovalPolicy).orElse(null)));
             sharedStepsContext.getEServicesCommonContext().setCreationTimestamp(OffsetDateTime.now());
             // Set the descriptor to "PUBLISHED" state
             dataPreparationService.bringDescriptorToGivenState(eServiceDescriptor.getEServiceId(),
@@ -192,10 +209,12 @@ public class AgreementCommonSteps {
             EServicesCommonContext eServicesCommonContext = sharedStepsContext.getEServicesCommonContext();
             eServicesCommonContext.setName(eServiceNames.get(0));
             eServicesCommonContext.setPublishedEservicesIds(eServiceDescriptorList);
+            eServicesCommonContext.getTotalPublishedEServicesIds().addAll(eServiceDescriptorList);
             EServiceDescriptor firstDescriptor = eServiceDescriptorList.get(0);
             eServicesCommonContext.setEserviceId(firstDescriptor.getEServiceId());
             eServicesCommonContext.setDescriptorId(firstDescriptor.getDescriptorId());
         }
+        sharedStepsContext.getEServicesCommonContext().setProducerName(identityService.getTenantName(tenantType));
     }
 
     @Given("l'ente {delegationRole} ha già creato e pubblicato {int} e-service(s)")
@@ -206,9 +225,20 @@ public class AgreementCommonSteps {
 
     @Given("{string} ha già creato un e-service in stato {string} con approvazione {string}")
     public void tenantHasAlreadyCreatedEServiceWithStatusAndApproval(String tenantType, String descriptorState, String agreementApprovalPolicy) {
+        tenantHasAlreadyCreatedEServiceWithStatusAndApproval(tenantType, "e-service", descriptorState, agreementApprovalPolicy);
+    }
+
+    @Given("{string} ha già creato un e-service con prefisso {string} in stato {string} con approvazione {string}")
+    public void tenantHasAlreadyCreatedEServiceWithStatusAndApproval(String tenantType, String prefix, String descriptorState, String agreementApprovalPolicy) {
+        sharedStepsContext.getEServicesCommonContext().setOldName(sharedStepsContext.getEServicesCommonContext().getName());
+
         clientTokenConfigurator.setBearerToken(identityService.getToken(tenantType, null));
-        EServiceDescriptor eServiceDescriptor = dataPreparationService.createEServiceAndDraftDescriptor(new EServiceSeed(),
-                new UpdateEServiceDescriptorSeed().agreementApprovalPolicy(AgreementApprovalPolicy.valueOf(agreementApprovalPolicy)));
+        sharedStepsContext.getEServicesCommonContext().setProducerName(identityService.getTenantName(tenantType));
+        EServiceDescriptor eServiceDescriptor = dataPreparationService.createEServiceAndDraftDescriptor(
+                new EServiceSeed(),
+                new UpdateEServiceDescriptorSeed().agreementApprovalPolicy(AgreementApprovalPolicy.valueOf(agreementApprovalPolicy)),
+                prefix
+        );
 
         dataPreparationService.bringDescriptorToGivenState(eServiceDescriptor.getEServiceId(),
                 eServiceDescriptor.getDescriptorId(), EServiceDescriptorState.valueOf(descriptorState), false);
@@ -221,7 +251,7 @@ public class AgreementCommonSteps {
         String tenantType = sharedStepsContext.getDelegationCommonContext().getTenantBy(delegationRole);
         clientTokenConfigurator.setBearerToken(identityService.getToken(tenantType, null));
         pollingService.makePolling(
-                () -> agreementClient.getAgreementById(sharedStepsContext.getAgreementId()),
+                () -> agreementClient.getAgreementById(sharedStepsContext.getAgreementCommonContext().getAgreementId()),
                 res -> res.getState().equals(AgreementState.ARCHIVED),
                 "The agreement was not archived"
         );
@@ -243,7 +273,7 @@ public class AgreementCommonSteps {
         Map<String, UUID> result = dataPreparationService.createAgreementWithGivenStateAndDocument(
                 AgreementState.fromValue(agreementState), sharedStepsContext.getEServicesCommonContext().getEserviceId(),
                 sharedStepsContext.getEServicesCommonContext().getDescriptorId());
-        sharedStepsContext.setAgreementId(result.get("agreementId"));
+        sharedStepsContext.getAgreementCommonContext().setAgreementId(result.get("agreementId"));
         sharedStepsContext.getAgreementCommonContext().setDocumentId(result.get("documentId"));
     }
 

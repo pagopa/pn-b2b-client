@@ -1,11 +1,5 @@
 package it.pagopa.pn.interop.cucumber.steps.common;
 
-import java.security.PrivateKey;
-import java.security.PublicKey;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-
 import it.pagopa.interop.authorization.service.DPoPTokenService;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,6 +8,12 @@ import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import java.security.PrivateKey;
+import java.security.PublicKey;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
 @Getter
 @Setter
 @Component
@@ -21,6 +21,7 @@ import org.springframework.stereotype.Component;
 public class ClientCommonContext {
     private List<UUID> clients = new ArrayList<>();
     private List<UUID> users = new ArrayList<>();
+    private List<String> clientNames = new ArrayList<>();
     private List<DPoPTokenService.PreparedClient> preparedClients = new ArrayList<>();
 
     //Represents the public key uploaded to the client
@@ -47,6 +48,9 @@ public class ClientCommonContext {
     private String keyId;
 
     private UUID adminId;
+
+    // Mantiene il primo client di riferimento per scenari che creano ulteriori batch di client.
+    private UUID trackedFirstClientId;
 
     private String newKeyId;
 
@@ -79,7 +83,9 @@ public class ClientCommonContext {
 
     public void addClient(DPoPTokenService.PreparedClient client){
         preparedClients.add(client);
-        addClient(client.clientId());
+        if (!this.clients.contains(client.clientId())) {
+            addClient(client.clientId());
+        }
     }
 
 }

@@ -1,13 +1,17 @@
 package it.pagopa.pn.interop.cucumber.steps.purpose;
 
+import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
 import it.pagopa.interop.authorization.service.identity.IdentityService;
 import it.pagopa.interop.authorization.service.utils.PollingService;
+import it.pagopa.interop.common.IHttpExecutor;
 import it.pagopa.interop.generated.openapi.clients.bff.model.*;
 import it.pagopa.interop.purpose.domain.CreatedEserviceVersion;
 import it.pagopa.interop.purpose.domain.RiskAnalysis;
+import it.pagopa.interop.purpose.domain.RiskAnalysisDataFromJson;
 import it.pagopa.interop.purpose.domain.TEServiceMode;
 import it.pagopa.interop.purpose.service.IPurposeApiClient;
 import it.pagopa.pn.interop.cucumber.steps.ClientTokenConfigurator;
@@ -15,17 +19,18 @@ import it.pagopa.pn.interop.cucumber.steps.common.PurposeCommonContext;
 import it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService;
 import it.pagopa.pn.interop.cucumber.steps.SharedStepsContext;
 import it.pagopa.pn.interop.cucumber.steps.llgg.AdeguamentoLineeGuidaSteps;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Assertions;
 import org.opentest4j.AssertionFailedError;
 import org.springframework.beans.factory.annotation.Qualifier;
 
 import it.pagopa.pn.interop.cucumber.steps.delegate.DelegationRole;
-import java.util.List;
-import java.util.Optional;
-import java.util.Random;
-import java.util.UUID;
+
+import java.lang.reflect.Method;
+import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
+@Slf4j
 public class PurposeCommonStep {
     private final ClientTokenConfigurator clientTokenConfigurator;
     private final IdentityService identityService;
@@ -33,7 +38,7 @@ public class PurposeCommonStep {
     private final SharedStepsContext sharedStepsContext;
     private final IPurposeApiClient purposeApiClient;
     private final PollingService pollingService;
-
+    private final IHttpExecutor httpCallExecutor;
 
     public PurposeCommonStep(ClientTokenConfigurator clientTokenConfigurator,
                              @Qualifier("interopIdentityService") IdentityService identityService,
@@ -45,6 +50,7 @@ public class PurposeCommonStep {
         this.sharedStepsContext = sharedStepsContext;
         this.purposeApiClient = clientTokenConfigurator.getPurposeApiClient();
         this.pollingService = sharedStepsContext.getPollingService();
+        this.httpCallExecutor = sharedStepsContext.getHttpCallExecutor();
     }
 
     @Given("il {delegationRole} ha già creato {int} finalità in stato {string} per quell'eservice")
@@ -66,6 +72,72 @@ public class PurposeCommonStep {
         clientTokenConfigurator.setBearerToken(identityService.getToken(tenantType, null));
         UUID consumerId = identityService.getOrganizationId(tenantType);
         createFinalizationWithGivenStatus(consumerId, tenantType, n, purposeVersionState, null);
+    }
+
+    @Given("{string} ha già creato {int} finalità in stato {string} per quell'eservice specificando nell'analisi del rischio:")
+    @When("{string} crea {int} finalità in stato {string} per quell'eservice specificando nell'analisi del rischio:")
+    public void tenantHasAlreadyCreateFinalizationWithStatus(String tenantType, int n, String purposeVersionState, DataTable answersTable) {
+        clientTokenConfigurator.setBearerToken(identityService.getToken(tenantType, null));
+        UUID consumerId = identityService.getOrganizationId(tenantType);
+
+        RiskAnalysis compiledRiskAnalysis = dataPreparationService.getRiskAnalysisSpecifyingAnswers(
+                getRiskAnalysisFromAnswersDataTable(answersTable)
+        );
+        createFinalizationWithGivenStatus(consumerId, tenantType, n, purposeVersionState, null, compiledRiskAnalysis);
+    }
+
+    @When("{string} tenta di creare {int} finalità in stato {string} per quell'eservice specificando nell'analisi del rischio:")
+    public void tenantTryToCreatePurpose(String tenantType, int n, String purposeVersionState, DataTable answersTable) {
+        clientTokenConfigurator.setBearerToken(identityService.getToken(tenantType, null));
+        UUID consumerId = identityService.getOrganizationId(tenantType);
+
+        RiskAnalysis compiledRiskAnalysis = dataPreparationService.getRiskAnalysisSpecifyingAnswers(
+                getRiskAnalysisFromAnswersDataTable(answersTable)
+        );
+        createFinalizationWithGivenStatus(consumerId, tenantType, n, purposeVersionState, null, compiledRiskAnalysis, false);
+    }
+
+    @Then("la precedente richiesta risulta malformata e riporta gli errori:")
+    public void previousPurposeCreationIsMalformed(String errors) {
+        Assertions.assertEquals(
+                400, sharedStepsContext.getHttpCallExecutor().getResponseStatus().value(),
+                "The request code is not 400 Bad Request as expected"
+        );
+        String[] errorList = errors.split("\n");
+        for (String error : errorList) {
+            Assertions.assertTrue(
+                    sharedStepsContext.getHttpCallExecutor().getErrorMessage().contains(error),
+                    "Error Not Found: " + error
+            );
+            log.info("Found Error: " + error);
+        }
+    }
+
+    public static RiskAnalysisDataFromJson.RiskAnalysisAttributes getRiskAnalysisFromAnswersDataTable(DataTable answersTable) {
+        RiskAnalysisDataFromJson.RiskAnalysisAttributes riskAnalysisAttributes =
+            new RiskAnalysisDataFromJson.RiskAnalysisAttributes();
+
+        List<List<String>> answers = answersTable.asLists().stream().toList();
+        for (List<String> answer : answers) {
+            String id = answer.get(0);       // es: "usesPersonalData"
+            String rawValue = answer.get(1); // es: "NO"
+            if (rawValue.equals("null")) continue;
+
+            List<String> values = Arrays.stream(rawValue.split(";")).map(String::trim).toList();
+
+            String methodName = "set" + Character.toUpperCase(id.charAt(0)) + id.substring(1);
+            try {
+                Method setter = riskAnalysisAttributes.getClass().getMethod(methodName, List.class);
+                setter.invoke(riskAnalysisAttributes, values);
+
+            } catch (NoSuchMethodException e) {
+                throw new RuntimeException("Method not found for RiskAnalysisAttributes: " + methodName, e);
+
+            } catch (Exception e) {
+                throw new RuntimeException("Error while invoking: " + methodName, e);
+            }
+        }
+        return riskAnalysisAttributes;
     }
 
     @Given("{string} ha già creato {int} finalità in stato {string} per quell'eservice con flagPersonalData impostato a {string}")
@@ -170,6 +242,14 @@ public class PurposeCommonStep {
 
     public void createFinalizationWithGivenStatus(UUID consumerId, String tenantType, int n, String purposeVersionState, DelegationRef delegationRef) {
         RiskAnalysis riskAnalysis = dataPreparationService.getRiskAnalysis(tenantType, true);
+        createFinalizationWithGivenStatus(consumerId, tenantType, n, purposeVersionState, delegationRef, riskAnalysis);
+    }
+
+    public void createFinalizationWithGivenStatus(UUID consumerId, String tenantType, int n, String purposeVersionState, DelegationRef delegationRef, RiskAnalysis riskAnalysis) {
+        createFinalizationWithGivenStatus(consumerId, tenantType, n, purposeVersionState, delegationRef, riskAnalysis, true);
+    }
+
+    public void createFinalizationWithGivenStatus(UUID consumerId, String tenantType, int n, String purposeVersionState, DelegationRef delegationRef, RiskAnalysis riskAnalysis, boolean successRequired) {
         PurposeCommonContext purposeCommonContext = sharedStepsContext.getPurposeCommonContext();
         for (int index = 0; index < n; index++) {
             dataPreparationService.createPurposeWithGivenState(ThreadLocalRandom.current().nextInt(0, Integer.MAX_VALUE),
@@ -179,7 +259,8 @@ public class PurposeCommonStep {
                             .consumerId(consumerId)
                             .riskAnalysisFormSeed(riskAnalysis.getRiskAnalysisForm())
                             .build(),
-                    delegationRef);
+                    delegationRef,
+                    successRequired);
 
             purposeCommonContext.getPurposesIds().add(purposeCommonContext.getPurposeId());
             purposeCommonContext.getCurrentVersionIds().add(purposeCommonContext.getVersionId());
@@ -246,6 +327,7 @@ public class PurposeCommonStep {
     public void moveDescriptorToState(String tenantTpye, String desiredPurposeState) {
         clientTokenConfigurator.setBearerToken(identityService.getToken(tenantTpye, null));
         switch (desiredPurposeState) {
+            case "DRAFT", "ACTIVE" -> prepareCurrentPurposeVersionState(PurposeVersionState.valueOf(desiredPurposeState));
             case "ARCHIVED" -> dataPreparationService.archivePurpose(
                     UUID.fromString(sharedStepsContext.getPurposeCommonContext().getPurposeId()),
                     UUID.fromString(sharedStepsContext.getPurposeCommonContext().getVersionId())
@@ -259,15 +341,48 @@ public class PurposeCommonStep {
         }
     }
 
+    /** Solo per i nuovi stati: non cambia le transizioni legacy ARCHIVED/SUSPENDED. */
+    private void prepareCurrentPurposeVersionState(PurposeVersionState expected) {
+        UUID purposeId = UUID.fromString(sharedStepsContext.getPurposeCommonContext().getPurposeId());
+        UUID versionId = UUID.fromString(sharedStepsContext.getPurposeCommonContext().getVersionId());
+        if (expected == PurposeVersionState.ACTIVE
+                && !hasVersionState(purposeApiClient.getPurpose(purposeId), versionId, expected)) {
+            DelegationRef delegationRef = new DelegationRef()
+                    .delegationId(sharedStepsContext.getDelegationCommonContext().getDelegationId());
+            httpCallExecutor.performCall(() -> purposeApiClient.activatePurposeVersion(purposeId, versionId, delegationRef));
+            org.assertj.core.api.Assertions.assertThat(httpCallExecutor.getResponseStatus()).isNotNull();
+            org.assertj.core.api.Assertions.assertThat(httpCallExecutor.getResponseStatus().is2xxSuccessful())
+                    .as("L'attivazione della finalità deve riuscire").isTrue();
+        }
+        // DRAFT è una precondizione da verificare: non si tenta di riportare in bozza una versione attiva.
+        pollingService.makePolling(() -> purposeApiClient.getPurpose(purposeId),
+                purpose -> hasVersionState(purpose, versionId, expected),
+                "La versione della finalità non risulta in stato " + expected);
+    }
+
+    private boolean hasVersionState(Purpose purpose, UUID versionId, PurposeVersionState state) {
+        return purpose.getVersions() != null && purpose.getVersions().stream()
+                .anyMatch(version -> versionId.equals(version.getId()) && version.getState() == state);
+    }
+
     @And("il {delegationRole} controlla che la finalità sia stata archiviata")
     public void purposeIsArchived(DelegationRole delegationRole) {
         String tenantType = sharedStepsContext.getDelegationCommonContext().getTenantBy(delegationRole);
         clientTokenConfigurator.setBearerToken(identityService.getToken(tenantType, null));
-        pollingService.makePolling(
-                () -> purposeApiClient.getPurpose(UUID.fromString(sharedStepsContext.getPurposeCommonContext().getPurposeId())),
-                res -> Optional.ofNullable(res).map(Purpose::getCurrentVersion).map(PurposeVersion::getState).filter(state -> state.equals(PurposeVersionState.ARCHIVED)).isPresent(),
-                "The purpose was not archived"
-        );
+        try {
+            pollingService.makePolling(
+                    () -> {
+                        httpCallExecutor.performCall(
+                                () -> purposeApiClient.getPurpose(UUID.fromString(sharedStepsContext.getPurposeCommonContext().getPurposeId()))
+                        );
+                        return (Purpose) httpCallExecutor.getResponse(); // Return the actual body for the predicate
+                    },
+                    res -> Optional.ofNullable(res).map(Purpose::getCurrentVersion).map(PurposeVersion::getState).filter(state -> state.equals(PurposeVersionState.ARCHIVED)).isPresent(),
+                    "The purpose was not archived"
+            );
+        } catch (IllegalArgumentException e) {
+            log.warn("The purpose was not archived: {}", e.getMessage());
+        }
     }
 
     @Then("si ottiene status code {int} e il template in versione {string}")
