@@ -1,6 +1,5 @@
 """Versioned SDP publishing through Confluence REST v2."""
 
-import hashlib
 from http.client import HTTPException
 import json
 import os
@@ -51,9 +50,9 @@ class Client:
         except (OSError, ValueError, HTTPException):
             raise ValueError('Connessione o risposta Confluence non valida. Esito della scrittura eventualmente incerto: verificare prima di riprovare.') from None
 
-    def pages(self, space):
+    def pages(self, space, title):
         # Never follow a server-supplied URL with credentials: extract only its cursor.
-        query = {'space-id': space, 'status': ['current', 'archived'], 'body-format': 'storage', 'limit': 100}
+        query = {'space-id': space, 'status': ['current', 'archived'], 'title': title, 'limit': 100}
         seen = set()
         while True:
             batch = self.call('GET', '/pages?' + parse.urlencode(query, doseq=True))
@@ -71,23 +70,19 @@ class Client:
             seen.add(cursors[0])
 
 
-def identity(release):
-    key = json.dumps([release['product'], release['version']], ensure_ascii=True)
-    return 'rac-sdp-' + hashlib.sha256(key.encode()).hexdigest()
-
-
 def anchor(name):
     return '<ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">' + name + '</ac:parameter></ac:structured-macro>'
 
 
-def markers(page):
+def is_closed(page):
     try:
         body = page['body']['storage']['value']
         if not isinstance(body, str):
             raise ValueError('Corpo pagina non valido.')
-        return set(re.findall(r'>\s*(rac-sdp-[a-f0-9]{64}(?:-closed)?)\s*</ac:parameter>', body))
+        # Also recognize final publications made before title-based lookup.
+        return bool(re.search(r'>\s*(?:rac-sdp-closed|rac-sdp-[a-f0-9]{64}-closed)\s*</ac:parameter>', body))
     except (KeyError, TypeError):
-        raise ValueError('Corpo storage mancante: ricerca SDP interrotta per evitare duplicati.') from None
+        raise ValueError('Corpo storage mancante: impossibile verificare la chiusura.') from None
 
 
 def publish(release, body, client=None, config=None):
@@ -98,7 +93,7 @@ def publish(release, body, client=None, config=None):
         parent_type = settings['parent_type']
         parent_id = identifier(settings['parent_id'])
         title = settings['title_template'].format(product=release['product'], version=release['version'])
-        if parent_type not in ('folder', 'page') or settings['identity_fields'] != ['product', 'version'] or not title.strip():
+        if parent_type not in ('folder', 'page') or not title.strip():
             raise ValueError('Configurazione Confluence non valida.')
     except (KeyError, TypeError, AttributeError):
         raise ValueError('Configurazione Confluence non valida.') from None
@@ -113,31 +108,25 @@ def publish(release, body, client=None, config=None):
     if str(parent.get('id')) != parent_id:
         raise ValueError('Contenitore Confluence inatteso.')
     space = identifier(parent.get('spaceId'))
-    key = identity(release)
-    matches = []
-    title_collision = False
-    for page in client.pages(space):
-        if key in markers(page):
-            matches.append(page)
-        elif page.get('title') == title:
-            title_collision = True
+    matches = [page for page in client.pages(space, title) if page.get('title') == title]
     if len(matches) > 1:
-        raise ValueError('Più pagine SDP con la stessa identità: risolvere i duplicati prima di pubblicare.')
-    if title_collision:
-        raise ValueError('Titolo già usato da una pagina non riconosciuta: nessuna sovrascrittura.')
+        raise ValueError('Più pagine SDP con lo stesso titolo: risolvere i duplicati prima di pubblicare.')
     existing = None
     if matches:
         page_id = identifier(matches[0].get('id'))
         existing = client.call('GET', f'/pages/{page_id}?body-format=storage')
-        if str(existing.get('id')) != page_id or str(existing.get('spaceId')) != space or key not in markers(existing):
+        if str(existing.get('id')) != page_id or str(existing.get('spaceId')) != space or existing.get('title') != title:
             raise ValueError('Identità della pagina modificata durante la pubblicazione.')
         if existing.get('status') != 'current':
             raise ValueError('Pagina SDP non attiva: ripristinarla prima di pubblicare.')
         if str(existing.get('parentId')) != parent_id:
             raise ValueError('La pagina SDP è stata spostata: verificare il contenitore prima di aggiornare.')
-        if release['status'] == final_status and policy.get('publish_closed_once', True) and key + '-closed' in markers(existing):
+        if release['status'] == final_status and policy.get('publish_closed_once', True) and is_closed(existing):
             return f'SDP {page_id}: chiusura già pubblicata, nessun aggiornamento.'
-    content = anchor(key) + (anchor(key + '-closed') if release['status'] == final_status else '') + body
+    # Defer Jira/PST reads and rendering until publication is actually needed.
+    if callable(body):
+        body = body()
+    content = (anchor('rac-sdp-closed') if release['status'] == final_status else '') + body
     payload = {'status': 'current', 'title': title,
                'body': {'representation': 'storage', 'value': content}}
     if existing:
