@@ -794,8 +794,7 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.archiviazione_documentale.ArchivingSteps.checkFileInS3Bucket(ArchivingSteps.java:80)
     	at ✽.verifica che a fronte dell'evento PurposeActivated venga generato nell'opportuno bucket S3 STANDARD un PURPOSE_ACTIVATE_EVENTS_LOG(classpath:it/pagopa/pn/cucumber/archiviazione-documentale/archiviazione-documentale.feature:62)
   procedure: |
-    Rieseguire lo scenario [PURPOSE_DOC_ARCHIVE_1]; se il rerun
-    fallisce, acquisire i log del servizio di archiviazione degli eventi
+    Rieseguire lo scenario, se il rerun fallisce, acquisire i log del servizio di archiviazione degli eventi
     per confermare produzione, ritardo o mancata emissione.
   result: |
     La finalità viene creata e la relativa versione passa allo stato
@@ -822,50 +821,135 @@ ko:
     Expecting actual not to be null
     	at it.pagopa.pn.interop.cucumber.steps.archiviazione_documentale.ArchivingSteps.checkFileInS3Bucket(ArchivingSteps.java:80)
     	at ✽.verifica che a fronte dell'evento NewPurposeVersionActivated venga generato nell'opportuno bucket S3 STANDARD un NEW_PURPOSE_VERSION_ACTIVATE_EVENTS_LOG(classpath:it/pagopa/pn/cucumber/archiviazione-documentale/archiviazione-documentale.feature:82)
-  procedure: ''
-  result: ''
+  procedure: |
+    Rieseguire lo scenario, se il rerun fallisce, acquisire i log del servizio di archiviazione degli eventi
+    per confermare produzione, ritardo o mancata emissione.
+  result: |
+    La risorse utili al test sono correttamente create e nello stato desiderato.
+    
+    Il controllo del NEW_PURPOSE_VERSION_ACTIVATE_EVENTS_LOG nel bucket STANDARD termina
+    con timeout dopo circa 10 minuti senza trovare un archivio corrispondente
+    all'evento NEW_PURPOSE_VERSION_ACTIVATED. Nei log filtrati non sono presenti errori
+    applicativi o autorizzativi correlati alla ricerca degli eventi.
+
+    Il fallimento lanciando il test in isolamento non è stato riprodotto
+    portando a pensare che la problematica sia da ricondursi ai tempi di 
+    scodamento del sistema dovuti al forte carico generato dall'esecuzione
+    degli NRT. 
+
+    Non è possibile stabilire dai log disponibili se l'evento sia stato
+    archiviato oltre la finestra di polling oppure non sia stato prodotto;
+    è comunque escluso un fallimento precedente nell'attivazione della finalità.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19909
 - id_test: '[DELEGATION_DOC_ARCHIVE_1] Delega in fruizione - archiviazione PDF firmato [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
     java.lang.AssertionError: [Atteso file CONSUMER_DELEGATION_REQUEST_EVENTS_LOG dopo l'evento CONSUMER_DELEGATION_APPROVED nel bucket STANDARD ma non è stato trovato] 
     Expecting actual not to be null
     	at it.pagopa.pn.interop.cucumber.steps.archiviazione_documentale.ArchivingSteps.checkFileInS3Bucket(ArchivingSteps.java:80)
     	at ✽.verifica che a fronte dell'evento ConsumerDelegationApproved venga generato nell'opportuno bucket S3 STANDARD un CONSUMER_DELEGATION_REQUEST_EVENTS_LOG(classpath:it/pagopa/pn/cucumber/archiviazione-documentale/archiviazione-documentale.feature:103)
-  procedure: ''
-  result: ''
+  procedure: |
+    Rieseguire lo scenario, se il rerun fallisce, acquisire i log del servizio di archiviazione degli eventi
+    per confermare produzione, ritardo o mancata emissione.
+  result: |
+    La risorse utili al test sono correttamente create e nello stato desiderato.
+
+    Il controllo del CONSUMER_DELEGATION_REQUEST_EVENTS_LOG nel bucket STANDARD termina
+    con timeout dopo circa 10 minuti senza trovare un archivio corrispondente
+    all'evento CONSUMER_DELEGATION_APPROVED. Nei log filtrati non sono presenti errori
+    applicativi o autorizzativi correlati alla ricerca degli eventi.
+
+    Il fallimento lanciando il test in isolamento non è stato riprodotto
+    portando a pensare che la problematica sia da ricondursi ai tempi di 
+    scodamento del sistema dovuti al forte carico generato dall'esecuzione
+    degli NRT. 
+
+    Non è possibile stabilire dai log disponibili se l'evento sia stato
+    archiviato oltre la finestra di polling oppure non sia stato prodotto;
+    è comunque escluso un fallimento precedente nell'attivazione della finalità.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19909
 - id_test: '[DELEGATION_DOC_ARCHIVE_2] Delega in erogazione - archiviazione PDF firmato [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
     java.lang.AssertionError: [Atteso file PRODUCER_DELEGATION_REQUEST_EVENTS_LOG dopo l'evento PRODUCER_DELEGATION_APPROVED nel bucket STANDARD ma non è stato trovato] 
     Expecting actual not to be null
     	at it.pagopa.pn.interop.cucumber.steps.archiviazione_documentale.ArchivingSteps.checkFileInS3Bucket(ArchivingSteps.java:80)
     	at ✽.verifica che a fronte dell'evento ProducerDelegationApproved venga generato nell'opportuno bucket S3 STANDARD un PRODUCER_DELEGATION_REQUEST_EVENTS_LOG(classpath:it/pagopa/pn/cucumber/archiviazione-documentale/archiviazione-documentale.feature:121)
-  procedure: ''
-  result: ''
+  procedure: |
+    Rieseguire lo scenario, se il rerun fallisce, acquisire i log del servizio di archiviazione degli eventi
+    per confermare produzione, ritardo o mancata emissione.
+  result: |
+    La risorse utili al test sono correttamente create e nello stato desiderato.
+
+    Il controllo del PRODUCER_DELEGATION_REQUEST_EVENTS_LOG nel bucket STANDARD termina
+    con timeout dopo circa 10 minuti senza trovare un archivio corrispondente
+    all'evento PRODUCER_DELEGATION_APPROVED. Nei log filtrati non sono presenti errori
+    applicativi o autorizzativi correlati alla ricerca degli eventi.
+
+    Il fallimento lanciando il test in isolamento non è stato riprodotto
+    portando a pensare che la problematica sia da ricondursi ai tempi di 
+    scodamento del sistema dovuti al forte carico generato dall'esecuzione
+    degli NRT. 
+
+    Non è possibile stabilire dai log disponibili se l'evento sia stato
+    archiviato oltre la finestra di polling oppure non sia stato prodotto;
+    è comunque escluso un fallimento precedente nell'attivazione della finalità.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19909
 - id_test: '[DELEGATION_DOC_ARCHIVE_3] Rifiuto delega in fruizione - archiviazione PDF firmato [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
     java.lang.AssertionError: [Atteso file CONSUMER_DELEGATION_REVOKED_EVENTS_LOG dopo l'evento CONSUMER_DELEGATION_REVOKED nel bucket STANDARD ma non è stato trovato] 
     Expecting actual not to be null
     	at it.pagopa.pn.interop.cucumber.steps.archiviazione_documentale.ArchivingSteps.checkFileInS3Bucket(ArchivingSteps.java:80)
     	at ✽.verifica che a fronte dell'evento ConsumerDelegationRevoked venga generato nell'opportuno bucket S3 STANDARD un CONSUMER_DELEGATION_REVOKED_EVENTS_LOG(classpath:it/pagopa/pn/cucumber/archiviazione-documentale/archiviazione-documentale.feature:157)
-  procedure: ''
-  result: ''
+  procedure: |
+    Rieseguire lo scenario, se il rerun fallisce, acquisire i log del servizio di archiviazione degli eventi
+    per confermare produzione, ritardo o mancata emissione.
+  result: |
+    La risorse utili al test sono correttamente create e nello stato desiderato.
+
+    Il controllo del CONSUMER_DELEGATION_REVOKED_EVENTS_LOG nel bucket STANDARD termina
+    con timeout dopo circa 10 minuti senza trovare un archivio corrispondente
+    all'evento CONSUMER_DELEGATION_REVOKED. Nei log filtrati non sono presenti errori
+    applicativi o autorizzativi correlati alla ricerca degli eventi.
+
+    Il fallimento lanciando il test in isolamento non è stato riprodotto
+    portando a pensare che la problematica sia da ricondursi ai tempi di 
+    scodamento del sistema dovuti al forte carico generato dall'esecuzione
+    degli NRT. 
+
+    Non è possibile stabilire dai log disponibili se l'evento sia stato
+    archiviato oltre la finestra di polling oppure non sia stato prodotto;
+    è comunque escluso un fallimento precedente nell'attivazione della finalità.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19909
 - id_test: '[DELEGATION_DOC_ARCHIVE_4] Rifiuto delega in erogazione - archiviazione PDF firmato [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
     java.lang.AssertionError: [Atteso file PRODUCER_DELEGATION_REVOKED_EVENTS_LOG dopo l'evento PRODUCER_DELEGATION_REVOKED nel bucket STANDARD ma non è stato trovato] 
     Expecting actual not to be null
     	at it.pagopa.pn.interop.cucumber.steps.archiviazione_documentale.ArchivingSteps.checkFileInS3Bucket(ArchivingSteps.java:80)
     	at ✽.verifica che a fronte dell'evento ProducerDelegationRevoked venga generato nell'opportuno bucket S3 STANDARD un PRODUCER_DELEGATION_REVOKED_EVENTS_LOG(classpath:it/pagopa/pn/cucumber/archiviazione-documentale/archiviazione-documentale.feature:176)
-  procedure: ''
-  result: ''
+  procedure: |
+    Rieseguire lo scenario, se il rerun fallisce, acquisire i log del servizio di archiviazione degli eventi
+    per confermare produzione, ritardo o mancata emissione.
+  result: |
+    La risorse utili al test sono correttamente create e nello stato desiderato.
+
+    Il controllo del PRODUCER_DELEGATION_REVOKED_EVENTS_LOG nel bucket STANDARD termina
+    con timeout dopo circa 10 minuti senza trovare un archivio corrispondente
+    all'evento PRODUCER_DELEGATION_REVOKED. Nei log filtrati non sono presenti errori
+    applicativi o autorizzativi correlati alla ricerca degli eventi.
+
+    Il fallimento lanciando il test in isolamento non è stato riprodotto
+    portando a pensare che la problematica sia da ricondursi ai tempi di 
+    scodamento del sistema dovuti al forte carico generato dall'esecuzione
+    degli NRT. 
+
+    Non è possibile stabilire dai log disponibili se l'evento sia stato
+    archiviato oltre la finestra di polling oppure non sia stato prodotto;
+    è comunque escluso un fallimento precedente nell'attivazione della finalità.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19909
 - id_test: '[CERT_DISCRETE_ATTR_NOT_AVAILABLE] Gli attributi certificati discreti non sono disponibili quando il
     feature flag è false. [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
