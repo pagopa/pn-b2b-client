@@ -74,7 +74,30 @@ def parse_test_cases(source: str, id_pattern: str) -> list[TestCase]:
     if not re.search(r"(?m)^\s*Feature:\s*", source):
         source = "Feature: Generated PST input\n" + source
         source_offset = 1
-    document = Parser().parse(TokenScanner(source))
+    # Comments between a scenario heading and its description terminate the
+    # description in the official parser. Blank only those comments in memory;
+    # keep line positions and all step arguments (including DocStrings) intact.
+    lines = source.splitlines(keepends=True)
+    in_description = False
+    docstring = None
+    for index, line in enumerate(lines):
+        stripped = line.lstrip()
+        if docstring:
+            if stripped.strip() == docstring:
+                docstring = None
+            continue
+        if stripped.startswith(('"""', '```')):
+            docstring = stripped[:3]
+            in_description = False
+            continue
+        if re.match(r'(Scenario|Scenario Outline|Scenario Template):', stripped):
+            in_description = True
+        elif in_description:
+            if stripped.startswith('#'):
+                lines[index] = '\n' if line.endswith('\n') else ''
+            elif re.match(r'(Given|When|Then|And|But)\s|\*\s|@|(?:Feature|Rule|Background|Examples):', stripped):
+                in_description = False
+    document = Parser().parse(TokenScanner(''.join(lines)))
     feature = document.get("feature")
     if not feature:
         raise ValueError("The feature file does not contain a Feature")
