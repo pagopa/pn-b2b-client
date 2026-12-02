@@ -1,0 +1,169 @@
+import io
+from http.client import IncompleteRead
+from urllib.parse import urlsplit
+import copy
+from urllib.error import HTTPError
+from contextlib import redirect_stdout, redirect_stderr
+import os
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from enrichment import enrich, read_json
+from sdp_generator import load_manifest, render, main
+
+ROOT = Path(__file__).resolve().parents[4]
+
+
+class EnrichmentTests(unittest.TestCase):
+    def setUp(self):
+        self.release = load_manifest(ROOT / 'releases/template.yaml')
+        self.item = self.release['work-items'][0]
+        self.item.update(title=None, qa_epic='QA-123')
+
+    def read(self, url, token, missing_ok=False):
+        if urlsplit(url).hostname == 'api.github.com':
+            return {'type': 'file'}
+        return {'fields': {'summary': '<Titolo> & Jira', 'status': {
+            'name': 'In lavorazione', 'statusCategory': {'key': 'indeterminate'}}}}
+
+    @patch.dict(os.environ, {'JIRA_API_TOKEN': 'secret', 'JIRA_CLOUD_ID': 'f985e071-a2d6-442d-a5f4-a425cf8beb72'})
+    def test_enrichment_render_and_no_manifest_mutation(self):
+        before = copy.deepcopy(self.release)
+        result = enrich(self.release, self.read)
+        self.assertEqual(self.release, before)
+        self.assertEqual(result['work-items'][0]['_qa_status'], 'In lavorazione')
+        for storage in (False, True):
+            output = render(result, storage=storage)
+            self.assertNotIn('Stato QA', output)
+            self.assertIn('&lt;Titolo&gt;', output)
+            self.assertIn('pst-output/pst_QA-123.md', output)
+            self.assertNotIn('Seq.', output)
+            self.assertNotIn('Note / Rischi / Dipendenze', output)
+            self.assertIn('Quadro di sintesi', output)
+            self.assertIn('Note, rischi e dipendenze', output)
+        self.assertIn('href="https://pagopa.atlassian.net/browse/QA-123"', render(result, storage=True))
+
+    @patch.dict(os.environ, {'JIRA_API_TOKEN': 'secret', 'JIRA_CLOUD_ID': 'f985e071-a2d6-442d-a5f4-a425cf8beb72'})
+    def test_missing_pst_and_cached_epic(self):
+        duplicate = copy.deepcopy(self.item)
+        duplicate.update(id='PN-999', title='Titolo esplicito')
+        self.release['work-items'].append(duplicate)
+        calls = []
+        def read(url, token, missing_ok=False):
+            calls.append(url)
+            return None if missing_ok else self.read(url, token)
+        result = enrich(self.release, read)
+        self.assertNotIn('_pst_url', result['work-items'][0])
+        self.assertEqual(sum(urlsplit(u).hostname == 'api.github.com' for u in calls), 1)
+        self.assertEqual(sum('/issue/QA-123?' in u for u in calls), 1)
+        self.assertEqual(result['work-items'][1]['title'], 'Titolo esplicito')
+
+    @patch.dict(os.environ, {'JIRA_API_TOKEN': ''})
+    def test_missing_credentials_fail(self):
+        with self.assertRaisesRegex(ValueError, 'JIRA_API_TOKEN'):
+            enrich(self.release, self.read)
+
+    def test_summary_unknown_and_unestimated(self):
+        self.item['size'] = None
+        output = render(self.release)
+        self.assertIn('0 gg/uomo su 0 attività; 1 da stimare', output)
+        self.assertIn('| 1 | 0 | 0 | 0 | 1 |', output)
+
+    def test_transport_errors_are_sanitized_and_only_404_is_missing(self):
+        with patch('enrichment.request.build_opener') as opener:
+            for code in (403, 404, 500):
+                opener.return_value.open.side_effect = HTTPError('https://api.github.com/test', code, 'secret', {}, None)
+                if code == 404:
+                    self.assertIsNone(read_json('https://api.github.com/test', 'secret', missing_ok=True))
+                else:
+                    with self.assertRaisesRegex(ValueError, f'HTTP {code}') as raised:
+                        read_json('https://api.github.com/test', 'secret', missing_ok=True)
+                    self.assertNotIn('secret', str(raised.exception))
+
+    def test_read_failure_prevents_publication(self):
+        self.release['status'] = 'in-progress'
+        with patch('sdp_generator.load_manifest', return_value=self.release), patch('enrichment.enrich', side_effect=ValueError('Jira unavailable')), patch('confluence.Client') as client_class:
+            client = client_class.return_value
+            client.pages.return_value = []
+            client.call.return_value = {'id': '3459022926', 'spaceId': '10'}
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as errors:
+                self.assertEqual(main(['unused.yaml']), 1)
+            self.assertIn('Jira unavailable', errors.getvalue())
+            client.call.assert_called_once_with('GET', '/folders/3459022926')
+
+    def test_truncated_response_is_sanitized(self):
+        with patch('enrichment.request.build_opener') as opener:
+            response = opener.return_value.open.return_value.__enter__.return_value
+            response.read.side_effect = IncompleteRead(b'secret', 100)
+            with self.assertRaisesRegex(ValueError, 'connessione o risposta non valida') as raised:
+                read_json('https://api.github.com/test', 'secret')
+            self.assertNotIn('secret', str(raised.exception))
+
+    def test_compact_tables_and_inline_jira_links(self):
+        from xml.etree import ElementTree as ET
+        root = ET.fromstring('<div>' + render(self.release, storage=True) + '</div>')
+        self.assertIsNone(root.find('h1'))
+        self.assertEqual(root.find('p/strong').text, 'Trimestre:')
+        self.assertIsNotNone(root.find('h2'))
+        self.assertIsNotNone(root.find('p'))
+        self.assertEqual(len(root.findall('h6')), 2)  # Compact legend lines
+        for cell in root.findall('.//th') + root.findall('.//td'):
+            self.assertEqual([child.tag for child in cell], ['h6'])
+        plan = root.findall('table')[2]
+        headers = [node.text for node in plan.findall('.//th/h6')]
+        self.assertEqual(headers, ['Work item Prodotto', 'QA Epic', 'Strategia', 'Effort (gg/uomo)', 'Risorse', 'Priorità', 'PST'])
+        self.assertEqual(plan.findall('colgroup/col')[3].get('style'), 'width: 90px;')
+        row = plan.findall('./tbody/tr')[1]
+        for index, key in ((0, self.item['id']), (1, self.item['qa_epic'])):
+            link = row[index].find('h6/a')
+            self.assertEqual(link.get('data-card-appearance'), 'inline')
+            self.assertEqual(link.get('href'), 'https://pagopa.atlassian.net/browse/' + key)
+            self.assertEqual(link.text, link.get('href'))
+
+    def test_effort_badges_boundaries_and_missing_estimate(self):
+        from sdp_generator import effort_badge
+        for size, tag in [(0, 'XSS'), (0.5, 'XS'), (1, 'XS'), (1.5, 'S'),
+                          (3, 'S'), (3.5, 'M'), (5, 'M'), (5.5, 'L'),
+                          (7, 'L'), (7.5, 'XL'), (10, 'XL'), (10.5, 'XXL')]:
+            with self.subTest(size=size):
+                self.assertEqual(effort_badge(size).label, f'{tag} · {size:g}')
+        self.assertEqual(effort_badge(None).label, 'Da stimare')
+
+    def test_effort_badges_preserve_precision(self):
+        from sdp_generator import effort_badge
+        for size, expected in [(1.0000001, 'S · 1.0000001'),
+                               (10.000001, 'XXL · 10.000001'),
+                               (3.0, 'S · 3'), (12.0, 'XXL · 12')]:
+            with self.subTest(size=size):
+                self.assertEqual(effort_badge(size).label, expected)
+
+    def test_badges_keep_h6_and_escape_resource_names(self):
+        from xml.etree import ElementTree as ET
+        self.item['resources'] = [{'name': '<script> & Mario', 'role': 'TA'}]
+        output = render(self.release, storage=True)
+        root = ET.fromstring('<div>' + output + '</div>')
+        row = root.findall('table')[2].findall('./tbody/tr')[1]
+        self.assertEqual(row[2].find('h6/span').text, 'TA VERTICALE')
+        self.assertEqual(row[3].find('h6/span').text, 'L · 7')
+        self.assertEqual(row[4].find('h6/span').text, 'TA')
+        self.assertNotIn('<script>', output)
+        self.assertIn('&lt;script&gt; &amp; Mario', output)
+        self.assertIn('LEGENDA', output)
+
+    def test_legend_matches_original_labels_and_separates_badges(self):
+        from xml.etree import ElementTree as ET
+        output = render(self.release, storage=True)
+        root = ET.fromstring('<div>' + output + '</div>')
+        legend = root.findall('h6')[0]
+        badges = legend.findall('span')
+        self.assertEqual([badge.text for badge in badges],
+                         ['XSS (=0)', 'XS (<=1)', 'S (2-3)', 'M (4-5)',
+                          'L (6-7)', 'XL (8-10)', 'TA', 'TM'])
+        for badge in badges[:5]:
+            self.assertEqual(badge.tail, '\u00a0')
+        strategies = root.findall('h6')[1].findall('span')
+        for badge in strategies[:-1]:
+            self.assertEqual(badge.tail, '\u00a0')
