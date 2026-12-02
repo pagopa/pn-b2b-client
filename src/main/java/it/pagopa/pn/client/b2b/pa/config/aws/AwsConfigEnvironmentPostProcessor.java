@@ -48,7 +48,7 @@ import java.util.regex.Pattern;
 
 /**
  * Rende disponibili come property i valori di AWS Secrets Manager e Parameter Store, così nei file di properties
- * basta il placeholder: ${e2eTestApiKey:fallback} per una chiave dei segreti, ${/pn-test-e2e/domain:fallback}
+ * basta il placeholder: ${e2eTestBearerTokenPA1:fallback} per una chiave dei segreti, ${/pn-test-e2e/domain:fallback}
  * per un parametro SSM. Se il valore AWS manca si usa il fallback.
  * <p>
  * I valori si leggono una volta all'avvio e restano in memoria per tutta la run; i client si chiudono subito dopo.
@@ -65,8 +65,8 @@ public class AwsConfigEnvironmentPostProcessor implements EnvironmentPostProcess
     private static final Region REGION = Region.EU_SOUTH_1;
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
     private static final int MAX_PARAMETERS_PER_CALL = 10;
-    // Nome nel placeholder e tipo di fallback: ${nome:fallback}, ${nome:} (fallback vuoto) oppure ${nome}
-    private static final Pattern PLACEHOLDER = Pattern.compile("\\$\\{([^${}:]+)(:}|:|})");
+    // Nome nel placeholder, fino al fallback: ${nome:fallback} oppure ${nome}
+    private static final Pattern PLACEHOLDER = Pattern.compile("\\$\\{([^${}:]+)[:}]");
     // I parametri SSM si indicano con il nome completo, che inizia con /
     private static final Pattern PARAMETER_NAME = Pattern.compile("/[A-Za-z0-9_./-]+");
 
@@ -88,7 +88,7 @@ public class AwsConfigEnvironmentPostProcessor implements EnvironmentPostProcess
                 .bind(SECRET_IDS_PROPERTY, Bindable.listOf(String.class))
                 .orElse(List.of());
         MutablePropertySources propertySources = environment.getPropertySources();
-        Set<Placeholder> placeholders = findPlaceholders(propertySources);
+        List<String> parameterNames = parameterNames(propertySources);
         // Event loop creato qui e chiuso senza attesa: se lo gestisce l'SDK, ogni client in chiusura aspetta 2 s
         EventLoopGroup eventLoopGroup = new NioEventLoopGroup(2, new DefaultThreadFactory("aws-config", true));
         try (DefaultCredentialsProvider credentialsProvider = DefaultCredentialsProvider.builder().build();
@@ -96,9 +96,8 @@ public class AwsConfigEnvironmentPostProcessor implements EnvironmentPostProcess
                      .eventLoopGroup(SdkEventLoopGroup.create(eventLoopGroup))
                      .build()) {
             credentialsProvider.resolveCredentials();
-            Map<String, Object> parameters = loadParameters(parameterNames(placeholders), credentialsProvider, httpClient);
+            Map<String, Object> parameters = loadParameters(parameterNames, credentialsProvider, httpClient);
             Map<String, Object> secrets = loadSecrets(secretIds, credentialsProvider, httpClient);
-            warnMissingSecretKeys(placeholders, propertySources, secrets);
             addAfterSystemEnvironment(propertySources, new MapPropertySource(PARAMETERS_PROPERTY_SOURCE_NAME, parameters));
             addAfterSystemEnvironment(propertySources, new MapPropertySource(SECRETS_PROPERTY_SOURCE_NAME, secrets));
             log.info("AWS config loaded in " + TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start) + " ms");
@@ -115,35 +114,26 @@ public class AwsConfigEnvironmentPostProcessor implements EnvironmentPostProcess
         return ConfigDataEnvironmentPostProcessor.ORDER + 1;
     }
 
-    private record Placeholder(String name, boolean emptyFallback) {
-    }
-
-    // Placeholder dei valori effettivi: se una property è passata con -D, il valore del file
-    // di properties non si usa e i suoi placeholder non contano
-    private static Set<Placeholder> findPlaceholders(PropertySources propertySources) {
+    // Nomi SSM nei placeholder dei valori effettivi: se una property è passata con -D, il valore del file
+    // di properties non si usa e il suo parametro non si legge
+    private static List<String> parameterNames(PropertySources propertySources) {
         Set<String> keys = new HashSet<>();
-        Set<Placeholder> placeholders = new LinkedHashSet<>();
+        Set<String> names = new LinkedHashSet<>();
         for (PropertySource<?> source : propertySources) {
             if (source instanceof EnumerablePropertySource<?> enumerable) {
                 for (String key : enumerable.getPropertyNames()) {
                     if (keys.add(key) && enumerable.getProperty(key) instanceof String value) {
-                        Matcher matcher = PLACEHOLDER.matcher(value);
-                        while (matcher.find()) {
-                            placeholders.add(new Placeholder(matcher.group(1), ":}".equals(matcher.group(2))));
+                        Matcher placeholder = PLACEHOLDER.matcher(value);
+                        while (placeholder.find()) {
+                            if (PARAMETER_NAME.matcher(placeholder.group(1)).matches()) {
+                                names.add(placeholder.group(1));
+                            }
                         }
                     }
                 }
             }
         }
-        return placeholders;
-    }
-
-    private static List<String> parameterNames(Set<Placeholder> placeholders) {
-        return placeholders.stream()
-                .map(Placeholder::name)
-                .filter(name -> PARAMETER_NAME.matcher(name).matches())
-                .distinct()
-                .toList();
+        return new ArrayList<>(names);
     }
 
     // GetParameters accetta al massimo 10 nomi: le chiamate partono tutte insieme e si attendono alla fine
@@ -201,26 +191,6 @@ public class AwsConfigEnvironmentPostProcessor implements EnvironmentPostProcess
             }
         }
         return values;
-    }
-
-    // Chiavi con fallback vuoto che né le property né i segreti letti forniscono: la property resterebbe vuota.
-    // Se il segreto non è stato letto l'avviso c'è già.
-    private void warnMissingSecretKeys(Set<Placeholder> placeholders, PropertySources propertySources,
-                                       Map<String, Object> secrets) {
-        if (secrets.isEmpty()) {
-            return;
-        }
-        List<String> missing = placeholders.stream()
-                .filter(Placeholder::emptyFallback)
-                .map(Placeholder::name)
-                .filter(name -> !PARAMETER_NAME.matcher(name).matches() && !secrets.containsKey(name))
-                .filter(name -> propertySources.stream().noneMatch(source -> source.containsProperty(name)))
-                .distinct()
-                .sorted()
-                .toList();
-        if (!missing.isEmpty()) {
-            log.warn("AWS secret keys not found, empty fallbacks will be used: " + missing);
-        }
     }
 
     /** Attende la risposta AWS e rilancia l'eccezione originale al posto della CompletionException. */
