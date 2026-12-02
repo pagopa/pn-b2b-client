@@ -36,7 +36,7 @@ ko:
     provocando a cascata il fallimento dell'azione successiva, cioè la pubblicazione dell'e-service.
     Il test in sé non è difettoso ed è stato rieseguito in isolamento con successo.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: 'https://pagopa.atlassian.net/browse/QA-19759'
 - id_test: '[COMPACT_CATALOG_LISTING_13] Filtraggio per stato ARCHIVED e verifica degli e-service restituiti [Examples:
     (senza nome) | Example #1 | line: 298] [cucumber-report-compact-catalog.json]'
   error_log: |
