@@ -109,7 +109,7 @@ La CLI legge la configurazione per pubblicare. La pianificazione giornaliera
 | Cartella padre | `3459022926` (`parent_type: folder`, `parent_id` in configurazione) |
 | Granularità | Una pagina per prodotto e versione della release |
 | Titolo | `{version} {product} - Service Delivery Plan`, applicato anche agli aggiornamenti |
-| Identificazione | Prodotto e versione come identità stabile, indipendente dal titolo |
+| Identificazione | Titolo esatto nello spazio QA |
 | Prima esecuzione | Creazione della pagina se manca |
 | Esecuzioni successive | Aggiornamento della stessa pagina, senza duplicati |
 | Contenuto generato | Sostituito a ogni aggiornamento; usare aggiornamenti versionati per conservare la cronologia |
@@ -118,16 +118,17 @@ La CLI legge la configurazione per pubblicare. La pianificazione giornaliera
 | Release escluse | `draft` (anteprima disponibile) |
 | Release `closed` | Una pubblicazione finale riuscita, poi esclusione dagli aggiornamenti automatici |
 
-La pagina contiene macro Anchor generate con un'identità derivata da prodotto
-e versione. La ricerca scorre le pagine visibili dello spazio con paginazione,
-comprese quelle archiviate. Il titolo viene riallineato al formato configurato a ogni pubblicazione.
-Non rimuovere le macro Anchor generate e mantenere l'accesso dell'utenza
-tecnica alle pagine: il riconoscimento dipende da questi dati.
+La ricerca usa il filtro API per titolo esatto nello spazio della cartella QA,
+senza scaricare i contenuti di tutte le pagine. Il titolo identifica l'SDP:
+non modificarlo manualmente. Se manca viene creata una pagina, se esiste viene
+aggiornata. Un titolo rinominato non viene riconosciuto. Il vecchio marcatore
+d'identità non serve più e viene eliminato al successivo aggiornamento.
+La pubblicazione si ferma in caso di risultati duplicati, pagina archiviata o
+spostata fuori dal contenitore previsto. Il contenuto manuale viene sostituito.
 
-In presenza di identità duplicate, titolo occupato da una pagina non
-riconosciuta, pagina spostata o archiviata, il comando si ferma senza scrivere.
-Non adotta automaticamente pagine create a mano. Tutto il corpo della pagina
-è generato; le modifiche manuali vengono sostituite e restano nella history.
+Per una release `closed`, il controllo della pubblicazione finale avviene
+prima di interrogare Jira e GitHub. Se già pubblicata, non vengono letti titoli,
+stati o PST. Sono riconosciuti anche i marcatori di chiusura del formato precedente.
 
 Il marcatore di chiusura viene scritto insieme al contenuto: una scrittura
 fallita non registra il successo. Se una release torna attiva e viene

@@ -4,10 +4,7 @@ confluence:
   parent_type: folder
   parent_id: "3459022926"
   title_template: "{version} {product} - Service Delivery Plan"
-  # Identità stabile della pagina, indipendente dal titolo modificabile.
-  identity_fields:
-    - product
-    - version
+  # Il titolo esatto nello spazio QA identifica la pagina: non rinominarlo a mano.
 
 publication:
   active_statuses:

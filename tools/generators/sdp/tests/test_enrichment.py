@@ -85,10 +85,14 @@ class EnrichmentTests(unittest.TestCase):
 
     def test_read_failure_prevents_publication(self):
         self.release['status'] = 'in-progress'
-        with patch('sdp_generator.load_manifest', return_value=self.release), patch('enrichment.enrich', side_effect=ValueError('Jira unavailable')), patch('confluence.publish') as publish:
-            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+        with patch('sdp_generator.load_manifest', return_value=self.release), patch('enrichment.enrich', side_effect=ValueError('Jira unavailable')), patch('confluence.Client') as client_class:
+            client = client_class.return_value
+            client.pages.return_value = []
+            client.call.return_value = {'id': '3459022926', 'spaceId': '10'}
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as errors:
                 self.assertEqual(main(['unused.yaml']), 1)
-            publish.assert_not_called()
+            self.assertIn('Jira unavailable', errors.getvalue())
+            client.call.assert_called_once_with('GET', '/folders/3459022926')
 
     def test_truncated_response_is_sanitized(self):
         with patch('enrichment.request.build_opener') as opener:
@@ -128,6 +132,14 @@ class EnrichmentTests(unittest.TestCase):
                 self.assertEqual(effort_badge(size).label, f'{tag} · {size:g}')
         self.assertEqual(effort_badge(None).label, 'Da stimare')
 
+    def test_effort_badges_preserve_precision(self):
+        from sdp_generator import effort_badge
+        for size, expected in [(1.0000001, 'S · 1.0000001'),
+                               (10.000001, 'XXL · 10.000001'),
+                               (3.0, 'S · 3'), (12.0, 'XXL · 12')]:
+            with self.subTest(size=size):
+                self.assertEqual(effort_badge(size).label, expected)
+
     def test_badges_keep_h6_and_escape_resource_names(self):
         from xml.etree import ElementTree as ET
         self.item['resources'] = [{'name': '<script> & Mario', 'role': 'TA'}]
@@ -140,3 +152,18 @@ class EnrichmentTests(unittest.TestCase):
         self.assertNotIn('<script>', output)
         self.assertIn('&lt;script&gt; &amp; Mario', output)
         self.assertIn('LEGENDA', output)
+
+    def test_legend_matches_original_labels_and_separates_badges(self):
+        from xml.etree import ElementTree as ET
+        output = render(self.release, storage=True)
+        root = ET.fromstring('<div>' + output + '</div>')
+        legend = root.findall('h6')[0]
+        badges = legend.findall('span')
+        self.assertEqual([badge.text for badge in badges],
+                         ['XSS (=0)', 'XS (<=1)', 'S (2-3)', 'M (4-5)',
+                          'L (6-7)', 'XL (8-10)', 'TA', 'TM'])
+        for badge in badges[:5]:
+            self.assertEqual(badge.tail, '\u00a0')
+        strategies = root.findall('h6')[1].findall('span')
+        for badge in strategies[:-1]:
+            self.assertEqual(badge.tail, '\u00a0')
