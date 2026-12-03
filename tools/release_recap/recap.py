@@ -307,7 +307,8 @@ class Recap:
                 try:
                     data = yaml.safe_load(path.read_text(encoding='utf-8'))
                     release = data.get('release') if isinstance(data, dict) else None
-                    if not isinstance(release, dict) or release.get('status') not in ACTIVE:
+                    if (not isinstance(release, dict) or not isinstance(release.get('status'), str)
+                            or release['status'] not in ACTIVE):
                         continue
                     for item in release.get('work-items', []):
                         if isinstance(item, dict) and isinstance(item.get('id'), str):
@@ -326,7 +327,9 @@ class Recap:
                     release = data.get('release') if isinstance(data, dict) else None
                     if not isinstance(release, dict):
                         raise ValueError('release deve essere una mappa')
-                    if release.get('status') not in ACTIVE:
+                    if not isinstance(release.get('status'), str):
+                        raise ValueError('release.status deve essere una stringa')
+                    if release['status'] not in ACTIVE:
                         if version:
                             lines.extend([f'## {name.upper()} {cell(path.stem)}', '',
                                           f'Release esclusa: stato {cell(release.get("status"))}.', ''])

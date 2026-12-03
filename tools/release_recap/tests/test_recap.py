@@ -12,6 +12,16 @@ from recap import Recap, main, planning_summary
 
 
 class RecapTest(unittest.TestCase):
+    def test_non_string_status_warns_without_blocking_valid_releases(self):
+        for status in ('[in-progress]', '{state: in-progress}', 'null', '123'):
+            with self.subTest(status=status):
+                self.manifest(status, 'invalid.yaml')
+                text = Recap(self.repo).render()
+                self.assertIn('release.status deve essere una stringa', text)
+                self.assertIn('**INTEROP 1 — elementi da verificare**', text)
+                selected = Recap(self.repo).render('interop', 'invalid')
+                self.assertIn('release.status deve essere una stringa', selected)
+
     def test_done_category_suppresses_missing_progress_alert(self):
         recap, item = self.started_recap()
         recap.jira_statuses['QA-123'] = {'name': 'Conclusa', 'category': 'done'}

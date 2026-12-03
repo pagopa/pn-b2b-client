@@ -5,12 +5,30 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from schedule import Schedule, read_credentials, parse_date
+from schedule import Schedule, read_credentials, parse_date, read_rows
 
 
 class ScheduleTest(unittest.TestCase):
+    def test_expected_auth_and_transport_failures_are_sanitized(self):
+        from google.auth.exceptions import RefreshError
+        from requests.exceptions import ConnectionError
+        for error in (RefreshError('private details'), ConnectionError('private details')):
+            with self.subTest(error=type(error).__name__), patch('schedule.read_credentials', return_value={}), \
+                    patch('google.oauth2.service_account.Credentials.from_service_account_info', side_effect=error):
+                with self.assertRaises(ValueError) as caught:
+                    read_rows()
+                self.assertIn('Lettura Google Sheets non riuscita', str(caught.exception))
+                self.assertNotIn('private details', str(caught.exception))
+
+    def test_programming_errors_are_not_hidden(self):
+        with patch('schedule.read_credentials', return_value={}), \
+                patch('google.oauth2.service_account.Credentials.from_service_account_info', side_effect=RuntimeError('bug')):
+            with self.assertRaisesRegex(RuntimeError, 'bug'):
+                read_rows()
+
     def test_formatted_single_day_and_deadline_are_compact(self):
         schedule = Schedule(self.rows('PIN-1', ''), today=date(2026, 12, 3))
         text = schedule.summary(self.item(), formatted=True)

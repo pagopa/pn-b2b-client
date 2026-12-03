@@ -58,6 +58,11 @@ def read_rows(credentials_path=None, spreadsheet=DEFAULT_SPREADSHEET, sheet=DEFA
     try:
         from google.oauth2.service_account import Credentials
         from google.auth.transport.requests import AuthorizedSession
+        from google.auth.exceptions import GoogleAuthError
+        from requests.exceptions import RequestException
+    except ImportError:
+        raise ValueError('Installare le dipendenze in tools/release_recap/requirements.txt per leggere Google Sheets.') from None
+    try:
         credentials = Credentials.from_service_account_info(
             account, scopes=['https://www.googleapis.com/auth/spreadsheets.readonly'])
         escaped = quote("'" + sheet.replace("'", "''") + "'", safe='')
@@ -72,13 +77,11 @@ def read_rows(credentials_path=None, spreadsheet=DEFAULT_SPREADSHEET, sheet=DEFA
             if not isinstance(rows, list) or not all(isinstance(row, list) for row in rows):
                 raise ValueError('Google Sheets: righe non leggibili.')
             return [[str(value) for value in row] for row in rows]
-    except ImportError:
-        raise ValueError('Installare le dipendenze in tools/release_recap/requirements.txt per leggere Google Sheets.') from None
     except ValueError as exc:
         if str(exc).startswith('Google Sheets:'):
             raise
         raise ValueError('Autenticazione o risposta Google non valida; verificare la credenziale.') from None
-    except Exception:
+    except (GoogleAuthError, RequestException):
         # Authentication libraries may include response/credential details in
         # exceptions. Do not copy them into the console or the Slack recap.
         raise ValueError('Lettura Google Sheets non riuscita: verificare rete, credenziale e permessi.') from None
