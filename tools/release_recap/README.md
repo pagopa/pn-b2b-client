@@ -1,0 +1,227 @@
+# Release Recap
+
+Recap informativo e in sola lettura. Stampa blocchi Markdown a console,
+con QA Epic, PN/PIN e persone nel titolo, confronto effort nella riga
+successiva ed esito in evidenza. PR, PST e altre segnalazioni sono separati
+dal confronto; i collegamenti rimangono disponibili anche nel messaggio Slack.
+Le attività sono ordinate alfabeticamente per nome completo delle risorse
+assegnate nel manifest, ignorando maiuscole e accenti. Le attività senza
+risorse definite sono in fondo. A parità di assegnatari si ordinano per QA Epic.
+Un'intestazione per assegnatario separa i gruppi di attività, anche nel thread
+Slack. Le attività condivise da più persone mantengono un gruppo distinto.
+Su Slack si usano blocchi nativi: intestazione grande `👤 Nome Cognome`,
+divider tra persone e sezioni di testo per le attività. Il nome non viene
+ripetuto nel titolo di ciascuna attività del gruppo e gli avvisi di avanzamento
+hanno il simbolo `⚠️`. Il testo completo resta come fallback accessibile.
+Le segnalazioni non fanno fallire il comando e non costituiscono approvazioni.
+
+## Esecuzione locale
+
+Dalla radice di `pn-b2b-client`, con Python 3.13, Git e le dipendenze installate:
+
+```bash
+python3 -m pip install -r tools/release_recap/requirements.txt
+python3 tools/release_recap/recap.py \
+  --product interop --release 2.26.0 \
+  --source-repo qe_suit=../qe_suit --github
+```
+
+Omettere `--product` e `--release` per tutte le release attive. Sono considerate
+`planned`, `in-progress` ed `execution`; `draft` e `closed` sono escluse.
+`--github` abilita letture tramite `gh` autenticato: PR aperte dei branch QA
+verso `develop` e ultime run PST/SDP su `develop`. Senza questa opzione il
+comando non contatta GitHub e indica i dati come non disponibili.
+Le PR aperte sono lette una volta per repository e riutilizzate per tutti
+i branch della run, anche in caso di errore di rete. Sono considerate le PR
+interne verso `develop`, non quelle da fork. La lettura è limitata a 1.000 PR
+per repository: se il limite è raggiunto, un branch non trovato viene indicato
+come dato non disponibile, senza dichiarare che la PR non esista.
+
+I manifest sono letti dal workspace corrente. Branch e PST sono letti dai
+riferimenti Git locali; il recap non esegue fetch. Per aggiornarli prima:
+
+```bash
+git fetch origin
+git -C ../qe_suit fetch origin
+```
+
+I PST sono letti da uno snapshot di `origin/pst-output`, senza checkout.
+Si verifica il contenuto rispetto all'hash salvato in `.state`; i warning
+già presenti nel documento restano segnalati. L'assenza del PST non dimostra
+l'assenza di scenari e una PR approvata non certifica l'intero piano aggregato.
+
+`--check-inputs` aggiunge il confronto con il fingerprint del generatore,
+solo per le release `in-progress`. Può essere costoso; una differenza negli
+input non dimostra una modifica degli scenari. In `planned` ed `execution`
+l'aggiornamento automatico del PST non è previsto.
+
+Il report usa frasi brevi e link `Apri PST`, `Apri PR`, `Apri run`.
+Per ogni attività mostra le risorse pianificate da `resources` (nome e ruolo
+TA/TM) e l'effort previsto da `size` in gg/uomo. Non legge assegnatari o
+consuntivi Jira e non ripartisce la stima tra più persone. Stime mancanti
+sono indicate come da stimare, non come zero; stime non numeriche o negative
+sono segnalate come non valide. La stima riguarda analisi/progettazione e
+implementazione, non l'esecuzione o l'analisi degli esiti.
+`PR non presente` indica nessuna PR aperta verso `develop`, non l'assenza
+di PR già unite o chiuse. Se un'Epic ricorre su più attività, viene riportato
+anche il work item per distinguere le stime.
+I controlli ordinari riusciti non sono ripetuti su ogni riga; avvisi,
+integrità non corrispondente e dati non disponibili restano visibili.
+
+Il comando locale invia su Slack solo con `--send-slack`; non scrive su
+Jira/Confluence e non modifica Git.
+
+## Confronto con il calendario Google Sheets
+
+L'integrazione legge lo spreadsheet di allocazione risorse, scheda
+`2026 Allocazione risorse`, con il service account in sola lettura già
+usato da Gateboard. Non modifica il foglio e non legge chiavi dal Portachiavi.
+
+```bash
+python3 -m pip install -r tools/release_recap/requirements.txt
+python3 tools/release_recap/recap.py \
+  --product interop --release 2.26.0 --source-repo qe_suit=../qe_suit \
+  --schedule-credentials "/percorso/drive-credenziale.env" --github
+```
+
+`--schedule-credentials` accetta il JSON del service account o il file
+`drive-….env` di Gateboard. Non ne stampa il contenuto. In alternativa,
+`--schedule` legge il secret `GOOGLE_SERVICE_ACCOUNT_JSON` dall'ambiente.
+`--spreadsheet` e `--sheet` consentono di scegliere altre sorgenti.
+
+Il report mostra periodo effettivamente letto, effort di preparazione
+pianificato sulle sole risorse assegnate nel manifest, prima/ultima data e
+differenza rispetto a `size`. QA Epic e PN/PIN sono sempre mostrati insieme.
+Le allocazioni delle altre persone sono elencate separatamente, con fase,
+giornate e periodo, e non entrano nello scostamento o nelle date dell'attività
+corrente. Non sono automaticamente considerate storico: potrebbero indicare
+anche un'assegnazione da aggiornare. Senza risorse definite, o se manca la
+preparazione di parte delle risorse assegnate, il confronto è indicato come
+non disponibile o incompleto. Le righe
+persona e le colonne data sono riconosciute dal foglio; in assenza di
+intestazione persona si cercano corrispondenze esatte dei nomi normalizzati
+del manifest, senza attribuzioni per somiglianza.
+
+Come in Gateboard, `PIN-…`/`PN-…` rappresentano preparazione e `EX-PIN-…`/
+`EX-PN-…` esecuzione. La giornata vale 8 ore, ripartite tra i riferimenti
+distinti della cella (con resto distribuito in ordine di apparizione).
+Più di 8 riferimenti comportano almeno un'ora ciascuno e un warning di
+sovraccarico. Si sommano i contributi di persone diverse; i duplicati della
+stessa persona, data, riferimento e fase sono segnalati e non ricontati.
+L'esecuzione rimane fuori dal confronto con la stima di preparazione.
+
+`--schedule-from AAAA-MM-GG` e `--schedule-to AAAA-MM-GG` limitano il periodo.
+Senza limiti viene letto l'intero calendario: verificare che sia il periodo
+appropriato se lo stesso riferimento Prodotto viene riutilizzato nel tempo.
+Riferimenti condivisi da più attività delle release attive sono segnalati
+come ambigui e non attribuiti automaticamente alla singola QA Epic.
+
+Il termine pianificato vicino (entro tre giorni di calendario) o superato
+produce un invito alla verifica. Per convenzione del processo, un'allocazione
+di preparazione su una data passata, riferita alla risorsa assegnata, attesta
+che il lavoro è iniziato. Non ne determina il completamento. Stato Jira e
+consuntivi non sono ancora integrati. Mancanza di accesso, date o persone
+riconoscibili rende il confronto non disponibile, non pari a zero.
+
+Nelle release `in-progress`, se la prima allocazione di preparazione sulle
+risorse assegnate precede oggi di almeno un giorno di calendario, l'attività
+è considerata iniziata. La mancanza
+di una PR aperta o del PST produce un avviso in evidenza. È un segnale per
+i Principal Lead; l'avviso indica la data di inizio e i giorni trascorsi. Un dato
+non accessibile non viene trattato come assente. Le allocazioni ambigue e
+quelle delle altre persone non innescano questo avviso. `PR non presente`
+continua a riferirsi alle PR aperte: potrebbe esistere una PR già merged.
+
+I termini prossimi o superati sono evidenziati in grassetto; un'allocazione
+di una sola data è mostrata come `il 09/12`. Le altre allocazioni sono
+richiamate nel blocco principale e dettagliate in una sezione separata.
+
+Per la Action, attivare `include_schedule` e configurare il secret
+`GOOGLE_SERVICE_ACCOUNT_JSON` con il JSON del service account. Sono disponibili
+anche `schedule_from` e `schedule_to`. Il nome del file locale non viene
+copiato nel workflow. Un problema di lettura non blocca il resto del recap.
+
+## Prova Slack da locale
+
+```bash
+python3 tools/release_recap/recap.py \
+  --product interop --release 2.26.0 \
+  --source-repo qe_suit=../qe_suit --github --send-slack
+```
+
+Legge `SLACK_BOT_TOKEN` dall'ambiente. Se non è impostato e il terminale è
+interattivo, lo richiede con input nascosto. Il secret GitHub non è leggibile
+automaticamente dal computer locale: serve avere il token del bot.
+Non passare token negli argomenti del comando e non inserirli nel repository.
+
+Il canale predefinito è `C0CNVGFFP8T`; `--slack-channel` consente di specificarne
+un altro. Ogni esecuzione con `--send-slack` apre un nuovo thread per release:
+il messaggio principale contiene release, stato e numero di avvisi di
+avanzamento. Un'unica risposta contiene tutte le attività, i dettagli delle
+altre allocazioni e il contesto/generatori. Solo se il dettaglio supera
+38.000 caratteri nel formato Slack o 50 blocchi nativi, viene diviso in più risposte ai confini
+dei paragrafi o delle righe, senza scartare contenuti. Una singola riga troppo
+lunga viene rifiutata prima di qualsiasi invio. Le risposte non sono
+ritrasmesse nel canale. I thread delle esecuzioni precedenti non vengono aggiornati.
+Senza release attive non viene pubblicato alcun messaggio.
+
+L'invio è sequenziale, con almeno 1,1 secondi di pausa tra messaggi, oltre al
+tempo delle richieste. Normalmente sono due messaggi per release. Il token è lo stesso bot già usato nelle
+Action; locale e workflow condividono il medesimo codice di pubblicazione.
+Gli errori Slack fanno fallire l'invio; in caso di esito incerto controllare
+il canale prima di riprovare, poiché non vengono effettuati retry automatici.
+
+## Prova Slack da GitHub Actions
+
+Il workflow **Release Recap** è manuale e non ha schedulazioni. Usa il
+`SLACK_BOT_TOKEN` già impiegato da Dev Activity Report. Il bot deve poter
+pubblicare nel canale indicato dalla variabile repository
+`RELEASE_RECAP_SLACK_CHANNEL_ID` (attualmente il canale di prova `C0CNVGFFP8T`).
+Se la variabile manca, lo step di invio termina con un errore esplicito.
+
+1. Integrare il workflow e gli script nel branch predefinito perché sia
+   disponibile da **Actions → Release Recap → Run workflow**.
+2. Selezionare il branch da eseguire, prodotto e release. `all` elabora
+   tutte le release attive; con `all` lasciare vuoto il nome della release.
+3. Lasciare `send_slack` disattivato per vedere solo console e riepilogo.
+4. Attivare `send_slack` per pubblicare i thread nel canale configurato.
+
+Il messaggio converte titoli, grassetti e link nel formato Slack e disabilita
+le anteprime dei link. Ogni messaggio deve restare entro 39.000 caratteri:
+tutti i messaggi sono verificati prima del primo invio, senza troncamenti
+silenziosi. In caso di invio parziale, l'errore indica il thread e il numero
+di messaggi confermati; verificare il canale prima di rilanciare per evitare
+thread duplicati.
+I problemi rilevati nelle release rimangono informativi; un errore tecnico
+del comando o dell'invio Slack viene segnalato come fallimento della run.
+Non viene eseguito alcun retry automatico dell'invio.
+
+Il recap locale può preparare un payload senza inviarlo:
+
+```bash
+python3 tools/release_recap/slack_payload.py \
+  --input /tmp/release-recap.md --output /tmp/release-recap-slack.json \
+  --channel C0CNVGFFP8T
+```
+
+Orario e destinazione del futuro recap serale di produzione rimangono da definire.
+
+## Test
+
+```bash
+python3 -m unittest discover -s tools/release_recap/tests -v
+```
+
+### Stato Jira delle QA Epic
+
+Ogni attività riporta lo stato corrente della QA Epic sotto il titolo. Le letture
+sono in sola lettura, fino a quattro in parallelo e una sola volta per chiave nel
+recap. In locale si attivano con `--jira` oppure automaticamente quando sono
+presenti entrambe le variabili `JIRA_CLOUD_ID` e `JIRA_API_TOKEN`, le stesse usate
+dai generatori. Il token non va passato nella riga di comando o salvato nel repo.
+Il workflow usa la variabile GitHub `JIRA_CLOUD_ID` e il secret `JIRA_API_TOKEN`.
+
+Senza credenziali o in caso di errore viene mostrato “Stato Jira non disponibile”.
+Le attività nella categoria Jira `done` non ricevono l'avviso “Da attenzionare”
+per PR/PST mancanti dopo l'avvio. Gli altri dati rimangono visibili; il nome dello
+stato da solo non determina che l'attività sia conclusa.

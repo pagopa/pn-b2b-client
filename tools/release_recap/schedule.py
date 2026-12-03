@@ -1,0 +1,232 @@
+"""Read Google scheduling allocations, keeping preparation and execution separate."""
+
+import base64
+from collections import defaultdict
+from datetime import date, datetime
+import json
+import math
+import os
+from pathlib import Path
+import re
+import unicodedata
+from urllib.parse import quote
+
+DEFAULT_SPREADSHEET = '1_-IBpQp31oOWhu9NLKD-Z7tEwTemR9z2ac1P2wCu1EE'
+DEFAULT_SHEET = '2026 Allocazione risorse'
+REFERENCE = re.compile(r'(?<![A-Z0-9_-])(?P<execution>EX-)?(?P<reference>[A-Z][A-Z0-9]*-[0-9]+)(?![A-Z0-9_-])', re.I)
+
+
+def normalized_name(value):
+    value = unicodedata.normalize('NFKD', value.strip().casefold())
+    return ' '.join(''.join(c for c in value if not unicodedata.combining(c)).split())
+
+
+def parse_date(value):
+    for pattern in ('%d/%m/%Y', '%d/%m/%y', '%Y-%m-%d'):
+        try:
+            parsed = datetime.strptime(value.strip(), pattern).date()
+            if pattern == '%d/%m/%y' and parsed.year < 2000:
+                parsed = parsed.replace(year=parsed.year + 100)
+            if 2000 <= parsed.year <= 2100:
+                return parsed
+        except ValueError:
+            pass
+    return None
+
+
+def read_credentials(path=None):
+    try:
+        text = Path(path).expanduser().read_text(encoding='utf-8') if path else os.environ.get('GOOGLE_SERVICE_ACCOUNT_JSON', '')
+        if not text:
+            raise ValueError()
+        prefix = 'GOOGLE_SERVICE_ACCOUNT_JSON_BASE64='
+        if text.strip().startswith(prefix):
+            text = base64.b64decode(text.strip()[len(prefix):], validate=True).decode('utf-8')
+        account = json.loads(text)
+        if (not isinstance(account, dict) or account.get('type') != 'service_account'
+                or account.get('token_uri') != 'https://oauth2.googleapis.com/token'):
+            raise ValueError()
+        return account
+    except (OSError, ValueError, UnicodeError, TypeError):
+        raise ValueError('Credenziale Google assente o non valida: usare il JSON service account o il file drive-….env di Gateboard.') from None
+
+
+def read_rows(credentials_path=None, spreadsheet=DEFAULT_SPREADSHEET, sheet=DEFAULT_SHEET):
+    account = read_credentials(credentials_path)
+    if not re.fullmatch(r'[A-Za-z0-9_-]+', spreadsheet) or not sheet.strip():
+        raise ValueError('Spreadsheet o nome scheda non valido.')
+    try:
+        from google.oauth2.service_account import Credentials
+        from google.auth.transport.requests import AuthorizedSession
+        credentials = Credentials.from_service_account_info(
+            account, scopes=['https://www.googleapis.com/auth/spreadsheets.readonly'])
+        escaped = quote("'" + sheet.replace("'", "''") + "'", safe='')
+        url = f'https://sheets.googleapis.com/v4/spreadsheets/{spreadsheet}/values/{escaped}'
+        with AuthorizedSession(credentials, refresh_timeout=20, max_refresh_attempts=1) as session:
+            response = session.get(url, params={'majorDimension': 'ROWS', 'valueRenderOption': 'FORMATTED_VALUE'},
+                                   timeout=30, allow_redirects=False)
+            if response.status_code != 200:
+                raise ValueError(f'Google Sheets: HTTP {response.status_code}; verificare nome scheda e accesso del service account.')
+            data = response.json()
+            rows = data.get('values') if isinstance(data, dict) else None
+            if not isinstance(rows, list) or not all(isinstance(row, list) for row in rows):
+                raise ValueError('Google Sheets: righe non leggibili.')
+            return [[str(value) for value in row] for row in rows]
+    except ImportError:
+        raise ValueError('Installare le dipendenze in tools/release_recap/requirements.txt per leggere Google Sheets.') from None
+    except ValueError as exc:
+        if str(exc).startswith('Google Sheets:'):
+            raise
+        raise ValueError('Autenticazione o risposta Google non valida; verificare la credenziale.') from None
+    except Exception:
+        # Authentication libraries may include response/credential details in
+        # exceptions. Do not copy them into the console or the Slack recap.
+        raise ValueError('Lettura Google Sheets non riuscita: verificare rete, credenziale e permessi.') from None
+
+
+class Schedule:
+    def __init__(self, rows, known_people=(), start=None, end=None, today=None, prefixes=('PN', 'PIN')):
+        self.today = today or date.today()
+        self.start, self.end = start, end
+        self.allocations = defaultdict(list)
+        self.warnings = []
+        candidates = [(index, [(column, parsed) for column, value in enumerate(row)
+                              if (parsed := parse_date(value)) is not None])
+                      for index, row in enumerate(rows[:10])]
+        if not candidates or max(len(columns) for _, columns in candidates) < 2:
+            raise ValueError('Nessuna intestazione con almeno due date riconoscibili nel foglio.')
+        header_index, columns = max(candidates, key=lambda value: len(value[1]))
+        first_column = min(column for column, _ in columns)
+        person_column = None
+        for row in rows[:header_index + 1]:
+            for index, value in enumerate(row[:first_column]):
+                if any(word in value.upper() for word in ('RISORSA', 'RESOURCE', 'PERSONA')):
+                    person_column = index
+                    break
+            if person_column is not None:
+                break
+        if person_column is None:
+            people = {normalized_name(person) for person in known_people}
+            scores = [(sum(normalized_name(row[index]) in people for row in rows[header_index + 1:]
+                           if len(row) > index and row[index].strip()), index) for index in range(first_column)]
+            if scores and max(score for score, _ in scores) > 0:
+                person_column = max(scores)[1]
+            else:
+                raise ValueError('Colonna persone non riconosciuta: verificare intestazione o corrispondenza dei nomi nel manifest.')
+        covered = sorted({day for _, day in columns if (not start or day >= start) and (not end or day <= end)})
+        if not covered:
+            raise ValueError('Nessuna data del foglio rientra nel periodo selezionato.')
+        self.covered = covered
+        seen = set()
+        for row_index, row in enumerate(rows[header_index + 1:], header_index + 2):
+            person = row[person_column].strip() if len(row) > person_column else ''
+            for column, day in columns:
+                if day not in covered or len(row) <= column:
+                    continue
+                matches = {}
+                for match in REFERENCE.finditer(row[column]):
+                    reference = match['reference'].upper()
+                    if reference.rsplit('-', 1)[0] not in prefixes:
+                        continue
+                    # Gateboard gives EX- precedence if both forms of the
+                    # same reference occur in one cell.
+                    matches[reference] = matches.get(reference, False) or bool(match['execution'])
+                if not matches:
+                    continue
+                if not person:
+                    self.warnings.append(f'Riga {row_index}: allocazione senza persona, non conteggiata.')
+                    continue
+                if len(matches) > 8:
+                    self.warnings.append(f'Riga {row_index}, {day:%d/%m/%Y}: oltre 8 riferimenti nella cella, allocazione sovraccarica.')
+                for index, (reference, execution) in enumerate(matches.items()):
+                    key = (normalized_name(person), day, reference, execution)
+                    if key in seen:
+                        self.warnings.append(f'{reference}, {day:%d/%m/%Y}: allocazione duplicata per {person}, non ricontata.')
+                        continue
+                    seen.add(key)
+                    hours = max(1, 8 // len(matches) + (index < 8 % len(matches)))
+                    self.allocations[reference].append((person, day, hours, execution))
+
+    def assigned_allocations(self, item):
+        resources = item.get('resources')
+        names = {normalized_name(person['name']) for person in resources
+                 if isinstance(person, dict) and isinstance(person.get('name'), str)
+                 and person['name'].strip()} if isinstance(resources, list) else set()
+        reference = item.get('id')
+        entries = self.allocations.get(reference.upper(), []) if isinstance(reference, str) else []
+        current = [entry for entry in entries if normalized_name(entry[0]) in names]
+        other = [entry for entry in entries if normalized_name(entry[0]) not in names]
+        return names, current, other
+
+    def preparation_start(self, item):
+        _, current, _ = self.assigned_allocations(item)
+        return min((entry[1] for entry in current if not entry[3]), default=None)
+
+    def other_details(self, item):
+        _, _, other = self.assigned_allocations(item)
+        grouped = defaultdict(list)
+        for entry in other:
+            grouped[normalized_name(entry[0]), entry[3]].append(entry)
+        details = []
+        for (_, is_execution), entries in grouped.items():
+            first, last = min(entry[1] for entry in entries), max(entry[1] for entry in entries)
+            days = sum(entry[2] for entry in entries) / 8
+            phase = 'esecuzione' if is_execution else 'preparazione'
+            details.append(f'{entries[0][0]}: {days:g} gg/uomo {phase} ({first:%d/%m/%Y}–{last:%d/%m/%Y})')
+        return details
+
+    def summary(self, item, ambiguous=False, formatted=False):
+        reference = item.get('id')
+        if not isinstance(reference, str):
+            return 'calendario non associabile: riferimento Prodotto non valido'
+        if ambiguous:
+            return f'calendario {reference} condiviso da più attività: allocazioni non attribuite alla singola QA Epic'
+        allocations = self.allocations.get(reference.upper(), [])
+        if not allocations:
+            return 'nessuna allocazione trovata nel periodo del foglio'
+        planned, current, other = self.assigned_allocations(item)
+        preparation = [entry for entry in current if not entry[3]]
+        execution = [entry for entry in current if entry[3]]
+        parts = []
+        if not planned:
+            parts.append('risorse non definite: confronto con la stima non disponibile')
+        if preparation:
+            hours = sum(entry[2] for entry in preparation)
+            first, last = min(entry[1] for entry in preparation), max(entry[1] for entry in preparation)
+            if formatted:
+                dates = f'{first:%d/%m} al {last:%d/%m}' if first.year == last.year else f'{first:%d/%m/%Y} al {last:%d/%m/%Y}'
+                label = 'sulla risorsa assegnata' if len(planned) == 1 else 'sulle risorse assegnate'
+                period = f'il **{first:%d/%m}**' if first == last else f'dal **{dates}**'
+                parts.append(f'pianificato {label}: **{hours / 8:g} gg/uomo**, {period}.')
+            else:
+                parts.append(f'preparazione pianificata: {hours / 8:g} gg/uomo sulle risorse assegnate ({first:%d/%m/%Y}–{last:%d/%m/%Y})')
+            estimate = item.get('size')
+            missing = planned - {normalized_name(entry[0]) for entry in preparation}
+            if missing:
+                parts.append('preparazione non trovata per alcune risorse assegnate: confronto con la stima incompleto')
+            elif type(estimate) in (int, float) and math.isfinite(estimate) and estimate >= 0:
+                delta = hours / 8 - estimate
+                if formatted:
+                    parts.append(f'**Scostamento dalla stima: {delta:+g} gg/uomo.**' if delta else '**Allocazione coerente con la stima.**')
+                else:
+                    parts.append(f'scostamento dal previsto: {delta:+g} gg/uomo' if delta else 'effort pianificato coerente con la stima')
+            if last < self.today:
+                parts.append('**Termine pianificato superato: completamento da verificare.**' if formatted else
+                             'termine pianificato superato: completamento da verificare')
+            elif (last - self.today).days <= 3:
+                days = (last - self.today).days
+                message = ('termine pianificato oggi' if days == 0 else
+                           'termine pianificato domani' if days == 1 else
+                           f'termine pianificato tra {days} giorni')
+                parts.append(f'**{message.capitalize()}.**' if formatted else message)
+        elif planned:
+            parts.append('nessuna preparazione pianificata sulle risorse assegnate nel periodo')
+        if execution:
+            parts.append(f'esecuzione pianificata: {sum(entry[2] for entry in execution) / 8:g} gg/uomo (separata dalla stima)')
+        if other:
+            if formatted:
+                parts.append('Sono presenti allocazioni di altre persone, escluse dal confronto.' if planned else
+                             'Sono presenti allocazioni nel foglio, non attribuite: vedere il dettaglio.')
+            else:
+                parts.append(('altre allocazioni, escluse dal confronto: ' if planned else 'allocazioni nel foglio, non attribuite: ') + ', '.join(self.other_details(item)))
+        return ('\n' if formatted else '; ').join(parts)

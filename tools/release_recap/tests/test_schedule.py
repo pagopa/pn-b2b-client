@@ -1,0 +1,137 @@
+import base64
+from datetime import date
+import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from schedule import Schedule, read_credentials, parse_date
+
+
+class ScheduleTest(unittest.TestCase):
+    def test_formatted_single_day_and_deadline_are_compact(self):
+        schedule = Schedule(self.rows('PIN-1', ''), today=date(2026, 12, 3))
+        text = schedule.summary(self.item(), formatted=True)
+        self.assertIn('il **03/12**.', text)
+        self.assertNotIn('03/12 al 03/12', text)
+        self.assertIn('**Termine pianificato oggi.**', text)
+
+    def test_other_people_are_only_named_in_separate_details(self):
+        rows = self.rows()
+        rows.append(['Bob Example', 'PIN-1', ''])
+        schedule = Schedule(rows)
+        self.assertNotIn('Bob Example', schedule.summary(self.item(), formatted=True))
+        self.assertIn('Sono presenti allocazioni di altre persone', schedule.summary(self.item(), formatted=True))
+        self.assertIn('Bob Example', ' '.join(schedule.other_details(self.item())))
+
+    def test_dates_follow_gateboard_century_and_reject_invalid_days(self):
+        self.assertEqual(parse_date('03/12/99'), date(2099, 12, 3))
+        self.assertIsNone(parse_date('31/02/26'))
+        self.assertIsNone(parse_date('03/12/1999'))
+    def rows(self, cell1='PIN-1', cell2='PIN-1'):
+        return [['Risorsa', '03/12/2026', '04/12/2026'], ['Alice Example', cell1, cell2]]
+
+    def item(self, size=1):
+        return {'id': 'PIN-1', 'size': size, 'resources': [{'name': 'Alice Example'}]}
+
+    def test_calendar_effort_is_compared_to_estimate_without_actuals(self):
+        schedule = Schedule(self.rows(), today=date(2026, 12, 3))
+        text = schedule.summary(self.item())
+        self.assertIn('preparazione pianificata: 2 gg/uomo', text)
+        self.assertIn('scostamento dal previsto: +1 gg/uomo', text)
+        self.assertIn('termine pianificato domani', text)
+        self.assertNotIn('completato', text)
+
+    def test_execution_is_excluded_from_preparation_estimate(self):
+        schedule = Schedule(self.rows('PIN-1', 'EX-PIN-1'), today=date(2026, 12, 5))
+        text = schedule.summary(self.item())
+        self.assertIn('preparazione pianificata: 1 gg/uomo', text)
+        self.assertIn('effort pianificato coerente', text)
+        self.assertIn('esecuzione pianificata: 1 gg/uomo', text)
+        self.assertIn('completamento da verificare', text)
+
+    def test_shared_cells_split_eight_hours_and_match_full_references(self):
+        schedule = Schedule(self.rows('PIN-1 / PIN-10', ''), today=date(2026, 12, 1))
+        self.assertEqual(sum(row[2] for row in schedule.allocations['PIN-1']), 4)
+        self.assertEqual(sum(row[2] for row in schedule.allocations['PIN-10']), 4)
+        self.assertNotIn('PIN-100', schedule.allocations)
+
+    def test_execution_marker_takes_precedence_for_same_reference(self):
+        schedule = Schedule(self.rows('PIN-1 EX-PIN-1', ''))
+        self.assertEqual(len(schedule.allocations['PIN-1']), 1)
+        self.assertTrue(schedule.allocations['PIN-1'][0][3])
+
+    def test_duplicate_rows_are_flagged_not_double_counted(self):
+        rows = self.rows()
+        rows.append(rows[1].copy())
+        schedule = Schedule(rows)
+        self.assertEqual(sum(row[2] for row in schedule.allocations['PIN-1']), 16)
+        self.assertTrue(schedule.warnings)
+
+    def test_date_window_and_ambiguous_work_item(self):
+        schedule = Schedule(self.rows(), start=date(2026, 12, 4))
+        self.assertEqual(len(schedule.allocations['PIN-1']), 1)
+        self.assertIn('non attribuite', schedule.summary(self.item(), ambiguous=True))
+
+    def test_missing_plan_is_not_zero_effort_or_completed_work(self):
+        schedule = Schedule(self.rows('', ''))
+        self.assertEqual(schedule.summary(self.item()), 'nessuna allocazione trovata nel periodo del foglio')
+
+    def test_names_are_normalized_without_fuzzy_identity_matching(self):
+        rows = self.rows()
+        rows[1][0] = '  ÀLICE   Example '
+        self.assertNotIn('assegnazioni diverse', Schedule(rows).summary(self.item()))
+        rows[1][0] = 'Bob Example'
+        self.assertIn('altre allocazioni, escluse dal confronto: Bob Example', Schedule(rows).summary(self.item()))
+
+    def test_other_people_do_not_inflate_current_estimate_or_dates(self):
+        rows = [['Risorsa', '30/09/26', '03/12/26', '04/12/26'],
+                ['Other Person', 'PIN-1', '', 'EX-PIN-1'],
+                ['Alice Example', '', 'PIN-1', 'PIN-1']]
+        text = Schedule(rows, today=date(2026, 12, 3)).summary(self.item(size=2))
+        self.assertIn('preparazione pianificata: 2 gg/uomo sulle risorse assegnate (03/12/2026–04/12/2026)', text)
+        self.assertIn('effort pianificato coerente con la stima', text)
+        self.assertNotIn('scostamento dal previsto: +1', text)
+        self.assertNotIn('termine pianificato superato', text)
+        self.assertIn('Other Person: 1 gg/uomo preparazione (30/09/2026', text)
+        self.assertIn('Other Person: 1 gg/uomo esecuzione (04/12/2026', text)
+
+    def test_unassigned_resources_do_not_produce_estimate_comparison(self):
+        item = self.item()
+        item['resources'] = []
+        text = Schedule(self.rows()).summary(item)
+        self.assertIn('confronto con la stima non disponibile', text)
+        self.assertIn('allocazioni nel foglio, non attribuite', text)
+        self.assertNotIn('scostamento dal previsto', text)
+
+    def test_missing_one_assigned_person_does_not_compare_partial_total(self):
+        item = self.item(size=3)
+        item['resources'].append({'name': 'Bob Example'})
+        text = Schedule(self.rows()).summary(item)
+        self.assertIn('confronto con la stima incompleto', text)
+        self.assertNotIn('scostamento dal previsto', text)
+
+    def test_headerless_person_column_uses_known_names(self):
+        rows = [['Team', '', '03/12/26', '04/12/26'], ['QA', 'Alice Example', 'PIN-1', '']]
+        schedule = Schedule(rows, known_people=['Alice Example'])
+        self.assertEqual(schedule.allocations['PIN-1'][0][0], 'Alice Example')
+
+    def test_unrecognized_headers_and_dates_are_reported(self):
+        with self.assertRaisesRegex(ValueError, 'date riconoscibili'):
+            Schedule([['not a date']])
+        with self.assertRaisesRegex(ValueError, 'Colonna persone'):
+            Schedule([['', '03/12/26', '04/12/26'], ['Alice', 'PIN-1', '']])
+
+    def test_gateboard_credential_format_is_read_without_exposing_key(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'drive.env'
+            account = {'type': 'service_account', 'token_uri': 'https://oauth2.googleapis.com/token',
+                       'client_email': 'reader@example.invalid', 'private_key': 'test-only'}
+            path.write_text('GOOGLE_SERVICE_ACCOUNT_JSON_BASE64=' + base64.b64encode(json.dumps(account).encode()).decode())
+            self.assertEqual(read_credentials(path)['client_email'], 'reader@example.invalid')
+            path.write_text('invalid-test-only-secret')
+            with self.assertRaises(ValueError) as caught:
+                read_credentials(path)
+            self.assertNotIn('invalid-test-only-secret', str(caught.exception))
