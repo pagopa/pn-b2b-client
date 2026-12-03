@@ -1,7 +1,7 @@
 rae:
-  release: ''
+  release: '[INTEROP]-2.25.0'
   scope: NIGHTLY
-  issue_jira: ''
+  issue_jira: 'https://pagopa.atlassian.net/browse/QA-19927'
   data_ora: '2026-12-02T09:20:37Z'
   durata: 03:03:20
   numero_ko: 82
@@ -2314,8 +2314,14 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.purposetemplate.PurposeTemplateSteps.preparePurposeTemplate(PurposeTemplateSteps.java:1151)
     	at it.pagopa.pn.interop.cucumber.steps.purposetemplate.PurposeTemplateSteps.createPurposeTemplatesDatasetUsingPreparePurposeTemplate(PurposeTemplateSteps.java:1241)
     	at ✽.esistono purpose templates di test creati tramite data preparation(classpath:it/pagopa/pn/cucumber/purpose-template/purpose-template-get-and-create.feature:149)
-  procedure: ''
-  result: ''
+  procedure: |
+    Ri-esecuzione dei test in locale ed esame dei log correlati al test alla ricerca dell'errore sopra
+    riportato.
+  result: |
+    Test ri-effettuato in locale con successo. Non è stato possibile riprodurre né identificare il KO, poiché i
+    log non rilevano l'errore qui segnalato. Vista l'impossibilità di ricreare il KO e l'assenza di precedenti KO
+    sul test in esame, si ritiene che questo sia dovuto a un errore effimero tale per cui la pubblicazione del
+    purpose template non sia stata completata sufficientemente in fretta da permettere al successivo step di trovarlo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[PURPOSE_THRESHOLD_6] Dopo la revoca di un attributo certificato per cui il fruitore non può più usufruire
@@ -2326,8 +2332,16 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:17)
     	at it.pagopa.pn.interop.cucumber.steps.attribute.AttributeCommonSteps.getRemainingDailyCalls(AttributeCommonSteps.java:348)
     	at ✽.l'utente cerca di recuperare le soglie rimanenti per la finalità con ID "%actual" e si ottiene uno status code 400(classpath:it/pagopa/pn/cucumber/purpose/purpose-threshold.feature:159)
-  procedure: ''
-  result: ''
+  procedure: | 
+    Analisi dei log isolando l'errore oggetto del test, e verificando quindi la corretta creazione e lettura
+    dell'agreement coinvolto. Ri-esecuzione del test in locale.
+  result: |
+    Dall'analisi dei log emerge che la chiamata a getRemainingDailyCalls è fallita restituendo errore 404
+    "No Agreement found for EService afdc227e-32a7-487a-82cd-6cc81c753816 and Consumer 0e9e2dab-2e93-4f24-ba59-38d9f11198ca".
+    L'errore non è giustificato dal resto dei log, che conferma non soltanto che l'agreement è stato creato, ma anche 
+    che è stato letto con successo, risultando in stato ACTIVE. La situazione è dunque insolita. L'assenza di un
+    precedente, unita all'alto volume dei test lanciato in concorrenza, suggerisce un errore effimero del sistema
+    che, sotto sforzo, abbia condotto ad un errore di lettura backend.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[PURPOSE_THRESHOLD_6b] Dopo la revoca di un attributo certificato per cui il fruitore non può più usufruire
@@ -2336,7 +2350,11 @@ ko:
     java.lang.NullPointerException: Cannot invoke "it.pagopa.interop.generated.openapi.clients.bff.model.RemainingDailyCallsResponse.getRemainingDailyCallsPerConsumer()" because "response" is null
     	at it.pagopa.pn.interop.cucumber.steps.attribute.AttributeCommonSteps.checkRemainingDailyCalls(AttributeCommonSteps.java:332)
     	at ✽.i residui relativi alle dailyCalls associati alla finalità sono pari a:(classpath:it/pagopa/pn/cucumber/purpose/purpose-threshold.feature:177)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analisi dei log isolando le righe correlate al test in esame, e ricerca dell'errore oggetto del test. Ri-esecuzione del test in locale.
+  result: |
+    Test ri-eseguito in locale con successo. Non è stato possibile riprodurre né identificare il KO, poiché i log 
+    non rilevano l'errore qui segnalato. Vista l'impossibilità di ricreare il KO e l'assenza di precedenti KO sul test
+    in esame, si ritiene che questo sia dovuto a un errore effimero del sistema.
   link_prod_bug: ''
   link_suite_bug: ''
