@@ -79,6 +79,7 @@ Feature: Clonazione di un e-service
   @delegation-duplication
   @deleghe2
   @work-item:QA-18290
+  # Test precedentemente noto con l'ID DELEGATION_ARCHIVING_CLONING_1.1
   Scenario Outline: [ESERVICE_CLONING_PRODUCER_DELEGATION_1.1] L'ente delegante può duplicare un e-service in delega in erogazione in stato PUBLISHED o SUSPENDED
     Given l'ente delegato "PA2"
     And l'ente delegante "PA1"
@@ -126,6 +127,7 @@ Feature: Clonazione di un e-service
   @delegation-duplication
   @deleghe2
   @work-item:QA-18290
+  # Test precedentemente noto con l'ID DELEGATION_ARCHIVING_CLONING_1.2
   Scenario Outline: [ESERVICE_CLONING_PRODUCER_DELEGATION_2.1] L'ente delegato NON può duplicare un e-service in delega in erogazione in stato ARCHIVING o ARCHIVING_SUSPENDED
     Given l'ente delegato "PA2"
     And l'ente delegante "PA1"
@@ -148,6 +150,7 @@ Feature: Clonazione di un e-service
   @delegation-duplication
   @deleghe2
   @work-item:QA-18290
+  # Test precedentemente noto con l'ID DELEGATION_ARCHIVING_CLONING_1.2
   Scenario Outline: [ESERVICE_CLONING_PRODUCER_DELEGATION_2.2] L'ente delegante può duplicare un e-service in delega in erogazione in stato ARCHIVING o ARCHIVING_SUSPENDED
     Given l'ente delegato "PA2"
     And l'ente delegante "PA1"
@@ -175,6 +178,7 @@ Feature: Clonazione di un e-service
   @delegation-duplication
   @deleghe2
   @work-item:QA-18290
+  # Test precedentemente noto con l'ID DELEGATION_ARCHIVING_CLONING_1.3
   Scenario: [ESERVICE_CLONING_PRODUCER_DELEGATION_2.3] L'ente delegato NON può duplicare la vecchia versione in stato DEPRECATED di un e-service in delega in erogazione
     Given l'ente delegato "PA2"
     And l'ente delegante "PA1"
@@ -194,6 +198,7 @@ Feature: Clonazione di un e-service
   @delegation-duplication
   @deleghe2
   @work-item:QA-18290
+  # Test precedentemente noto con l'ID DELEGATION_ARCHIVING_CLONING_1.3
   Scenario Outline: [ESERVICE_CLONING_PRODUCER_DELEGATION_2.4] L'ente delegante può duplicare la vecchia versione in stato DEPRECATED di un e-service in delega in erogazione
     Given l'ente delegato "PA2"
     And l'ente delegante "PA1"
@@ -220,6 +225,7 @@ Feature: Clonazione di un e-service
   @delegation-duplication
   @deleghe2
   @work-item:QA-18290
+  # Test precedentemente noto con l'ID DELEGATION_ARCHIVING_CLONING_1.4
   Scenario: [ESERVICE_CLONING_PRODUCER_DELEGATION_2.5] L'ente delegato NON può duplicare la vecchia versione in stato ARCHIVED di un e-service in delega in erogazione
     Given l'ente delegato "PA2"
     And l'ente delegante "PA1"
@@ -238,6 +244,7 @@ Feature: Clonazione di un e-service
   @delegation-duplication
   @deleghe2
   @work-item:QA-18290
+  # Test precedentemente noto con l'ID DELEGATION_ARCHIVING_CLONING_1.4
   Scenario Outline: [ESERVICE_CLONING_PRODUCER_DELEGATION_2.6] L'ente delegante può duplicare la vecchia versione in stato ARCHIVED di un e-service in delega in erogazione
     Given l'ente delegato "PA2"
     And l'ente delegante "PA1"
@@ -273,6 +280,7 @@ Feature: Clonazione di un e-service
   @delegation-duplication
   @deleghe2
   @work-item:QA-18290
+  # Test precedentemente noto con l'ID DELEGATION_ARCHIVING_CLONING_1.1
   Scenario Outline: [ESERVICE_CLONING_PRODUCER_DELEGATION_3.1] L'ente delegato o un ente terzo NON può duplicare un e-service in stato PUBLISHED o SUSPENDED con delega in erogazione attiva
     Given l'ente delegato "PA2"
     And l'ente delegante "PA1"
