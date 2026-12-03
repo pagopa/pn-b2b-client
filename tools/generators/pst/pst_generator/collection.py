@@ -39,16 +39,18 @@ def active_source_specs(repo: Path) -> dict[str, list[tuple[str, str]]]:
         if release.get('status') != 'in-progress':
             continue
         own: dict[str, set[tuple[str, str]]] = {}
+        defaults: dict[str, set[tuple[str, str]]] = {}
         for item in release.get('work-items', []):
             epic = item.get('qa_epic')
             if epic:
                 validate_qa_epic(epic)
                 name = source_repo_name(item.get('repo'))
                 own.setdefault(epic, set())
+                defaults.setdefault(epic, set()).add((name, f'feature/{epic}'))
                 if item.get('branch'):
                     own[epic].add((name, item['branch']))
         pool = {source for epic, explicit in own.items()
-                for source in (explicit or {('', f'feature/{epic}')})}
+                for source in (explicit or defaults[epic])}
         for epic in own:
             sources.setdefault(epic, set()).update(pool)
     return {epic: sorted(specs) for epic, specs in sorted(sources.items())}

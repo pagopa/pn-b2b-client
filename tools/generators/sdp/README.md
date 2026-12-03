@@ -117,6 +117,10 @@ giornaliera alle 18:00 `Europe/Rome`, oltre all’avvio manuale.
 | Release escluse | `draft` (anteprima disponibile) |
 | Release `closed` | Una pubblicazione finale riuscita, poi esclusione dagli aggiornamenti automatici |
 
+I manifest legacy chiusi, privi sia di `product` sia di `quarter`, sono esclusi
+prima della validazione e della pubblicazione, anche se selezionati manualmente.
+Possono così essere conservati come prove storiche senza migrazione al nuovo formato.
+
 La ricerca usa il filtro API per titolo esatto nello spazio della cartella QA,
 senza scaricare i contenuti di tutte le pagine. Il titolo identifica l'SDP:
 non modificarlo manualmente. Se manca viene creata una pagina, se esiste viene
@@ -155,8 +159,13 @@ quelle già finalizzate vengono saltate prima delle letture Jira/GitHub.
 Un errore su un manifest non blocca gli altri, ma rende fallita la run complessiva.
 
 
-Da **Actions → sdp_generator → Run workflow**, selezionare il branch,
-il prodotto (`send` o `interop`) e il nome del manifest senza `.yaml`.
+Da **Actions → Generate SDP → Run workflow**, selezionare il branch e `scope`:
+
+- `single`: specificare prodotto (`send` o `interop`) e nome del manifest senza
+  `.yaml`; entrambi sono necessari in questa modalità.
+- `all-active`: elabora le stesse release della schedulazione, incluse le
+  chiusure finali previste. Prodotto e nome del manifest vengono ignorati.
+
 Lasciare `dry_run` disattivato per pubblicare, attivarlo per l'anteprima.
 Il workflow usa `vars.JIRA_CLOUD_ID`, `secrets.CONFLUENCE_API_TOKEN`,
 `secrets.JIRA_API_TOKEN` e il token GitHub in sola lettura.
