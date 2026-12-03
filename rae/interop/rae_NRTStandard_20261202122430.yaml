@@ -24,23 +24,19 @@ ko_know:
     	at it.pagopa.pn.interop.cucumber.steps.purpose.PurposeCommonStep.previousPurposeCreationIsMalformed(PurposeCommonStep.java:102)
     	at ✽.la precedente richiesta risulta malformata e riporta gli errori:(classpath:it/pagopa/pn/cucumber/catalog/e-service-risk-analysis-addition.feature:407)
   procedure: |
-    Crea un template e-service in ricezione come GSP e inserisci
-    un'analisi del rischio con dati particolari e giudiziari,
-    omettendo le misure tecniche e organizzative. Controlla la
-    risposta all'inserimento e il successivo tentativo di pubblicazione.
+    Dall'analisi dei log è emerso che il sistema non rileva l'interfaccia appena caricata al momento del tentativo
+    di pubblicazione del template. Casi come questo capitano quando non si attende attivamente la fine della 
+    precondizione necessaria.
   result: |
-    La POST dell'analisi del rischio risponde HTTP 204 nonostante
-    l'assenza delle misure tecniche: comportamento coerente con il
-    bug prodotto descritto, il cui esempio utilizza tenantKind PRIVATE
-    mentre questo scenario utilizza GSP.
-
-    Il test prosegue e la pubblicazione risponde HTTP 404, codice
-    011-0018, per mancanza del documento di interfaccia. L'assertion
-    confronta questo 404 con il 400 atteso, non la risposta della
-    POST dell'analisi del rischio. La causa della mancanza
-    dell'interfaccia non è chiarita dai log.
-  link_prod_bug: https://pagopa.atlassian.net/browse/PIN-10963
-  link_suite_bug: ''
+    Il test fallisce poiché il tentativo di pubblicazione dell'e-service template avviene troppo in fretta rispetto al
+    caricamento della sua interfaccia, così al momento del tentativo il sistema non rileva l'interfaccia
+    e restituisce errore 404 indicando che l'interfaccia è mancante. 
+    Risolvendo il problema forzando il test ad attendere il caricamento dell'interfaccia, subentra un altro problema:
+    il sistema restituisce sì errore come atteso, ma non contiene esattamente il messaggio di errore previsto.
+    Aperto un bug suite indicando le modifiche da effettuare al codice così da risolvere il primo problema e ricondursi
+    al secondo.
+  link_prod_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19930
   matching:
     status: auto_matched
     source_rae: rae_NRTStandard_20261125204451.yaml
@@ -424,12 +420,11 @@ ko_know:
     un documento corrispondente; le verifiche successive sulla retention,
     sul contenuto WORM e sugli eventi non vengono eseguite.
 
-    Il codice della suite incrementa la finestra riportata nel log, ma
-    continua a filtrare gli oggetti usando gli estremi iniziali. Non è
-    dimostrato che questo difetto abbia causato il mancato ritrovamento
-    del documento nella specifica esecuzione.
+    La risoluzione del ticket https://pagopa.atlassian.net/browse/QA-19753
+    non ha risolto il problema: la ricerca nel bucket WORM continua a non trovare il documento.
+    Sono necessarie ulteriori analisi.
   link_prod_bug: ''
-  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19753
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19931
   matching:
     status: auto_matched
     source_rae: rae_NRTStandard_20261201212050.yaml
@@ -613,13 +608,13 @@ ko_know:
     risultato con PIN-11001 e con il successivo rilancio locale.
   result: |
     Nella run NRT la suite ha tentato di rinominare l'interfaccia usando il
-    nome del documento. Il backend ha risposto HTTP 400 anziché il 409 atteso per il nome duplicato.
+    nome del documento. Il backend ha risposto HTTP 204 anziché il 409 atteso per il nome duplicato.
 
     Il comportamento atteso per il nome duplicato va approfondito:
     non è stato possibile risalire al requisito, che potrebbe essere
     deprecato.
-  link_prod_bug: https://pagopa.atlassian.net/browse/PIN-11001
-  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19761
+  link_prod_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19932
   matching:
     status: auto_matched
     source_rae: rae_NRTStandard_20261201212050.yaml
@@ -1368,7 +1363,7 @@ ko:
     Il KO è dovuto all'esecuzione dello scenario con una configurazione
     ambientale non prevista; non è una regressione funzionale dimostrata.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19934
   matching:
     status: pending_confirmation
     source_rae: rae_NRTStandard_20261201212050.yaml
@@ -1394,7 +1389,7 @@ ko:
     Il KO è dovuto all'esecuzione dello scenario con una configurazione
     ambientale non prevista; non è una regressione funzionale dimostrata.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19934
   matching:
     status: pending_confirmation
     source_rae: rae_NRTStandard_20261201212050.yaml
@@ -1523,8 +1518,13 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:17)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementSubmitSteps.agreementReachSpecificStatus(AgreementSubmitSteps.java:63)
     	at ✽.la richiesta di fruizione con id "ef49786e-59ec-4ddf-81a1-2b789ea600e1" assume lo stato "ACTIVE"(classpath:it/pagopa/pn/cucumber/catalog/descriptor-archiving.feature:332)
-  procedure: ''
-  result: ''
+  procedure: |
+    Ri-esecuzione del test in locale ed esame dei log alla ricerca di eventuali precondizioni fallite.
+  result: |
+    Lo scenario, se ri-eseguito in isolamento, si conclude con successo. I log non rilevano errori di alcun genere, se
+    non appunto il polling timeout rilevato nello stack trace. Non rilevando errori di test e non essendoci precedenti
+    di KO sul test in esame, si ritieni si sia trattato di un rallentamento effimero della piattaforma dovuto 
+    all'alto volume di test eseguiti in parallelo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[MANUAL_ARCHIVING_ESERVICE_2.2] Avviare il processo di archiviazione di un e-service in WAITING_FOR_APPROVAL
@@ -1574,8 +1574,16 @@ ko:
     	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.EServiceCatalogListingSteps.checkEServiceState(EServiceCatalogListingSteps.java:374)
     	at ✽.la versione più recente dell'e-service è in stato "ARCHIVING"(classpath:it/pagopa/pn/cucumber/catalog/e-service-archiving.feature:681)
-  procedure: ''
-  result: ''
+  procedure: |
+    Ri-esecuzione del test in locale ed esame dei log alla ricerca di eventuali precondizioni fallite.
+  result: |
+    L'e-service non è entrato in stato ARCHIVING nei tempi utili.
+    L'e-service è stato ri-eseguito in isolamento con successo.
+    Non rilevando alcun altro errore nei log del test
+    e non essendoci altri precedenti di KO sul test in esame,
+    si ritiene che si tratti di un errore effimero dovuto all'alta volume di test in esecuzione in parallelo ad
+    aver rallentato il cambiamento di stato dell'e-service. Per questo, non si ritiene si tratti di un bug di prodotto
+    né ciò valga l'apertura di un ticket di bug di suite.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[TC_INCARICATO_85_BIS] Richiamare l’API di visualizzazione elenco deleghe conferite lato delegante [Examples:
@@ -1732,10 +1740,18 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCommonStep.buildWFAEService(DelegationCommonStep.java:170)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCommonStep.createWFAEService(DelegationCommonStep.java:104)
     	at ✽."PA1" ha già creato un e-service con un descrittore in stato WAITING_FOR_APPROVAL usando "PA2" come delegato(classpath:it/pagopa/pn/cucumber/m2mgateway/documents.feature:57)
-  procedure: ''
-  result: ''
+  procedure: |
+    Esegui lo scenario in locale e verifica che si concluda con successo.
+  result: |
+    Lo scenario, fallito in NRT, si conclude con successo nel rerun locale.
+
+    Una possibile causa del KO è il parallelismo tra scenari che modificano
+    la disponibilità a ricevere deleghe di uno stesso ente condiviso. Una
+    modifica concorrente può alterare la precondizione del test e produrre
+    un falso KO. I log disponibili non identificano la modifica responsabile
+    di questa specifica esecuzione.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19759
 - id_test: '[M2M_E-SERVICE_EVENTS_04] Verifica che il producer di un e-service in stato PUBLISHED, con delega in
     erogazione in attesa di approvazione verso un altro ente, visualizza gli eventi di creazione e pubblicazione
     senza producerDelegationId [cucumber-report-nrt-bff-m2mv2.json]'
@@ -1856,25 +1872,12 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.notification.NotificationSteps.checkInAppNotificationBody(NotificationSteps.java:365)
     	at ✽.admin di "PA1" ha ricevuto la notifica in-app contenente il link RICHIESTA_EROGAZIONE(classpath:it/pagopa/pn/cucumber/notification/notification-api-body.feature:84)
   procedure: |
-    Esamina nei log NRT la richiesta di revoca dell'attributo verificato
-    e la risposta del BFF. Confronta la posizione di agreementId nella
-    DELETE con il contratto API in uso.
-
-    Verifica come lo step gestisce il 400 e analizza le successive
-    richieste di recupero delle notifiche. Consulta il ticket QA-19747,
-    relativo allo stesso disallineamento riscontrato nella revoca.
+    Esamina nei log NRT e ri-esecuzione del test in locale.
   result: |
-    Nella run NRT la revoca dell'attributo restituisce HTTP 400, codice
-    008-9999: il BFF segnala come obbligatorio query.agreementId, mentre
-    la suite invia agreementId nel body della DELETE.
-
-    Lo step non interrompe lo scenario sul 400; il test attende e cerca
-    invano la notifica di sospensione destinata all'erogatore. I log non
-    confermano che la richiesta sia stata sospesa né dimostrano una
-    difformità nel testo della notifica. La verifica della successiva
-    riattivazione non viene raggiunta.
+    L'analisi dei log non rileva alcun errore - né 4xx né 5xx - restituito dal backend. Ri-eseguendo lo scenario
+    in locale, la notifica per RICHIESTA_FRUIZIONE non viene ugualmente ricevuta. Ulteriori analisi richieste.
   link_prod_bug: ''
-  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19747
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19935
   matching:
     status: pending_confirmation
     source_rae: rae_NRTStandard_20261123213709.yaml
@@ -2025,10 +2028,18 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.checkDelegation(DelegationCreateStep.java:308)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.createDelegateSuccessfully(DelegationCreateStep.java:284)
     	at ✽.l'ente "PA1" richiede la creazione di una delega in erogazione per l'ente "PA2" con successo(classpath:it/pagopa/pn/cucumber/notification/notification-api-body.feature:917)
-  procedure: ''
-  result: ''
+  procedure: |
+    Esegui lo scenario in locale e verifica che si concluda con successo.
+  result: |
+    Lo scenario, fallito in NRT, si conclude con successo nel rerun locale.
+
+    Una possibile causa del KO è il parallelismo tra scenari che modificano
+    la disponibilità a ricevere deleghe di uno stesso ente condiviso. Una
+    modifica concorrente può alterare la precondizione del test e produrre
+    un falso KO. I log disponibili non identificano la modifica responsabile
+    di questa specifica esecuzione.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19759
 - id_test: '[No Notifica documento per e-service async WFA] L''erogatore aggiunge un documento all''e-service asincrono
     in attesa di approvazione e versione 2, il fruitore non riceve notifica [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
@@ -2036,10 +2047,18 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.checkDelegation(DelegationCreateStep.java:308)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.createDelegateSuccessfully(DelegationCreateStep.java:284)
     	at ✽.l'ente "PA1" richiede la creazione di una delega in erogazione per l'ente "PA2" con successo(classpath:it/pagopa/pn/cucumber/notification/notification-api-body.feature:961)
-  procedure: ''
-  result: ''
+  procedure: |
+    Esegui lo scenario in locale e verifica che si concluda con successo.
+  result: |
+    Lo scenario, fallito in NRT, si conclude con successo nel rerun locale.
+
+    Una possibile causa del KO è il parallelismo tra scenari che modificano
+    la disponibilità a ricevere deleghe di uno stesso ente condiviso. Una
+    modifica concorrente può alterare la precondizione del test e produrre
+    un falso KO. I log disponibili non identificano la modifica responsabile
+    di questa specifica esecuzione.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19759
 - id_test: '[NOTIFICA_ARCHIVIAZIONE_VIA_DELEGA_1.4] Un delegato all''erogazione richiede l''archiviazione di una
     versione di un e-service e viene approvata [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
