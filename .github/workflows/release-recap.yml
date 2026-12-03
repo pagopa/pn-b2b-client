@@ -1,6 +1,9 @@
-name: Release Recap
+name: Generate Recap
 
 on:
+  schedule:
+    - cron: '20 17 * * *'
+      timezone: Europe/Rome
   workflow_dispatch:
     inputs:
       product:
@@ -56,9 +59,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           JIRA_CLOUD_ID: ${{ vars.JIRA_CLOUD_ID }}
           JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
-          RECAP_PRODUCT: ${{ inputs.product }}
+          RECAP_PRODUCT: ${{ inputs.product || 'all' }}
           RECAP_RELEASE: ${{ inputs.release }}
-          RECAP_SCHEDULE: ${{ inputs.include_schedule }}
+          RECAP_SCHEDULE: ${{ github.event_name == 'schedule' || inputs.include_schedule }}
           RECAP_SCHEDULE_FROM: ${{ inputs.schedule_from }}
           RECAP_SCHEDULE_TO: ${{ inputs.schedule_to }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
@@ -83,7 +86,7 @@ jobs:
           cat "$RUNNER_TEMP/release-recap.md"
           cat "$RUNNER_TEMP/release-recap.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Send release threads to configured Slack channel
-        if: ${{ inputs.send_slack }}
+        if: ${{ github.event_name == 'schedule' || inputs.send_slack }}
         env:
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
           RECAP_SLACK_CHANNEL_ID: ${{ vars.RELEASE_RECAP_SLACK_CHANNEL_ID }}
