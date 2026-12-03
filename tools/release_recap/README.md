@@ -173,14 +173,19 @@ il canale prima di riprovare, poiché non vengono effettuati retry automatici.
 
 ## Prova Slack da GitHub Actions
 
-Il workflow **Release Recap** è manuale e non ha schedulazioni. Usa il
+Il workflow **Generate Recap** parte ogni giorno alle **17:20 Europe/Rome**,
+con gestione automatica dell'ora legale. La run schedulata elabora tutte le
+release attive di entrambi i prodotti, legge il calendario e invia i thread
+nel canale configurato. La schedulazione usa il branch predefinito del repository;
+le modifiche devono essere integrate lì per diventare attive.
+Resta disponibile l'esecuzione manuale con gli input descritti sotto. Usa il
 `SLACK_BOT_TOKEN` già impiegato da Dev Activity Report. Il bot deve poter
 pubblicare nel canale indicato dalla variabile repository
 `RELEASE_RECAP_SLACK_CHANNEL_ID` (attualmente il canale di prova `C0CNVGFFP8T`).
 Se la variabile manca, lo step di invio termina con un errore esplicito.
 
 1. Integrare il workflow e gli script nel branch predefinito perché sia
-   disponibile da **Actions → Release Recap → Run workflow**.
+   disponibile da **Actions → Generate Recap → Run workflow**.
 2. Selezionare il branch da eseguire, prodotto e release. `all` elabora
    tutte le release attive; con `all` lasciare vuoto il nome della release.
 3. Lasciare `send_slack` disattivato per vedere solo console e riepilogo.
