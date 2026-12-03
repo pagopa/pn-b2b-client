@@ -270,7 +270,7 @@ Feature: Clonazione di un e-service
   @delegation-duplication
   @deleghe2
   @work-item:QA-18290
-  Scenario: [ESERVICE_CLONING_PRODUCER_DELEGATION_2.7] L'ente delegantepuò duplicare una versione in stato WAITING_FOR_APPROVAL di un e-service in delega in erogazione
+  Scenario: [ESERVICE_CLONING_PRODUCER_DELEGATION_2.7] L'ente delegante può duplicare una versione in stato WAITING_FOR_APPROVAL di un e-service in delega in erogazione
     Given "PA1" ha già creato un e-service con un descrittore in stato WAITING_FOR_APPROVAL usando "PA2" come delegato
     And l'utente è un "admin" di "PA1"
     When l'utente tenta di clonare quell'e-service
