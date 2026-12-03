@@ -1674,9 +1674,6 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     Examples:
       | tenant |
       | PA1    |
-
-    Examples:
-      | tenant |
       | PA2    |
 
   @sad-path

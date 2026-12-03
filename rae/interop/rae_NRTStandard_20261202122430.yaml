@@ -1132,10 +1132,18 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.checkDelegation(DelegationCreateStep.java:308)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.givenConsumerDelegatingTenantHasRequestedDelegationSuccessfully(DelegationCreateStep.java:136)
     	at ✽.l'ente delegante ha inoltrato una richiesta di delega in fruizione all'ente delegato con successo(classpath:it/pagopa/pn/cucumber/m2mgateway/delegations-consumer-fruizione.feature:31)
-  procedure: ''
-  result: ''
+  procedure: |
+    Esegui lo scenario in locale e verifica che si concluda con successo.
+  result: |
+    Lo scenario, fallito in NRT, si conclude con successo nel rerun locale.
+
+    Una possibile causa del KO è il parallelismo tra scenari che modificano
+    la disponibilità a ricevere deleghe di uno stesso ente condiviso. Una
+    modifica concorrente può alterare la precondizione del test e produrre
+    un falso KO. I log disponibili non identificano la modifica responsabile
+    di questa specifica esecuzione.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19759
 - id_test: '[PURPOSE_DOC_ARCHIVE_1] Attivazione di una finalità - archiviazione PDF firmato [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
     java.lang.AssertionError: [Atteso file PURPOSE_ACTIVATE_EVENTS_LOG dopo l'evento PURPOSE_ACTIVATED nel bucket STANDARD ma non è stato trovato] 
@@ -1469,9 +1477,13 @@ ko:
     	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
     	at it.pagopa.pn.interop.cucumber.steps.authorization.ClientCommonSteps.accuratelyVerifyStatusCode(ClientCommonSteps.java:149)
     	at ✽.si ottiene response status code 403(classpath:it/pagopa/pn/cucumber/catalog/delegation-archiving.feature:1672)
-  procedure: ''
-  result: ''
-  link_prod_bug: ''
+  procedure: |
+    Ri-esecuzione del test in locale: il ripresentarsi dello stesso errore ha confermato che non si trattava di un errore
+    casuale.
+  result: |
+    Il test prevede che né il delegante né il delegato possano clonare un e-service in delega in erogazione.
+    in stato DEPRECATED. Il test rileva HTTP 200 anziché il 403 atteso.
+  link_prod_bug: 'https://pagopa.atlassian.net/browse/PIN-11761'
   link_suite_bug: ''
 - id_test: '[DELEGATION_ARCHIVING_CLONING_1.4] Ente delegato e delegante NON possono duplicare descrittore di un
     e-service in delega in erogazione in stato ARCHIVED [Examples: (senza nome) | Example #1 | line: 1699] [cucumber-report-nrt-bff-m2mv2.json]'
@@ -1650,10 +1662,16 @@ ko:
     org.opentest4j.AssertionFailedError: expected: <409> but was: <403>
     	at it.pagopa.pn.interop.cucumber.steps.authorization.ClientCommonSteps.verifyStatusCode(ClientCommonSteps.java:107)
     	at ✽.si ottiene status code 409(classpath:it/pagopa/pn/cucumber/incaricato/consumer.feature:894)
-  procedure: ''
-  result: ''
+  procedure: |
+    Eseguire lo scenario in locale e verificare che si concluda con successo.
+  result: |
+    La richiesta di delega restituisce HTTP 403 (Tenant not allowed to delegation),
+    mentre lo scenario si aspetta HTTP 409 per la richiesta di fruizione PENDING.
+    Una possibile causa del KO è il parallelismo tra scenari che modificano
+    la disponibilità a ricevere deleghe di uno stesso ente condiviso.
+    L'esecuzione in locale si conclude come atteso.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: 'https://pagopa.atlassian.net/browse/QA-19759'
 - id_test: '[TC_INCARICATO_90] L''ente NON deve essere in grado di creare una delega per un e-service per il quale
     ha in corso una richiesta di fruizione in stato PENDING [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
@@ -1669,7 +1687,7 @@ ko:
     la disponibilità a ricevere deleghe di uno stesso ente condiviso.
     L'esecuzione in locale si conclude come atteso.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: 'https://pagopa.atlassian.net/browse/QA-19759'
   matching:
     status: pending_confirmation
     source_rae: rae_NRTStandard_20261201212050.yaml
@@ -1688,8 +1706,11 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.m2m.M2MAuthSteps.doAuthenticateM2MUser(M2MAuthSteps.java:69)
     	at it.pagopa.pn.interop.cucumber.steps.m2m.M2MAuthSteps.authenticateM2MUser(M2MAuthSteps.java:57)
     	at ✽.l'utente è un "admin" di "PA1" con ruolo M2M m2m-admin(classpath:it/pagopa/pn/cucumber/m2mgateway/agreements-upload-documents.feature:30)
-  procedure: ''
-  result: ''
+  procedure: Ri-esecuzione del test in locale
+  result: |
+    L'errore è esplicativo: il backend non è stato raggiunto nel tempo limite. 
+    Non essendoci altri precedenti di KO sul test in esame ed avendo avuto successo la ri-esecuzione del test in locale, 
+    si ritiene che si sia trattato di un errore effimero dovuto all'alto volume di test eseguiti in parallelo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_DELEGATIONS_CONSUMER_01] Un utente con ruolo M2M-ADMIN o M2M può recuperare i dettagli di una delega
@@ -1904,8 +1925,14 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
     	at it.pagopa.pn.interop.cucumber.steps.notification.NotificationSteps.checkInAppNotificationBody(NotificationSteps.java:365)
     	at ✽.admin di "PA1" ha ricevuto la notifica in-app contenente il link RICHIESTA_FRUIZIONE(classpath:it/pagopa/pn/cucumber/notification/notification-api-body.feature:348)
-  procedure: ''
-  result: ''
+  procedure: |
+    Ri-esecuzione del test in locale e analisi dei log per verificare eventuali errori di backend o di rete 
+    che possano aver impedito la consegna della notifica.
+  result: |
+    Il test è stato ri-eseguito in locale con successo. L'analisi dei log non ha evidenziato errori. Considerata
+    anche l'assenza di precedenti, si ritiene dunque che il mancato recapito della notifica sia stato dovuto a un 
+    rallentamento temporaneo del backend, dovuto all'alto volume di test in concorrenza,
+    che ha impedito la consegna della notifica entro il tempo limite del polling.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[Notifica finalità rifiutata] L''erogatore rifiuta la finalità richiesta dal fruitore per un e-service
@@ -2249,8 +2276,14 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.catalog.utils.DelegatedArchivingRequestVerifier.pollPendingEServiceArchivingRequest(DelegatedArchivingRequestVerifier.java:72)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.DelegationArchivingSteps.eServiceDelegatedArchivingRequestIsPending(DelegationArchivingSteps.java:247)
     	at ✽.la richiesta di archiviazione dell'e-service è stata inviata correttamente ed è in stato pending(classpath:it/pagopa/pn/cucumber/notification/notification-e-service-archiving.feature:188)
-  procedure: ''
-  result: ''
+  procedure: |
+    Ri-esecuzione del test in locale, e verifica che si concluda allo stesso modo. Fix al volo nel branch rae/interop/rae_NRTStandard_20261202122430.
+  result: |
+    Dall'analisi dei log emerge che la creazione della delega è fallita con errore "Tenant not allowed to delegation",
+    conducendo a cascata all'errore sopra rilevato, poiché al momento di interagire con l'e-service l'ente, non essendo
+    il delegato come previsto dal test, si è trovato nell'impossibilità di farlo.
+    L'errore è dovuto al test stesso: mancava lo step che concedeva la disponibilità, da parte dell'ente delegato, 
+    a ricevere deleghe in erogazione. Il test è stato corretto nel branch rae/interop/rae_NRTStandard_20261202122430.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[NOTIFICA_ARCHIVIAZIONE_VIA_DELEGA_1.3] Un delegante all''erogazione rifiuta la richiesta di archiviazione
