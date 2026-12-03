@@ -18,6 +18,61 @@ from pst_generator.state import version_history
 
 
 class CollectionTest(unittest.TestCase):
+    def test_release_header_and_metadata_changes_invalidate_state(self):
+        release = self.repo / 'releases/interop/1.yaml'
+        release.parent.mkdir(parents=True)
+        release.write_text('release:\n  version: 1.0\n  product: INTEROP\n'
+                           '  status: in-progress\n  fix_version: release-1\n  work-items:\n'
+                           '    - qa_epic: QA-123\n      branch: base\n')
+        config = self.repo / 'config.yaml'
+        config.write_text('{}')
+        output = self.repo / 'pst'
+        self.assertEqual(generate_active(self.repo, config, output, use_state=True), 0)
+        pst = output / 'pst_QA-123.md'
+        self.assertIn('| Release | INTEROP 1.0 | Stato: in-progress; Fix Version: release-1 |', pst.read_text())
+        other = release.with_name('2.yaml')
+        other.write_text(release.read_text().replace('version: 1.0', 'version: 2.0'))
+        self.assertEqual(generate_active(self.repo, config, output, use_state=True), 0)
+        self.assertIn('| Release | INTEROP 2.0 |', pst.read_text())
+        self.assertEqual(len(version_history(output, 'QA-123')), 2)
+        release.write_text(release.read_text().replace('release-1', 'release-updated'))
+        self.assertEqual(generate_active(self.repo, config, output, use_state=True), 0)
+        self.assertIn('Fix Version: release-updated', pst.read_text())
+        self.assertEqual(len(version_history(output, 'QA-123')), 3)
+
+    def test_missing_other_branch_warns_and_recovery_updates_pst(self):
+        release = self.repo / 'releases/product/1.yaml'
+        release.parent.mkdir(parents=True)
+        release.write_text('release:\n  status: in-progress\n  work-items:\n'
+                           '    - qa_epic: QA-123\n      branch: base\n'
+                           '    - qa_epic: QA-456\n      branch: absent\n')
+        config = self.repo / 'config.yaml'
+        config.write_text('{}')
+        output = self.repo / 'pst'
+        with contextlib.redirect_stdout(io.StringIO()) as log:
+            self.assertEqual(generate_active(self.repo, config, output, use_state=True), 0)
+        pst = output / 'pst_QA-123.md'
+        self.assertIn('CASE_1', pst.read_text())
+        self.assertIn('Warning: fonti mancanti', pst.read_text())
+        self.assertIn('`pn-b2b-client` / `absent`', pst.read_text())
+        self.assertIn('warning: branch mancanti', log.getvalue())
+        with contextlib.redirect_stdout(io.StringIO()) as log:
+            self.assertEqual(generate_active(self.repo, config, output, use_state=True), 0)
+        self.assertIn('invariato; warning:', log.getvalue())
+        self.git('branch', 'absent', 'base')
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(generate_active(self.repo, config, output, use_state=True), 1)
+        self.assertNotIn('Warning: fonti mancanti', pst.read_text())
+        self.assertEqual(len(version_history(output, 'QA-123')), 2)
+
+    def test_default_branch_uses_manifest_repository(self):
+        release = self.repo / 'releases/product/1.yaml'
+        release.parent.mkdir(parents=True)
+        release.write_text('release:\n  status: in-progress\n  work-items:\n'
+                           '    - qa_epic: QA-123\n      repo: qe_suit\n      branch:\n')
+        self.assertEqual(active_source_specs(self.repo)['QA-123'],
+                         [('qe_suit', 'feature/QA-123')])
+
     def test_generate_without_state_reuse_persists_each_version(self):
         release = self.repo / 'releases/product/1.yaml'
         release.parent.mkdir(parents=True)

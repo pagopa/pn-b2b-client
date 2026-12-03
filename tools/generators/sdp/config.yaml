@@ -1,0 +1,23 @@
+# Configurazione della pubblicazione Confluence.
+# La pianificazione è definita nel workflow sdp-generator.yml.
+confluence:
+  parent_type: folder
+  parent_id: "3459022926"
+  title_template: "{version} {product} - Service Delivery Plan"
+  # Il titolo esatto nello spazio QA identifica la pagina: non rinominarlo a mano.
+
+publication:
+  active_statuses:
+    - planned
+    - in-progress
+    - execution
+  excluded_statuses:
+    - draft
+  final_status: closed
+  # Segnare la chiusura pubblicata solo dopo un aggiornamento riuscito.
+  publish_closed_once: true
+
+# Riferimento descrittivo: modificare anche il trigger nel workflow.
+schedule:
+  timezone: Europe/Rome
+  time: "18:00"
