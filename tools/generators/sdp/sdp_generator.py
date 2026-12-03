@@ -101,7 +101,7 @@ def validate(release):
         require(all(choice(s, STRATEGIES) for s in strategies), f'{where}.strategies: strategia non valida')
         require(choice(item.get('priority'), {'Critical', 'High', 'Medium', 'Low'}), f'{where}.priority non valida')
         size = item.get('size')
-        require(size is None or (type(size) in (int, float) and math.isfinite(size) and size > 0), f'{where}.size: numero positivo richiesto')
+        require(size is None or (type(size) in (int, float) and math.isfinite(size) and size >= 0), f'{where}.size: numero non negativo richiesto')
         for field in ('title', 'notes', 'risks'):
             require(item.get(field) is None or isinstance(item[field], str), f'{where}.{field}: testo richiesto')
         resources = item.get('resources', [])

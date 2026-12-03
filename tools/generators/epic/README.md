@@ -77,8 +77,8 @@ il summary della card indicata da `id`, letto da Jira in modalità `apply`;
 l'anteprima mostra un segnaposto quando il summary va ancora recuperato.
 Il campo Jira Product (`customfield_10648`) vale `INTEROP` per i manifest in
 `releases/interop/` e `SEND` per quelli in `releases/send/`.
-`size`, se presente, indica giorni uomo come numero positivo (per esempio
-`size: 2.5`) e viene inviato a Jira come `timetracking.originalEstimate: 2.5d`.
+`size`, se presente, indica giorni uomo come numero non negativo (per esempio
+`size: 2.5`). Un valore positivo viene inviato a Jira come `timetracking.originalEstimate: 2.5d`; per zero il campo non viene inviato a Jira. Zero indica nessun effort aggiuntivo attribuito al work item, ad esempio per NRT condivisa.
 `fixVersions` usa la versione con nome identico a `release.version` nel progetto
 Jira QA. In modalità `apply`, il generatore ne cerca l'ID prima di creare le
 Epic e si ferma se la versione non esiste; non crea versioni Jira.

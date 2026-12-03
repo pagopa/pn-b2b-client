@@ -44,8 +44,7 @@ le attività, ma non viene mostrato come colonna nell'SDP. Repository e branch s
 e non sono colonne della tabella SDP. Il manifest mantiene l'effort numerico; la colonna effort mostra solo la taglia
 (es. `S`), senza il valore numerico. Il riepilogo continua a sommare le stime del manifest. Le soglie sono XSS = 0, XS fino a 1, S fino a 3, M fino a 5,
 L fino a 7, XL fino a 10, XXL oltre 10. Ogni fascia esclude il limite superiore
-della precedente. Lo zero è previsto dalla legenda, ma resta non ammesso
-dalla validazione attuale; il campo vuoto è Da stimare.
+della precedente. Lo zero è ammesso e indica nessun effort aggiuntivo attribuito al work item; il campo vuoto è Da stimare.
 
 Effort, ruoli e strategie usano badge XHTML con palette condivisa con la legenda,
 in H6 compatto. Nelle legende uno spazio tipografico (EM SPACE) separa i badge, fuori dallo sfondo colorato. TA è blu, TM verde; le strategie seguono i colori della legenda.
@@ -118,6 +117,10 @@ giornaliera alle 18:00 `Europe/Rome`, oltre all’avvio manuale.
 | Release escluse | `draft` (anteprima disponibile) |
 | Release `closed` | Una pubblicazione finale riuscita, poi esclusione dagli aggiornamenti automatici |
 
+I manifest legacy chiusi, privi sia di `product` sia di `quarter`, sono esclusi
+prima della validazione e della pubblicazione, anche se selezionati manualmente.
+Possono così essere conservati come prove storiche senza migrazione al nuovo formato.
+
 La ricerca usa il filtro API per titolo esatto nello spazio della cartella QA,
 senza scaricare i contenuti di tutte le pagine. Il titolo identifica l'SDP:
 non modificarlo manualmente. Se manca viene creata una pagina, se esiste viene
@@ -156,8 +159,13 @@ quelle già finalizzate vengono saltate prima delle letture Jira/GitHub.
 Un errore su un manifest non blocca gli altri, ma rende fallita la run complessiva.
 
 
-Da **Actions → sdp_generator → Run workflow**, selezionare il branch,
-il prodotto (`send` o `interop`) e il nome del manifest senza `.yaml`.
+Da **Actions → Generate SDP → Run workflow**, selezionare il branch e `scope`:
+
+- `single`: specificare prodotto (`send` o `interop`) e nome del manifest senza
+  `.yaml`; entrambi sono necessari in questa modalità.
+- `all-active`: elabora le stesse release della schedulazione, incluse le
+  chiusure finali previste. Prodotto e nome del manifest vengono ignorati.
+
 Lasciare `dry_run` disattivato per pubblicare, attivarlo per l'anteprima.
 Il workflow usa `vars.JIRA_CLOUD_ID`, `secrets.CONFLUENCE_API_TOKEN`,
 `secrets.JIRA_API_TOKEN` e il token GitHub in sola lettura.
