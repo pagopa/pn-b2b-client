@@ -11,9 +11,10 @@ import static it.pagopa.pn.client.b2b.pa.service.utils.InteropTokenInjector.AUTH
 import static it.pagopa.pn.client.b2b.pa.service.utils.InteropTokenInjector.BEARER;
 
 /**
- * Interop token state of one client instance (the clients are prototype beans, so this is not a bean).
+ * Interop token state of one client instance (one binding per client, so this is not a bean).
  * It remembers the last token put in the headers and implements once the sequence
  * "check token -> refresh -> set header" on all the registered ApiClients.
+ * The refresh is synchronized, so a singleton client shared by concurrent scenarios can use it too.
  * Create it with {@link InteropTokenInjector#newBinding(String)}.
  */
 @Slf4j
@@ -34,7 +35,7 @@ public final class InteropTokenBinding {
     private final InteropTokenSingleton interopTokenSingleton;
     private final boolean enabled;
     private final List<Supplier<BiConsumer<String, String>>> headerSetters = new ArrayList<>();
-    private String currentToken;
+    private volatile String currentToken;
 
     InteropTokenBinding(String clientName, InteropTokenSingleton interopTokenSingleton, boolean enabled) {
         this.clientName = clientName;
@@ -69,7 +70,7 @@ public final class InteropTokenBinding {
      * Reads the token from {@link InteropTokenSingleton} and, if it changed, puts it in the
      * Authorization header of all the registered ApiClients.
      */
-    public RefreshOutcome refreshIfChanged() {
+    public synchronized RefreshOutcome refreshIfChanged() {
         if (!enabled) {
             return RefreshOutcome.DISABLED;
         }
