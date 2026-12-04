@@ -71,10 +71,6 @@ public class PnAppIOB2bExternalClientImpl implements IPnAppIOB2bClient {
         return appIoPnNotificationApi.checkAarQrCodeIO(xPagopaCxTaxid, requestCheckQrMandateDto, null, null, "PublicKey", null, null, "AuthJwt", xPagopaLollipopUserId, null, null, null);
     }
 
-    public ResponseCheckQrMandateDto checkAarQrCodeIO(String xPagopaCxTaxid, RequestCheckQrMandateDto requestCheckQrMandateDto) throws RestClientException {
-        return appIoPnNotificationApi.checkAarQrCodeIO(xPagopaCxTaxid, requestCheckQrMandateDto, null, null, "PublicKey", null, null, "AuthJwt", null, null, null, null);
-    }
-
     public NotificationAttachmentDownloadMetadataResponse getReceivedNotificationAttachmentByUrl(String url, String xPagopaCxTaxid) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'xPagopaCxTaxid' is set
