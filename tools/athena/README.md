@@ -29,6 +29,12 @@ Per preparare il contesto completo, usa le credenziali Jira già configurate
 come `JIRA_CLOUD_ID` e `JIRA_API_TOKEN`. Indica la cartella che contiene
 `send-model.md` e/o `interop-model.md`.
 
+Il layer semantico è facoltativo. Se il file del prodotto è assente, la review
+prosegue con copertura, chiarezza e verificabilità. Il risultato segnala che
+la coerenza di dominio non è stata valutata e la provenienza registra un hash
+del layer pari a null. Un file presente ma vuoto o non leggibile causa un errore.
+La cartella predefinita è `tools/athena/models`.
+
 ```bash
 python3 tools/athena/context.py QA-19843 --model-dir /percorso/ai/modelli
 ```

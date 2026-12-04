@@ -40,9 +40,7 @@ def build_context(repo, qa_epic, model_dir, cloud_id, token):
     product = metadata['product']
     prompt = read_input(Path(__file__).with_name('review-prompt.md'), 'Prompt di review')
     model_path = model_dir / f'{product.lower()}-model.md'
-    if not model_path.is_file():
-        raise ValueError(f'Layer semantico {product} non disponibile: {model_path}')
-    model = read_input(model_path, 'Layer semantico')
+    model = read_input(model_path, 'Layer semantico') if model_path.exists() else None
     if not re.fullmatch(r'[A-Za-z0-9-]+', cloud_id) or not token.strip():
         raise ValueError('Configurare JIRA_CLOUD_ID e JIRA_API_TOKEN.')
     product_field = 'customfield_10648'
@@ -69,7 +67,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('qa_epic')
     parser.add_argument('--repo', type=Path, default=Path(__file__).resolve().parents[2])
-    parser.add_argument('--model-dir', type=Path, required=True)
+    parser.add_argument('--model-dir', type=Path, default=Path(__file__).with_name('models'))
     args = parser.parse_args()
     try:
         context = build_context(args.repo, args.qa_epic, args.model_dir,

@@ -44,16 +44,23 @@ def review(context, model, timeout=600):
         'request_sha256': hashlib.sha256(request.encode('utf-8')).hexdigest(),
         'inputs': context['metadata'],
         'prompt_sha256': context['prompt']['sha256'],
-        'semantic_layer_sha256': context['semantic_layer']['sha256'],
+        'semantic_layer_sha256': context['semantic_layer']['sha256'] if context['semantic_layer'] else None,
     }
-    return result.stdout, provenance
+    response = result.stdout
+    if context['semantic_layer'] is None:
+        response = (
+            '> Layer semantico non disponibile. La coerenza di dominio non è stata valutata. '
+            'La review riguarda chiarezza, verificabilità e copertura rispetto alle fonti disponibili.\n\n'
+            + response
+        )
+    return response, provenance
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('qa_epic')
     parser.add_argument('--repo', type=Path, default=Path(__file__).resolve().parents[2])
-    parser.add_argument('--model-dir', type=Path, required=True)
+    parser.add_argument('--model-dir', type=Path, default=Path(__file__).with_name('models'))
     parser.add_argument('--model', default=os.getenv('ATHENA_MODEL') or DEFAULT_MODEL)
     parser.add_argument('--timeout', type=int, default=600)
     parser.add_argument('--output-dir', type=Path, required=True)
