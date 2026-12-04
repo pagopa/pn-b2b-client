@@ -63,8 +63,10 @@ Athena passa a Copilot i seguenti materiali.
    prodotto, release, stato della release, percorso e impronta del manifest.
    Sono inclusi anche commit, percorso e impronta del PST.
 5. **Riferimenti al repository e al branch QA**, come `qe_suit` e
-   `feature/QA-19843`. Il contenuto e le modifiche del branch non vengono
-   attualmente recuperati.
+   `feature/QA-19843`. Athena include diff e contenuto dei file modificati, fissando il commit QA.
+   La base è quella della PR aperta, quando identificabile, altrimenti develop.
+   Il budget è di 200.000 caratteri e i file esclusi sono segnalati.
+   I file invariati, incluse eventuali step definition, non vengono inclusi automaticamente.
 6. **Layer semantico del prodotto**, se disponibile, selezionato automaticamente
    tra `send-model.md` e `interop-model.md` in base al prodotto del manifest.
    Athena passa il contenuto Markdown e la sua impronta. Se manca, la review

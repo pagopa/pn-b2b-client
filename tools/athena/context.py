@@ -12,6 +12,7 @@ from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 from prepare import prepare
+from branch_context import collect_branch
 
 
 def jira_fields(cloud_id, token, issue, fields):
@@ -54,6 +55,7 @@ def build_context(repo, qa_epic, model_dir, cloud_id, token):
         'prompt': prompt,
         'pst': pst,
         'semantic_layer': model,
+        'qa_branch_context': collect_branch(repo, metadata),
         'product_work_item': {
             'key': issue,
             'summary': fields.get('summary'),

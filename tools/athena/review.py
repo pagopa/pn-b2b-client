@@ -45,6 +45,8 @@ def review(context, model, timeout=600):
         'model': model, 'copilot_version': version,
         'request_sha256': hashlib.sha256(request.encode('utf-8')).hexdigest(),
         'inputs': context['metadata'],
+        'qa_branch': {key: value for key, value in context.get('qa_branch_context', {}).items()
+                      if key != 'files'},
         'prompt_sha256': context['prompt']['sha256'],
         'semantic_layer_sha256': context['semantic_layer']['sha256'] if context['semantic_layer'] else None,
     }
