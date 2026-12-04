@@ -41,14 +41,13 @@ Il comando non modifica manifest, Jira o branch.
 
 L'output usa l'ordine del manifest. `sequence` resta nel manifest per identificare
 le attività, ma non viene mostrato come colonna nell'SDP. Repository e branch servono ai generatori
-e non sono colonne della tabella SDP. Il manifest mantiene l'effort numerico; la pagina mostra taglia e valore esatto
-(es. `S · 2.5`). Le soglie sono XSS = 0, XS fino a 1, S fino a 3, M fino a 5,
+e non sono colonne della tabella SDP. Il manifest mantiene l'effort numerico; la colonna effort mostra solo la taglia
+(es. `S`), senza il valore numerico. Il riepilogo continua a sommare le stime del manifest. Le soglie sono XSS = 0, XS fino a 1, S fino a 3, M fino a 5,
 L fino a 7, XL fino a 10, XXL oltre 10. Ogni fascia esclude il limite superiore
-della precedente. Lo zero è previsto dalla legenda, ma resta non ammesso
-dalla validazione attuale; il campo vuoto è Da stimare.
+della precedente. Lo zero è ammesso e indica nessun effort aggiuntivo attribuito al work item; il campo vuoto è Da stimare.
 
 Effort, ruoli e strategie usano badge XHTML con palette condivisa con la legenda,
-in H6 compatto. TA è blu, TM verde; le strategie seguono i colori della legenda.
+in H6 compatto. Nelle legende uno spazio tipografico (EM SPACE) separa i badge, fuori dallo sfondo colorato. TA è blu, TM verde; le strategie seguono i colori della legenda.
 OUT OF QA SCOPE resta una voce esplicativa: le esclusioni si compilano in
 `out_of_scope`, non in `strategies`. Il riquadro della legenda descrive il
 perimetro dell'effort. La resa degli stili inline va verificata su Confluence,
@@ -101,33 +100,38 @@ escapati in Markdown per l'anteprima e XHTML per Confluence.
 ## Pubblicazione Confluence
 
 Le regole seguenti sono riportate in [config.yaml](config.yaml).
-La CLI legge la configurazione per pubblicare. La pianificazione giornaliera
-è concordata ma **non ancora attiva**: il workflow attuale è soltanto manuale.
+La CLI legge la configurazione per pubblicare. Il workflow include una pianificazione
+giornaliera alle 18:00 `Europe/Rome`, oltre all’avvio manuale.
 
 | Aspetto | Regola |
 | --- | --- |
 | Cartella padre | `3459022926` (`parent_type: folder`, `parent_id` in configurazione) |
 | Granularità | Una pagina per prodotto e versione della release |
 | Titolo | `{version} {product} - Service Delivery Plan`, applicato anche agli aggiornamenti |
-| Identificazione | Prodotto e versione come identità stabile, indipendente dal titolo |
+| Identificazione | Titolo esatto nello spazio QA |
 | Prima esecuzione | Creazione della pagina se manca |
 | Esecuzioni successive | Aggiornamento della stessa pagina, senza duplicati |
 | Contenuto generato | Sostituito a ogni aggiornamento; usare aggiornamenti versionati per conservare la cronologia |
-| Pianificazione futura | Ogni giorno alle 18:00, fuso `Europe/Rome`, rispettando ora solare e legale |
+| Pianificazione | Ogni giorno alle 18:00, fuso `Europe/Rome`, rispettando ora solare e legale |
 | Stati pubblicabili | `planned`, `in-progress`, `execution` |
 | Release escluse | `draft` (anteprima disponibile) |
 | Release `closed` | Una pubblicazione finale riuscita, poi esclusione dagli aggiornamenti automatici |
 
-La pagina contiene macro Anchor generate con un'identità derivata da prodotto
-e versione. La ricerca scorre le pagine visibili dello spazio con paginazione,
-comprese quelle archiviate. Il titolo viene riallineato al formato configurato a ogni pubblicazione.
-Non rimuovere le macro Anchor generate e mantenere l'accesso dell'utenza
-tecnica alle pagine: il riconoscimento dipende da questi dati.
+I manifest legacy chiusi, privi sia di `product` sia di `quarter`, sono esclusi
+prima della validazione e della pubblicazione, anche se selezionati manualmente.
+Possono così essere conservati come prove storiche senza migrazione al nuovo formato.
 
-In presenza di identità duplicate, titolo occupato da una pagina non
-riconosciuta, pagina spostata o archiviata, il comando si ferma senza scrivere.
-Non adotta automaticamente pagine create a mano. Tutto il corpo della pagina
-è generato; le modifiche manuali vengono sostituite e restano nella history.
+La ricerca usa il filtro API per titolo esatto nello spazio della cartella QA,
+senza scaricare i contenuti di tutte le pagine. Il titolo identifica l'SDP:
+non modificarlo manualmente. Se manca viene creata una pagina, se esiste viene
+aggiornata. Un titolo rinominato non viene riconosciuto. Il vecchio marcatore
+d'identità non serve più e viene eliminato al successivo aggiornamento.
+La pubblicazione si ferma in caso di risultati duplicati, pagina archiviata o
+spostata fuori dal contenitore previsto. Il contenuto manuale viene sostituito.
+
+Per una release `closed`, il controllo della pubblicazione finale avviene
+prima di interrogare Jira e GitHub. Se già pubblicata, non vengono letti titoli,
+stati o PST. Sono riconosciuti anche i marcatori di chiusura del formato precedente.
 
 Il marcatore di chiusura viene scritto insieme al contenuto: una scrittura
 fallita non registra il successo. Se una release torna attiva e viene
@@ -139,10 +143,29 @@ In caso di timeout durante la scrittura, verificare la pagina prima di
 riprovare: il server potrebbe aver completato l'operazione. Gli errori e
 i conflitti di versione non vengono ritentati automaticamente.
 
-## Workflow manuale
+## Workflow giornaliero e manuale
 
-Da **Actions → sdp_generator → Run workflow**, selezionare il branch,
-il prodotto (`send` o `interop`) e il nome del manifest senza `.yaml`.
+Il trigger `schedule` in `.github/workflows/sdp-generator.yml` usa `0 18 * * *`
+con timezone `Europe/Rome`, gestendo automaticamente ora solare e legale.
+Si attiva quando il workflow è sul branch predefinito e usa i manifest di quel branch.
+GitHub può ritardare l’avvio rispetto all’orario previsto.
+La sezione `schedule` di `config.yaml` è descrittiva: per cambiare l’orario
+va aggiornato anche il trigger del workflow.
+
+La run giornaliera elabora i file `.yaml` in `releases/send/` e `releases/interop/`,
+escludendo il template e le release `draft`. Pubblica gli stati `planned`,
+`in-progress`, `execution` e la chiusura finale delle release `closed`;
+quelle già finalizzate vengono saltate prima delle letture Jira/GitHub.
+Un errore su un manifest non blocca gli altri, ma rende fallita la run complessiva.
+
+
+Da **Actions → Generate SDP → Run workflow**, selezionare il branch e `scope`:
+
+- `single`: specificare prodotto (`send` o `interop`) e nome del manifest senza
+  `.yaml`; entrambi sono necessari in questa modalità.
+- `all-active`: elabora le stesse release della schedulazione, incluse le
+  chiusure finali previste. Prodotto e nome del manifest vengono ignorati.
+
 Lasciare `dry_run` disattivato per pubblicare, attivarlo per l'anteprima.
 Il workflow usa `vars.JIRA_CLOUD_ID`, `secrets.CONFLUENCE_API_TOKEN`,
 `secrets.JIRA_API_TOKEN` e il token GitHub in sola lettura.
@@ -158,36 +181,16 @@ non offre una creazione atomica per identità SDP.
 python3 -m unittest discover -s tools/generators/sdp/tests -v
 ```
 
-## Verifica preliminare accesso Confluence
+## Accesso Confluence
 
-La Action manuale `sdp_check_confluence` esegue soltanto un GET del contenitore
-padre configurato, usando `vars.JIRA_CLOUD_ID` e `secrets.CONFLUENCE_API_TOKEN`
-con autenticazione Bearer sul gateway Atlassian, come il generatore Epic.
-Il token dedicato deve essere abilitato per Confluence; il controllo richiede
-`read:folder:confluence` per la cartella padre e `read:page:confluence` per
-le pagine. Per la pubblicazione serve anche `write:page:confluence`.
-Il Cloud ID resta quello del sito già configurato.
-Non viene usato il token Jira come fallback. La prova verifica anche che
-questa modalità di autenticazione sia accettata per il token creato.
+Il token dedicato richiede `read:folder:confluence` per la cartella padre,
+`read:page:confluence` e `write:page:confluence` per le pagine.
+L’utenza deve avere accesso al contenitore configurato.
+Il controllo diagnostico resta disponibile in locale, senza scritture:
 
-Dopo commit e push, il workflow deve essere presente sul branch predefinito
-per essere avviabile tramite `workflow_dispatch`. Da GitHub: **Actions →
-sdp_check_confluence → Run workflow**, selezionando il ramo con il codice
-del generatore. Non è una pubblicazione e non ha una pianificazione.
+```bash
+python3 tools/generators/sdp/check_confluence.py
+```
 
-Il campo facoltativo `page_id` permette di verificare una pagina diversa:
-per la pagina di test usare `3494707940`. Lasciandolo vuoto viene letta la
-cartella padre in `config.yaml`. Questo parametro non cambia la destinazione
-degli SDP. In locale il parametro corrisponde a `CONFLUENCE_CHECK_PAGE_ID`.
-
-Il successo conferma solo la lettura del contenuto richiesto. HTTP 401/403 richiedono
-la verifica dell'autenticazione, degli scope e dei permessi; HTTP 404 può
-indicare anche contenuto non visibile. Non vengono stampati token o corpi
-delle risposte. Nessuna scrittura viene eseguita.
-
-Per la cartella il controllo usa `/wiki/api/v2/folders/3459022926`; per una
-pagina usa `/wiki/api/v2/pages/{id}`.
-
-Riferimento cartelle: [Confluence REST API v2 — Folder](https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-folder/).
-
-Endpoint pagine di riferimento: [Confluence REST API v2 — Get page by ID](https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-page/#api-pages-id-get).
+Usa `JIRA_CLOUD_ID` e `CONFLUENCE_API_TOKEN`; il token Jira non è un fallback.
+Il workflow diagnostico separato è stato rimosso.

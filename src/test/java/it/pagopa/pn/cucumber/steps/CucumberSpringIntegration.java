@@ -2,6 +2,8 @@ package it.pagopa.pn.cucumber.steps;
 
 import io.cucumber.spring.CucumberContextConfiguration;
 import it.pagopa.common.config.AwsConfig;
+import it.pagopa.common.util.CloudWatchLogsService;
+import it.pagopa.pn.client.b2b.audit.AuditLogPrivateApiClient;
 import it.pagopa.pn.cucumber.steps.config.SendHttpCallExecutorConfiguration;
 import it.pagopa.pn.client.b2b.generated.openapi.clients.generate.api.externalregistry.selfcare.privateapi.AooUoIdsApi;
 import it.pagopa.pn.client.b2b.pa.cache.CacheConfig;
@@ -33,6 +35,7 @@ import it.pagopa.pn.client.b2b.pa.service.SqsService;
 import it.pagopa.pn.client.b2b.pa.service.IBffMandateServiceApi;
 import it.pagopa.pn.client.b2b.pa.service.IMandateReverseServiceClient;
 import it.pagopa.pn.client.b2b.pa.service.impl.*;
+import it.pagopa.pn.client.b2b.pa.service.utils.InteropTokenInjector;
 import it.pagopa.pn.client.b2b.pa.service.utils.InteropTokenSingleton;
 import it.pagopa.pn.client.b2b.pa.service.utils.SettableAuthTokenRaddCognito;
 import it.pagopa.pn.client.b2b.pa.utils.DataPreparationRaddVpceService;
@@ -114,6 +117,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         PnBffPaClientImpl.class,
         PnPrivateDeliveryPushExternalClient.class,
         InteropTokenSingleton.class,
+        InteropTokenInjector.class,
         PnServiceDeskClientImpl.class,
         PnGPDClientImpl.class,
         PnPaymentInfoClientImpl.class,
@@ -278,6 +282,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         PnMandateAppIoClientImpl.class,
         ReworkTimelineClientImpl.class,
         PnPaB2bInternalInformalClientImpl.class,
+        CloudWatchLogsService.class,
+        AuditLogPrivateApiClient.class,
         LambdaInvoker.class,
         TemplateEngineConfigBean.class,
         SchemaValidator.class,

@@ -101,7 +101,7 @@ def validate(release):
         require(all(choice(s, STRATEGIES) for s in strategies), f'{where}.strategies: strategia non valida')
         require(choice(item.get('priority'), {'Critical', 'High', 'Medium', 'Low'}), f'{where}.priority non valida')
         size = item.get('size')
-        require(size is None or (type(size) in (int, float) and math.isfinite(size) and size > 0), f'{where}.size: numero positivo richiesto')
+        require(size is None or (type(size) in (int, float) and math.isfinite(size) and size >= 0), f'{where}.size: numero non negativo richiesto')
         for field in ('title', 'notes', 'risks'):
             require(item.get(field) is None or isinstance(item[field], str), f'{where}.{field}: testo richiesto')
         resources = item.get('resources', [])
@@ -180,8 +180,8 @@ def effort_badge(size):
         return Badge('Da stimare', 'grey')
     for limit, label, color in EFFORT_BANDS:
         if size <= limit:
-            return Badge(f'{label} · {size:g}', color)
-    return Badge(f'XXL · {size:g}', 'purple')
+            return Badge(label, color)
+    return Badge('XXL', 'purple')
 
 
 def cell(value):
@@ -213,7 +213,7 @@ def storage_cell(value):
                  'padding: 1px 4px; font-size: inherit; font-weight: normal;')
         return f'<span style="{style}">{storage_cell(value.label)}</span>'
     if isinstance(value, InlineGroup):
-        separator = '<br />' if value.separator == '\n' else html.escape(value.separator)
+        separator = '<br />' if value.separator == '\n' else html.escape(value.separator).replace(' ', '&#160;')
         return separator.join(storage_cell(part) for part in value.parts)
     if isinstance(value, Link):
         if value.inline:
@@ -298,12 +298,13 @@ def render(release, storage=False, manifest_url=None, generated_at=None):
     exclusions = release.get('out_of_scope', [])
     lines += [make_table(['Work item Prodotto', "Motivo dell'esclusione"], [(issue(x['id']), x['reason']) for x in exclusions])
               if exclusions else paragraph('Nessun work item escluso.')]
+    # EM SPACE is visible text outside the colored spans, not collapsible HTML whitespace.
+    legend_gap = '\u2003'
     legend_effort = InlineGroup(tuple(Badge(label, color) for label, color in (
-        ('XSS (=0)', 'grey'), ('XS (>0-1)', 'grey'), ('S (>1-3)', 'blue'),
-        ('M (>3-5)', 'green'), ('L (>5-7)', 'red'), ('XL (>7-10)', 'purple'),
-        ('XXL (>10)', 'purple'))))
-    legend_roles = InlineGroup((Badge('TA', 'blue'), Badge('TM', 'green')))
-    legend_strategies = InlineGroup(tuple(Badge(name, color) for name, color in STRATEGY_COLORS.items()))
+        ('XSS (=0)', 'grey'), ('XS (<=1)', 'grey'), ('S (2-3)', 'blue'),
+        ('M (4-5)', 'green'), ('L (6-7)', 'red'), ('XL (8-10)', 'purple'))), legend_gap)
+    legend_roles = InlineGroup((Badge('TA', 'blue'), Badge('TM', 'green')), legend_gap)
+    legend_strategies = InlineGroup(tuple(Badge(name, color) for name, color in STRATEGY_COLORS.items()), legend_gap)
     compact = lambda content: '<h6>' + content + '</h6>' if storage else content
     explanation = ('Effort size: effort totale attribuito al work item per analisi/progettazione '
                    'e implementazione, espresso in giorni uomo; non è una stima per ogni singola persona. '
@@ -344,9 +345,9 @@ def main(argv=None):
         else:
             from confluence import publish
             from enrichment import enrich
-            if release['status'] != 'draft':
-                release = enrich(release)
-            output = publish(release, render(release, storage=True, manifest_url=manifest_url)) + '\n'
+            def build_body():
+                return render(enrich(release), storage=True, manifest_url=manifest_url)
+            output = publish(release, build_body) + '\n'
     except (OSError, ValueError, yaml.YAMLError) as exc:
         print(f'Errore SDP: {exc}', file=sys.stderr)
         return 1

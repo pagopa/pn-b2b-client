@@ -8,7 +8,8 @@ Feature: Sottomissione di una notifica bonaria.
 
   @informalNotificationsValidation @informalAsyncValidation
   Scenario: [NOTIFICHE_LANGUAGES_01_1_A] Come ente mittente invio una notifica bonaria allegando
-  un messaggio multilingue e specificando la seconda lingia come lingua addizionale.
+  un messaggio multilingue e specificando la seconda lingua come lingua addizionale.
+  La notifica viene accettata.
     Given l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
       | campaignId          | FattOrd           |
       | recipientType       | PF                |
@@ -21,7 +22,7 @@ Feature: Sottomissione di una notifica bonaria.
 
   @informalNotificationsValidation @informalAsyncValidation @informalComboRefactor
   Scenario: [NOTIFICHE_LANGUAGES_01_1_B] Come ente mittente invio una notifica bonaria allegando
-  un messaggio multilingue e NON specificando nessuna addizionale.
+  un messaggio multilingue e NON specificando nessuna lingua addizionale. La notifica viene accettata.
     Given l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
       | campaignId          | FattOrd                   |
       | recipientType       | PG                        |
@@ -34,8 +35,8 @@ Feature: Sottomissione di una notifica bonaria.
 
 
   @informalNotificationsValidation @informalSyncValidation
-  Scenario Outline: [NOTIFICHE_LANGUAGES_01_3_A] Come ente mittente ricevo errore nel tentativo di inviare
-  una notifica bonaria con allegato un messaggio e indicando una lingua non conforme
+  Scenario Outline: [NOTIFICHE_LANGUAGES_01_3_A] Come ente mittente tento l'invio di una notifica bonaria,
+  specificando lingua del messaggio non conforme. La notifica viene rifiutata.
     Given l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
       | campaignId          | FattOrd               |
       | recipientType       | PF                    |
@@ -53,8 +54,9 @@ Feature: Sottomissione di una notifica bonaria.
 
 
   @informalNotificationsValidation @informalAsyncValidation
-  Scenario: [NOTIFICHE_LANGUAGES_01_3_B] Come ente mittente ricevo errore nel tentativo di inviare
-  una notifica bonaria con allegato un messaggio e indicando una lingua non presente nel messaggio
+  Scenario: [NOTIFICHE_LANGUAGES_01_3_B] Come ente mittente tento di inviare
+  una notifica bonaria specificando una lingua non disponibile per il messaggio allegato.
+  La notifica viene rifiutata.
     Given l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
       | campaignId          | FattOrd      |
       | recipientType       | PG           |
@@ -72,7 +74,8 @@ Feature: Sottomissione di una notifica bonaria.
 # *******************************************************************
 
   @informalNotificationsValidation @informalAsyncValidation @informalComboRefactor
-  Scenario: [NOTIFICHE_AMOUNT_02_1_A] Come ente mittente invio una notifica bonaria definendo il campo amount e dueDate correttamente
+  Scenario: [NOTIFICHE_AMOUNT_02_1_A] Come ente mittente invio una notifica bonaria definendo i campi del pagamento
+  amount e dueDate correttamente. La notifica viene accettata.
     Given l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
       | campaignId       | FattOrd           |
       | recipientType    | PF                |
@@ -85,7 +88,8 @@ Feature: Sottomissione di una notifica bonaria.
 
 
   @informalNotificationsValidation @informalAsyncValidation
-  Scenario: [NOTIFICHE_AMOUNT_02_1_B] Come ente mittente invio una notifica bonaria definendo il campo amount e non definendo il campo dueDate
+  Scenario: [NOTIFICHE_AMOUNT_02_1_B] Come ente mittente invio una notifica bonaria definendo il campo amount e non definendo il campo dueDate.
+  La notifica viene accettata.
     Given l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
       | campaignId     | FattOrd           |
       | recipientType  | PF                |
@@ -97,7 +101,7 @@ Feature: Sottomissione di una notifica bonaria.
 
 
   @informalNotificationsValidation @informalSyncValidation @informalComboRefactor
-  Scenario: [NOTIFICHE_AMOUNT_02_1_C] Come ente mittente ricevo un errore nel tentativo di invio una notifica bonaria senza definire il campo amount
+  Scenario: [NOTIFICHE_AMOUNT_02_1_C] Come ente mittente ricevo un errore nel tentativo di inviare una notifica bonaria senza definire il campo amount.
     Given l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
       | campaignId          | FattOrd           |
       | recipientType       | PF                |
@@ -121,7 +125,7 @@ Feature: Sottomissione di una notifica bonaria.
       | messageId      | ${NEW-IT}         |
       | payment_amount | <amount>          |
     When l'invio della notifica bonaria fallisce
-    Then si riceve errore 400 "PN_GENERIC_INVALIDPARAMETER"
+    Then si riceve errore 400 "PN_INVALID_BODY"
     Examples:
       | amount |
       | -1     |
@@ -280,7 +284,7 @@ Feature: Sottomissione di una notifica bonaria.
 
   @informalAsyncValidation @ricercaIndirizzoVas
   Scenario: [NOTIFICHE_BONARIE_VAS_HOTFIX_02] Come ente mittente tento l'invio di una notifica bonaria senza indirizzo analogico che varrà recuperato dal VAS.
-    Given l'ente mittente "Comune_1" compila una notifica bonaria con i seguenti dati:
+    Given l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
       | campaignId       | CampAnalogic             |
       | denomination     | PF censito vas           |
       | recipientType    | PF                       |
@@ -427,7 +431,7 @@ Feature: Sottomissione di una notifica bonaria.
       | messageId       | ${NEW-IT}                 |
       | digitalDomicile | testpagopa1@pec.pagopa.it |
     When l'invio della notifica bonaria fallisce
-    Then si riceve errore 400 "PN_GENERIC_INVALIDPARAMETER"
+    Then si riceve errore 400 "PN_INVALID_BODY"
 
 
   @informalNotificationsValidation @informalSyncValidation
@@ -437,7 +441,7 @@ Feature: Sottomissione di una notifica bonaria.
       | taxId         | ABCDEF12345 |
       | messageId     | ${NEW-IT}   |
     When l'invio della notifica bonaria fallisce
-    Then si riceve errore 400 "PN_GENERIC_INVALIDPARAMETER"
+    Then si riceve errore 400 "PN_INVALID_BODY"
 
 
   @informalNotificationsValidation @informalSyncValidation
@@ -449,7 +453,7 @@ Feature: Sottomissione di una notifica bonaria.
       | attachment_contentType | application/txt   |
       | messageId              | ${NEW-IT}         |
     When l'invio della notifica bonaria fallisce
-    Then si riceve errore 400 "PN_GENERIC_INVALIDPARAMETER"
+    Then si riceve errore 400 "PN_INVALID_BODY"
 
 
   @informalNotificationsValidation @informalSyncValidation # la validazione è presa da quella esistente per le legal aperto bug che sarà gestito nelle prossime release:PN-20249
@@ -508,7 +512,7 @@ Feature: Sottomissione di una notifica bonaria.
       | physical_address_province | BN                |
       | messageId                 | ${NEW-IT}         |
     When l'invio della notifica bonaria fallisce
-    Then si riceve errore 400 "PN_GENERIC_INVALIDPARAMETER"
+    Then si riceve errore 400 "PN_INVALID_BODY"
 
 
   @informalNotificationsValidation @informalSyncValidation @informalComboRefactor
@@ -569,7 +573,7 @@ Feature: Sottomissione di una notifica bonaria.
       | physical_address_province | RM               |
       | messageId                 | ${NEW-IT}        |
     When l'invio della notifica bonaria fallisce
-    Then si riceve errore 400 "PN_DELIVERY_DENOMINATION_LENGTH_EXCEEDED"
+    Then si riceve errore 400 "PN_INVALID_BODY"
 
 
   @informalNotificationsValidation @informalSyncValidation @informalComboRefactor
@@ -583,7 +587,7 @@ Feature: Sottomissione di una notifica bonaria.
       | payment_multy_number | 1                 |
       | messageId            | ${NEW-IT}         |
     Then viene inviata una nuova notifica bonaria con sha non valido
-    Then si riceve errore 400
+    Then si riceve errore 400 "PN_INVALID_BODY"
 
 
   @informalSyncValidation @informalComboRefactor #bug validation
@@ -669,7 +673,7 @@ Feature: Sottomissione di una notifica bonaria.
       | denomination  | Ettore Fieramosca |
       | messageId     | NULL              |
     When l'invio della notifica bonaria fallisce
-    Then si riceve errore 400 "PN_GENERIC_INVALIDPARAMETER"
+    Then si riceve errore 400 "PN_INVALID_BODY"
 
 
   @informalNotificationsValidation @informalSyncValidation @informalComboRefactor
@@ -1008,7 +1012,7 @@ Feature: Sottomissione di una notifica bonaria.
       | messageId       | ${NEW-IT}                 |
       | digitalDomicile | testpagopa1@pec.pagopa.it |
     When l'invio della notifica bonaria fallisce
-    Then si riceve errore 404 "PN_DELIVERY_CAMPAIGN_NOT_FOUND"
+    Then si riceve errore 404 "PN_CAMPAIGN_NOT_FOUND"
 
 
   @informalNotificationsValidation @informalAsyncValidation @informalComboRefactor
@@ -1046,7 +1050,7 @@ Feature: Sottomissione di una notifica bonaria.
       | payment_multy_number | 1                |
       | messageId            | ${NEW-IT}        |
     When l'invio della notifica bonaria fallisce
-    Then si riceve errore 404 "PN_DELIVERY_CAMPAIGN_NOT_FOUND"
+    Then si riceve errore 404 "PN_CAMPAIGN_NOT_FOUND"
 
 
   @informalNotificationsValidation @informalAsyncValidation
@@ -1371,11 +1375,11 @@ Feature: Sottomissione di una notifica bonaria.
       | messageId           | ${NEW-IT-FR}      |
       | additionalLanguages | FR                |
     And destinatario della notifica bonaria
-      | recipientType       | PG             |
-      | taxId               | 20517490320    |
-      | denomination        | Cucumber srl   |
-      | messageId           | ${NEW-IT-FR}  |
-      | additionalLanguages | FR             |
+      | recipientType       | PG           |
+      | taxId               | 20517490320  |
+      | denomination        | Cucumber srl |
+      | messageId           | ${NEW-IT-FR} |
+      | additionalLanguages | FR           |
     When viene inviata una nuova notifica bonaria e si attende che vada in stato "ACCEPTED"
 
 
@@ -1470,11 +1474,11 @@ Feature: Sottomissione di una notifica bonaria.
       | messageId           | ${NEW-IT-FR}      |
       | additionalLanguages | FR                |
     And destinatario della notifica bonaria
-      | recipientType       | PG             |
-      | taxId               | 20517490320    |
-      | denomination        | Cucumber srl   |
-      | messageId           | ${NEW-IT-FR}  |
-      | additionalLanguages | FR             |
+      | recipientType       | PG           |
+      | taxId               | 20517490320  |
+      | denomination        | Cucumber srl |
+      | messageId           | ${NEW-IT-FR} |
+      | additionalLanguages | FR           |
     When viene inviata una nuova notifica bonaria e si attende che vada in stato "ACCEPTED"
 
 
@@ -1531,11 +1535,11 @@ Feature: Sottomissione di una notifica bonaria.
       | messageId           | ${NEW-IT-FR}      |
       | additionalLanguages | DE                |
     And destinatario della notifica bonaria
-      | recipientType       | PG             |
-      | taxId               | 20517490320    |
-      | denomination        | Cucumber srl   |
-      | messageId           | ${NEW-IT-FR}  |
-      | additionalLanguages | FR             |
+      | recipientType       | PG           |
+      | taxId               | 20517490320  |
+      | denomination        | Cucumber srl |
+      | messageId           | ${NEW-IT-FR} |
+      | additionalLanguages | FR           |
     When viene inviata una nuova notifica bonaria e si attende che vada in stato "REFUSED"
     Then la notifica bonaria è stata rifiutata per l'errore: "MESSAGE_LANGUAGE_MISMATCH"
 
