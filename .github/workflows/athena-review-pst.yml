@@ -65,3 +65,13 @@ jobs:
           name: athena-review
           path: ${{ runner.temp }}/athena/
           if-no-files-found: error
+      - name: Notify Slack of review result
+        if: ${{ always() }}
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          ATHENA_SLACK_CHANNEL_ID: ${{ vars.ATHENA_SLACK_CHANNEL_ID }}
+          ATHENA_EPIC: ${{ inputs.qa_epic }}
+          ATHENA_JOB_STATUS: ${{ job.status }}
+          ATHENA_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ATHENA_OUTPUT_DIR: ${{ runner.temp }}/athena
+        run: python tools/athena/notify_slack.py
