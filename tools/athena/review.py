@@ -31,7 +31,9 @@ def review(context, model, timeout=600):
         result = subprocess.run(
             ['copilot', '-s', '--no-ask-user', '--model', model,
              '--no-custom-instructions', '--disable-builtin-mcps',
-             '--deny-tool', '*', '--available-tools'],
+             '--deny-tool', 'shell', '--deny-tool', 'write',
+             '--deny-tool', 'read', '--deny-tool', 'memory',
+             '--available-tools'],
             input=request, capture_output=True, text=True,
             cwd=working_dir, timeout=timeout,
         )
