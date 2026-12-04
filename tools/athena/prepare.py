@@ -52,6 +52,8 @@ def prepare(repo, qa_epic):
         raise ValueError(f'{qa_epic} ambigua: {len(matches)} occorrenze ({paths}).')
     path, release, item = matches[0]
     product = release.get('product')
+    if product is None or product == '':
+        product = path.parent.name.upper()
     if product not in {'SEND', 'INTEROP'}:
         raise ValueError('Prodotto mancante o non supportato: attesi SEND o INTEROP.')
     if path.parent.name != product.lower():

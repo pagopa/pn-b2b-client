@@ -71,11 +71,16 @@ class PrepareTests(unittest.TestCase):
             module.prepare(self.repo, 'QA-123')
 
     def test_invalid_product_or_issue(self):
-        for product, issue in [(None, 'PN-456'), ('OTHER', 'PN-456'), ('INTEROP', 'PN-456'), ('SEND', None)]:
+        for product, issue in [('OTHER', 'PN-456'), ('INTEROP', 'PN-456'), ('SEND', None)]:
             with self.subTest(product=product, issue=issue):
                 self.manifest(product=product, issue=issue)
                 with self.assertRaises(ValueError):
                     module.prepare(self.repo, 'QA-123')
+
+    def test_legacy_manifest_product_comes_from_directory(self):
+        self.manifest(product=None)
+        metadata, _ = module.prepare(self.repo, 'QA-123')
+        self.assertEqual(metadata['product'], 'SEND')
 
     def test_invalid_epic(self):
         with self.assertRaisesRegex(ValueError, 'non valida'):
