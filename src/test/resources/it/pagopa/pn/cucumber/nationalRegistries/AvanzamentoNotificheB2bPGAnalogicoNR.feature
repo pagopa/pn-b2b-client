@@ -1,6 +1,6 @@
 Feature: avanzamento b2b notifica PG analogico con chiamata a National Registry (INAD-IPA-INIPEC)
   #DOMICILIO DIGITALE:
-  #PF ---> INAD
+  #PF ---> INAD - inipec
   #PG ---> IPA/INIPEC
 
   #DOMICILIO FISICO:
@@ -20,42 +20,27 @@ Feature: avanzamento b2b notifica PG analogico con chiamata a National Registry 
 
 
 
-  @dev @workflowAnalogico @testLite @mockNR
-  Scenario: [B2B_TIMELINE_7915_4] Invio Notifica mono destinatario a PG con recupero del domicilio fisico - Registro Imprese Trovato - Mock
-    Given viene generata una nuova notifica
-      | subject            | invio notifica con cucumber |
-      | senderDenomination | Comune di milano            |
-    And destinatario Mario Cucumber e:
-      | digitalDomicile         | NULL                      |
-      | physicalAddress_address | Via@FAIL-Irreperibile_890 |
-    When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
-    Then vengono letti gli eventi fino all'elemento di timeline della notifica "ANALOG_SUCCESS_WORKFLOW"
 
 
-  @dev @workflowAnalogico @testLite @mockNR
-  Scenario: [B2B_TIMELINE_7915_5] Invio Notifica mono destinatario a PG con recupero del domicilio fisico - Registro Imprese non Trovato - Mock
-    Given viene generata una nuova notifica
-      | subject            | invio notifica con cucumber |
-      | senderDenomination | Comune di milano            |
-    And destinatario Gherkin Irreperibile e:
-      | digitalDomicile         | NULL                      |
-      | physicalAddress_address | Via@FAIL-Irreperibile_890 |
-    When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
-    Then vengono letti gli eventi fino all'elemento di timeline della notifica "COMPLETELY_UNREACHABLE"
 
   @dev @workflowAnalogico @testLite @realNR @uatEnvCondition
-  Scenario: [B2B_TIMELINE_7915_5_1] Invio Notifica mono destinatario a PG con recupero del domicilio fisico - caso KO
+  Scenario: [B2B_TIMELINE_7915_5_1] Invio Notifica mono destinatario a PG con recupero del domicilio fisico in ANPR - CASO KO
+  la ricerca in IPA-INIPEC-INAD non prodice alcun risultato
     Given viene generata una nuova notifica
       | subject            | invio notifica con cucumber |
       | senderDenomination | Comune di milano            |
     And destinatario
-      | denomination            | Test digitale ok          |
+      | denomination            | Test digitale ko          |
       | recipientType           | PG                        |
-      | taxId                   | 58154220436               |
+      | taxId                   | 59551540442               |
       | digitalDomicile         | NULL                      |
       | physicalAddress_address | Via@FAIL-Irreperibile_890 |
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     Then vengono letti gli eventi fino all'elemento di timeline della notifica "COMPLETELY_UNREACHABLE"
+    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 60 minuti riportante i seguenti dati nel messaggio
+      | iun | auto                                                               |
+      | log | retrieved physical address from Registro imprese for correlationId |
+#  GLUD-ETZW-MGVG-202612-N-1 ok il problema è che viene loggato retrieved per INAD anche oltre che per registro imprese
 
   @workflowAnalogico @mockNR
   Scenario: [B2B-TEST_1_2] Invio Notifica mono destinatario a PG in stato “irreperibile totale” PG IPA non Trovato INFO non Trovato INAD non Trovato - Mock
@@ -63,9 +48,15 @@ Feature: avanzamento b2b notifica PG analogico con chiamata a National Registry 
       | subject               | notifica analogica con cucumber |
       | senderDenomination    | Comune di MILANO                |
       | physicalCommunication | AR_REGISTERED_LETTER            |
-    And destinatario Gherkin Irreperibile e:
-      | digitalDomicile         | NULL                     |
+    And destinatario
+      | denomination            | Test digitale ko         |
       | recipientType           | PG                       |
+      | taxId                   | 80048790176              |
       | physicalAddress_address | Via@FAIL-Irreperibile_AR |
     And la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "ANALOG_FAILURE_WORKFLOW"
+    And verifico la assenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 60 minuti riportante i seguenti dati nel messaggio
+      | iun | auto                                                               |
+      | log | retrieved physical address from Registro imprese for correlationId |
+#    UEPR-JGNW-HKQP-202612-L-1 noooo inad ok
+#  JUKY-YXKL-LYNW-202612-K-1 vediamp?

@@ -1,9 +1,12 @@
 package it.pagopa.pn.cucumber.steps.utilitySteps;
 
 import io.cucumber.datatable.DataTable;
+import io.cucumber.java.ParameterType;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
+import it.pagopa.common.polling.Poller;
+import it.pagopa.common.polling.PollingConfig;
 import it.pagopa.common.util.CloudWatchQueryBuilder;
 import it.pagopa.pn.client.b2b.pa.domain.DynamoTableName;
 import it.pagopa.pn.client.b2b.pa.service.DynamoDbService;
@@ -19,6 +22,7 @@ import software.amazon.awssdk.services.cloudwatchlogs.model.FilterLogEventsRespo
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.QueryResponse;
 
+import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
@@ -33,6 +37,9 @@ public class AwsServiceSteps {
     private final CloudWatchLogsClient cloudWatchLogsClient;
     private boolean checkAuditLogDisabled;
     private final DynamoDbService dynamoDbService;
+    private static final PollingConfig NATIONAL_REGISTRY_REQUEST_POLLING =
+            PollingConfig.of(Duration.ofSeconds(30), Duration.ofSeconds(5));
+
 
     /**
      * Ricerca uno specifico elemento su pn-timelines e verifica la sua presenza (o meno)
@@ -66,6 +73,12 @@ public class AwsServiceSteps {
         }
     }
 
+    @ParameterType("presenza|assenza")
+    public String stato(String stato) {
+        return stato;
+    }
+
+
     /**
      * Dalla mappa di parametri passata in input si va a comporre la stringa con i filtri di ricerca per i log.
      * Il nome delle chiavi impostato nel file feature è del tutto irrilevante, serve unicamente a migliorare la leggibilità.
@@ -75,8 +88,8 @@ public class AwsServiceSteps {
      * rispetto a quando viene eseguita la ricerca. Per evitare fail dei test dovuti a questa motivazione, il metodo riesegue la ricerca
      * tramite polling prima di dichiarare fallito il test.
      */
-    @And("verifico la presenza di un audit log su {string} negli ultimi {int} minuti riportante i seguenti dati nel messaggio")
-    public void checkAuditLogFromAws(String microservice, int minutes, Map<String, String> queryFiltersMap) {
+    @And("verifico la {stato} di un audit log su {string} negli ultimi {int} minuti riportante i seguenti dati nel messaggio")
+    public void checkAuditLogFromAws(String stato, String microservice, int minutes, Map<String, String> queryFiltersMap) {
         if (!checkAuditLogDisabled) {
             try {
                 StringBuilder sb = new StringBuilder();
@@ -89,11 +102,19 @@ public class AwsServiceSteps {
                 });
                 String search = sb.toString().trim();
 
-                await().atMost(2, TimeUnit.MINUTES).pollInterval(10, TimeUnit.SECONDS).ignoreExceptions().untilAsserted(() -> {
-                    FilterLogEventsRequest logRequest = CloudWatchQueryBuilder.search(microservice, search, minutes);
-                    FilterLogEventsResponse logResponse = cloudWatchLogsClient.filterLogEvents(logRequest);
-                    assertThat(logResponse.events().size()).as("Alle %s non è stato trovato nessun log che soddisfi la search %s", DateTime.now(), search).isGreaterThan(0);
-                });
+                if (stato.equals("presenza")) {
+                    await().atMost(2, TimeUnit.MINUTES).pollInterval(10, TimeUnit.SECONDS).ignoreExceptions().untilAsserted(() -> {
+                        FilterLogEventsRequest logRequest = CloudWatchQueryBuilder.search(microservice, search, minutes);
+                        FilterLogEventsResponse logResponse = cloudWatchLogsClient.filterLogEvents(logRequest);
+                        assertThat(logResponse.events().size()).as("Alle %s non è stato trovato nessun log che soddisfi la search %s", DateTime.now(), search).isGreaterThan(0);
+                    });
+                } else {
+                    await().atMost(2, TimeUnit.MINUTES).pollInterval(10, TimeUnit.SECONDS).ignoreExceptions().untilAsserted(() -> {
+                        FilterLogEventsRequest logRequest = CloudWatchQueryBuilder.search(microservice, search, minutes);
+                        FilterLogEventsResponse logResponse = cloudWatchLogsClient.filterLogEvents(logRequest);
+                        assertThat(logResponse.events().size()).as("Alle %s è stato trovato un log che soddisfa la search %s", DateTime.now(), search).isEqualTo(0);
+                    });
+                }
             } catch (AssertionError assertionError) {
                 sharedSteps.throwAssertionErrorWithIUN(assertionError);
             }
@@ -218,22 +239,8 @@ public class AwsServiceSteps {
         }
     }
 
-
-    @Then("si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti")
-    public void checkNationalRegistriesInDynamoDB(DataTable dataTable) {
-
-        Map<String, String> expectedRegistries = dataTable.asMaps().get(0);
-
-        String expectedRegistry = expectedRegistries.get("registry");
-        String expectedNextRegistry = expectedRegistries.get("nextRegistry");
-
-        String correlationId = "NATIONAL_REGISTRY_CALL.IUN_LVWR-QJWG-XEYE-202611-M-1.RECINDEX_0.DELIVERYMODE_DIGITAL.CONTACTPHASE_CHOOSE_DELIVERY.ATTEMPT_0";
-        String.format(
-                "NATIONAL_REGISTRY_CALL.IUN_%s.RECINDEX_0.DELIVERYMODE_DIGITAL.CONTACTPHASE_CHOOSE_DELIVERY.ATTEMPT_0",
-                sharedSteps.getNotificationIun()
-        );
-
-        QueryResponse queryResponse = dynamoDbService.call(
+    private QueryResponse retrieveNationalRegistryRequests(String correlationId) {
+        return dynamoDbService.call(
                 DynamoTableName.NATIONAL_REGISTRIES_REQUESTS,
                 Map.of(
                         ":v_correlationId",
@@ -242,47 +249,65 @@ public class AwsServiceSteps {
                                 .build()
                 )
         );
+    }
 
-        log.info(
-                "Elementi trovati con correlationId {}: {}",
-                correlationId,
-                queryResponse.count()
+    @Then("si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti per il destinatario {int}")
+    public void checkNationalRegistriesInDynamoDB(DataTable dataTable, int recipientIndex) {
+
+        Map<String, String> expectedRegistries = dataTable.asMaps().get(0);
+
+        String expectedRegistry = expectedRegistries.get("registry");
+        String expectedNextRegistry = expectedRegistries.get("nextRegistry");
+
+        String correlationId = String.format(
+                "NATIONAL_REGISTRY_CALL.IUN_%s.RECINDEX_%d.DELIVERYMODE_DIGITAL.CONTACTPHASE_CHOOSE_DELIVERY.ATTEMPT_0",
+                sharedSteps.getNotificationIun(),
+                recipientIndex
         );
 
+
         try {
+            QueryResponse queryResponse = Poller.pollUntil(
+                    () -> retrieveNationalRegistryRequests(correlationId),
+                    response -> {
+                        assertThat(response.items())
+                                .as("La response non contiene nessun elemento per correlationId %s", correlationId)
+                                .isNotEmpty();
 
-            assertThat(queryResponse.items())
-                    .as("La response non contiene nessun elemento per correlationId %s", correlationId)
-                    .isNotEmpty();
+                        // Il primo record cronologicamente contiene il registry iniziale e l'eventuale nextRegistry.
+                        Map<String, AttributeValue> firstItem = response.items().stream()
+                                .sorted(Comparator.comparing(
+                                        item -> item.get("createdAt").s()
+                                ))
+                                .findFirst()
+                                .orElseThrow();
 
-            Map<String, AttributeValue> firstItem = queryResponse.items().stream()
-                    .sorted(Comparator.comparing(
-                            item -> item.get("createdAt").s()
-                    ))
-                    .findFirst()
-                    .orElseThrow();
+                        String foundRegistry = firstItem.get("registry").s();
 
-            String foundRegistry = firstItem.get("registry").s();
-            String foundNextRegistry = firstItem.get("nextRegistry").s();
+                        String foundNextRegistry = Optional.ofNullable(firstItem.get("nextRegistry"))
+                                .map(AttributeValue::s)
+                                .orElse(null);
 
-            assertThat(foundRegistry)
-                    .as("Registry atteso: %s - Trovato: %s",
-                            expectedRegistry,
-                            foundRegistry)
-                    .contains(expectedRegistry);
+                        assertThat(foundRegistry)
+                                .as("Registry atteso: %s - Trovato: %s",
+                                        expectedRegistry,
+                                        foundRegistry)
+                                .isEqualTo(expectedRegistry);
 
-            if (expectedNextRegistry != null && !expectedNextRegistry.isBlank()) {
-
-                assertThat(foundNextRegistry)
-                        .as("NextRegistry atteso: %s - Trovati: %s",
-                                expectedNextRegistry,
-                                foundNextRegistry)
-                        .contains(expectedNextRegistry);
-            }
-
+                        if (expectedNextRegistry != null && !expectedNextRegistry.isBlank()) {
+                            assertThat(foundNextRegistry)
+                                    .as("NextRegistry atteso: %s - Trovato: %s",
+                                            expectedNextRegistry,
+                                            foundNextRegistry)
+                                    .isEqualTo(expectedNextRegistry);
+                        }
+                    },
+                    NATIONAL_REGISTRY_REQUEST_POLLING
+            );
         } catch (AssertionError assertionError) {
             sharedSteps.throwAssertionErrorWithIUN(assertionError);
         }
+
     }
 
     private Object extractValue(AttributeValue value) {

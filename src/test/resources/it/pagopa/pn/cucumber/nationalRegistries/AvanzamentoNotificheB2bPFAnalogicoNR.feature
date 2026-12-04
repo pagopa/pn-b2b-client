@@ -20,7 +20,8 @@ Feature: avanzamento b2b notifica PF analogico con chiamata a National Registry 
 
 
   @workflowAnalogico @mockNR
-  Scenario: [B2B_TIMELINE_7597_1_3] Invio Notifica mono destinatario a PF con recupero del domicilio digitale - INAD Scaduto - Mock
+  Scenario: [B2B_TIMELINE_7597_1_3] Invio Notifica mono destinatario a PF con recupero del domicilio digitale scaduto in INAD (Mock) -
+  a causa del domicilio non valido in INAD , viene intrapreso il flusso digitale
     Given viene generata una nuova notifica
       | subject            | invio notifica con cucumber |
       | senderDenomination | Comune di milano            |
@@ -29,12 +30,28 @@ Feature: avanzamento b2b notifica PF analogico con chiamata a National Registry 
       | taxId           | TSTGNN80A01F839X |
       | digitalDomicile | NULL             |
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
-   # Then viene verificato che nell'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE" sia presente il campo Digital Address da National Registry
-  #  And vengono letti gli eventi fino all'elemento di timeline della notifica "SEND_DIGITAL_FEEDBACK" con responseStatus "OK" e digitalAddressSource "GENERAL"
     Then vengono letti gli eventi fino all'elemento di timeline della notifica "ANALOG_SUCCESS_WORKFLOW"
-    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
-      | registry |
-      | INAD     |
+    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 60 minuti riportante i seguenti dati nel messaggio
+      | iun   | auto               |
+      | log1  | valid pec: 0       |
+      | log 3 | not expired pec: 0 |
+      | log2  | pec found: 1       |
+      | log   | INAD               |
+
+# come [B2B_TIMELINE_ANALOG_76] ma con 890
+  @dev @workflowAnalogico @testLite @mockNR
+  Scenario: [B2B_TIMELINE_7915_5] Invio Notifica mono destinatario a PG con recupero del domicilio fisico - Registro Imprese non Trovato - Mock
+    Given viene generata una nuova notifica
+      | subject            | invio notifica con cucumber |
+      | senderDenomination | Comune di milano            |
+    And destinatario Gherkin Irreperibile e:
+      | digitalDomicile         | NULL                      |
+      | physicalAddress_address | Via@FAIL-Irreperibile_890 |
+    When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
+    Then vengono letti gli eventi fino all'elemento di timeline della notifica "COMPLETELY_UNREACHABLE"
+    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 60 minuti riportante i seguenti dati nel messaggio
+      | iun | auto                                                   |
+      | log | retrieved physical address from ANPR for correlationId |
 
 
   @workflowAnalogico @mockNR
@@ -65,6 +82,10 @@ Feature: avanzamento b2b notifica PF analogico con chiamata a National Registry 
       | details_physicalAddress | {"address": "Via Umbria 5/L KM 24123", "municipality": "PADOVA", "zip": "35127"} |
     Then vengono letti gli eventi fino all'elemento di timeline della notifica "ANALOG_SUCCESS_WORKFLOW"
     And vengono letti gli eventi fino allo stato della notifica "DELIVERED" dalla PA "Comune_Multi"
+#    controllo che sia stato trovato un indirizzo fisico in ANPR
+    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 60 minuti riportante i seguenti dati nel messaggio
+      | iun | auto                                                   |
+      | log | retrieved physical address from ANPR for correlationId |
 
   @workflowAnalogico @realNR @uatEnvCondition
   Scenario: [B2B_TIMELINE_ANALOG_76_1]  PA mittente: invio notifica analogica con restituzione indirizzo fisico italiano da ANPR Real
@@ -156,10 +177,13 @@ Feature: avanzamento b2b notifica PF analogico con chiamata a National Registry 
       | physicalAddress_address | Via@FAIL-Irreperibile_AR |
     And la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "COMPLETELY_UNREACHABLE"
+    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 60 minuti riportante i seguenti dati nel messaggio
+      | iun   | auto                           |
+      | error | inad digital addresses is null |
 
 
   @workflowAnalogico @realNR
-  Scenario: [B2B-TEST_1_1] Invio Notifica mono destinatario a PF con recupero del domicilio digitale  INAD Real KO
+  Scenario: [B2B-TEST_1_1] Invio Notifica mono destinatario a PF con recupero del domicilio digitale INAD Real KO
     Given viene generata una nuova notifica
       | subject               | notifica analogica con cucumber |
       | senderDenomination    | Comune di MILANO                |
@@ -182,6 +206,31 @@ Feature: avanzamento b2b notifica PF analogico con chiamata a National Registry 
 #  3. XVRGPL80A01L781A no municipality
 
 #  ANPR REALE Italiano / no address KRSJSM88S03H501A
+
+  @uat @workflowAnalogico @realNR
+  Scenario: [B2B_TIMELINE_7597_1] Invio Notifica mono destinatario a PF con recupero del domicilio digitale - INAD reale non valido. Flusso prosegue analogicamente
+  inipec non viene chiamato in quanto INAD risponde 200 con mail non valida e non 404.
+    Given viene generata una nuova notifica
+      | subject            | invio notifica con cucumber |
+      | senderDenomination | Comune di milano            |
+    And destinatario
+      | denomination    | Test digitale ok |
+      | taxId           | TRVVCN73H02L259I |
+      | digitalDomicile | NULL             |
+    When la notifica viene inviata tramite api b2b dal "Comune_1" e si attende che lo stato diventi "ACCEPTED"
+    Then viene verificato che nell'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE" sia presente il campo Digital Address da National Registry
+    And viene verificato che l'elemento di timeline "SEND_DIGITAL_FEEDBACK" esista
+      | loadTimeline                 | true     |
+      | details                      | NOT_NULL |
+      | details_digitalAddressSource | GENERAL  |
+      | details_responseStatus       | OK       |
+      | details_recIndex             | 0        |
+      | details_sentAttemptMade      | 0        |
+    And vengono letti gli eventi fino all'elemento di timeline della notifica "DIGITAL_SUCCESS_WORKFLOW"
+    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 60 minuti riportante i seguenti dati nel messaggio
+      | iun  | auto                              |
+      | log1 | inad digital address is not valid |
+
 
   @workflowAnalogico @mockNR @validazioneDeduplica
   Scenario: [B2B_TIMELINE_ANALOG_VALIDAZIONE_DEDUPLICA_1] AR-Validazione sulla deduplica al secondo tentativo con VIA non valorizzato-nazionale
