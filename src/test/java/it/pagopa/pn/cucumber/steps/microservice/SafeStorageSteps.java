@@ -18,6 +18,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -28,9 +29,12 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -46,12 +50,16 @@ public class SafeStorageSteps {
     // (ora italiana): la data salvata e restituita e' normalizzata a questo orario.
     private static final LocalTime AVAILABILITY_END_OF_DAY = LocalTime.of(23, 59, 59);
     private static final String UNREADABLE_REQUEST_MESSAGE = "Failed to read HTTP message";
+    private static final DateTimeFormatter AMZ_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'");
+    // tolleranza sullo scostamento fra l'orologio locale e quello di S3
+    private static final Duration PRESIGNED_URL_EXPIRY_MARGIN = Duration.ofSeconds(30);
 
     private final ApplicationContext context;
     private final IPnSafeStoragePrivateClient safeStorageClient;
     private final IPnCfgClient cfgClient;
     private final SafeStorageStepsPojo safeStorageStepsPojo;
-    private int waitingTime;
+    private boolean uploadDurationUnderTest;
+    private Integer configuredDurationMinutes;
     private String clientId;
 
     @Autowired
@@ -1211,12 +1219,13 @@ public class SafeStorageSteps {
         Integer timing = isUpload ? userConfiguration.getDurationMinutesUpload() : userConfiguration.getDurationMinutesDownload();
         if (expectedTiming != 0) {
             assertThat(timing).as("Il valore del campo " + fieldName + " non coincide con quanto atteso").isEqualTo(expectedTiming);
-            waitingTime = expectedTiming;
+            configuredDurationMinutes = expectedTiming;
         } else {
-            //in assenza di valori specifici impostati per un client, valgono quelli di default specificati sul properties di safe storage
+            //in assenza di valori specifici impostati per un client, vale il default di safe storage, configurato per ambiente
             assertThat(timing).as("Il valore del campo " + fieldName + " dovrebbe essere null").isNull();
-            waitingTime = isUpload ? 2 : 3;
+            configuredDurationMinutes = null;
         }
+        uploadDurationUnderTest = isUpload;
         clientId = cxId;
     }
 
@@ -1239,6 +1248,9 @@ public class SafeStorageSteps {
         assertThat(fileCreationResponse).as("La FileCreationResponse non dev'essere null").isNotNull();
         safeStorageStepsPojo.setFileCreationResponse(fileCreationResponse);
         safeStorageStepsPojo.setResourcePath(resourcePath);
+        if (uploadDurationUnderTest) {
+            checkPresignedUrlDuration(fileCreationResponse.getUploadUrl());
+        }
     }
 
     @Given("viene eseguita la chiamata a safeStorage per ottenere la presigned-url di download")
@@ -1256,20 +1268,55 @@ public class SafeStorageSteps {
         assertThat(fileDownloadResponse.getDownload()).as("Il FileDownloadInfo non dev'essere null").isNotNull();
         assertThat(fileDownloadResponse.getDownload().getUrl()).as("L'url di FileDownloadInfo non dev'essere null").isNotNull();
         safeStorageStepsPojo.setFileDownloadResponse(fileDownloadResponse);
+        if (!uploadDurationUnderTest) {
+            checkPresignedUrlDuration(fileDownloadResponse.getDownload().getUrl());
+        }
     }
 
     @And("si aspetta che la presigned-url scada")
     public void aspettoCheLaPresignedUrlScada() {
-        assertThat(waitingTime).as("Il valore di waitingTime non dev'essere null").isNotNull();
-        log.info("Attendo " + waitingTime + " minuti per far scadere la presigned-url");
-        long delayInMilliseconds = waitingTime * 60000L;
+        String presignedUrl = uploadDurationUnderTest
+                ? safeStorageStepsPojo.getFileCreationResponse().getUploadUrl()
+                : safeStorageStepsPojo.getFileDownloadResponse().getDownload().getUrl();
+        OffsetDateTime expiry = presignedUrlExpiry(presignedUrl).plus(PRESIGNED_URL_EXPIRY_MARGIN);
+        Duration delay = Duration.between(OffsetDateTime.now(ZoneOffset.UTC), expiry);
+        log.info("Attendo {} secondi per far scadere la presigned-url (scadenza {})", Math.max(delay.toSeconds(), 0), expiry);
         try {
-            Thread.sleep(delayInMilliseconds);
-            log.info("Sono trascorsi " + waitingTime + " minuti, la presigned-url ormai è scaduta");
+            if (!delay.isNegative()) {
+                Thread.sleep(delay.toMillis());
+            }
+            log.info("La presigned-url è scaduta");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new RuntimeException("L'attesa è stata interrotta: " + e.getMessage(), e);
         }
+    }
+
+    // la durata di default non è verificata perché è configurata per ambiente
+    private void checkPresignedUrlDuration(String presignedUrl) {
+        if (configuredDurationMinutes != null) {
+            assertThat(presignedUrlExpiresSeconds(presignedUrl))
+                    .as("La validità della presigned-url non coincide con la durata configurata per il client " + clientId)
+                    .isEqualTo(configuredDurationMinutes * 60L);
+        }
+    }
+
+    private OffsetDateTime presignedUrlExpiry(String presignedUrl) {
+        String amzDate = presignedUrlQueryParam(presignedUrl, "X-Amz-Date");
+        return LocalDateTime.parse(amzDate, AMZ_DATE_FORMAT)
+                .atOffset(ZoneOffset.UTC)
+                .plusSeconds(presignedUrlExpiresSeconds(presignedUrl));
+    }
+
+    private long presignedUrlExpiresSeconds(String presignedUrl) {
+        return Long.parseLong(presignedUrlQueryParam(presignedUrl, "X-Amz-Expires"));
+    }
+
+    private String presignedUrlQueryParam(String presignedUrl, String name) {
+        assertThat(presignedUrl).as("La presigned-url non dev'essere null").isNotNull();
+        String value = UriComponentsBuilder.fromUriString(presignedUrl).build().getQueryParams().getFirst(name);
+        assertThat(value).as("Il parametro " + name + " non è presente nella presigned-url").isNotNull();
+        return value;
     }
 
     @When("si effettua un {string} tramite presignedUrl del documento precedentemente (registrato)(caricato)")
