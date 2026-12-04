@@ -5,7 +5,9 @@ import os
 from pathlib import Path
 import re
 import sys
-from urllib.request import Request, urlopen
+from http.client import HTTPException
+from urllib.request import Request
+from http_client import open_authenticated
 
 
 def main():
@@ -33,7 +35,7 @@ def main():
         }).encode(),
         headers={'Authorization': f'Bearer {token}', 'Content-Type': 'application/json; charset=utf-8'},
     )
-    with urlopen(request, timeout=30) as response:
+    with open_authenticated(request, timeout=30) as response:
         result = json.load(response)
     if not isinstance(result, dict) or result.get('ok') is not True:
         code = result.get('error', '') if isinstance(result, dict) else ''
@@ -44,6 +46,6 @@ def main():
 if __name__ == '__main__':
     try:
         main()
-    except (OSError, ValueError, KeyError) as exc:
+    except (OSError, HTTPException, ValueError, KeyError) as exc:
         print(f'Errore notifica Athena: {exc}', file=sys.stderr)
         sys.exit(1)

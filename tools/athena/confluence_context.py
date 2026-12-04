@@ -3,9 +3,11 @@
 import hashlib
 import json
 import re
+from http.client import HTTPException
 from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request, urlopen
 from urllib.error import URLError
+from http_client import open_authenticated
 
 
 def collect_pages(description, cloud_id, token):
@@ -34,7 +36,7 @@ def collect_pages(description, cloud_id, token):
                 f'https://api.atlassian.com/ex/confluence/{cloud_id}/wiki/api/v2/pages/{page_id}?body-format=storage',
                 headers={'Authorization': f'Bearer {token}', 'Accept': 'application/json'},
             )
-            with urlopen(request, timeout=30) as response:
+            with open_authenticated(request, timeout=30) as response:
                 page = json.load(response)
             body = page['body']['storage']['value']
             if not isinstance(body, str) or not body.strip():
@@ -45,7 +47,7 @@ def collect_pages(description, cloud_id, token):
                          sha256=hashlib.sha256(body.encode()).hexdigest(),
                          content=body[:150000], truncated=len(body) > 150000,
                          format='confluence-storage')
-        except (URLError, OSError, ValueError, KeyError, TypeError):
+        except (URLError, OSError, HTTPException, ValueError, KeyError, TypeError):
             entry['reason'] = 'Lettura Confluence fallita o risposta non valida.'
         pages.append(entry)
     if len(urls) > 10:
