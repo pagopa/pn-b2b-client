@@ -33,6 +33,11 @@ import static io.cucumber.junit.platform.engine.Constants.*;
                 key = "cucumber.execution.exclusive-resources.delegation-isolation.read-write",
                 value = "delegation-isolation"
         ),
+
+        @ConfigurationParameter(
+                key = "cucumber.execution.parallel.config.dynamic.factor",
+                value = "4.0"
+        ),
 })
 @ExcludeTags({"wait_for_fix", "ignore", "adeguamento-analisi-rischio"})
 @IncludeTags({// M2M
