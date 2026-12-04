@@ -19,6 +19,8 @@ assenti): questo passo non ne verifica l'esistenza e non recupera le modifiche.
 La ricerca comprende tutte le release, incluse quelle chiuse. Più occorrenze
 della QA Epic sono un errore: nessuna viene scelta implicitamente.
 Il prodotto deve essere SEND o INTEROP e corrispondere alla cartella del manifest.
+Per i manifest storici con product assente o vuoto, Athena ricava il prodotto
+dalla cartella send o interop. La verifica del Product su Jira resta attiva.
 PST assente, vuoto o non leggibile e dati obbligatori mancanti interrompono il comando.
 
 Il PST è letto dal commit risolto all'inizio della lettura; manifest e PST hanno
