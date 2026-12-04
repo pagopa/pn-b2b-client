@@ -32,7 +32,13 @@ import static io.cucumber.junit.platform.engine.Constants.*;
         @ConfigurationParameter(
                 key = "cucumber.execution.exclusive-resources.delegation-isolation.read-write",
                 value = "delegation-isolation"
-        )
+        ),
+
+        // imposta il fattore dinamico per il numero di thread dell'esecuzione parallela
+        @ConfigurationParameter(
+                key = "cucumber.execution.parallel.config.dynamic.factor",
+                value = "2.0"
+        ),
 })
 @ExcludeTags({"wait_for_fix", "ignore", "adeguamento-analisi-rischio", "certifiedDiscreteAttributeFlagOn", "nuovi-operatori-off", "data-pagination", "m2m-ra-review", "m2m-ra-events"})
 @IncludeTags({
