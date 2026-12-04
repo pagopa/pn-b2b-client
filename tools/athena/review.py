@@ -8,8 +8,10 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 
 from context import build_context
+from report_details import source_inventory, execution_details
 
 DEFAULT_MODEL = 'claude-sonnet-4.6'
 
@@ -25,24 +27,35 @@ def review(context, model, timeout=600):
         + json.dumps(sources, ensure_ascii=False, indent=2)
     )
     with tempfile.TemporaryDirectory(prefix='athena-') as working_dir:
+        usage_path = Path(working_dir) / 'usage.json'
         version = subprocess.run(
             ['copilot', '--version'], capture_output=True, text=True, timeout=30, check=True,
         ).stdout.strip()
+        started = time.monotonic()
         result = subprocess.run(
             ['copilot', '-s', '--no-ask-user', '--model', model,
              '--no-custom-instructions', '--disable-builtin-mcps',
              '--deny-tool', 'shell', '--deny-tool', 'write',
              '--deny-tool', 'read', '--deny-tool', 'memory',
-             '--available-tools'],
+             '--usage-output-file', str(usage_path), '--available-tools'],
             input=request, capture_output=True, text=True,
             cwd=working_dir, timeout=timeout,
         )
+        elapsed = time.monotonic() - started
+        usage = None
+        if usage_path.is_file():
+            try:
+                usage = json.loads(usage_path.read_text(encoding='utf-8'))
+            except (ValueError, OSError):
+                pass
     if result.returncode:
         raise ValueError(f'Copilot ha terminato con codice {result.returncode}. {result.stderr.strip()}')
     if not result.stdout.strip():
         raise ValueError('Copilot ha restituito una review vuota.')
     provenance = {
         'model': model, 'copilot_version': version,
+        'copilot_elapsed_seconds': elapsed,
+        'copilot_usage': usage,
         'request_sha256': hashlib.sha256(request.encode('utf-8')).hexdigest(),
         'inputs': context['metadata'],
         'qa_branch': {key: value for key, value in context.get('qa_branch_context', {}).items()
@@ -59,6 +72,7 @@ def review(context, model, timeout=600):
             'La review riguarda chiarezza, verificabilità e copertura rispetto alle fonti disponibili.\n\n'
             + response
         )
+    response = source_inventory(context) + '\n' + response + '\n\n' + execution_details(model, elapsed, usage)
     return response, provenance
 
 
