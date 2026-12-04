@@ -477,7 +477,7 @@ public class EServiceTemplateTestAssistant {
         try {
             int lastAddedRiskAnalysisIndex = sharedStepsContext.getEServiceTemplateStepContext()
                 .getLastAddedRiskAnalysisIndex();
-            pollingService.makePolling(
+            PollingService.makePolling(
                 () -> httpCallExecutor.performCall(
                     () -> eServiceTemplateClient.getEServiceTemplateVersionWithHttpInfo(
                         eServiceTemplateId,
@@ -489,7 +489,9 @@ public class EServiceTemplateTestAssistant {
                             sharedStepsContext.getEServiceTemplateStepContext().getLastAddedRiskAnalysis(),
                             res.getBody().getEserviceTemplate().getRiskAnalysis().get(
                                 lastAddedRiskAnalysisIndex)),
-                "La risk analysis non è stata aggiunta correttamente all'e-service template"
+                "La risk analysis non è stata aggiunta correttamente all'e-service template",
+                120,
+                2000L
             );
             ResponseEntity<EServiceTemplateVersionDetails> re = (ResponseEntity<EServiceTemplateVersionDetails>) httpCallExecutor.getResponse();
             if(re.getStatusCode().is2xxSuccessful()) {
