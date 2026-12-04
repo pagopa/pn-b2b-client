@@ -5,7 +5,7 @@ import json
 
 def source_inventory(context):
     meta = context['metadata']
-    lines = ['## Contesto fornito alla review', '',
+    lines = ['<details>', '<summary>Contesto fornito alla review</summary>', '',
              f"- PST — {meta.get('pst_path')} · commit {meta.get('pst_commit')}",
              f"- Manifest — {meta.get('manifest')} · prodotto {meta.get('product')} · release {meta.get('release')}",
              f"- Prompt — {context['prompt']['file']} · SHA-256 {context['prompt']['sha256']}"]
@@ -27,7 +27,7 @@ def source_inventory(context):
                      f"{page['status']} · versione {page.get('version', 'non disponibile')}"
                      + (' · contenuto troncato' if page.get('truncated') else ''))
     lines.extend(['', 'L’elenco descrive le fonti fornite al modello. '
-                  'La loro applicazione ai singoli rilievi è descritta nella review.', ''])
+                  'La loro applicazione ai singoli rilievi è descritta nella review.', '', '</details>', ''])
     return '\n'.join(lines)
 
 
@@ -37,14 +37,17 @@ def execution_details(model, elapsed, usage):
              f'- Tempo di elaborazione Copilot — {elapsed:.2f} secondi']
     metrics = usage.get('modelMetrics') if isinstance(usage, dict) else None
     if metrics:
-        lines.extend(['- Modelli e consumi restituiti dalla CLI', '',
-                      '```json', json.dumps(metrics, ensure_ascii=False, indent=2), '```'])
+        lines.append('- Modello effettivo — ' + ', '.join(metrics))
     else:
         lines.append('- Modello effettivo e token — non disponibili nei dati restituiti dalla CLI')
     if isinstance(usage, dict) and usage.get('totalNanoAiu') is not None:
-        lines.append(f"- AI Credits — {usage['totalNanoAiu'] / 1_000_000_000:g}")
+        lines.append(f"- AI Credits riportati da Copilot CLI — {usage['totalNanoAiu'] / 1_000_000_000:g}")
     elif isinstance(usage, dict) and usage.get('totalPremiumRequestCost') is not None:
         lines.append(f"- Premium requests — {usage['totalPremiumRequestCost']}")
     else:
         lines.append('- AI Credits / premium requests — non disponibili')
+    if metrics:
+        lines.extend(['', '<details>', '<summary>Dettagli dei consumi</summary>', '',
+                      '```json', json.dumps(metrics, ensure_ascii=False, indent=2), '```',
+                      '', '</details>'])
     return '\n'.join(lines)

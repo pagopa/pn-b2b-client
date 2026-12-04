@@ -20,11 +20,7 @@ def main():
         raise ValueError('Configurare canale e SLACK_BOT_TOKEN per Athena.')
     review = Path(os.environ['ATHENA_OUTPUT_DIR']) / 'review.md'
     if status == 'success' and review.is_file():
-        body = review.read_text(encoding='utf-8')
-        # A plain-text section preserves the generated review without interpreting mentions.
-        text = f'Athena — Review completata per {epic}\n{run_url}\n\n{body}'
-        if len(text) > 35000:
-            text = text[:34500] + '\n\nReview abbreviata. Testo completo nella run GitHub.'
+        text = f'Athena — Review completata per {epic}\nLeggi la review: {run_url}'
     else:
         text = f'Athena — Review non completata per {epic}. Esito: {status}\nDettagli: {run_url}'
     request = Request(
