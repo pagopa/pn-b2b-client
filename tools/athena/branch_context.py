@@ -9,6 +9,8 @@ from prepare import git
 
 def collect_branch(repo, metadata):
     name = metadata.get('qa_repo')
+    if name in (None, ''):
+        name = 'pn-b2b-client'
     branch = metadata.get('qa_branch')
     result = {'repository': name, 'branch': branch, 'status': 'unavailable'}
     if name not in {'qe_suit', 'pn-b2b-client'} or not branch:
