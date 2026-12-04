@@ -25,6 +25,7 @@ Feature: Associazione del producer-keychain agli e-services
   # PST: https://pagopa.atlassian.net/wiki/x/HYCyzg
   # CASO DI TEST 1.2
   @work-item:QA-17417 @deleghe2
+  @delegation-isolation
   Scenario: [M2M_PRODUCER_KEYCHAIN_LINK_2] - Associazione del producer-keychain a un e-service in stato WAITING_FOR_APPROVAL
     Un e-service con un descrittore in attesa di approvazione può essere collegato al portachiavi erogatore.
     Given "PA1" ha già creato un e-service con un descrittore in stato WAITING_FOR_APPROVAL usando "PA2" come delegato

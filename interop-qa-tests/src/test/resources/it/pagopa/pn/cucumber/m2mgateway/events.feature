@@ -51,6 +51,7 @@ Feature: Eventi M2M
       | producerDelegationId | %null         |
 
   @m2m-events-e-service
+  @delegation-isolation
   Scenario: [M2M_E-SERVICE_EVENTS_04] Verifica che il producer di un e-service in stato PUBLISHED, con delega in erogazione in attesa di approvazione verso un altro ente, visualizza gli eventi di creazione e pubblicazione senza producerDelegationId
     Given l'ente "PA2" concede la disponibilità a ricevere deleghe in erogazione
     And l'utente è un "admin" di "PA1" con ruolo M2M m2m-admin
@@ -72,6 +73,7 @@ Feature: Eventi M2M
       | producerDelegationId | %null         |
 
   @m2m-events-e-service
+  @delegation-isolation
   Scenario: [M2M_E-SERVICE_EVENTS_05] Verifica che il producer di un e-service in stato PUBLISHED, con delega in erogazione rifiutata, visualizza gli eventi di creazione e pubblicazione senza producerDelegationId
     Given l'ente "PA2" concede la disponibilità a ricevere deleghe in erogazione
     And l'utente è un "admin" di "PA1" con ruolo M2M m2m-admin
@@ -96,6 +98,7 @@ Feature: Eventi M2M
       | producerDelegationId | %null         |
 
   @m2m-events-e-service
+  @delegation-isolation
   Scenario: [M2M_E-SERVICE_EVENTS_06] Verifica che il producer di un e-service creato in stato DRAFT, con delega in erogazione accettata da un altro ente e successivamente pubblicato dal delegato, visualizza gli eventi di creazione e pubblicazione relativi all'e-service con producerDelegationId valorizzato solo sull'evento di pubblicazione
     Given l'ente "PA2" concede la disponibilità a ricevere deleghe in erogazione
     And l'utente è un "admin" di "PA1" con ruolo M2M m2m-admin
@@ -170,6 +173,7 @@ Feature: Eventi M2M
       | producerDelegationId | :producerDelegationId |
 
   @m2m-events-e-service
+  @delegation-isolation
   Scenario: [M2M_E-SERVICE_EVENTS_10] Verifica che il client con delega non ancora accettata visualizzi solo l'evento di pubblicazione di un e-service di un producer
   Il producer di un e-service pubblica l'e-service, se un client ha ricevuto una delega in erogazione dal
   producer non ancora accettata, il client può visualizzare solo l'evento di pubblicazione e non quello di creazione.
@@ -197,6 +201,7 @@ Feature: Eventi M2M
     And "PA2" visualizza l'evento EServiceDescriptorPublished precedente
 
   @m2m-events-e-service
+  @delegation-isolation
   Scenario: [M2M_E-SERVICE_EVENTS_11] Verifica che il client con delega rifiutata visualizzi solo l'evento di pubblicazione di un e-service di un producer
   Il producer di un e-service pubblica l'e-service, se un client ha ricevuto una delega in erogazione dal
   producer e l'ha rifiutata, il client può visualizzare solo l'evento di pubblicazione e non quello di creazione
@@ -225,6 +230,7 @@ Feature: Eventi M2M
     And "PA2" visualizza l'evento EServiceDescriptorPublished precedente
 
   @m2m-events-e-service
+  @delegation-isolation
   Scenario: [M2M_E-SERVICE_EVENTS_12] Verifica che il client con delega accettata visualizzi l'evento di creazione e pubblicazione di un e-service di un producer
   Il producer di un e-service pubblica l'e-service, se un client ha ricevuto una delega in erogazione e l'ha accettata,
   il client può visualizzare gli eventi di creazione e pubblicazione che vede il producer.
@@ -252,6 +258,7 @@ Feature: Eventi M2M
     And "PA2" visualizza l'evento EServiceDescriptorPublished precedente
 
   @m2m-events-e-service
+  @delegation-isolation
   Scenario: [M2M_E-SERVICE_EVENTS_13] Verifica che il client con delega revocata visualizzi solo l'evento di pubblicazione di un e-service di un producer
   Il producer di un e-service pubblica l'e-service, se un client ha ricevuto una delega in erogazione dal
   producer ma poi è stata revocata, il client può visualizzare solo l'evento di pubblicazione e non quello di creazione.
@@ -304,6 +311,7 @@ Feature: Eventi M2M
     And "PA3" non visualizza l'evento AgreementSubmitted precedente
 
   @m2m-events-agreement
+  @delegation-isolation
   Scenario: [M2M_AGREEMENT_EVENTS_02] Verifica, in presenza di una delega di fruizione in stato di approvazione e creata una richiesta di fruizione, che l'evento di agreement di un e-service abbia la corretta visibilità per delegante, delegato in erogazione, erogatore e client generico
   Un erogatore crea un e-service delegabile, un delegante delega in erogazione un delegato, il delegato fa richiesta di
   fruizione all'erogatore. Gli eventi AGREEMENT_ADDED e AGREEMENT_SUBMITTED per la richiesta di fruizione sono visibili
@@ -327,6 +335,7 @@ Feature: Eventi M2M
     And "PA2" non visualizza l'evento AgreementSubmitted precedente
 
   @m2m-events-agreement
+  @delegation-isolation
   Scenario: [M2M_AGREEMENT_EVENTS_03] Verifica, in presenza di una delega di fruizione rifiutata e creata una richiesta di fruizione, che l'evento di agreement di un e-service abbia la corretta visibilità per delegante, delegato in erogazione, erogatore e client generico
   Un erogatore crea un e-service, un delegante delega in erogazione un delegato, il delegato rifiuta la delega
   di erogazione, il delegato fa richiesta di fruizione all'erogatore. Gli eventi AGREEMENT_ADDED e AGREEMENT_SUBMITTED
@@ -354,6 +363,7 @@ Feature: Eventi M2M
     And "PA4" non visualizza l'evento AgreementSubmitted precedente
 
   @m2m-events-agreement
+  @delegation-isolation
   Scenario: [M2M_AGREEMENT_EVENTS_04] Verifica, in presenza di una delega in erogazione accettata e creata una richiesta di fruizione, che l'evento di agreement di un e-service abbia la corretta visibilità per delegante, delegato, erogatore e client generico
   Un erogatore crea un e-service, un delegante delega in erogazione un delegato, il delegato accetta la delega
   in erogazione, il delegato fa richiesta di fruizione. Gli eventi AGREEMENT_ADDEDe AGREEMENT_SUBMITTED per la richiesta di fruizione sono visibili al richiedente.

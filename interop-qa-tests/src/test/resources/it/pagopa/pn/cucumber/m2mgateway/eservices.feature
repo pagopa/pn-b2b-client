@@ -285,6 +285,7 @@ Feature: Gestione degli eServices attraverso APIs M2M
       | ARCHIVED   |
 
   @m2m-parte2-agosto-rilascio1 @deleghe2
+  @delegation-isolation
   Scenario: [M2MG_ESERVICES_29_B] Un utente con ruolo M2M-ADMIN non può effettuare riattivazione di un e-service in stato WAITING_FOR_APPROVAL (Parte2#Scenario intorno a 45)
     Given "PA1" ha già creato un e-service con un descrittore in stato WAITING_FOR_APPROVAL usando "PA2" come delegato
     And l'utente è un "admin" di "PA2" con ruolo M2M m2m-admin
@@ -357,6 +358,7 @@ Feature: Gestione degli eServices attraverso APIs M2M
 
   @m2m-patch
   @m2m-parte2-agosto-rilascio2 @deleghe2
+  @delegation-isolation
   Scenario: [M2MG_ESERVICES_35_B] Un utente con ruolo M2M-ADMIN NON può effettuare una modifica parziale di un e-service in stato WAITING_FOR_APPROVAL (Parte2#Scenario intorno a 76)
     Given "PA1" ha già creato un e-service con un descrittore in stato WAITING_FOR_APPROVAL usando "PA2" come delegato
     And l'utente è un "admin" di "PA2" con ruolo M2M m2m-admin
@@ -487,6 +489,7 @@ Feature: Gestione degli eServices attraverso APIs M2M
   @deleghe2
   @m2m-patch
   #test originariamente creato per APIv2 Parte 2 poi modificato (esteso) per la feature "Abilitazione deleghe su E-Service pubblicati"
+  @delegation-isolation
   Scenario: [M2MG_ESERVICES_41_B] Un utente con ruolo M2M-ADMIN NON può effettuare una modifica parziale della delega di un e-service in stato WAITING_FOR_APPROVAL
     Given "PA1" ha già creato un e-service con un descrittore in stato WAITING_FOR_APPROVAL usando "PA2" come delegato
     And l'utente è un "admin" di "PA1" con ruolo M2M m2m-admin
@@ -598,6 +601,7 @@ Feature: Gestione degli eServices attraverso APIs M2M
 
   @deleghe2
   @m2m-patch
+  @delegation-isolation
   Scenario: [M2MG_ESERVICES_47_B] Un utente con ruolo M2M-ADMIN NON può effettuare una modifica parziale del nome di un e-service in stato WAITING_FOR_APPROVAL
     Given "PA1" ha già creato un e-service con un descrittore in stato WAITING_FOR_APPROVAL usando "PA2" come delegato
     And l'utente è un "admin" di "PA1" con ruolo M2M m2m-admin
@@ -698,6 +702,7 @@ Feature: Gestione degli eServices attraverso APIs M2M
 
   @deleghe2
   @m2m-patch
+  @delegation-isolation
   Scenario: [M2MG_ESERVICES_48_B] Un utente dell'ente creatore con ruolo M2M-ADMIN NON può effettuare una modifica parziale della descrizione di un e-service in stato WAITING_FOR_APPROVAL
     Given "PA1" ha già creato un e-service con un descrittore in stato WAITING_FOR_APPROVAL usando "PA2" come delegato
     And l'utente è un "admin" di "PA1" con ruolo M2M m2m-admin
@@ -707,6 +712,7 @@ Feature: Gestione degli eServices attraverso APIs M2M
 
   @deleghe2
   @m2m-patch
+  @delegation-isolation
   Scenario: [M2MG_ESERVICES_48_C] Un utente delegato con ruolo M2M-ADMIN NON può effettuare una modifica parziale della descrizione di un e-service in stato WAITING_FOR_APPROVAL
     Given "PA1" ha già creato un e-service con un descrittore in stato WAITING_FOR_APPROVAL usando "PA2" come delegato
     And l'utente è un "admin" di "PA2" con ruolo M2M m2m-admin
@@ -800,6 +806,7 @@ Feature: Gestione degli eServices attraverso APIs M2M
 
   @m2m-patch
   @m2m-parte2-agosto-rilascio2 @deleghe2
+  @delegation-isolation
   Scenario: [M2MG_ESERVICES_DESCRIPTORS_05_B] Un utente con ruolo M2M-ADMIN NON può effettuare una modifica parziale del descriptor di un e-service in stato WAITING_FOR_APPROVAL (Parte2#Scenario intorno a 104)
     Given "PA1" ha già creato un e-service con un descrittore in stato WAITING_FOR_APPROVAL usando "PA2" come delegato
     And l'utente è un "admin" di "PA2" con ruolo M2M m2m-admin
@@ -876,6 +883,7 @@ Feature: Gestione degli eServices attraverso APIs M2M
 
   @m2m-patch
   @m2m-parte2-settembre @deleghe2
+  @delegation-isolation
   Scenario: [M2MG_ESERVICES_DESCRIPTORS_QUOTAS_05_B] Un utente con ruolo M2M-ADMIN NON può effettuare una modifica parziale delle quote di un descriptor di un e-service in stato WAITING_FOR_APPROVAL (Parte2#Scenario intorno a 234)
     Given "PA1" ha già creato un e-service con un descrittore in stato WAITING_FOR_APPROVAL usando "PA2" come delegato
     And l'utente è un "admin" di "PA2" con ruolo M2M m2m-admin
@@ -1083,6 +1091,7 @@ Feature: Gestione degli eServices attraverso APIs M2M
   @eservice_published_delegation
   @eservice_published_delegation_m2m_v3
   @happy-path
+  @delegation-isolation
   Scenario Outline: [M2M_ESERVICE_PUBLISHED_UPDATE_DELEGATION_5] Un utente con ruolo M2M-ADMIN può modificare i flag di delega in fruizione dell'e-service di cui possiede la delega in erogazione
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1124,6 +1133,7 @@ Feature: Gestione degli eServices attraverso APIs M2M
   @eservice_published_delegation
   @eservice_published_delegation_m2m_v3
   @sad-path
+  @delegation-isolation
   Scenario: [M2M_ESERVICE_PUBLISHED_UPDATE_DELEGATION_6] Un utente con ruolo M2M-ADMIN NON può modificare i flag di delega in fruizione dell'e-service di cui possiede la delega in erogazione
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1138,6 +1148,7 @@ Feature: Gestione degli eServices attraverso APIs M2M
   @eservice_published_delegation
   @eservice_published_delegation_m2m_v3
   @sad-path
+  @delegation-isolation
   Scenario Outline: [M2M_ESERVICE_PUBLISHED_UPDATE_DELEGATION_7] Un utente con ruolo M2M-ADMIN NON può modificare i flag di delega in fruizione dell'e-service di cui possiede la delega in erogazione, ottenendo uno stato non permesso
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1162,6 +1173,7 @@ Feature: Gestione degli eServices attraverso APIs M2M
   @eservice_published_delegation
   @eservice_published_delegation_m2m_v3
   @sad-path
+  @delegation-isolation
   Scenario Outline: [M2M_ESERVICE_PUBLISHED_UPDATE_DELEGATION_8] Un utente con ruolo M2M-ADMIN, delegato all'erogazione, NON può modificare le flag di delega amministrativa di un e-service ottenendo uno stato non permesso
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1254,6 +1266,7 @@ Feature: Gestione degli eServices attraverso APIs M2M
   @eservice_published_delegation
   @eservice_published_delegation_m2m_v3
   @sad-path
+  @delegation-isolation
   Scenario Outline: [M2M_ESERVICE_PUBLISHED_DISABLE_DELEGATION_1] Un utente NON può creare una delega in fruizione per un e-service cui flag di delega amministrativa viene disabilitata dopo la pubblicazione dell'e-service
     Given "<producerTenant>" ha già creato un e-service con un descrittore in stato "PUBLISHED" e impostando delega amministrativa a "true" e delega tecnica a "true"
     And l'utente è un "admin" di "<producerTenant>" con ruolo M2M m2m-admin
@@ -1275,6 +1288,7 @@ Feature: Gestione degli eServices attraverso APIs M2M
   @eservice_published_delegation
   @eservice_published_delegation_m2m_v3
   @happy-path
+  @delegation-isolation
   Scenario Outline: [M2M_ESERVICE_PUBLISHED_DISABLE_DELEGATION_2] Un utente con delega in fruizione preesistente alla disabilitazione del flag di delega amministrativa può creare una richiesta di fruizione in delega
     Given "<producerTenant>" ha già creato un e-service con un descrittore in stato "PUBLISHED" e impostando delega amministrativa a "true" e delega tecnica a "false"
     And l'ente delegante "PA2"
@@ -1303,6 +1317,7 @@ Feature: Gestione degli eServices attraverso APIs M2M
   @eservice_published_delegation
   @eservice_published_delegation_m2m_v3
   @happy-path
+  @delegation-isolation
   Scenario Outline: [M2M_ESERVICE_PUBLISHED_DISABLE_DELEGATION_3] Un accordo di fruizione in delega preesistente alla disabilitazione del flag di delega amministrativa resta attivo
     Given "<producerTenant>" ha già creato un e-service con un descrittore in stato "PUBLISHED" e impostando delega amministrativa a "true" e delega tecnica a "false"
     And l'ente delegante "PA2"
@@ -1331,6 +1346,7 @@ Feature: Gestione degli eServices attraverso APIs M2M
   @eservice_published_delegation
   @eservice_published_delegation_m2m_v3
   @sad-path
+  @delegation-isolation
   Scenario Outline: [M2M_ESERVICE_PUBLISHED_DISABLE_DELEGATION_4] Un utente delegato in fruizione NON può associare un proprio client a una finalità in delega se la delega tecnica su un e-service in stato PUBLISHED viene disabilitata dopo la creazione della delega in fruizione
     Given "<producerTenant>" ha già creato un e-service con un descrittore in stato "PUBLISHED" e impostando delega amministrativa a "true" e delega tecnica a "true"
     And l'ente delegante "PA2"
@@ -1363,6 +1379,7 @@ Feature: Gestione degli eServices attraverso APIs M2M
   @eservice_published_delegation
   @eservice_published_delegation_m2m_v3
   @sad-path
+  @delegation-isolation
   Scenario Outline: [M2M_ESERVICE_PUBLISHED_DISABLE_DELEGATION_5] Un utente delegato in fruizione NON può associare un proprio client a una finalità in delega quando la delega tecnica viene disabilitata su un e-service in stato PUBLISHED
     Given "<producerTenant>" ha già creato un e-service con un descrittore in stato "PUBLISHED" e impostando delega amministrativa a "true" e delega tecnica a "true"
     And l'utente è un "admin" di "<producerTenant>" con ruolo M2M m2m-admin
@@ -1394,6 +1411,7 @@ Feature: Gestione degli eServices attraverso APIs M2M
   @eservice_published_delegation
   @eservice_published_delegation_m2m_v3
   @happy-path
+  @delegation-isolation
   Scenario Outline: [M2M_ESERVICE_PUBLISHED_DISABLE_DELEGATION_6] Un'associazione client-finalità preesistente alla disabilitazione del flag di delega tecnica rimane attiva
     Given "<producerTenant>" ha già creato un e-service con un descrittore in stato "PUBLISHED" e impostando delega amministrativa a "true" e delega tecnica a "true"
     And l'ente delegante "PA2"
@@ -1425,6 +1443,7 @@ Feature: Gestione degli eServices attraverso APIs M2M
   @eservice_published_delegation
   @eservice_published_delegation_m2m_v3
   @happy-path
+  @delegation-isolation
   Scenario Outline: [M2M_ESERVICE_PUBLISHED_ENABLE_DELEGATION_1] Un utente può creare una delega in fruizione per un e-service cui flag di delega amministrativa viene abilitata dopo la pubblicazione dell'e-service
     Given "<producerTenant>" ha già creato un e-service con un descrittore in stato "PUBLISHED" e impostando delega amministrativa a "false" e delega tecnica a "false"
     And l'utente è un "admin" di "<producerTenant>" con ruolo M2M m2m-admin
@@ -1447,6 +1466,7 @@ Feature: Gestione degli eServices attraverso APIs M2M
   @eservice_published_delegation
   @eservice_published_delegation_m2m_v3
   @happy-path
+  @delegation-isolation
   Scenario Outline: [M2M_ESERVICE_PUBLISHED_ENABLE_DELEGATION_2] Un utente delegato in fruizione può associare un proprio client a una finalità in delega quando la delega tecnica viene abilitata su un e-service in stato PUBLISHED
     Given "<producerTenant>" ha già creato un e-service con un descrittore in stato "PUBLISHED" e impostando delega amministrativa a "true" e delega tecnica a "false"
     And l'utente è un "admin" di "<producerTenant>" con ruolo M2M m2m-admin
@@ -1477,6 +1497,7 @@ Feature: Gestione degli eServices attraverso APIs M2M
   @eservice_published_delegation
   @eservice_published_delegation_m2m_v3
   @happy-path
+  @delegation-isolation
   Scenario Outline: [M2M_ESERVICE_PUBLISHED_ENABLE_DELEGATION_3] Un utente delegato in fruizione può associare un proprio client a una finalità creata in delega se la delega tecnica su un e-service in stato PUBLISHED viene abilitata dopo la creazione della delega in fruizione
     Given "<producerTenant>" ha già creato un e-service con un descrittore in stato "PUBLISHED" e impostando delega amministrativa a "true" e delega tecnica a "false"
     And l'ente delegante "PA2"

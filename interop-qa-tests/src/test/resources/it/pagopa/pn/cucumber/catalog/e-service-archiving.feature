@@ -169,6 +169,7 @@ Feature: Archiviazione manuale di un e-service
     And la versione più recente dell'e-service è in stato "ARCHIVING"
     And il descrittore più recente è stato correttamente messo in archiviazione tramite l'archiviazione manuale dell'intero e-service
 
+  @delegation-isolation
   Scenario: [MANUAL_ARCHIVING_ESERVICE_2.2] Avviare il processo di archiviazione di un e-service in WAITING_FOR_APPROVAL non è possibile
   Non è possibile avviare il processo di archiviazione di un e-service nel caso in cui sia attiva una delega in erogazione sull'e-service in questione
     Given l'ente delegante "PA1"
@@ -527,6 +528,7 @@ Feature: Archiviazione manuale di un e-service
     And la vecchia versione dell'e-service è in stato "ARCHIVING"
     And la versione più recente dell'e-service è in stato "ARCHIVING"
 
+  @delegation-isolation
   Scenario: [DIFFERENT_TENANT_ARCHIVING_ESERVICE_1.3] Il processo di archiviazione dell'intero e-service NON può essere effettuato da un ente differente dall'erogatore dell'e-service anche se questo è delegato all'erogazione
     Given "PA1" ha già creato un e-service con un descrittore in stato "PUBLISHED"
     And "PA2" ha una richiesta di fruizione in stato "ACTIVE" per quell'e-service
@@ -540,6 +542,7 @@ Feature: Archiviazione manuale di un e-service
     And la vecchia versione dell'e-service è in stato "DEPRECATED"
     And la versione più recente dell'e-service è in stato "PUBLISHED"
 
+  @delegation-isolation
   Scenario: [DIFFERENT_TENANT_ARCHIVING_ESERVICE_1.4] Il processo di archiviazione dell'intero e-service NON può essere annullato da un ente differente dall'erogatore dell'e-service anche se questo è delegato all'erogazione
     Given "PA1" ha già creato un e-service con un descrittore in stato "PUBLISHED"
     And "PA2" ha una richiesta di fruizione in stato "ACTIVE" per quell'e-service
@@ -555,6 +558,7 @@ Feature: Archiviazione manuale di un e-service
     And la vecchia versione dell'e-service è in stato "ARCHIVING"
     And la versione più recente dell'e-service è in stato "ARCHIVING"
 
+  @delegation-isolation
   Scenario: [DIFFERENT_TENANT_ARCHIVING_ESERVICE_2.1] Il processo di archiviazione dell'intero e-service NON può essere effettuato dall'ente erogatore se è presente una delega in erogazione attiva per l'e-service in questione
     Given "PA1" ha già creato un e-service con un descrittore in stato "PUBLISHED"
     And "PA2" ha una richiesta di fruizione in stato "ACTIVE" per quell'e-service

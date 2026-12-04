@@ -8,6 +8,7 @@ Feature: Creazione di una delega in erogazione
   #TC-5: Un utente con ruolo diverso da admin NON può creare una delega
   #TC-31: Una delega può essere creata dal delegante se delegato da la disponibilità a ricevere la delega
   @deleghe2
+  @delegation-isolation
   Scenario Outline: [TC_CAPOFILA_4_5] Il richiamo dell’API di creazione di una delega possa essere compiuto da un utente di livello operatore amministrativo (admin)
     Given l'utente è un "<ruolo>" di "<delegante>"
     And "<delegante>" ha già creato e pubblicato 1 e-service
@@ -36,6 +37,7 @@ Feature: Creazione di una delega in erogazione
       | viewer       | PA2       | PA3      |        403 |
 
   @deleghe2
+  @delegation-isolation
   Scenario Outline: [TC_CAPOFILA_RIFIUTO_PENDING] Il rifiuto di una delega in stato di pending possa essere compiuto solo da un utente con ruolo admin
     Given l'ente delegante "<delegante>"
     And l'ente delegato "<delegato>"
@@ -97,6 +99,7 @@ Feature: Creazione di una delega in erogazione
       | support      | delegante | PA1       | PA2      | 403         |
 
   @sad-path @deleghe2
+  @delegation-isolation
   Scenario Outline: [TC_CAPOFILA_RIFIUTO_DELEGA_ACCETTATA] Il rifiuto di una delega già accettata non possa essere compiuto da nessun utente indipendentemente dal ruolo
     Given l'ente delegante "<delegante>"
     And l'ente delegato "<delegato>"
@@ -152,7 +155,9 @@ Feature: Creazione di una delega in erogazione
       # Esito: si ottiene 403 "Unauthorized"
       | support      | delegante | PA1       | PA2      | 403         |
 
+  @delegation-improvement
   @sad-path @deleghe2
+  @delegation-isolation
   Scenario: [TC_CAPOFILA_33] La creazione di una delega in erogazione NON può essere compiuto da un utente ADMIN se l’aderente non si è reso disponibile ad accettare deleghe
     Given l'utente è un "admin" di "PA1"
     Given "PA1" ha già creato e pubblicato 1 e-service
@@ -164,6 +169,7 @@ Feature: Creazione di una delega in erogazione
   #TC-13: L'accettazione di una delega può essere fatta da un utente con ruolo ADMIN
   #TC-14: La revoca di una delega può essere fatta da un utente con ruolo ADMIN
   @deleghe2
+  @delegation-isolation
   Scenario Outline: [TC_CAPOFILA_ACCETTA_REVOCA_DELEGA] L'accettazione e la revoca di una delega non può essere effettuata da un utente diverso da admin
     Given l'utente è un "<ruolo>" di "<delegato>"
     And "<delegante>" ha già creato e pubblicato 1 e-service
@@ -196,6 +202,7 @@ Feature: Creazione di una delega in erogazione
 
   #TC-21: Delegato con ruolo admin non può revocare la delega
   @sad-path @deleghe2
+  @delegation-isolation
   Scenario Outline: [TC_CAPOFILA_DELEGATO_REVOCA] La revoca di una delega in stato PENDING non può essere effettuata da un delegato con ruolo admin
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -218,6 +225,7 @@ Feature: Creazione di una delega in erogazione
 
   #TC-12: L'API di disponibilità NON puà essere invocata da un utente admin di un tenant NON PA
   @sad-path
+  @delegation-isolation
   Scenario: [TC_CAPOFILA_PRIVATO] La revoca di una delega in stato PENDING non può essere effettuata da un delegato con ruolo admin
     Given l'ente delegante "PA1"
     And l'ente delegato "Privato"
@@ -227,6 +235,7 @@ Feature: Creazione di una delega in erogazione
 
   #TC-11: La disponibilità di una delega può essere fatta soltanto da un utente con ruolo ADMIN
   @deleghe2
+  @delegation-isolation
   Scenario Outline: [TC_CAPOFILA_DISPONIBILITA_DELEGHE] L'accettazione e la revoca di una delega non può essere effettuata da un utente diverso da admin
     Given l'utente è un "<ruolo>" di "PA2"
     And "PA1" ha già creato e pubblicato 1 e-service
@@ -254,6 +263,7 @@ Feature: Creazione di una delega in erogazione
       | viewer       |        403 |
 
   @sad-path @deleghe2
+  @delegation-isolation
   Scenario: [TC_CAPOFILA_35] Un delegante può delegare un solo ente per volta per un e-service
     Given l'utente è un "admin" di "PA1"
     Given l'ente "PA3" rimuove la disponibilità a ricevere deleghe
@@ -266,12 +276,14 @@ Feature: Creazione di una delega in erogazione
     Then si ottiene lo status code 409
 
   @happy-path
+  @delegation-isolation
   Scenario: [TC_CAPOFILA_LISTA_DELEGHE_1] Viene recuperata la lista delle deleghe di un ente
     Given l'utente è un "admin" di "PA2"
     Given l'utente recupera le prime 5 pagine con la lista delle deleghe
     Then viene verificato che sono state ritornate le prime 5 pagine
 
   @happy-path
+  @delegation-isolation
   Scenario: [TC_CAPOFILA_LISTA_DELEGHE_2] Viene recuperata la lista delle deleghe di un ente
     Given l'utente è un "admin" di "PA2"
     Given l'utente recupera la lista delle deleghe in stato ACTIVE e WAITING_FOR_APPROVAL
@@ -279,6 +291,7 @@ Feature: Creazione di una delega in erogazione
 
   # NOTA 30/07/2025: aggiunto a posteriori, momentaneamente assente in SRS
   @deleghe2
+  @delegation-isolation
   Scenario: [TC_CAPOFILA_PUB_1] La pubblicazione di un e-service da parte di un ente delegato all'erogazione conduce l'e-service allo stato WAITING_FOR_APPROVAL
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -294,6 +307,7 @@ Feature: Creazione di una delega in erogazione
 
   # NOTA 08/08/2025: aggiunto a posteriori, momentaneamente assente in SRS
   @deleghe2
+  @delegation-isolation
   Scenario: [TC_CAPOFILA_APPROVE_1] Un utente ADMIN dell'ente delegante è in grado di effettuare l'approvazione dell'e-service in stato WAITING_FOR_APPROVAL
     Given "PA1" ha già creato un e-service con un descrittore in stato WAITING_FOR_APPROVAL usando "PA2" come delegato
     When l'utente è un "admin" di "PA1"
@@ -307,6 +321,7 @@ Feature: Creazione di una delega in erogazione
   # Ticket aperto: https://pagopa.atlassian.net/browse/PIN-7927
   @deleghe2
   @nuovi-operatori-update
+  @delegation-isolation
   Scenario: [TC_CAPOFILA_APPROVE_2] Un utente dell'ente delegante di livello inappropriato NON è in grado di effettuare l'approvazione dell'e-service in stato WAITING_FOR_APPROVAL
     Given "PA1" ha già creato un e-service con un descrittore in stato WAITING_FOR_APPROVAL usando "PA2" come delegato
 
@@ -350,6 +365,7 @@ Feature: Creazione di una delega in erogazione
   # DEV. NOTE 08/08/2025: evitato l'uso di Scenario Outline per eseguire una sola volta la creazione dell'e-service e il processo di delega
   @deleghe2
   @nuovi-operatori-update
+  @delegation-isolation
   Scenario: [TC_CAPOFILA_APPROVE_3] Un ente diverso dal delegante NON è in grado di effettuare l'approvazione dell'e-service in stato WAITING_FOR_APPROVAL
     Given "PA1" ha già creato un e-service con un descrittore in stato WAITING_FOR_APPROVAL usando "PA2" come delegato
 
@@ -391,6 +407,7 @@ Feature: Creazione di una delega in erogazione
 
   # NOTA 08/08/2025: aggiunto a posteriori, momentaneamente assente in SRS
   @deleghe2
+  @delegation-isolation
   Scenario: [TC_CAPOFILA_APPROVE_3_B] Il delegante NON può sospendere l'e-service se una delega è in corso
     Given "PA1" ha già creato un e-service con un descrittore in stato WAITING_FOR_APPROVAL usando "PA2" come delegato
     And l'utente è un "admin" di "PA1"
@@ -401,6 +418,7 @@ Feature: Creazione di una delega in erogazione
 
   @deleghe1
   @hotfix_QA-13870
+  @delegation-isolation
   Scenario Outline: [TC_CAPOFILA_DELEGA_NON_PA_1] Verificare che la disponibilità alla delega in erogazione di un e-service NON possa essere data da un ente che non sia una pubblica amministrazione
     Given l'utente è un "admin" di "<ente>"
     When l'ente "<ente>" tenta di concedere la disponibilità a ricevere deleghe in erogazione
@@ -413,6 +431,7 @@ Feature: Creazione di una delega in erogazione
       | Privato   |
 
   @hotfix_QA-13870
+  @delegation-isolation
   Scenario Outline: [TC_CAPOFILA_DELEGA_NON_PA_2] Un ente che non sia una Pubblica Amministrazione non può fungere da delegante in erogazione per un proprio e-service
     Given l'utente è un "admin" di "<delegante>"
     And "<delegante>" ha già creato e pubblicato 1 e-service

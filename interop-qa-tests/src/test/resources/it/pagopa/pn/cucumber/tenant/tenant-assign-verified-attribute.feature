@@ -87,6 +87,7 @@ Feature: Assegnazione di un attributo verificato ad un aderente
   @work-item:QA-18355
   @nrt-minimal
   @tenant_assign_verified_attribute7 @deleghe2
+  @delegation-isolation
   Scenario: [TENANT_ASSIGN_VERIFIED_ATTRIBUTE_07] Per un attributo verificato richiesto da un erogatore delegato è presente il delegation ID obbligatorio alla verifica dell'attributo
     Given l'utente è un "admin" di "PA1"
     And "PA1" ha già creato un attributo verificato
@@ -101,6 +102,7 @@ Feature: Assegnazione di un attributo verificato ad un aderente
   @work-item:QA-18355
   @nrt-minimal
   @tenant_assign_verified_attribute8 @deleghe2
+  @delegation-isolation
   Scenario: [TENANT_ASSIGN_VERIFIED_ATTRIBUTE_08] Per un attributo verificato richiesto da un erogatore delegato non è presente il delegation ID obbligatorio alla verifica dell'attributo
     Given l'utente è un "admin" di "PA1"
     And "PA1" ha già creato un attributo verificato
