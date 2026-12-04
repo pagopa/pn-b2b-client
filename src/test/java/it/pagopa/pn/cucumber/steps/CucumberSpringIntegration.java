@@ -83,6 +83,7 @@ import it.pagopa.pn.cucumber.steps.ingestionPagamenti.config.PaymentEventsSettin
 import it.pagopa.pn.cucumber.steps.ingestionPagamenti.context.PaymentEventsScenarioContext;
 import it.pagopa.pn.cucumber.steps.ingestionPagamenti.service.PagoPaPaymentEventService;
 import it.pagopa.pn.cucumber.steps.ingestionPagamenti.service.PaymentErrorQueueService;
+import it.pagopa.pn.cucumber.streamversion.context.StreamVersionContext;
 import it.pagopa.pn.cucumber.utils.LambdaInvoker;
 import it.pagopa.pn.cucumber.utils.notificationsearch.NotificationSearchCriteriaMapper;
 import it.pagopa.pn.cucumber.utils.validator.SchemaValidator;
@@ -293,6 +294,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         DelayerMockService.class,
         DelayerValidator.class,
         DelayerContext.class,
+        StreamVersionContext.class,
         DelayerSuiteContext.class,
         DelayerPaperDeliveryUtils.class,
         DelayerCsvLoader.class,
