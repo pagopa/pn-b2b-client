@@ -32,8 +32,15 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        # Both QA repositories are fetched so manifest-selected branches are available.
         with:
           python-version: '3.13'
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: pagopa/qe_suit
+          path: source-repos/qe_suit
+          fetch-depth: 0
+          persist-credentials: false
       - run: python -m pip install -r tools/athena/requirements.txt
       - name: Install Copilot CLI
         run: npm install -g @github/copilot@1.0.114
@@ -42,6 +49,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           JIRA_CLOUD_ID: ${{ vars.JIRA_CLOUD_ID }}
           JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          CONFLUENCE_API_TOKEN: ${{ secrets.CONFLUENCE_API_TOKEN }}
           ATHENA_EPIC: ${{ inputs.qa_epic }}
           ATHENA_MODEL: ${{ inputs.model }}
           ATHENA_MODEL_DIR: ${{ inputs.model_dir }}
@@ -57,3 +65,13 @@ jobs:
           name: athena-review
           path: ${{ runner.temp }}/athena/
           if-no-files-found: error
+      - name: Notify Slack of review result
+        if: ${{ always() }}
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          ATHENA_SLACK_CHANNEL_ID: ${{ vars.ATHENA_SLACK_CHANNEL_ID }}
+          ATHENA_EPIC: ${{ inputs.qa_epic }}
+          ATHENA_JOB_STATUS: ${{ job.status }}
+          ATHENA_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ATHENA_OUTPUT_DIR: ${{ runner.temp }}/athena
+        run: python tools/athena/notify_slack.py

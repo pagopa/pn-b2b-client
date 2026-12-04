@@ -48,6 +48,44 @@ Il prodotto viene dal manifest e deve coincidere con il campo Product della
 QA Epic su Jira. Il JSON include il contenuto della card, quindi va trattato
 come materiale di lavoro interno.
 
+## Contesto usato per la review
+
+Athena passa a Copilot i seguenti materiali.
+
+1. **Prompt di review**, versionato in `review-prompt.md`, con criteri di
+   copertura, coerenza di dominio, verificabilità e chiarezza.
+2. **PST della QA Epic**, recuperato dal branch `pst-output` a uno specifico
+   commit. Per esempio, `pst_QA-19843.md`.
+3. **Card Jira del work item di prodotto**, identificata dal campo `id` del
+   manifest, con titolo, descrizione e data di aggiornamento. Per esempio,
+   `PIN-11206`.
+4. **Metadati del manifest**, comprendenti QA Epic, work item di prodotto,
+   prodotto, release, stato della release, percorso e impronta del manifest.
+   Sono inclusi anche commit, percorso e impronta del PST.
+5. **Riferimenti al repository e al branch QA**, come `qe_suit` e
+   `feature/QA-19843`. Athena include diff e contenuto dei file modificati, fissando il commit QA.
+   La base è quella della PR aperta, quando identificabile, altrimenti develop.
+   Il budget è di 200.000 caratteri e i file esclusi sono segnalati.
+   I file invariati, incluse eventuali step definition, non vengono inclusi automaticamente.
+6. **Layer semantico del prodotto**, se disponibile, selezionato automaticamente
+   tra `send-model.md` e `interop-model.md` in base al prodotto del manifest.
+   Athena passa il contenuto Markdown e la sua impronta. Se manca, la review
+   dichiara che la coerenza di dominio non è stata valutata.
+
+Il campo **Product della QA Epic su Jira** serve a verificare la coerenza con
+il manifest prima di invocare Copilot.
+
+Athena recupera le pagine Confluence direttamente collegate nella descrizione
+Jira sul dominio pagopa.atlassian.net, usando CONFLUENCE_API_TOKEN e JIRA_CLOUD_ID
+già configurati per SDP. Sono supportati link con /pages/ID, pageId e link brevi
+/wiki/x/ quando risolvibili. Include titolo, versione, impronta e contenuto
+storage della pagina, preservando tabelle e collegamenti. Legge al massimo
+10 link e 150.000 caratteri per pagina, segnalando tagli e accessi falliti.
+Allegati, macro da espandere, pagine collegate indirettamente e contenuti Figma
+restano fuori dal recupero automatico.
+
+Nella prima review riuscita di QA-19843 il layer semantico era assente.
+
 Verifiche locali:
 
 ```bash
