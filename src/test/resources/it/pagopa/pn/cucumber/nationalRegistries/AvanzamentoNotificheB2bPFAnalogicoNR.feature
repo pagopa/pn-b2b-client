@@ -33,6 +33,26 @@ Feature: avanzamento b2b notifica PF analogico con chiamata a National Registry 
   #  And vengono letti gli eventi fino all'elemento di timeline della notifica "SEND_DIGITAL_FEEDBACK" con responseStatus "OK" e digitalAddressSource "GENERAL"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "ANALOG_SUCCESS_WORKFLOW"
 
+  @workflowAnalogico @mockNR
+  Scenario: [B2B_TIMELINE_NR_ADDRESS_44_CHAR] Invio di una notifica utilizzando un destinatario con un indirizzo fisico ritornato da ANPR che supera i 44 caratteri.
+  Si verifica che l'indirizzo ritornato dai registri non venga troncato.
+    Given viene generata una nuova notifica
+      | subject            | invio notifica con cucumber |
+      | senderDenomination | Comune di milano            |
+    And destinatario
+      | denomination            | Test digitale ok          |
+      | taxId                   | MNZLSN99E05F205J          |
+      | digitalDomicile         | NULL                      |
+      | physicalAddress_address | Via@FAIL-IRREPERIBILE_890 |
+    When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
+    And vengono letti gli eventi fino all'elemento di timeline della notifica "ANALOG_FAILURE_WORKFLOW"
+    And viene verificato che l'elemento di timeline "SEND_ANALOG_DOMICILE" esista
+      | loadTimeline            | true                                                           |
+      | details                 | NOT_NULL                                                       |
+      | details_physicalAddress | {"address": "VIA NATIONALREGISTRIES @FAIL-IRREPERIBILE_890 5"} |
+      | details_recIndex        | 0                                                              |
+      | details_sentAttemptMade | 1                                                              |
+
 
   @workflowAnalogico @mockNR
   Scenario: [B2B_TIMELINE_ANALOG_76]  Invio notifica mono destinatario a PF analogica con restituzione indirizzo fisico italiano da ANPR - Mock (successo al secondo tentativo)
