@@ -13,6 +13,7 @@ from urllib.request import Request, urlopen
 
 from prepare import prepare
 from branch_context import collect_branch
+from confluence_context import collect_pages
 
 
 def jira_fields(cloud_id, token, issue, fields):
@@ -56,6 +57,8 @@ def build_context(repo, qa_epic, model_dir, cloud_id, token):
         'pst': pst,
         'semantic_layer': model,
         'qa_branch_context': collect_branch(repo, metadata),
+        'confluence_pages': collect_pages(fields.get('description'), cloud_id,
+                                          os.getenv('CONFLUENCE_API_TOKEN', '')),
         'product_work_item': {
             'key': issue,
             'summary': fields.get('summary'),

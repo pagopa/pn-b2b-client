@@ -75,9 +75,14 @@ Athena passa a Copilot i seguenti materiali.
 Il campo **Product della QA Epic su Jira** serve a verificare la coerenza con
 il manifest prima di invocare Copilot.
 
-I documenti esterni collegati nella card, come SRS, Figma o pagine Confluence,
-non vengono recuperati automaticamente. Copilot riceve soltanto i riferimenti
-presenti nella descrizione Jira.
+Athena recupera le pagine Confluence direttamente collegate nella descrizione
+Jira sul dominio pagopa.atlassian.net, usando CONFLUENCE_API_TOKEN e JIRA_CLOUD_ID
+già configurati per SDP. Sono supportati link con /pages/ID, pageId e link brevi
+/wiki/x/ quando risolvibili. Include titolo, versione, impronta e contenuto
+storage della pagina, preservando tabelle e collegamenti. Legge al massimo
+10 link e 150.000 caratteri per pagina, segnalando tagli e accessi falliti.
+Allegati, macro da espandere, pagine collegate indirettamente e contenuti Figma
+restano fuori dal recupero automatico.
 
 Nella prima review riuscita di QA-19843 il layer semantico era assente.
 
