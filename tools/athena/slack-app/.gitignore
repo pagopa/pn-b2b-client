@@ -1,0 +1,4 @@
+.env
+.slack/*
+!.slack/hooks.json
+!.slack/config.json
