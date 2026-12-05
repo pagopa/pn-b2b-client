@@ -21,7 +21,7 @@ const form = ReviewRequest.addStep(Schema.slack.functions.OpenForm, {
   fields: {
     elements: [{
       name: "qa_epic",
-      title: "QA Epic",
+      title: "QE Epic",
       description: "Inserisci la chiave Jira, ad esempio QA-19843",
       type: Schema.types.string,
     }],

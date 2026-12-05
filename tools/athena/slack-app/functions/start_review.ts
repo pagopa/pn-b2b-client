@@ -3,7 +3,7 @@ import { DefineFunction, Schema, SlackFunction } from "deno-slack-sdk/mod.ts";
 export const StartReview = DefineFunction({
   callback_id: "athena_start_review",
   title: "Avvia review Athena",
-  description: "Avvia la GitHub Action per la QA Epic",
+  description: "Avvia la GitHub Action per la QE Epic",
   source_file: "functions/start_review.ts",
   input_parameters: {
     properties: {
@@ -12,35 +12,43 @@ export const StartReview = DefineFunction({
     required: ["qa_epic"],
   },
   output_parameters: {
-    properties: { message: { type: Schema.types.string } },
+    properties: { message: { type: Schema.slack.types.rich_text } },
     required: ["message"],
   },
 });
 
+function reply(text: string, url?: string) {
+  const elements = [{ type: "text", text }];
+  return {
+    outputs: {
+      message: {
+        type: "rich_text",
+        elements: [{
+          type: "rich_text_section",
+          elements: url
+            ? [...elements, { type: "link", url, text: "Apri GitHub Actions" }]
+            : elements,
+        }],
+      },
+    },
+  };
+}
+
 export default SlackFunction(StartReview, async ({ inputs, env }) => {
   const epic = inputs.qa_epic.trim().toUpperCase();
   if (!/^QA-[1-9][0-9]*$/.test(epic)) {
-    return {
-      outputs: {
-        message: "QA Epic non valida. Inserisci una chiave come QA-19843.",
-      },
-    };
+    return reply("QE Epic non valida. Inserisci una chiave come QA-19843.");
   }
   const token = env.GITHUB_DISPATCH_TOKEN;
   const ref = env.ATHENA_GITHUB_REF;
   if (!token || !ref) {
-    return {
-      outputs: {
-        message:
-          "Avvio non disponibile. Configurare GITHUB_DISPATCH_TOKEN e ATHENA_GITHUB_REF nell’App Athena.",
-      },
-    };
+    return reply(
+      "Avvio non disponibile. Configurare GITHUB_DISPATCH_TOKEN e ATHENA_GITHUB_REF nell’App Athena.",
+    );
   }
   const repository = env.ATHENA_GITHUB_REPOSITORY || "pagopa/pn-b2b-client";
   if (!/^[\w.-]+\/[\w.-]+$/.test(repository)) {
-    return {
-      outputs: { message: "Configurazione repository GitHub non valida." },
-    };
+    return reply("Configurazione repository GitHub non valida.");
   }
   const workflow = "athena-review-pst.yml";
   try {
@@ -61,25 +69,17 @@ export default SlackFunction(StartReview, async ({ inputs, env }) => {
       },
     );
     if (!response.ok) {
-      return {
-        outputs: {
-          message:
-            `Avvio di ${epic} rifiutato da GitHub (HTTP ${response.status}). Verificare token, branch e disponibilità del workflow.`,
-        },
-      };
+      return reply(
+        `Avvio di ${epic} rifiutato da GitHub (HTTP ${response.status}). Verificare token, branch e disponibilità del workflow.`,
+      );
     }
-    return {
-      outputs: {
-        message:
-          `GitHub ha accettato la richiesta di review per ${epic}. Segui l’esecuzione su https://github.com/${repository}/actions/workflows/${workflow}`,
-      },
-    };
+    return reply(
+      `GitHub ha accettato la richiesta di review per ${epic}. `,
+      `https://github.com/${repository}/actions/workflows/${workflow}`,
+    );
   } catch {
-    return {
-      outputs: {
-        message:
-          `Impossibile confermare l’avvio di ${epic}. Controlla le esecuzioni GitHub prima di riprovare.`,
-      },
-    };
+    return reply(
+      `Impossibile confermare l’avvio di ${epic}. Controlla le esecuzioni GitHub prima di riprovare.`,
+    );
   }
 });
