@@ -21,7 +21,7 @@ La tabella descrive gli strumenti esistenti, inclusa la pubblicazione manuale SD
 ## Come si collegano
 
 1. Il Principal Lead prepara il manifest della release. Quando la release è
-   `in-progress`, può avviare manualmente `epic_generator` per i work item
+   `in-progress`, può avviare manualmente **Generate Epic** per i work item
    senza QA Epic. Il generatore propone una PR di aggiornamento del manifest.
 2. Gli scenari `.feature` associati alla QA Epic descrivono cosa verificare.
    `pst_generator` produce il relativo PST e lo mantiene allineato agli

@@ -1,13 +1,13 @@
 # epic_generator
 
-La GitHub Action manuale `epic_generator` legge il manifest di una release da
+La GitHub Action manuale **Generate Epic** legge il manifest di una release da
 `develop` e prepara una QE Epic per ogni work item che non ne ha ancora una.
 Collega le Epic ai work item di prodotto, crea i branch QA e propone le chiavi
 e i branch nel manifest tramite una PR da revisionare.
 
 ## Uso
 
-Da GitHub: **Actions → epic_generator → Run workflow → develop**. Compilare:
+Da GitHub: **Actions → Generate Epic → Run workflow → develop**. Compilare:
 
 | Campo | Esempio | Significato |
 | --- | --- | --- |
