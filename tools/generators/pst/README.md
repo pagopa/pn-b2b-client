@@ -105,6 +105,10 @@ aggiorna le altre Epic e segnala il fallimento del run.
 - Tutti i branch così individuati nella stessa release sono fonti comuni per tutte le sue QA Epic, anche quando un tag si trova nel branch associato a un'altra QA Epic. Le release distinte mantengono fonti separate; una QA Epic presente in più release ne unisce le fonti.
 - Gli scenari sono contenuti esclusivamente in file `.feature`.
 - Un tag `@work-item:<qa_epic>` identifica l'associazione tra scenario e QA Epic.
+- **Subtask Jira:** usa nel tag la chiave della QE Epic principale, riportata in
+  `qa_epic` nel manifest. Gli scenari delle subtask confluiscono nel PST della
+  QE Epic quando sono disponibili sui branch sorgente configurati. Un tag con
+  la sola chiave della subtask non associa lo scenario al PST della QE Epic.
 - Uno scenario associato a più QA Epic viene incluso nel PST di ciascuna QA Epic.
 
 ### Esecuzione
