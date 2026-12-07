@@ -2099,8 +2099,9 @@ Feature: Workflow analogico
   @PostelPDFInjection @work-item:QA-18635
   Scenario: [POSTEL-PDF-INJECTION-MULTI] Invio notifica multidestinatario analogica e controllo gestione PDF ARR stampato e firmato Postel
     Given viene generata una nuova notifica
-      | subject            | notifica analogica con cucumber |
-      | senderDenomination | Comune di palermo               |
+      | subject               | notifica analogica con cucumber |
+      | senderDenomination    | Comune di palermo               |
+      | physicalCommunication | AR_REGISTERED_LETTER            |
     And destinatario Mario Gherkin e:
       | digitalDomicile         | NULL                 |
       | physicalAddress_address | Via@OK-AR-CON020-PDF |
@@ -2140,12 +2141,11 @@ Feature: Workflow analogico
   @PostelPDFInjection @work-item:QA-18635
   Scenario: [POSTEL-ZIP-NONREGRESSION] Invio notifica analogica e controllo gestione ZIP Postel
     Given viene generata una nuova notifica
-      | subject               | notifica analogica con cucumber |
-      | senderDenomination    | Comune di palermo               |
-      | physicalCommunication | AR_REGISTERED_LETTER            |
+      | subject            | notifica analogica con cucumber |
+      | senderDenomination | Comune di palermo               |
     And destinatario Mario Gherkin e:
-      | digitalDomicile         | NULL      |
-      | physicalAddress_address | Via@ok_RS |
+      | digitalDomicile         | NULL       |
+      | physicalAddress_address | Via@ok_890 |
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "AAR_GENERATION"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "SEND_ANALOG_PROGRESS" con deliveryDetailCode "CON020"
@@ -2163,11 +2163,11 @@ Feature: Workflow analogico
       | subject            | notifica analogica con cucumber |
       | senderDenomination | Comune di palermo               |
     And destinatario Mario Gherkin e:
-      | digitalDomicile         | NULL      |
-      | physicalAddress_address | Via@ok_RS |
+      | digitalDomicile         | NULL       |
+      | physicalAddress_address | Via@ok_890 |
     And destinatario Gherkin Analogic e:
-      | digitalDomicile         | NULL      |
-      | physicalAddress_address | Via@ok_RS |
+      | digitalDomicile         | NULL       |
+      | physicalAddress_address | Via@ok_890 |
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "AAR_GENERATION"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "SEND_ANALOG_PROGRESS" con deliveryDetailCode "CON020"
