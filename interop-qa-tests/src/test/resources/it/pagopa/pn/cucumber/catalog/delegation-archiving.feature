@@ -1668,6 +1668,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
 
   @happy-path
   @delegation-isolation
+  @delegation-non-concurrent
   Scenario Outline: [DELEGATION_ARCHIVING_STATE_2.1] Un e-service in stato ARCHIVING o ARCHIVING_SUSPENDED può essere concesso in delega in fruizione
     Given "PA1" ha già creato un e-service con un descrittore in stato "<eserviceState>" e impostando delega amministrativa a "true" e delega tecnica a "true"
     And l'utente è un "admin" di "PA1"

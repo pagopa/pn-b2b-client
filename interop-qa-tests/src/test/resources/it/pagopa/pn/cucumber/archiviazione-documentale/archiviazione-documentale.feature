@@ -3,6 +3,7 @@ Feature: Archiviazione documentale e verifica firma/marca temporale
 
   @ignore
   @delegation-isolation
+  @delegation-non-concurrent
   Scenario: [TRIGGER]
     Given "PA3" ha già creato e pubblicato 1 e-service delegabile in fruizione
     Given l'ente delegato "PA2"
@@ -87,6 +88,7 @@ Feature: Archiviazione documentale e verifica firma/marca temporale
     And verifica che il file contenga le opportune informazioni
 
   @delegation-isolation
+  # @delegation-non-concurrent
   Scenario: [DELEGATION_DOC_ARCHIVE_1] Delega in fruizione - archiviazione PDF firmato
     Given "PA3" ha già creato e pubblicato 1 e-service delegabile in fruizione
     Given l'ente delegato "PA2"
@@ -128,6 +130,7 @@ Feature: Archiviazione documentale e verifica firma/marca temporale
     And verifica che il file contenga le opportune informazioni
 
   @delegation-isolation
+  # @delegation-non-concurrent
   Scenario: [DELEGATION_DOC_ARCHIVE_3] Rifiuto delega in fruizione - archiviazione PDF firmato
     Given l'utente è un "admin" di "PA2"
     And "PA3" ha già creato e pubblicato 1 e-service delegabile in fruizione

@@ -86,6 +86,7 @@ Feature: Revoca di un attributo verificato posseduto da uno specifico aderente
   @nrt-minimal
   @tenant_revoke_verified_attribute6 @no-parallel @deleghe2
   @delegation-isolation
+  @delegation-non-concurrent
   Scenario: [TENANT_REVOKE_VERIFIED_ATTRIBUTE_06] Per un attributo verificato richiesto da un erogatore delegato è presente il delegation ID obbligatorio alla revoca dell'attributo
     Given l'utente è un "admin" di "PA1"
     And "PA1" ha già creato un attributo verificato
@@ -102,6 +103,7 @@ Feature: Revoca di un attributo verificato posseduto da uno specifico aderente
   @nrt-minimal
   @tenant_revoke_verified_attribute7 @no-parallel @deleghe2
   @delegation-isolation
+  @delegation-non-concurrent
   Scenario: [TENANT_REVOKE_VERIFIED_ATTRIBUTE_07] Per un attributo verificato richiesto da un erogatore delegato non è presente il delegation ID obbligatorio alla revoca dell'attributo
     Given l'utente è un "admin" di "PA1"
     And "PA1" ha già creato un attributo verificato

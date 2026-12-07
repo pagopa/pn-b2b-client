@@ -109,6 +109,7 @@ Feature: Attivazione richiesta di fruizione
   @deleghe1
   @agreement-approve-unsuspend-refactor
   @delegation-isolation
+  @delegation-non-concurrent
   Scenario: [AGREEMENT_ACTIVATE_07] Un delegato alla fruizione sospende e riattiva una finalità/richiesta di fruizione agendo come delegato e passando il delegationId
     Given "PA1" ha già creato e pubblicato 1 e-service delegabile in fruizione con approvazione manuale
     And l'ente delegato "PA1"
@@ -135,6 +136,7 @@ Feature: Attivazione richiesta di fruizione
   @deleghe1
   @agreement-approve-unsuspend-refactor
   @delegation-isolation
+  @delegation-non-concurrent
   Scenario: [AGREEMENT_ACTIVATE_08] Un delegato sia all'erogazione che alla fruizione sospende ed approva una richiesta di fruizione passando il Delegation-id come discriminante per capire se agisce come delegato all'erogazione o alla fruizione - Delegato all'erogazione
     Given "PA2" ha già creato e pubblicato 1 e-service delegabile in fruizione con approvazione automatica
     And l'utente è un "admin" di "PA1"

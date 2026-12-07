@@ -470,6 +470,7 @@ Feature: API Notifiche - verifica notifiche in-app messaggio e deep link (genera
     """
 
   @delegation-isolation
+  @delegation-non-concurrent
   Scenario: [Notifica richiesta delega accettata] Il delegato accetta la delega alla fruizione di un e-service delegabile
     Given "PA3" ha già creato e pubblicato 1 e-service delegabile in fruizione
     And l'ente delegato "PA2"
@@ -487,6 +488,7 @@ Feature: API Notifiche - verifica notifiche in-app messaggio e deep link (genera
     """
 
   @delegation-isolation
+  @delegation-non-concurrent
   Scenario: [Notifica richiesta delega rifiutata] Il delegato rifiuta la delega alla fruizione di un e-service delegabile
     Given "PA3" ha già creato e pubblicato 1 e-service delegabile in fruizione
     And l'ente delegato "PA2"

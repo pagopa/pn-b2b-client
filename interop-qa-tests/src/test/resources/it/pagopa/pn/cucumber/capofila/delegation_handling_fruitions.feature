@@ -10,6 +10,7 @@ Feature: Creazione di una delega e gestione delle richieste di fruizione
 
   @happy-path @deleghe1
   @delegation-isolation
+  @delegation-non-concurrent
   Scenario: [TC_CAPOFILA_35_55_59] Un delegato all’erogazione che gestisce finalità per conto del delegante può rifiutare e non sospendere una finalità in stato pending
     Given l'utente è un "admin" di "PA1"
     Given "PA2" ha già creato e pubblicato 1 e-service
@@ -29,6 +30,7 @@ Feature: Creazione di una delega e gestione delle richieste di fruizione
   #TC-61: Delegato NON può rifiutare una finalità ATTIVA
   @deleghe1
   @delegation-isolation
+  @delegation-non-concurrent
   Scenario Outline: [TC_CAPOFILA_58_59_60_61] Un delegato all’erogazione che gestisce finalità per conto del delegante può attivare/sospendere finalità in pending o attive
     Given l'utente è un "admin" di "PA1"
     Given "PA2" ha già creato e pubblicato 1 e-service
@@ -63,6 +65,7 @@ Feature: Creazione di una delega e gestione delle richieste di fruizione
   #TC-66: Delegato accetta richiesta di fruizione e-service
   @happy-path @deleghe1
   @delegation-isolation
+  @delegation-non-concurrent
   Scenario: [TC_CAPOFILA_22_23_37_66] Un delegato all'erogazione accetta la richieste di fruizione di un e-service per conto di un delegante
     Given l'utente è un "admin" di "PA2"
     Given "PA2" ha già creato un e-service in stato "PUBLISHED" con approvazione "MANUAL"
@@ -80,6 +83,7 @@ Feature: Creazione di una delega e gestione delle richieste di fruizione
 
   @happy-path @deleghe1
   @delegation-isolation
+  @delegation-non-concurrent
   Scenario: [TC_CAPOFILA_67] Un delegato all'erogazione accetta la richieste di fruizione di un e-service per conto di un delegante
     Given l'utente è un "admin" di "PA2"
     Given "PA2" ha già creato un e-service in stato "PUBLISHED" con approvazione "MANUAL"
