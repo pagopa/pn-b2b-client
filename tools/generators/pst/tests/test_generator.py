@@ -13,6 +13,41 @@ def parse_test_case(source: str, pattern: str):
 
 class GeneratorTest(unittest.TestCase):
 
+    def test_comments_do_not_interrupt_scenario_description(self):
+        source = ('Feature: Example\n'
+                  '  Scenario: [CASE_1] Description\n'
+                  '    # TODO: review\n'
+                  '    First description line\n'
+                  '    # Another comment\n'
+                  '    Second description line\n'
+                  '    Given ready\n'
+                  '    Then done\n')
+        case = parse_test_cases(source, r'\[([^\]]+)\]')[0]
+        self.assertIn('First description line', case.description)
+        self.assertIn('Second description line', case.description)
+        self.assertNotIn('TODO', case.description)
+        self.assertEqual([step.line for step in case.steps], [7, 8])
+        self.assertIn('Second description line', render_document([case]))
+
+    def test_description_normalization_preserves_docstrings_and_tables(self):
+        for delimiter in ('"""', '```'):
+            source = ('Feature: Example\n  Scenario: [CASE_1] Arguments\n'
+                      '    # comment\n    Description\n    Given ready\n'
+                      f'      {delimiter}\n'
+                      '      Scenario: literal text\n      # literal comment\n'
+                      f'      {delimiter}\n'
+                      '    When values\n      | key | # value |\n    Then done\n')
+            case = parse_test_cases(source, r'\[([^\]]+)\]')[0]
+            node = case.semantic_content['scenario']['steps'][0]['docString']
+            self.assertIn('# literal comment', node['content'])
+            self.assertEqual(case.steps[1].table.rows, [['key', '# value']])
+
+    def test_free_text_after_steps_is_still_rejected(self):
+        source = ('Feature: Example\n  Scenario: [CASE_1] Invalid\n'
+                  '    Given ready\n    # comment\n    Invalid free text\n')
+        with self.assertRaises(Exception):
+            parse_test_cases(source, r'\[([^\]]+)\]')
+
     def test_markdown_includes_report_information(self):
         source = """Feature: Example
   Scenario: [CASE_1] Rejected request
@@ -23,7 +58,7 @@ class GeneratorTest(unittest.TestCase):
         markdown = render_document(cases, qa_epic="QA-123",
                                    work_item_ids=["PN-456"], updated_on=date(2026, 11, 11))
         self.assertIn("| Work-item | PN-456 | Work-item associati |", markdown)
-        self.assertIn("| QA Epic | QA-123 | Release attiva |", markdown)
+        self.assertIn("| QA Epic | QA-123 | Epic associata |", markdown)
         self.assertIn("| Data aggiornamento | 11/11/2026 |", markdown)
         self.assertIn("| Scenari | 1 |", markdown)
         self.assertIn("**DISCLAIMER**", markdown)

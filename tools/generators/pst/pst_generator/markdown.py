@@ -51,6 +51,7 @@ def render_document(
     jira_base_url: str = "",
     jira_statuses: dict[str, str] | None = None,
     versions: list[dict] | None = None,
+    releases: list[dict] | None = None,
 ) -> str:
     business_terms = business_terms or {}
     value_terms = value_terms or {}
@@ -70,10 +71,18 @@ def render_document(
     lines = [f"# {title}", "", "## Informazioni generali", "",
              "| Campo | Valore | Note |", "| --- | --- | --- |",
              f"| Work-item | {', '.join(issue_label(key, jira_base_url, jira_statuses) for key in work_item_ids) if work_item_ids and show_jira_status else ', '.join(work_item_ids or []) or 'Da definire'} | Work-item associati |",
-             f"| QA Epic | {issue_label(qa_epic, jira_base_url, jira_statuses) if qa_epic and show_jira_status else qa_epic or 'Da definire'} | Release attiva |",
+             f"| QA Epic | {issue_label(qa_epic, jira_base_url, jira_statuses) if qa_epic and show_jira_status else qa_epic or 'Da definire'} | Epic associata |",
              "| Responsabile | Da definire | Fonte da definire |",
              f"| Data aggiornamento | {(updated_on or date.today()).strftime('%d/%m/%Y')} | Generata automaticamente |",
              f"| Scenari | {len(tests)} | |", ""]
+    for release in releases or []:
+        def cell(value):
+            return escape(str(value)).replace('|', '&#124;').replace('\n', ' ').replace('\r', ' ')
+        label = f"{release['product']} {release['version']}"
+        notes = f"Stato: {release['status']}"
+        if release.get('fix_version'):
+            notes += f"; Fix Version: {release['fix_version']}"
+        lines.insert(-1, f"| Release | {cell(label)} | {cell(notes)} |")
     if versions:
         lines.extend(["<details>", "<summary>Storico versioni</summary>", "",
                       "| Versione | Data | Modifica |", "| --- | --- | --- |"])

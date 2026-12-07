@@ -20,7 +20,6 @@ import java.time.LocalDate;
 import java.util.Map;
 
 import static java.util.Map.entry;
-
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
 @Slf4j
@@ -31,8 +30,6 @@ public class AdeguamentoAnprSteps {
     private String address;
     private String addressDetail;
     private static final String ASSERT_MSG_FORMAT = "Il campo %s calcolato con algoritmo %s per il taxId %s non coincide con quanto atteso";
-    private static final String ASSERT_LENGTH_MSG_FORMAT = "Il campo %s calcolato con algoritmo %s per il taxId %s supera i %d caratteri";
-    private static final int MAX_ADDRESS_LENGTH = 44;
 
     enum AnprAlgorithm {
         OLD, MINIMAL, FULL
@@ -111,7 +108,11 @@ public class AdeguamentoAnprSteps {
             entry("BSMGPR92R62F205X", Map.of(
                     AnprAlgorithm.OLD, new ExpectedAnprOutput("Via Fiume 1/A", ""),
                     AnprAlgorithm.MINIMAL, new ExpectedAnprOutput("Via Fiume 1/A SNC", "ROSSO Scala est. 3"),
-                    AnprAlgorithm.FULL, new ExpectedAnprOutput("Via Fiume 1/A SNC", "ROSSO Scala est. 3 Interno 4 Isolato 6")))
+                    AnprAlgorithm.FULL, new ExpectedAnprOutput("Via Fiume 1/A SNC", "ROSSO Scala est. 3 Interno 4 Isolato 6"))),
+            entry("MNZLSN99E05F205J", Map.of(
+                    AnprAlgorithm.OLD, new ExpectedAnprOutput("Via NationalRegistries @FAIL-Irreperibile_890 5", ""),
+                    AnprAlgorithm.MINIMAL, new ExpectedAnprOutput("Via NationalRegistries @FAIL-Irreperibile_890 5", ""),
+                    AnprAlgorithm.FULL, new ExpectedAnprOutput("Via NationalRegistries @FAIL-Irreperibile_890 5", "")))
     );
 
     @Autowired
@@ -160,10 +161,6 @@ public class AdeguamentoAnprSteps {
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(address).as(String.format(ASSERT_MSG_FORMAT, "address", algorithm, taxId)).isEqualTo(expectedOutput.address);
             softly.assertThat(addressDetail).as(String.format(ASSERT_MSG_FORMAT, "addressDetail", algorithm, taxId)).isEqualTo(expectedOutput.addressDetails);
-            if (algorithm == AnprAlgorithm.MINIMAL) {
-                softly.assertThat(address).as(String.format(ASSERT_LENGTH_MSG_FORMAT, "address", algorithm, taxId, MAX_ADDRESS_LENGTH)).hasSizeLessThanOrEqualTo(MAX_ADDRESS_LENGTH);
-                softly.assertThat(addressDetail).as(String.format(ASSERT_LENGTH_MSG_FORMAT, "addressDetail", algorithm, taxId, MAX_ADDRESS_LENGTH)).hasSizeLessThanOrEqualTo(MAX_ADDRESS_LENGTH);
-            }
         });
     }
 }

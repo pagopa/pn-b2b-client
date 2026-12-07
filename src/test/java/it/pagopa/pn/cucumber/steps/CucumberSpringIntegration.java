@@ -2,6 +2,8 @@ package it.pagopa.pn.cucumber.steps;
 
 import io.cucumber.spring.CucumberContextConfiguration;
 import it.pagopa.common.config.AwsConfig;
+import it.pagopa.common.util.CloudWatchLogsService;
+import it.pagopa.pn.client.b2b.audit.AuditLogPrivateApiClient;
 import it.pagopa.pn.cucumber.steps.config.SendHttpCallExecutorConfiguration;
 import it.pagopa.pn.client.b2b.generated.openapi.clients.generate.api.externalregistry.selfcare.privateapi.AooUoIdsApi;
 import it.pagopa.pn.client.b2b.pa.cache.CacheConfig;
@@ -33,12 +35,14 @@ import it.pagopa.pn.client.b2b.pa.service.SqsService;
 import it.pagopa.pn.client.b2b.pa.service.IBffMandateServiceApi;
 import it.pagopa.pn.client.b2b.pa.service.IMandateReverseServiceClient;
 import it.pagopa.pn.client.b2b.pa.service.impl.*;
+import it.pagopa.pn.client.b2b.pa.service.utils.InteropTokenInjector;
 import it.pagopa.pn.client.b2b.pa.service.utils.InteropTokenSingleton;
 import it.pagopa.pn.client.b2b.pa.service.utils.SettableAuthTokenRaddCognito;
 import it.pagopa.pn.client.b2b.pa.utils.DataPreparationRaddVpceService;
 import it.pagopa.pn.client.b2b.pa.utils.TimingForPolling;
 import it.pagopa.pn.cucumber.steps.censimentoStimeMittenti.model.StimeMittentiContext;
 import it.pagopa.pn.cucumber.steps.delayer.client.DelayerLambdaClient;
+import it.pagopa.pn.cucumber.steps.delayer.client.PortfatControlLambdaClient;
 import it.pagopa.pn.cucumber.steps.delayer.client.PortfatLambdaClient;
 import it.pagopa.pn.cucumber.steps.delayer.loader.DelayerCsvLoader;
 import it.pagopa.pn.cucumber.steps.delayer.model.DelayerContext;
@@ -47,9 +51,13 @@ import it.pagopa.pn.cucumber.steps.delayer.planner.DelayerPlanner;
 import it.pagopa.pn.cucumber.steps.delayer.service.DelayerMockService;
 import it.pagopa.pn.cucumber.steps.delayer.service.DelayerSevice;
 import it.pagopa.pn.cucumber.steps.delayer.service.DelayerSkipSenderLimitService;
+import it.pagopa.pn.cucumber.steps.esitiNationalRegistry.service.NationalRegistryBatchService;
+import it.pagopa.pn.cucumber.steps.esitiNationalRegistry.service.NationalRegistryRequestService;
 import it.pagopa.pn.cucumber.steps.pa.service.PtEntiDelegantiService;
 import it.pagopa.pn.cucumber.steps.delayer.utils.DelayerPaperDeliveryUtils;
 import it.pagopa.pn.cucumber.steps.delayer.validator.DelayerValidator;
+import it.pagopa.pn.cucumber.steps.informalNotification.adapter.InformalCommunicationAdapterResolver;
+import it.pagopa.pn.cucumber.steps.informalNotification.adapter.v1.InformalCommunicationV1Adapter;
 import it.pagopa.pn.cucumber.steps.externalChannel.builders.PaperEngageRequestBuilder;
 import it.pagopa.pn.cucumber.steps.informalNotification.builders.InformalRecipientBuilder;
 import it.pagopa.pn.cucumber.steps.informalNotification.mapper.InformalNotificationRequestMapper;
@@ -57,6 +65,7 @@ import it.pagopa.pn.cucumber.steps.informalNotification.provider.InformalMessage
 import it.pagopa.pn.cucumber.steps.informalNotification.utils.NotificationInformalUtilsV1;
 import it.pagopa.pn.cucumber.steps.pa.service.DocumentTagsService;
 import it.pagopa.pn.cucumber.steps.pa.service.TransformedDocumentService;
+import it.pagopa.pn.cucumber.steps.ioMock.context.IoMockScenarioContext;
 import it.pagopa.pn.cucumber.steps.ioMock.context.IoMockScenarioContext;
 import it.pagopa.pn.cucumber.steps.paperTracker.parser.EventTimelineParser;
 import it.pagopa.pn.cucumber.steps.paperTracker.proxy.PaperTrackerSchemaValidatorProxy;
@@ -74,6 +83,7 @@ import it.pagopa.pn.cucumber.steps.ingestionPagamenti.config.PaymentEventsSettin
 import it.pagopa.pn.cucumber.steps.ingestionPagamenti.context.PaymentEventsScenarioContext;
 import it.pagopa.pn.cucumber.steps.ingestionPagamenti.service.PagoPaPaymentEventService;
 import it.pagopa.pn.cucumber.steps.ingestionPagamenti.service.PaymentErrorQueueService;
+import it.pagopa.pn.cucumber.steps.messaggiCortesiaEmail.service.TestEmailInboxService;
 import it.pagopa.pn.cucumber.utils.LambdaInvoker;
 import it.pagopa.pn.cucumber.utils.notificationsearch.NotificationSearchCriteriaMapper;
 import it.pagopa.pn.cucumber.utils.validator.SchemaValidator;
@@ -108,6 +118,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         PnBffPaClientImpl.class,
         PnPrivateDeliveryPushExternalClient.class,
         InteropTokenSingleton.class,
+        InteropTokenInjector.class,
         PnServiceDeskClientImpl.class,
         PnGPDClientImpl.class,
         PnPaymentInfoClientImpl.class,
@@ -123,6 +134,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         PnPollingServicePaymentInfo.class,
         CieGeneratorTool.class,
         TaxIdConfiguration.class,
+        TestEmailConfig.class,
 
         PnPollingServiceTimelineRapidV1.class,
         PnPollingServiceStatusRapidV1.class,
@@ -272,6 +284,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         PnMandateAppIoClientImpl.class,
         ReworkTimelineClientImpl.class,
         PnPaB2bInternalInformalClientImpl.class,
+        CloudWatchLogsService.class,
+        AuditLogPrivateApiClient.class,
         LambdaInvoker.class,
         TemplateEngineConfigBean.class,
         SchemaValidator.class,
@@ -316,8 +330,13 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         B2BSenderReadClientImpl.class,
         NotificationInformalUtilsV1.class,
         DelayerSkipSenderLimitService.class,
-        IoMockScenarioContext.class,
         TransformedDocumentService.class,
+        DocumentTagsService.class,
+        PortfatControlLambdaClient.class,
+        InformalCommunicationV1Adapter.class,
+        InformalCommunicationAdapterResolver.class,
+        IoMockScenarioContext.class,
+        IoMockScenarioContext.class,
         DocumentTagsService.class,
         NotificheBonarieFatturazioneScenarioContext.class,
         InternalTimelineService.class,
@@ -327,7 +346,10 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         PaymentEventsScenarioContext.class,
         PagoPaPaymentEventService.class,
         PaymentErrorQueueService.class,
-        PaymentEventsSettings.class
+        TestEmailInboxService.class,
+        PaymentEventsSettings.class,
+        NationalRegistryBatchService.class,
+        NationalRegistryRequestService.class
 })
 @EnableScheduling
 @EnableConfigurationProperties
