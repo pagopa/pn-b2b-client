@@ -47,7 +47,7 @@ import static io.cucumber.junit.platform.engine.Constants.*;
 })
 @IncludeTags({
         // "delegation-improvement",
-        // "delegation-isolation",
+        "delegation-isolation",
         "delegation-non-concurrent"
 })
 public class DelegationImprovementsTest {
