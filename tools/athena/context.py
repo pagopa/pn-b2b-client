@@ -9,16 +9,19 @@ import re
 import subprocess
 import sys
 from urllib.error import URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 from prepare import prepare
+from branch_context import collect_branch
+from confluence_context import collect_pages
+from http_client import open_authenticated
 
 
 def jira_fields(cloud_id, token, issue, fields):
     url = f'https://api.atlassian.com/ex/jira/{cloud_id}/rest/api/3/issue/{issue}?fields={fields}'
     request = Request(url, headers={'Authorization': f'Bearer {token}', 'Accept': 'application/json'})
     try:
-        with urlopen(request, timeout=30) as response:
+        with open_authenticated(request, timeout=30) as response:
             data = json.load(response)
         if isinstance(data, dict) and isinstance(data.get('fields'), dict):
             return data['fields']
@@ -54,6 +57,9 @@ def build_context(repo, qa_epic, model_dir, cloud_id, token):
         'prompt': prompt,
         'pst': pst,
         'semantic_layer': model,
+        'qa_branch_context': collect_branch(repo, metadata),
+        'confluence_pages': collect_pages(fields.get('description'), cloud_id,
+                                          os.getenv('CONFLUENCE_API_TOKEN', '')),
         'product_work_item': {
             'key': issue,
             'summary': fields.get('summary'),

@@ -21,7 +21,7 @@ class PreviewTest(unittest.TestCase):
             requests = preview(manifest)
         self.assertEqual(len(requests), 1)
         create, link, comment = requests[0]["calls"]
-        self.assertEqual(create["body"]["fields"]["issuetype"]["name"], "QA Epic")
+        self.assertEqual(create["body"]["fields"]["issuetype"]["id"], "17878")
         self.assertEqual(create["body"]["fields"]["summary"],
                          "QA validation for PIN-1 - Service update")
         self.assertEqual(create["body"]["fields"]["labels"],
@@ -197,7 +197,8 @@ class PreviewTest(unittest.TestCase):
 
     def test_existing_label_reconciles_without_creation(self):
         class FakeClient:
-            def __init__(self):
+            def __init__(self, issue_type_id):
+                self.issue_type_id = issue_type_id
                 self.calls = []
 
             def call(self, method, path, body=None):
@@ -214,7 +215,7 @@ class PreviewTest(unittest.TestCase):
                         "customfield_10648": {"value": "INTEROP"}}}]}
                 if "?fields=project,issuetype,labels,issuelinks" in path:
                     return {"key": "QA-123", "fields": {
-                        "project": {"key": "QA"}, "issuetype": {"name": "QA Epic"},
+                        "project": {"key": "QA"}, "issuetype": {"id": self.issue_type_id},
                         "customfield_10648": {"value": "INTEROP"},
                         "labels": ["release-2.26.0-PIN-1-1"],
                         "issuelinks": [{"type": {"name": "Test"},
@@ -229,14 +230,16 @@ class PreviewTest(unittest.TestCase):
                 "release:\n  version: 2.26.0\n  status: in-progress\n  work-items:\n"
                 "    - id: PIN-1\n      repo: pn-b2b-client\n      sequence: 1\n      qa_epic:\n      branch:\n", encoding="utf-8")
             requests = preview(manifest)
-        client = FakeClient()
-        self.assertEqual(apply(requests, client),
-                         [{"work_item": "PIN-1", "sequence": 1, "qa_epic": "QA-123",
-                           "source": "existing"}])
-        self.assertFalse(any(path.endswith("/issue") and method == "POST"
-                             for method, path, _ in client.calls))
-        self.assertTrue(any(path.endswith("/QA-123/comment") and method == "POST"
-                            for method, path, _ in client.calls))
+        for issue_type_id in ("17878", "11446"):
+            with self.subTest(issue_type_id=issue_type_id):
+                client = FakeClient(issue_type_id)
+                self.assertEqual(apply(requests, client),
+                                 [{"work_item": "PIN-1", "sequence": 1, "qa_epic": "QA-123",
+                                   "source": "existing"}])
+                self.assertFalse(any(path.endswith("/issue") and method == "POST"
+                                     for method, path, _ in client.calls))
+                self.assertTrue(any(path.endswith("/QA-123/comment") and method == "POST"
+                                    for method, path, _ in client.calls))
 
     def test_same_label_from_another_product_is_not_reused(self):
         class FakeClient:
@@ -384,7 +387,7 @@ class PreviewTest(unittest.TestCase):
                         "customfield_10648": {"value": "INTEROP"}}}]}
                 if "?fields=project,issuetype,labels,issuelinks" in path:
                     return {"key": "QA-123", "fields": {
-                        "project": {"key": "QA"}, "issuetype": {"name": "QA Epic"},
+                        "project": {"key": "QA"}, "issuetype": {"id": "17878"},
                         "customfield_10648": {"value": "INTEROP"},
                         "labels": ["release-test-PIN-1-1"],
                         "issuelinks": [{"type": {"name": "Test"},

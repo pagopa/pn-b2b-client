@@ -32,5 +32,5 @@ La [mappa del processo](../README.md) include anche gli strumenti ospitati in
 altri repository e le parti ancora da realizzare. Il PST è eseguibile in locale
 o tramite [`Generate PST`](../../.github/workflows/generate-pst.yml): i risultati
 sono conservati nel branch `pst-output` e scaricabili come artifact. La Action
-manuale [`epic_generator`](../../.github/workflows/epic-generator.yml) prepara
+manuale [Generate Epic](../../.github/workflows/epic-generator.yml) prepara
 le QA Epic e propone una PR per aggiornare il manifest.
