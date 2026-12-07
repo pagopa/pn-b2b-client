@@ -59,6 +59,21 @@ def test_invalid_scope_rejected(scope):
         validate(data)
 
 
+def test_numero_ko_zero_is_rendered_not_blanked():
+    """`0 or ''` would silently blank a falsy-but-valid cell value."""
+    data = sample()
+    data['rae']['numero_ko'] = 0
+    data['ko'] = []
+    assert validate(data) is data
+    assert '| Numero KO | 0 |' in render(data)
+
+
+def test_run_label_mentions_codebuild():
+    data = sample()
+    md = render(data)
+    assert '| Run GitHub Actions/CodeBuild |' in md
+
+
 def test_yaml_round_trip_scope_and_release(tmp_path):
     data = sample()
     path = tmp_path / 'rae_NrtStandardSuiteTest_20261116180000.yaml'
