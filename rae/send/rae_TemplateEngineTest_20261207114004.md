@@ -7,8 +7,8 @@
 | Issue Jira | https://pagopa.atlassian.net/jira/browse/QA-19944 |
 | Data e ora | 2026-12-07T11:36:10Z |
 | Durata | 00:03:25 |
-| Numero KO |  |
-| Run GitHub Actions | https://eu-south-1.console.aws.amazon.com/codesuite/codebuild/151559006927/projects/pn-RunE2eTestsCodeBuildProject/build/pn-RunE2eTestsCodeBuildProject%3A48f0ee8c-489c-4758-aed4-6700a5f94d04/?region=eu-south-1 |
+| Numero KO | 0 |
+| Run GitHub Actions/CodeBuild | https://eu-south-1.console.aws.amazon.com/codesuite/codebuild/151559006927/projects/pn-RunE2eTestsCodeBuildProject/build/pn-RunE2eTestsCodeBuildProject%3A48f0ee8c-489c-4758-aed4-6700a5f94d04/?region=eu-south-1 |
 | Suite | TemplateEngineTest |
 | Ambiente | test |
 | Executor | codebuild |
