@@ -5,6 +5,7 @@ import os
 from urllib.parse import urlsplit
 from pathlib import Path
 import yaml
+from .generator import VALID_ENVIRONMENTS
 
 METADATA = ('release', 'scope', 'issue_jira', 'data_ora', 'durata', 'numero_ko', 'run', 'suite', 'environment', 'executor', 'source_branch')
 FIELDS = ('id_test', 'error_log', 'procedure', 'result', 'link_prod_bug', 'link_suite_bug')
@@ -121,6 +122,8 @@ def validate(data: object, filename: str | None = None, *, draft: bool = False) 
         errors.append('rae.scope: deve essere NO-PROMO, NIGHTLY o PROMO')
     if meta.get('environment') not in ('qa', 'dev'):
         errors.append('rae.environment: deve essere dev o qa')
+    if meta.get('environment') not in VALID_ENVIRONMENTS:
+        errors.append('rae.environment: deve essere uno tra ' + ', '.join(VALID_ENVIRONMENTS))
     if not re.fullmatch(r'\d{2}:\d{2}:\d{2}', str(meta.get('durata', ''))):
         errors.append('rae.durata: formato HH:MM:SS non valido')
     for section in ('ko', 'ko_know'):

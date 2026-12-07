@@ -13,6 +13,9 @@ from .review_evidence import snapshot  # RAE_REVIEW_PANEL_V1
 
 FIELDS = ('id_test', 'error_log', 'procedure', 'result', 'link_prod_bug', 'link_suite_bug')
 
+# Ambienti accettati nel campo rae.environment, condivisi tra tutti i
+# namespace: qa/dev di interop, test/uat/hotfix di send.
+VALID_ENVIRONMENTS = ('qa', 'dev', 'test', 'uat', 'hotfix')
 
 def create_rae(report_root: Path, history_dir: Path, *, suite: str, environment: str,
                executor: str, source_branch: str, run_url: str, data_ora: str,
@@ -20,7 +23,7 @@ def create_rae(report_root: Path, history_dir: Path, *, suite: str, environment:
                append_report_name: bool = False) -> dict:
     if not re.fullmatch(r'[A-Za-z0-9_.-]+', suite):
         raise ValueError('Runner name non valido')
-    if environment not in ('qa', 'dev'):
+    if environment not in VALID_ENVIRONMENTS:
         raise ValueError('Ambiente non valido')
     if ignore_rules_path is None:
         ignore_rules_path = Path(__file__).resolve().parents[1] / 'config' / 'ignore_rules.yaml'
