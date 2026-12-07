@@ -376,13 +376,9 @@ ko_know:
     nel bucket STANDARD. La ricerca nel bucket WORM termina senza trovare
     un documento corrispondente; le verifiche successive sulla retention,
     sul contenuto WORM e sugli eventi non vengono eseguite.
-
-    Il codice della suite incrementa la finestra riportata nel log, ma
-    continua a filtrare gli oggetti usando gli estremi iniziali. Non è
-    dimostrato che questo difetto abbia causato il mancato ritrovamento
-    del documento nella specifica esecuzione.
+    Il team di sviluppo segnala che i servizi di documents-generator e signed-objects-persister in errore.
   link_prod_bug: ''
-  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19753
+  link_suite_bug: ''
   matching:
     status: auto_matched
     source_rae: rae_NRTStandard_20261201212050.yaml
