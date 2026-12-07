@@ -35,6 +35,15 @@ def test_original_draft_relaxes_only_human_fields():
     assert validate(edited) is edited
 
 
+def test_original_draft_accepts_new_atlassian_navigation_url():
+    """/jira/browse/KEY-123 is the URL the new Atlassian Cloud UI shows."""
+    edited=original()
+    edited['rae']['issue_jira']='https://pagopa.atlassian.net/jira/browse/QA-19638'
+    edited['ko'][0]['result']='Diagnosi QA'
+    edited['ko'][0]['procedure']='Riprodotto e verificato'
+    assert validate(edited) is edited
+
+
 @pytest.mark.parametrize('modify, message', [
     (lambda d: d['rae'].update(numero_ko=2), 'numero_ko'),
     (lambda d: d['rae'].update(environment='prod'), 'environment'),
@@ -42,6 +51,7 @@ def test_original_draft_relaxes_only_human_fields():
     (lambda d: d['ko'][0].update(error_log=''), 'error_log'),
     (lambda d: d['ko'][0].update(result=None), 'result'),
     (lambda d: d['rae'].update(issue_jira='http://evil.test/browse/QA-1'), 'issue_jira'),
+    (lambda d: d['rae'].update(issue_jira='https://pagopa.atlassian.net/jira/browse/not-a-ticket'), 'issue_jira'),
     (lambda d: d['ko'][0].update(link_suite_bug='not-a-ticket'), 'link_suite_bug'),
     (lambda d: d['ko'][0].update(unknown='x'), 'campi obbligatori'),
 ])
