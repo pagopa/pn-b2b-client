@@ -23,8 +23,9 @@ _EVIDENCE_FIELDS = {'code', 'historical_value', 'current_value',
 def _valid_jira_url(value: str) -> bool:
     """Validate Jira-style URL syntax without network requests or tenant lock-in.
 
-    Allows canonical Atlassian /browse/KEY-123 and legacy Jira server /KEY-123
-    links used in historical tests. Does not imply a ticket actually exists.
+    Allows canonical Atlassian /browse/KEY-123, the new Atlassian Cloud
+    navigation /jira/browse/KEY-123, and legacy Jira server /KEY-123 links
+    used in historical tests. Does not imply a ticket actually exists.
     """
     if not isinstance(value, str) or not value or value != value.strip() or any(c.isspace() for c in value):
         return False
@@ -39,8 +40,11 @@ def _valid_jira_url(value: str) -> bool:
         allowed = {h.strip().casefold() for h in os.environ.get('RAE_JIRA_HOSTS', '').split(',') if h.strip()}
         if allowed and url.hostname.casefold() not in allowed:
             return False
-        suffix = url.path.removeprefix('/browse/').removeprefix('/')
-        return bool(_TICKET.fullmatch(suffix)) and (url.path.startswith('/browse/') or url.path == '/' + suffix)
+        for prefix in ('/jira/browse/', '/browse/'):
+            if url.path.startswith(prefix):
+                return bool(_TICKET.fullmatch(url.path[len(prefix):]))
+        suffix = url.path.removeprefix('/')
+        return bool(_TICKET.fullmatch(suffix)) and url.path == '/' + suffix
     except ValueError:
         return False
 
