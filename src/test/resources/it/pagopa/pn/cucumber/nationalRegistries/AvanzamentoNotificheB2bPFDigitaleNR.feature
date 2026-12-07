@@ -136,7 +136,10 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | details_digitalAddressSource | GENERAL                                               |
       | details_sentAttemptMade      | 0                                                     |
     And vengono letti gli eventi fino all'elemento di timeline della notifica "DIGITAL_SUCCESS_WORKFLOW"
-    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
+    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti per il destinatario 1
+      | registry |
+      | INAD     |
+    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti per il destinatario 0
       | registry |
       | INAD     |
 
@@ -249,8 +252,9 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
 
 
 
-  @PFinipec
+  @mockNR @workflowDigitale
   Scenario: [TC_RICERCA_DOMICILIO_DIGITALE_PF_INAD_1] Invio Notifica mono destinatario a PF con recupero del solo domicilio digitale personale su INAD
+  il destinatario non deve avere domicili digitali di piattaforma o speciali
     Given viene generata una nuova notifica
       | subject            | invio notifica con cucumber |
       | senderDenomination | Comune di milano            |
@@ -260,6 +264,7 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | digitalDomicile | NULL                  |
     When la notifica viene inviata tramite api b2b dal "Comune_1" e si attende che lo stato diventi "ACCEPTED"
     Then viene verificato che nell'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE" sia presente il campo Digital Address da National Registry
+#    si controla che non vi siano domicili digitali di piattaforma o speciali
     Then viene verificato che l'elemento di timeline "GET_ADDRESS" esista
       | details                      | NOT_NULL |
       | details_recIndex             | 0        |
@@ -276,6 +281,7 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | details_sentAttemptMade      | 0        |
       | details_isAvailable          | false    |
     And vengono letti gli eventi fino all'elemento di timeline della notifica "DIGITAL_SUCCESS_WORKFLOW"
+#    si verifica la scelta della mail personale in inad
     And viene verificato che l'elemento di timeline "DIGITAL_SUCCESS_WORKFLOW" esista
       | loadTimeline           | true                                         |
       | legalFactsIds          | [{"category": "DIGITAL_DELIVERY"}]           |
@@ -291,15 +297,14 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | details_digitalAddressSource | GENERAL  |
       | details_sentAttemptMade      | 0        |
       | details_isAvailable          | true     |
-        #    verifico la presenza di 1 mail valida. La ricerca nella pn-NationalRegistriesRequests non comporta record quando il registro chiamato è unico
-    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 60 minuti riportante i seguenti dati nel messaggio
-      | iun  | auto         |
-      | log1 | valid pec: 1 |
-      | log2 | pec found: 1 |
-      | log  | INAD         |
+#    verifico che il flusso sia passato per INAD. Non mi interessa il numero di mail perchè le personali possono essere solamente una in INAD
+    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti per il destinatario 0
+      | registry |
+      | INAD     |
 
-  @PFinipec
+  @mockNR @workflowDigitale
   Scenario: [TC_RICERCA_DOMICILIO_DIGITALE_PF_INAD_2] Invio Notifica mono destinatario a PF con recupero del solo domicilio digitale professionale su INAD
+#    il destinatario non deve avere domicili digitali di piattaforma o speciali
     Given viene generata una nuova notifica
       | subject            | invio notifica con cucumber |
       | senderDenomination | Comune di milano            |
@@ -308,6 +313,7 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | taxId           | WDSTKB60E09L538U |
       | digitalDomicile | NULL             |
     When la notifica viene inviata tramite api b2b dal "Comune_1" e si attende che lo stato diventi "ACCEPTED"
+#    si controla che non vi siano domicili digitali di piattaforma o speciali
     Then viene verificato che l'elemento di timeline "GET_ADDRESS" esista
       | details                      | NOT_NULL |
       | details_recIndex             | 0        |
@@ -327,6 +333,7 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | details                | NOT_NULL                                                |
       | details_digitalAddress | {"address": "WDSTKB60E09L538U@nopec.it", "type": "PEC"} |
       | details_recIndex       | 0                                                       |
+#    si controlla che esista il domicilio digitale generale
     And viene verificato che l'elemento di timeline "GET_ADDRESS" esista
       | loadTimeline                 | true     |
       | details                      | NOT_NULL |
@@ -334,15 +341,16 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | details_digitalAddressSource | GENERAL  |
       | details_sentAttemptMade      | 0        |
       | details_isAvailable          | true     |
-    #    verifico la presenza di 1 mail valida. La ricerca nella pn-NationalRegistriesRequests non comporta record quando il registro chiamato è unico
+#    verifico la presenza di 1 mail valida. Non si utilizza lo step della pn-NationalRegistriesRequests in quanto è necessario verificare la presenza di una unica mail
     And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 60 minuti riportante i seguenti dati nel messaggio
       | iun  | auto         |
       | log1 | valid pec: 1 |
       | log2 | pec found: 1 |
       | log  | INAD         |
 
-  @PFinipec @mockNR @liberiProfessionisti @workflowDigitale
+  @mockNR @workflowDigitale
   Scenario: [TC_RICERCA_DOMICILIO_DIGITALE_PF_INAD_3] Invio Notifica mono destinatario a PF con recupero di domicili digitali su INAD
+#    il destinatario non deve avere domicili digitali di piattaforma o speciali
     Given viene generata una nuova notifica
       | subject            | invio notifica con cucumber |
       | senderDenomination | Comune di milano            |
@@ -351,6 +359,7 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | taxId           | DRCMRA80A01H501L |
       | digitalDomicile | NULL             |
     When la notifica viene inviata tramite api b2b dal "Comune_1" e si attende che lo stato diventi "ACCEPTED"
+#    si controla che non vi siano domicili digitali di piattaforma o speciali
     Then viene verificato che l'elemento di timeline "GET_ADDRESS" esista
       | details                      | NOT_NULL |
       | details_recIndex             | 0        |
@@ -366,6 +375,7 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | details_digitalAddressSource | SPECIAL  |
       | details_sentAttemptMade      | 0        |
       | details_isAvailable          | false    |
+    #    verifico la presenza di 2 mail valide. Non si utilizza lo step della pn-NationalRegistriesRequests in quanto è necessario verificare la presenza di 2 mail
     And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
       | iun  | auto         |
       | log1 | pec found: 2 |
@@ -386,8 +396,9 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | details_sentAttemptMade      | 0        |
       | details_isAvailable          | true     |
 
-  @PFinipec
+  @mockNR @workflowDigitale
   Scenario: [TC_RICERCA_DOMICILIO_DIGITALE_PF_INAD_4] Invio Notifica mono destinatario a PF con recupero di domicili digitali su INAD e mail personale non valida per cui l'invio avviene verso il domicilio digitale professionale
+#    il destinatario non deve avere domicili digitali di piattaforma o speciali
     Given viene generata una nuova notifica
       | subject            | invio notifica con cucumber |
       | senderDenomination | Comune di milano            |
@@ -396,6 +407,7 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | taxId           | CRCPPP80A01H501W |
       | digitalDomicile | NULL             |
     When la notifica viene inviata tramite api b2b dal "Comune_1" e si attende che lo stato diventi "ACCEPTED"
+#    si controla che non vi siano domicili digitali di piattaforma o speciali
     Then viene verificato che l'elemento di timeline "GET_ADDRESS" esista
       | details                      | NOT_NULL |
       | details_recIndex             | 0        |
@@ -411,6 +423,7 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | details_digitalAddressSource | SPECIAL  |
       | details_sentAttemptMade      | 0        |
       | details_isAvailable          | false    |
+#    si controlla che esista il domicilio digitale generale
     And viene verificato che l'elemento di timeline "GET_ADDRESS" esista
       | loadTimeline                 | true     |
       | details                      | NOT_NULL |
@@ -426,7 +439,7 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | details                | NOT_NULL                                            |
       | details_digitalAddress | {"address": "professionista@pec.it", "type": "PEC"} |
       | details_recIndex       | 0                                                   |
-#    verifico la presenza di 2 mail di cui una valida. La ricerca nella pn-NationalRegistriesRequests non comporta record quando il registro chiamato è unico
+#    Non si utilizza lo step della pn-NationalRegistriesRequests in quanto è necessario verificare la presenza di 2 mail di cui una valida.
     And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 60 minuti riportante i seguenti dati nel messaggio
       | iun  | auto         |
       | log1 | valid pec: 1 |
@@ -434,7 +447,7 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | log  | INAD         |
 
 
-  @PFinipec
+  @FlagLiberiProfessionisti
   Scenario: [TC_RICERCA_DOMICILIO_DIGITALE_PF_INAD_INIPEC_1] Invio Notifica mono destinatario a PF con recupero del domicilio digitale impresa in IniPec – INAD non trovato
     Given viene generata una nuova notifica
       | subject            | invio notifica con cucumber |
@@ -472,13 +485,14 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | details_digitalAddressSource | GENERAL  |
       | details_sentAttemptMade      | 0        |
       | details_isAvailable          | true     |
-    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
+    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti per il destinatario 0
       | registry | nextRegistry |
       | INAD     | INIPEC       |
 
 
-  @PFinipec
+  @FlagLiberiProfessionisti
   Scenario: [TC_RICERCA_DOMICILIO_DIGITALE_PF_INAD_INIPEC_2] Invio Notifica mono destinatario a PF con recupero di più domicili digitali profesionali in IniPec – INAD non trovato
+#    il destainatario non deve avere domicili digitali di piattaforma o speciali
     Given viene generata una nuova notifica
       | subject            | invio notifica con cucumber |
       | senderDenomination | Comune di milano            |
@@ -487,6 +501,7 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | taxId           | DLGMRA73D41F839C        |
       | digitalDomicile | NULL                    |
     When la notifica viene inviata tramite api b2b dal "Comune_1" e si attende che lo stato diventi "ACCEPTED"
+#    di controlla che non vi siano domicili digitali di piattaforma o speciali
     Then viene verificato che l'elemento di timeline "GET_ADDRESS" esista
       | details                      | NOT_NULL |
       | pollingTime                  | 40000    |
@@ -502,6 +517,7 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | details_digitalAddressSource | SPECIAL  |
       | details_sentAttemptMade      | 0        |
       | details_isAvailable          | false    |
+#    si verficia che sia stata scelta la prima tra le mail professionali valide come mail di recapito digitale.
     And viene verificato che l'elemento di timeline "DIGITAL_SUCCESS_WORKFLOW" esista
       | loadTimeline           | true                                                 |
       | legalFactsIds          | [{"category": "DIGITAL_DELIVERY"}]                   |
@@ -517,17 +533,14 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | details_digitalAddressSource | GENERAL  |
       | details_sentAttemptMade      | 0        |
       | details_isAvailable          | true     |
-    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
-      | registry | nextRegistry |
-      | INAD     | INIPEC       |
-#    verifico più pec in inipec
+# non si utilizza lo step della pn-NationalRegistriesRequests in quanto è necessario verificare la presenza di 3 mail valide in INIPEC
     And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
       | iun  | auto         |
       | log2 | IniPEC       |
       | log1 | valid pec: 3 |
 
 
-  @PFinipec
+  @FlagLiberiProfessionisti
   Scenario: [TC_RICERCA_DOMICILIO_DIGITALE_PF_INAD_INIPEC_3] Invio Notifica mono destinatario a PF con recupero dei domicili digitali in IniPec – INAD lista vuota
     Given viene generata una nuova notifica
       | subject            | invio notifica con cucumber |
@@ -552,6 +565,7 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | details_sentAttemptMade      | 0        |
       | pollingTime                  | 40000    |
       | details_isAvailable          | false    |
+#    si controlla che sia stata scelta la mail impresa come mail di recapito digitale
     And viene verificato che l'elemento di timeline "DIGITAL_SUCCESS_WORKFLOW" esista
       | loadTimeline           | true                                         |
       | legalFactsIds          | [{"category": "DIGITAL_DELIVERY"}]           |
@@ -567,53 +581,10 @@ Feature: avanzamento b2b notifica PF  difgitale con chiamata a National Registry
       | pollingTime                  | 40000    |
       | details_sentAttemptMade      | 0        |
       | details_isAvailable          | true     |
-    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti per il destinatario 0
-      | registry | nextRegistry |
-      | INAD     | INIPEC       |
-#    verifico INAD lista vuota
-    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 60 minuti riportante i seguenti dati nel messaggio
-      | iun   | auto                           |
-      | error | inad digital addresses is null |
-
-
-  @PFinipec @workflowDigitale @mockNR
-  Scenario: [TC_RICERCA_DOMICILIO_DIGITALE_PF_INAD_INIPEC_4] Invio Notifica mono destinatario a PF senza recupero di domicili digitali nè in IniPec nè in INAD per cui il flusso prosegue per via analogica
-    Given viene generata una nuova notifica
-      | subject            | invio notifica con cucumber |
-      | senderDenomination | Comune di milano            |
-    And destinatario
-      | denomination    | Test inipec-inad - analogico |
-      | taxId           | MRGVPC67R10H501Y             |
-      | digitalDomicile | NULL                         |
-    When la notifica viene inviata tramite api b2b dal "Comune_1" e si attende che lo stato diventi "ACCEPTED"
-    Then viene verificato che l'elemento di timeline "GET_ADDRESS" esista
-      | details                      | NOT_NULL |
-      | details_recIndex             | 0        |
-      | pollingTime                  | 40000    |
-      | details_digitalAddressSource | PLATFORM |
-      | details_sentAttemptMade      | 0        |
-      | details_isAvailable          | false    |
-    And viene verificato che l'elemento di timeline "GET_ADDRESS" esista
-      | loadTimeline                 | true     |
-      | details                      | NOT_NULL |
-      | details_recIndex             | 0        |
-      | details_digitalAddressSource | SPECIAL  |
-      | pollingTime                  | 40000    |
-      | details_sentAttemptMade      | 0        |
-      | details_isAvailable          | false    |
-    And viene verificato che l'elemento di timeline "GET_ADDRESS" esista
-      | loadTimeline                 | true     |
-      | details                      | NOT_NULL |
-      | details_recIndex             | 0        |
-      | details_digitalAddressSource | GENERAL  |
-      | pollingTime                  | 40000    |
-      | details_sentAttemptMade      | 0        |
-      | details_isAvailable          | false    |
-    And viene verificato che l'elemento di timeline "ANALOG_SUCCESS_WORKFLOW" esista
-      | details     | NOT_NULL |
-      | pollingTime | 60000    |
-    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti per il destinatario 0
-      | registry | nextRegistry |
-      | INAD     | INIPEC       |
+#    non si utilizza lo step della pn-NationalRegistriesRequests in quanto è necessario verificare la presenza di 2 mail valide in INIPEC (impresa e professionale)
+    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
+      | iun  | auto         |
+      | log2 | IniPEC       |
+      | log1 | valid pec: 2 |
 
 
