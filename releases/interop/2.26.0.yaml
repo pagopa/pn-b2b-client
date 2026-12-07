@@ -986,10 +986,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic: QA-19849
+      qa_epic: QA-19846
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch: feature/QA-19849
+      branch: hotfix/QA-19846_Validation_PIN-11549
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -1006,7 +1006,7 @@ release:
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
       # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
       # FACOLTATIVO.
-      size: 1
+      size:
 
       # Lista di persone; usare [] se non ancora assegnate.
       # FACOLTATIVO.
@@ -1024,7 +1024,9 @@ release:
       # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
       # e complessità della fase di esecuzione. Usare > per testi su più righe.
       # FACOLTATIVO.
-      notes:
+      notes: >
+        La validazione di questa attività è coperta dalla validazione del PIN-11549.
+        La stima pertanto non è stata inserita.
       # Testo libero sui rischi noti oppure vuoto.
       # FACOLTATIVO.
       risks:
