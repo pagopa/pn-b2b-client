@@ -27,15 +27,17 @@ import static io.cucumber.junit.platform.engine.Constants.*;
 
         // abilita parallelismo Cucumber
         @ConfigurationParameter(key = EXECUTION_MODE_FEATURE_PROPERTY_NAME, value = "concurrent"),
-        @ConfigurationParameter(
-                key = "cucumber.execution.exclusive-resources.delegation-isolation.read-write",
-                value = "delegation-isolation"
-        ),
 
-        // serializza gli scenari che eseguono operazioni sulle deleghe
-        @ConfigurationParameter(
+        // serializza tutti gli scenari che eseguono operazioni sulle deleghe
+        /*@ConfigurationParameter(
                 key = "cucumber.execution.exclusive-resources.delegation-isolation.read-write",
                 value = "delegation-isolation"
+        ),*/
+
+        // serializza soltanto gli scenari che eseguono operazioni sulle deleghe che non possono essere eseguiti in concorrenza
+        @ConfigurationParameter(
+                key = "cucumber.execution.exclusive-resources.delegation-non-concurrent.read-write",
+                value = "delegation-non-concurrent"
         ),
 
         @ConfigurationParameter(
@@ -45,7 +47,8 @@ import static io.cucumber.junit.platform.engine.Constants.*;
 })
 @IncludeTags({
         // "delegation-improvement",
-        "delegation-isolation",
+        // "delegation-isolation",
+        "delegation-non-concurrent"
 })
 public class DelegationImprovementsTest {
 }
