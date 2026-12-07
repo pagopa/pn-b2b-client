@@ -123,10 +123,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic: QA-19755
+      qa_epic: QA-20014
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-19755
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -1999,3 +1999,6 @@ release:
     - id: PIN-11668
       # OBBLIGATORIO.
       reason: Attività di bump, non è necessario l'intervento di QA.
+    - id: PIN-10901
+      # OBBLIGATORIO.
+      reason: Attività di miglioramento delle PR di prodotto, non è necessario l'intervento di QA.
