@@ -58,5 +58,3 @@ Feature: avanzamento b2b notifica PG analogico con chiamata a National Registry 
     And verifico la assenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 60 minuti riportante i seguenti dati nel messaggio
       | iun | auto                                                               |
       | log | retrieved physical address from Registro imprese for correlationId |
-#    UEPR-JGNW-HKQP-202612-L-1 noooo inad ok
-#  JUKY-YXKL-LYNW-202612-K-1 vediamp?

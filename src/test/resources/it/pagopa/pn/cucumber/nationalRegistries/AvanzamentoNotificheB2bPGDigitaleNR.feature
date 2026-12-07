@@ -107,7 +107,7 @@ Feature: avanzamento b2b notifica  digitale PG con chiamata a National Registry 
 #      | log | retrieved digital address from IPA |
 
   @liberiProfessionisti @mockNR #scenario 7
-  Scenario: [B2B_TIMELINE_RECAPITI_PG_4] Invio Notifica mono destinatario a PG con recupero del domicilio digitale - IPA KO - INIPEC OK
+  Scenario: [B2B_TIMELINE_RECAPITI_PG_4] Invio Notifica mono destinatario a PG con recupero del domicilio digitale - IPA KO - INAD NON CONFORME AI VINCOLI PG - INIPEC OK
     Given viene generata una nuova notifica
       | subject            | invio notifica con cucumber |
       | senderDenomination | Comune di milano            |
@@ -128,12 +128,13 @@ Feature: avanzamento b2b notifica  digitale PG con chiamata a National Registry 
       | details_digitalAddressSource | GENERAL                                          |
       | details_sentAttemptMade      | 0                                                |
     And vengono letti gli eventi fino all'elemento di timeline della notifica "DIGITAL_SUCCESS_WORKFLOW"
+#    si controlla che venga controllato il registro INIPEC
     And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti per il destinatario 0
-      | registry | nextRegistry |
-      | INIPEC   | IniPEC       |
+      | registry |
+      | INIPEC   |
 
 
-  @dev @workflowDigitale @testLite @mockNR
+  @dev @workflowDigitale @testLite @mockNR @FlaagLiberiProfessionisti
   Scenario: [B2B_TIMELINE_7915_3] Invio Notifica mono destinatario a PG con recupero del domicilio digitale - IPA non Trovato - INIPEC non Trovato - INAD Trovato - Mock
     Given viene generata una nuova notifica
       | subject            | invio notifica con cucumber |
@@ -153,7 +154,7 @@ Feature: avanzamento b2b notifica  digitale PG con chiamata a National Registry 
       | details_recIndex             | 0        |
       | details_sentAttemptMade      | 0        |
     And vengono letti gli eventi fino all'elemento di timeline della notifica "DIGITAL_SUCCESS_WORKFLOW"
-#    controllato il mock e dovrebbe tornare inad example@OK-pecSuccess.it
+#    controllato il mock e dovrebbe tornare inad 73194620511@pec.it
     And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti per il destinatario 0
       | registry | nextRegistry |
       | INIPEC   | INAD         |
@@ -186,36 +187,36 @@ Feature: avanzamento b2b notifica  digitale PG con chiamata a National Registry 
 #      | iun | auto                               |
 #      | log | retrieved digital address from IPA |
 
-
-     #Controllare ---KO serve una PIVA che va sui servizi reali e dove Fallisce IPA e  INIPEC restituisce la PEC (ATTUALMENTE TUTTE LE PG RESTITUISCONO UN 200 OK PER IPA)..
-  @dev @workflowDigitale @ignore
-  Scenario: [B2B_TIMELINE_7597_2_4] Invio Notifica mono destinatario a PG con recupero del domicilio digitale - IPA risponde KO e viene fatta chiamata a INIPEC
-    Given viene generata una nuova notifica
-      | subject            | invio notifica con cucumber |
-      | senderDenomination | Comune di milano            |
-    And destinatario
-      | denomination    | Test digitale ok |
-      | recipientType   | PG               |
-      | taxId           | 23278600954      |
-      | digitalDomicile | NULL             |
-    When la notifica viene inviata tramite api b2b dal "Comune_1" e si attende che lo stato diventi "ACCEPTED"
-    Then viene verificato che nell'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE" sia presente il campo Digital Address da National Registry
-    And viene verificato che l'elemento di timeline "SEND_DIGITAL_FEEDBACK" esista
-      | loadTimeline                 | true     |
-      | details                      | NOT_NULL |
-      | details_digitalAddressSource | GENERAL  |
-      | details_responseStatus       | OK       |
-      | details_recIndex             | 0        |
-      | details_sentAttemptMade      | 0        |
-    And vengono letti gli eventi fino all'elemento di timeline della notifica "DIGITAL_SUCCESS_WORKFLOW"
-#    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
-#      | iun  | auto         |
-#      | log2 | pec found: 1 |
-#      | log3 | valid pec: 1 |
-#      | log  | IniPEC       |
-    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti per il destinatario 0
-      | registry |
-      | INIPEC   |
+# DUPLICATO DI [B2B_TIMELINE_RECAPITI_PG_4
+#     Controllare ---KO serve una PIVA che va sui servizi reali e dove Fallisce IPA e  INIPEC restituisce la PEC (ATTUALMENTE TUTTE LE PG RESTITUISCONO UN 200 OK PER IPA)..
+#  @dev @workflowDigitale @ignore
+#  Scenario: [B2B_TIMELINE_7597_2_4] Invio Notifica mono destinatario a PG con recupero del domicilio digitale - IPA risponde KO e viene fatta chiamata a INIPEC
+#    Given viene generata una nuova notifica
+#      | subject            | invio notifica con cucumber |
+#      | senderDenomination | Comune di milano            |
+#    And destinatario
+#      | denomination    | Test digitale ok |
+#      | recipientType   | PG               |
+#      | taxId           | 23278600954      |
+#      | digitalDomicile | NULL             |
+#    When la notifica viene inviata tramite api b2b dal "Comune_1" e si attende che lo stato diventi "ACCEPTED"
+#    Then viene verificato che nell'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE" sia presente il campo Digital Address da National Registry
+#    And viene verificato che l'elemento di timeline "SEND_DIGITAL_FEEDBACK" esista
+#      | loadTimeline                 | true     |
+#      | details                      | NOT_NULL |
+#      | details_digitalAddressSource | GENERAL  |
+#      | details_responseStatus       | OK       |
+#      | details_recIndex             | 0        |
+#      | details_sentAttemptMade      | 0        |
+#    And vengono letti gli eventi fino all'elemento di timeline della notifica "DIGITAL_SUCCESS_WORKFLOW"
+##    And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 40 minuti riportante i seguenti dati nel messaggio
+##      | iun  | auto         |
+##      | log2 | pec found: 1 |
+##      | log3 | valid pec: 1 |
+##      | log  | IniPEC       |
+#    And si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti per il destinatario 0
+#      | registry |
+#      | INIPEC   |
 
   #OK---------->aslnapoli1centro@pec.aslna1centro.it
   @uat @workflowDigitale @realNR
@@ -397,31 +398,31 @@ Feature: avanzamento b2b notifica  digitale PG con chiamata a National Registry 
       | error | no valid pec found for recipientType: PG |
       | log   | INAD                                     |
 
-
-  @workflowDigitale @fallbackINAD @mockNR
-  Scenario: [TC_RICERCA_DOMICILIO_DIGITALE_PG_INIPEC_INAD_2] Invio verso PG con ricerca indirizzo IPA - INIPEC e INAD nessun indirizzo valido su INAD
-    Given viene generata una nuova notifica
-      | subject            | invio notifica con cucumber |
-      | senderDenomination | Comune di milano            |
-    And destinatario
-      | denomination    | Test digitale fallback INAD |
-      | recipientType   | PG                          |
-      | taxId           | 71935270349                 |
-      | digitalDomicile | NULL                        |
-    When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
-    And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_CALL"
-    And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE"
-    And viene verificato che l'elemento di timeline "GET_ADDRESS" esista
-      | loadTimeline                 | true     |
-      | details                      | NOT_NULL |
-      | details_recIndex             | 0        |
-      | pollingTime                  | 40000    |
-      | details_digitalAddressSource | GENERAL  |
-      | details_sentAttemptMade      | 0        |
-      | details_isAvailable          | false    |
-    Then si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
-      | registry | nextRegistry |
-      | INIPEC   | INAD         |
+# QUESTO è UN FLUSSO ANALOGICO
+#  @workflowDigitale @fallbackINAD @mockNR
+#  Scenario: [TC_RICERCA_DOMICILIO_DIGITALE_PG_INIPEC_INAD_2] Invio verso PG con ricerca indirizzo IPA - INIPEC e INAD nessun indirizzo valido su INAD
+#    Given viene generata una nuova notifica
+#      | subject            | invio notifica con cucumber |
+#      | senderDenomination | Comune di milano            |
+#    And destinatario
+#      | denomination    | Test digitale fallback INAD |
+#      | recipientType   | PG                          |
+#      | taxId           | 71935270349                 |
+#      | digitalDomicile | NULL                        |
+#    When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
+#    And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_CALL"
+#    And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE"
+#    And viene verificato che l'elemento di timeline "GET_ADDRESS" esista
+#      | loadTimeline                 | true     |
+#      | details                      | NOT_NULL |
+#      | details_recIndex             | 0        |
+#      | pollingTime                  | 40000    |
+#      | details_digitalAddressSource | GENERAL  |
+#      | details_sentAttemptMade      | 0        |
+#      | details_isAvailable          | false    |
+#    Then si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
+#      | registry | nextRegistry |
+#      | INIPEC   | INAD         |
 
 
   @workflowDigitale @fallbackINAD @mockNR
@@ -449,7 +450,7 @@ Feature: avanzamento b2b notifica  digitale PG con chiamata a National Registry 
       | details_digitalAddressSource | GENERAL  |
       | details_sentAttemptMade      | 0        |
       | details_isAvailable          | false    |
-    Then si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
+    Then si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti per il destinatario 0
       | registry | nextRegistry |
       | INIPEC   | INAD         |
 
@@ -475,7 +476,7 @@ Feature: avanzamento b2b notifica  digitale PG con chiamata a National Registry 
       | details_digitalAddressSource | GENERAL  |
       | details_sentAttemptMade      | 0        |
       | details_isAvailable          | true     |
-    Then si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti
+    Then si verifica tramite tabella pn-NationalRegistriesRequests che i registri interrogati siano i seguenti per il destinatario 0
       | registry | nextRegistry |
       | INIPEC   | INAD         |
     And verifico la presenza di un audit log su "/aws/ecs/pn-national-registries" negli ultimi 60 minuti riportante i seguenti dati nel messaggio
