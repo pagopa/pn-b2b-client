@@ -729,20 +729,25 @@ public class LegalFactContentVerifySteps {
      */
     @Given("verifico che recuperando un legalFact rimosso da safeStorage, le api restituiscano l'errore corretto")
     public void checkLegalFactRemovedFromSafeStorage() {
+        Assertions.assertTrue(isConfigured(notificationIun10years) && isConfigured(legalFactId10years),
+                "IUN e legalFactId della notifica con atto opponibile rimosso da SafeStorage non sono configurati per questo ambiente");
         sharedSteps.setPA("Comune_Multi");
         String recipientInternalId = "PF-a6c1350d-1d69-4209-8bf8-31de58c79d6e";
-        try {
-            sharedSteps.getB2bClient().getLegalFact(notificationIun10years, LegalFactCategory.DIGITAL_DELIVERY, legalFactId10years);
-        } catch (HttpStatusCodeException excApiPubblica) {
-            log.info(excApiPubblica.getMessage());
-            assertThat(excApiPubblica.getRawStatusCode()).as("La chiamata ad api pubblica deve restituire un 500").isEqualTo(500);
-        }
-        try {
-            sharedSteps.getB2bClient().getLegalFactByIdPrivate(recipientInternalId, notificationIun10years, legalFactId10years, null, null, null);
-        } catch (HttpStatusCodeException excApiPrivata) {
-            log.info(excApiPrivata.getMessage());
-            assertThat(excApiPrivata.getRawStatusCode()).as("La chiamata ad api privata deve restituire un 410").isEqualTo(410);
-        }
+        HttpStatusCodeException excApiPubblica = Assertions.assertThrows(HttpStatusCodeException.class,
+                () -> sharedSteps.getB2bClient().getLegalFact(notificationIun10years, LegalFactCategory.DIGITAL_DELIVERY, legalFactId10years),
+                "La chiamata ad api pubblica deve fallire");
+        log.info(excApiPubblica.getMessage());
+        assertThat(excApiPubblica.getRawStatusCode()).as("La chiamata ad api pubblica deve restituire un 500").isEqualTo(500);
+        HttpStatusCodeException excApiPrivata = Assertions.assertThrows(HttpStatusCodeException.class,
+                () -> sharedSteps.getB2bClient().getLegalFactByIdPrivate(recipientInternalId, notificationIun10years, legalFactId10years, null, null, null),
+                "La chiamata ad api privata deve fallire");
+        log.info(excApiPrivata.getMessage());
+        assertThat(excApiPrivata.getRawStatusCode()).as("La chiamata ad api privata deve restituire un 410").isEqualTo(410);
+    }
+
+    // Una property non valorizzata arriva vuota da CodeBuild o come placeholder non risolto in locale
+    private static boolean isConfigured(String value) {
+        return value != null && !value.isBlank() && !value.startsWith("${");
     }
 
     /**
