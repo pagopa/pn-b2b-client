@@ -69,7 +69,7 @@ Feature: Gestione degli agreements attraverso APIs M2M V2
 
   @happy-path
   @m2m-agreement-approve-unsuspend-refactor
-  @delegation-isolation
+  @delegation
   Scenario: [M2M_AGREEMENTS_APPROVE_4] Una richiesta di fruizione in stato PENDING può essere approvata da un utente M2M-ADMIN dell'ente delegato in erogazione
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -138,7 +138,7 @@ Feature: Gestione degli agreements attraverso APIs M2M V2
 
   @sad-path
   @m2m-agreement-approve-unsuspend-refactor
-  @delegation-isolation
+  @delegation
   Scenario: [M2M_AGREEMENTS_APPROVE_9] Un ente delegato con delega in erogazione non attiva non può approvare una richiesta di fruizione in stato PENDING per conto dell'erogatore
     Given "PA2" ha già creato e pubblicato 1 e-service delegabile in fruizione con approvazione manuale
     And l'ente delegato "PA1"
@@ -154,7 +154,7 @@ Feature: Gestione degli agreements attraverso APIs M2M V2
 
   @sad-path
   @m2m-agreement-approve-unsuspend-refactor
-  @delegation-isolation
+  @delegation
   Scenario: [M2M_AGREEMENTS_APPROVE_10] Un delegato all'erogazione con delega revocata NON può attivare una richiesta di fruizione m2m in stato PENDING per conto dell'erogatore
     Given "PA1" ha già creato un e-service in stato "PUBLISHED" con approvazione "MANUAL"
     And l'ente delegante "PA1"
@@ -244,7 +244,7 @@ Feature: Gestione degli agreements attraverso APIs M2M V2
 
   @happy-path
   @m2m-agreement-approve-unsuspend-refactor
-  @delegation-isolation
+  @delegation
   Scenario: [M2M_AGREEMENTS_UNSUSPEND_4] Una richiesta di fruizione sospesa dall'erogatore dell'e-service può essere riattivata da un utente M2M-ADMIN dell'ente delegato in erogazione
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -348,7 +348,7 @@ Feature: Gestione degli agreements attraverso APIs M2M V2
 
   @happy-path
   @m2m-agreement-approve-unsuspend-refactor
-  @delegation-isolation
+  @delegation
   Scenario: [M2M_AGREEMENTS_UNSUSPEND_12] Un delegato alla fruizione riattiva una richiesta di fruizione m2m in stato SUSPENDED per conto del fruitore
     Given "PA1" ha già creato e pubblicato 1 e-service delegabile in fruizione con approvazione automatica
     And l'ente delegante "PA2"
@@ -384,7 +384,7 @@ Feature: Gestione degli agreements attraverso APIs M2M V2
 
   @sad-path
   @m2m-agreement-approve-unsuspend-refactor
-  @delegation-isolation
+  @delegation
   Scenario: [M2M_AGREEMENTS_UNSUSPEND_14] Un delegato all'erogazione con delega revocata NON può riattivare una richiesta di fruizione m2m in stato SUSPENDED per conto dell'erogatore
     Given "PA1" ha già creato e pubblicato 1 e-service delegabile in fruizione con approvazione automatica
     And l'ente delegante "PA1"

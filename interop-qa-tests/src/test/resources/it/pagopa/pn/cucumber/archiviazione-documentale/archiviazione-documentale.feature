@@ -2,7 +2,7 @@
 Feature: Archiviazione documentale e verifica firma/marca temporale
 
   @ignore
-  @delegation-isolation
+  @delegation
   @delegation-non-concurrent
   Scenario: [TRIGGER]
     Given "PA3" ha già creato e pubblicato 1 e-service delegabile in fruizione
@@ -87,7 +87,7 @@ Feature: Archiviazione documentale e verifica firma/marca temporale
     And verifica che il file nel bucket WORM abbia la proprietà "Retain until date" pari a 10 anni dalla data di creazione
     And verifica che il file contenga le opportune informazioni
 
-  @delegation-isolation
+  @delegation
   # @delegation-non-concurrent
   Scenario: [DELEGATION_DOC_ARCHIVE_1] Delega in fruizione - archiviazione PDF firmato
     Given "PA3" ha già creato e pubblicato 1 e-service delegabile in fruizione
@@ -110,7 +110,7 @@ Feature: Archiviazione documentale e verifica firma/marca temporale
     And verifica che il file nel bucket WORM abbia la proprietà "Retain until date" pari a 10 anni dalla data di creazione
     And verifica che il file contenga le opportune informazioni
 
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_DOC_ARCHIVE_2] Delega in erogazione - archiviazione PDF firmato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -129,7 +129,7 @@ Feature: Archiviazione documentale e verifica firma/marca temporale
     And verifica che il file nel bucket WORM abbia la proprietà "Retain until date" pari a 10 anni dalla data di creazione
     And verifica che il file contenga le opportune informazioni
 
-  @delegation-isolation
+  @delegation
   # @delegation-non-concurrent
   Scenario: [DELEGATION_DOC_ARCHIVE_3] Rifiuto delega in fruizione - archiviazione PDF firmato
     Given l'utente è un "admin" di "PA2"
@@ -167,7 +167,7 @@ Feature: Archiviazione documentale e verifica firma/marca temporale
     And verifica che il file nel bucket WORM abbia la proprietà "Retain until date" pari a 10 anni dalla data di creazione
     And verifica che il file contenga le opportune informazioni
 
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_DOC_ARCHIVE_4] Rifiuto delega in erogazione - archiviazione PDF firmato
     Given l'utente è un "admin" di "PA2"
     And "PA1" ha già creato e pubblicato 1 e-service

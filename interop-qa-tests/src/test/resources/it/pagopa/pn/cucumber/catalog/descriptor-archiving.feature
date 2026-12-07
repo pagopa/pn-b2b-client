@@ -276,7 +276,7 @@ Feature: Archiviazione manuale di un descrittore
     And l'annullamento dell'archiviazione manuale del vecchio descrittore è fallita
 
   @sad-path
-  @delegation-isolation
+  @delegation
   @delegation-non-concurrent
   Scenario: [DIFFERENT_TENANT_ARCHIVING_DESCRIPTOR_1.3] Il processo di archiviazione dello specifico descrittore NON può essere effettuato da un ente differente dall'erogatore dell'e-service anche se questo è delegato all'erogazione
     Given "PA1" ha già creato un e-service con un descrittore in stato "PUBLISHED"
@@ -292,7 +292,7 @@ Feature: Archiviazione manuale di un descrittore
     And il vecchio descrittore non è stato messo in archiviazione tramite l'archiviazione manuale del singolo descrittore
 
   @sad-path
-  @delegation-isolation
+  @delegation
   @delegation-non-concurrent
   Scenario: [DIFFERENT_TENANT_ARCHIVING_DESCRIPTOR_1.4] Il processo di archiviazione dello specifico descrittore NON può essere annullato da un ente differente dall'erogatore dell'e-service anche se questo è delegato all'erogazione
     Given "PA1" ha già creato un e-service con un descrittore in stato "PUBLISHED"
@@ -310,7 +310,7 @@ Feature: Archiviazione manuale di un descrittore
     And l'annullamento dell'archiviazione manuale del vecchio descrittore è fallita
 
   @sad-path
-  @delegation-isolation
+  @delegation
   @delegation-non-concurrent
   Scenario: [DIFFERENT_TENANT_ARCHIVING_DESCRIPTOR_2.1] Il processo di archiviazione dello specifico descrittore NON può essere effettuato dall'ente erogatore se l'e-service è in delega in erogazione
     Given "PA1" ha già creato un e-service con un descrittore in stato "PUBLISHED"

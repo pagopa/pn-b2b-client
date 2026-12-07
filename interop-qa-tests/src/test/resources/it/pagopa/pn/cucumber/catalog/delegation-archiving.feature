@@ -2,7 +2,7 @@
 Feature: Gestione deleghe per archiviazione manuale e-service
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_1.1] Un ente delegato può richiedere al delegante di avviare il processo di archiviazione di un e-service in delega
     Given l'ente delegato "PA2"
     And l'ente delegante "PA1"
@@ -25,7 +25,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | SUSPENDED       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_1.2] Un ente delegato può richiedere al delegante di avviare il processo di archiviazione del descrittore meno recente di un e-service
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -47,7 +47,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_1.3] Un utente appartente all'ente delegato ma con ruolo non ammesso NON può richiedere al delegante di avviare il processo di archiviazione di un e-service in delega
     Given l'ente delegato "PA2"
     And l'ente delegante "PA1"
@@ -67,7 +67,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | viewer   |
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_1.4] Un utente appartente all'ente delegato ma con ruolo non ammesso NON può richiedere al delegante di avviare il processo di archiviazione del descrittore meno recente di un e-service in delega
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -89,7 +89,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | viewer   |
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_1.5] Un ente diverso dal delegato NON può richiedere al delegante di avviare il processo di archiviazione di un e-service in delega
     Given l'ente delegato "PA2"
     And l'ente delegante "PA1"
@@ -107,7 +107,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | PA3    |
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_1.6] Un ente diverso dal delegato NON può richiedere al delegante di avviare il processo di archiviazione del descrittore meno recente di un e-service in delega
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -127,7 +127,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | PA3    |
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_1.7] Un ente delegato NON può richiedere al delegante di avviare il processo di archiviazione di un e-service in stato ARCHIVING o ARCHIVING_SUSPENDED
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -148,7 +148,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | SUSPENDED     |
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_1.8] Un ente delegato NON può richiedere al delegante di avviare il processo di archiviazione di un descrittore diverso dal meno recente in stato ARCHIVING
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -166,7 +166,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     And la richiesta di archiviazione del vecchio descrittore non è presente
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_1.9] Un ente delegato NON può richiedere al delegante di avviare il processo di archiviazione di un descrittore diverso dal meno recente in stato ARCHIVING_SUSPENDED
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -185,7 +185,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     And la richiesta di archiviazione del vecchio descrittore non è presente
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_1.10] Un ente delegato NON può richiedere al delegante di avviare il processo di archiviazione di un descrittore diverso dal meno recente in stato ARCHIVED
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -202,7 +202,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     And la richiesta di archiviazione del vecchio descrittore non è presente
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_2.1] Un ente delegante può accettare la richiesta di archiviazione di un e-service inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -226,7 +226,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_2.2] Un ente delegante può accettare la richiesta di archiviazione del descrittore meno recente inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -252,7 +252,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_2.3] Un ente diverso dal delegante NON può accettare la richiesta di archiviazione di un e-service inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -272,7 +272,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | PA3    |
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_2.4] Un ente diverso dal delegante NON può accettare la richiesta di archiviazione del descrittore meno recente inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -294,7 +294,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | PA3    |
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_2.5] Un utente appartente all'ente delegante ma con ruolo non ammesso NON può accettare la richiesta di archiviazione di un e-service inviata dall'ente delegato
     Given l'ente delegante "PA2"
     And l'ente delegato "PA1"
@@ -316,7 +316,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | viewer   |
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_2.6] Un utente appartente all'ente delegante ma con ruolo non ammesso NON può accettare la richiesta di archiviazione del descrittore meno recente inviata dall'ente delegato
     Given l'ente delegante "PA2"
     And l'ente delegato "PA1"
@@ -340,7 +340,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | viewer   |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_3.1] Un ente delegante può rifiutare la richiesta di archiviazione di un e-service inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -362,7 +362,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_3.2] Un ente delegante può rifiutare la richiesta di archiviazione del descrittore meno recente inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -386,7 +386,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_3.3] Un utente appartente all'ente delegante ma con ruolo non ammesso NON può rifiutare la richiesta di archiviazione di un e-service inviata dall'ente delegato
     Given l'ente delegante "PA2"
     And l'ente delegato "PA1"
@@ -408,7 +408,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | viewer   |
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_3.4] Un utente appartente all'ente delegato ma con ruolo non ammesso NON può rifiutare la richiesta di archiviazione del descrittore meno recente inviata dall'ente delegato
     Given l'ente delegante "PA2"
     And l'ente delegato "PA1"
@@ -432,7 +432,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | viewer   |
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_3.5] Un ente diverso dal delegante NON può rifiutare la richiesta di archiviazione di un e-service inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -452,7 +452,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | PA3    |
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_3.6] Un ente diverso dal delegante NON può rifiutare la richiesta di archiviazione del descrittore meno recente inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -474,7 +474,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | PA3    |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_4.1] L'ente delegato può annullare la richiesta di archiviazione dell'e-service precedentemente inviata e ancora in pending
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -496,7 +496,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_4.2] L'ente delegato può annullare la richiesta di archiviazione del descrittore meno recente precedentemente inviata e ancora in pending
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -521,7 +521,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_4.3] Un utente appartente all'ente delegato ma con ruolo non ammesso NON può annullare la richiesta di archiviazione dell'e-service precedentemente inviata e ancora in pending
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -546,7 +546,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | viewer   |
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_4.4] Un utente appartente all'ente delegato ma con ruolo non ammesso NON può annullare la richiesta di archiviazione del descrittore meno recente precedentemente inviata e ancora in pending
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -574,7 +574,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | viewer   |
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_4.5] Un ente diverso dal delegato NON può annullare la richiesta di archiviazione dell'e-service precedentemente inviata e ancora in pending
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -597,7 +597,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | PA3    |
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_4.6] Un ente diverso dal delegato NON può annullare la richiesta di archiviazione del descrittore meno recente precedentemente inviata e ancora in pending
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -623,7 +623,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | PA3    |
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_4.7] L'ente delegante NON può annullare la richiesta di archiviazione dell'e-service già precedentemente accettata
     Given l'ente delegato "PA2"
     And l'ente delegante "PA1"
@@ -640,7 +640,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 400
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_5.1] Un ente delegato può inviare una richiesta di archiviazione dell'e-service al delegante a seguito dell'annullamento del processo di archiviazione
   Verifichiamo che l’ente delegato all’erogazione possa inviare una nuova richiesta
   di archiviazione dell’e-service dopo l’accettazione della richiesta precedente e l'annullamento
@@ -664,7 +664,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     And la richiesta di archiviazione dell'e-service è stata inviata correttamente ed è in stato pending
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_5.2] Un ente delegato può inviare una richiesta di archiviazione del singolo descrittore diverso dal più recente a seguito del rifiuto di una prima richiesta di archiviazione
   Verifichiamo che l’ente delegato all’erogazione possa inviare una nuova richiesta di archiviazione
   del singolo descrittore diverso dal più recente dopo il rifiuto della richiesta di archiviazione
@@ -687,7 +687,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     And la richiesta di archiviazione del vecchio descrittore è stata inviata correttamente ed è in stato pending
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_ESERVICE_TEMPLATE_INSTANCE_1.1] Un ente delegato può richiedere al delegante di avviare il processo di archiviazione di un e-service creato da template
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -710,7 +710,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | SUSPENDED     | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_ESERVICE_TEMPLATE_INSTANCE_1.2] Un ente delegato può richiedere al delegante di avviare il processo di archiviazione del descrittore meno recente di un e-service creato da template
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -733,7 +733,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_ESERVICE_TEMPLATE_INSTANCE_2.1] Un ente delegante può accettare la richiesta di avvio del processo di archiviazione di un e-service creato da template inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -757,7 +757,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_ESERVICE_TEMPLATE_INSTANCE_2.2] Un ente delegante può accettare la richiesta di avvio del processo di archiviazione del descrittore meno recente di un e-service creato da template inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -784,7 +784,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_ESERVICE_TEMPLATE_INSTANCE_3.1] Un ente delegante può rifiutare la richiesta di avvio del processo di archiviazione di un e-service creato da template inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -806,7 +806,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_TEMPLATE_INSTANCE_3.2] Un ente delegante può rifiutare la richiesta di avvio del processo di archiviazione del descrittore meno recente di un e-service creato da template inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -831,7 +831,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_ESERVICE_TEMPLATE_INSTANCE_4.1] L'ente delegato può annullare la richiesta di archiviazione dell'e-service creato da template precedentemente inviata e ancora in pending
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -853,7 +853,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_ESERVICE_TEMPLATE_INSTANCE_4.2] L'ente delegato può annullare la richiesta di archiviazione del descrittore meno recente di un e-service creato da template precedentemente inviata e ancora in pending
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -879,7 +879,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_ESERVICE_ASYNC_1.1] Un ente delegato può richiedere al delegante di avviare il processo di archiviazione di un e-service asincrono in delega
     Given l'ente delegato "PA2"
     And l'ente delegante "PA1"
@@ -907,7 +907,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | SUSPENDED     | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_ESERVICE_ASYNC_1.2] Un ente delegato può richiedere al delegante di avviare il processo di archiviazione del descrittore meno recente di un e-service asincrono
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -934,7 +934,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_ESERVICE_ASYNC_2.1] Un ente delegante può accettare la richiesta di archiviazione di un e-service asincrono inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -963,7 +963,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_ESERVICE_ASYNC_2.2] Un ente delegante può accettare la richiesta di archiviazione del descrittore meno recente di un e-service asincrono inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -995,7 +995,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_ESERVICE_ASYNC_3.1] Un ente delegante può rifiutare la richiesta di archiviazione di un e-service asincrono inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1022,7 +1022,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_ESERVICE_ASYNC_3.2] Un ente delegante può rifiutare la richiesta di archiviazione del descrittore meno recente di un e-service asincrono inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1051,7 +1051,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_ESERVICE_ASYNC_4.1] L'ente delegato può annullare la richiesta di archiviazione dell'e-service asincrono precedentemente inviata e ancora in pending
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1078,7 +1078,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_ESERVICE_ASYNC_4.2] L'ente delegato può annullare la richiesta di archiviazione del descrittore meno recente di un e-service asincrono precedentemente inviata e ancora in pending
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1108,7 +1108,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_ESERVICE_ASYNC_TEMPLATE_INSTANCE_1.1] Un ente delegato può richiedere al delegante di avviare il processo di archiviazione di un e-service asincrono creato da template in delega
     Given l'ente delegato "PA2"
     And l'ente delegante "PA1"
@@ -1131,7 +1131,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | SUSPENDED       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_ESERVICE_ASYNC_TEMPLATE_INSTANCE_1.2] Un ente delegato può richiedere al delegante di avviare il processo di archiviazione del descrittore meno recente di un e-service asincrono creato da template
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1159,7 +1159,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_ESERVICE_ASYNC_TEMPLATE_INSTANCE_2.1] Un ente delegante può accettare la richiesta di archiviazione di un e-service asincrono creato da template inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1183,7 +1183,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_ESERVICE_ASYNC_TEMPLATE_INSTANCE_2.2] Un ente delegante può accettare la richiesta di archiviazione del descrittore meno recente di un e-service asincrono creato da template inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1216,7 +1216,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_ESERVICE_ASYNC_TEMPLATE_INSTANCE_3.1] Un ente delegante può rifiutare la richiesta di archiviazione di un e-service asincrono creato da template inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1238,7 +1238,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_ESERVICE_ASYNC_TEMPLATE_INSTANCE_3.2] Un ente delegante può rifiutare la richiesta di archiviazione del descrittore meno recente inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1268,7 +1268,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_ESERVICE_ASYNC_TEMPLATE_INSTANCE_4.1] L'ente delegato può annullare la richiesta di archiviazione dell'e-service asincrono creato da template precedentemente inviata e ancora in pending
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1290,7 +1290,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_ESERVICE_ASYNC_TEMPLATE_INSTANCE_4.2] L'ente delegato può annullare la richiesta di archiviazione del descrittore meno recente di un e-service creato da template precedentemente inviata e ancora in pending
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1321,7 +1321,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_CANCELLATION_1.1] Un ente delegante può annullare il processo di archiviazione di un e-service con una delega in erogazione attiva
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1344,7 +1344,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_CANCELLATION_1.2] Un ente delegante può annullare il processo di archiviazione del descrittore meno recente di un e-service con una delega in erogazione attiva
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1370,7 +1370,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | api,security |
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_CANCELLATION_2.1] Un ente delegato NON può annullare il processo di archiviazione di un e-service in delega
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1387,7 +1387,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     And l'annullamento dell'archiviazione manuale dell'intero e-service sul descrittore più recente, è fallita
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_CANCELLATION_2.2] Un ente delegato NON può annullare il processo di archiviazione del descrittore meno recente di un e-service in delega
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1407,7 +1407,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     And la versione più recente dell'e-service è in stato "PUBLISHED"
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_NEW_VERSION_PUBLICATION_1.1] In presenza di una richiesta di archiviazione in attesa, un ente delegato può richiedere la pubblicazione di una nuova versione dell'e-service
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1427,7 +1427,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     And l'e-service è in stato "WAITING_FOR_APPROVAL"
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_NEW_VERSION_PUBLICATION_2.1] L’approvazione della nuova versione in stato `WAITING_FOR_APPROVAL` e successivamente della richiesta di archiviazione archivia correttamente l’e-service
   Verifichiamo che, dopo l’accettazione della pubblicazione di una nuova versione di un e-service
   e la successiva richiesta di archiviazione da parte del delegante,
@@ -1457,7 +1457,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     And la vecchia versione dell'e-service è in stato "ARCHIVED"
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_NEW_VERSION_CANCELLATION_1.1] L'accettazione di una richiesta di archiviazione dell'e-service elimina l'ultima versione dell'e-service in stato `WAITING_FOR_APPROVAL`
   Verifichiamo che, in presenza di una richiesta di pubblicazione di una nuova versione dell'e-service in corso,
   l’avvio del processo di archiviazione dell’e-service (quindi l'accettazione del delegante di una richiesta
@@ -1485,8 +1485,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     And la richiesta di archiviazione dell'e-service non è presente
 
   @happy-path
-  @delegation-improvement
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_NEW_VERSION_CANCELLATION_1.2] L'invio di una richiesta di archiviazione dell'e-service NON elimina l'ultima versione dell'e-service in stato `WAITING_FOR_APPROVAL`
   Verifichiamo che, in presenza di una richiesta di pubblicazione in corso,
   l’avvio del processo di archiviazione dell’e-service NON comporti l’eliminazione della nuova versione ancora in attesa di pubblicazione.
@@ -1510,8 +1509,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     And la richiesta di archiviazione dell'e-service è stata inviata correttamente ed è in stato pending
 
   @happy-path
-  @delegation-improvement
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_AUTOMATIC_ARCHIVING_DESCRIPTOR_1.1] L'archiviazione automatica di un descrittore elimina la relativa richiesta di archiviazione in pending
   Il descrittore meno recente di un e-service in delega ha una richiesta di archiviazione ancora in pending.
   Quando viene archiviata l'ultima richiesta di fruizione attiva verso il descrittore, questo passa
@@ -1534,8 +1532,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     And la vecchia versione dell'e-service è in stato "ARCHIVED"
 
   @happy-path
-  @delegation-improvement
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_REQUEST_REVOCATION_1.1] La revoca della delega elimina la richiesta di archiviazione in pending dell'e-service
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1552,8 +1549,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     And la richiesta di archiviazione pendente dell'e-service è stata eliminata
 
   @happy-path
-  @delegation-improvement
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_REQUEST_REVOCATION_1.2] La revoca della delega elimina la richiesta di archiviazione in pending del descrittore che non sia il più recente dell'e-service
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1573,8 +1569,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     And la richiesta di archiviazione pendente del vecchio descrittore è stata eliminata
 
   @sad-path
-  @delegation-improvement
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_REQUEST_REVOCATION_1.3] Un ente con delega revocata NON può richiedere l'archiviazione dell'e-service
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1588,7 +1583,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 400
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_REQUEST_REVOCATION_1.4] Un ente con delega revocata NON può richiedere l'archiviazione del descrittore che non sia il più recente dell'e-service
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1604,7 +1599,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 400
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_REQUEST_REVOCATION_1.5] Dopo la revoca della delega, il delegante può avviare l'archiviazione dell'e-service
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1620,7 +1615,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     And il descrittore più recente è stato correttamente messo in archiviazione tramite l'archiviazione manuale dell'intero e-service
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_REQUEST_REVOCATION_1.6] Dopo la revoca della delega, il delegante può avviare l'archiviazione del descrittore che non sia il più recente dell'e-service
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1639,7 +1634,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     And la versione più recente dell'e-service è in stato "PUBLISHED"
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_ARCHIVING_STATE_1.1] Un e-service in stato ARCHIVING o ARCHIVING_SUSPENDED può essere concesso in delega in erogazione
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1657,7 +1652,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | SUSPENDED     |
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_ARCHIVING_STATE_1.2] Un e-service in stato ARCHIVED NON può essere concesso in delega in erogazione
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1667,7 +1662,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 400
 
   @happy-path
-  @delegation-isolation
+  @delegation
   @delegation-non-concurrent
   Scenario Outline: [DELEGATION_ARCHIVING_STATE_2.1] Un e-service in stato ARCHIVING o ARCHIVING_SUSPENDED può essere concesso in delega in fruizione
     Given "PA1" ha già creato un e-service con un descrittore in stato "<eserviceState>" e impostando delega amministrativa a "true" e delega tecnica a "true"
@@ -1687,8 +1682,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | SUSPENDED     |
 
   @sad-path
-  @delegation-improvement
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_ARCHIVING_STATE_2.2] Un e-service in stato ARCHIVED NON può essere concesso in delega in fruizione
     Given l'ente delegante "PA3"
     And l'ente delegato "PA4"
@@ -1698,8 +1692,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 400
 
   @sad-path
-  @delegation-improvement
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_CONTRACT_1.1] Specificando parametri errati o mancanti, un ente delegato NON può richiedere al delegante di avviare il processo di archiviazione di un e-service in delega
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1719,8 +1712,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | %actual    | %blank                              | 400        |
 
   @sad-path
-  @delegation-improvement
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_CONTRACT_1.2] Inserendo una motivazione di archivazione con lunghezza errata, un ente delegato NON può richiedere al delegante di avviare il processo di archiviazione di un e-service in delega
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1738,8 +1730,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | 251                   |
 
   @sad-path
-  @delegation-improvement
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_CONTRACT_1.3] Un ente delegato NON può richiedere al delegante di avviare il processo di archiviazione di un e-service in delega se il token di accesso utilizzato non è valido
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1753,8 +1744,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 401
 
   @sad-path
-  @delegation-improvement
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_CONTRACT_1.4] Specificando parametri errati o mancanti, un ente delegato NON può richiedere al delegante di avviare il processo di archiviazione del descrittore meno recente dell'e-service in delega
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1776,8 +1766,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | %actual    | %random      | 404        |
 
   @sad-path
-  @delegation-improvement
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_CONTRACT_1.5] Un ente delegato NON può richiedere al delegante di avviare il processo di archiviazione del descrittore meno recente dell'e-service in delega se il token di accesso utilizzato non è valido
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1793,8 +1782,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 401
 
   @sad-path
-  @delegation-improvement
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_CONTRACT_2.1] Specificando parametri errati o mancanti, un ente delegante NON può accettare la richiesta di archiviazione di un e-service inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1814,8 +1802,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | %random    | 404        |
 
   @sad-path
-  @delegation-improvement
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_CONTRACT_2.2] Un ente delegante NON può accettare la richiesta di archiviazione di un e-service inviata dall'ente delegato se il token di accesso utilizzato non è valido
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1831,8 +1818,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 401
 
   @sad-path
-  @delegation-improvement
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_CONTRACT_2.3] Specificando parametri errati o mancanti, un ente delegante NON può accettare la richiesta di archiviazione del descrittore meno recente inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1856,8 +1842,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | %actual    | %random      | 404        |
 
   @sad-path
-  @delegation-improvement
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_CONTRACT_2.4] Un ente delegante NON può accettare la richiesta di archiviazione del descrittore meno recente inviata dall'ente delegato se il token di accesso utilizzato non è valido
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1875,8 +1860,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 401
 
   @sad-path
-  @delegation-improvement
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_CONTRACT_3.1] Specificando parametri errati o mancanti, un ente delegante NON può rifiutare la richiesta di archiviazione di un e-service inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1898,8 +1882,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | %actual    | %blank                                 | 400        |
 
   @sad-path
-  @delegation-improvement
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_CONTRACT_3.2] Un ente delegante NON può rifiutare la richiesta di archiviazione di un e-service inviata dall'ente delegato se il token di accesso utilizzato non è valido
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1915,8 +1898,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 401
 
   @sad-path
-  @delegation-improvement
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_CONTRACT_3.3] Specificando parametri errati o mancanti, un ente delegante NON può rifiutare la richiesta di archiviazione del descrittore meno recente inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1942,8 +1924,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | %actual    | %actual      | %blank                                 | 400        |
 
   @sad-path
-  @delegation-improvement
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_CONTRACT_3.4] Un ente delegante NON può rifiutare la richiesta di archiviazione del descrittore meno recente inviata dall'ente delegato se il token di accesso utilizzato non è valido
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1961,8 +1942,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 401
 
   @sad-path
-  @delegation-improvement
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_CONTRACT_4.1] Specificando parametri errati o mancanti, l'ente delegato NON può annullare la richiesta di archiviazione dell'e-service precedentemente inviata e ancora in pending
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1981,7 +1961,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | %random    | 404        |
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_CONTRACT_4.2] L'ente delegato NON può annullare la richiesta di archiviazione dell'e-service precedentemente inviata e ancora in pending se il token di accesso utilizzato non è valido
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -1996,7 +1976,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 401
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_CONTRACT_4.3] Specificando parametri errati o mancanti, l'ente delegato NON può annullare la richiesta di archiviazione del descrittore meno recente precedentemente inviata e ancora in pending
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -2019,7 +1999,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
       | %actual    | %random      | 404        |
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_CONTRACT_4.4] L'ente delegato NON può annullare la richiesta di archiviazione del descrittore meno recente precedentemente inviata e ancora in pending se il token di accesso utilizzato non è valido
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -2036,7 +2016,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 401
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_ARCHIVING_SINGLE_PENDING_REQUEST_1.1] In presenza di una richiesta pending per l'intero e-service, il delegato NON può richiedere l'archiviazione anche l'archiviazione di un singolo descrittore diverso dal più recente
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -2052,7 +2032,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 409
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_ARCHIVING_SINGLE_PENDING_REQUEST_1.2] In presenza di una richiesta pending per un singolo descrittore diverso dal più recente, il delegato NON può richiedere l'archiviazione dell'intero e-service
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -2068,7 +2048,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 409
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_ARCHIVING_SINGLE_PENDING_REQUEST_1.3] In presenza di una richiesta pending per un singolo descrittore diverso dal più recente, il delegato NON può inviarne una nuova per lo stesso descrittore
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -2084,7 +2064,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 409
 
   @happy-path
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_COMBINED_PROCESS_1.1] Il delegante può accettare la richiesta di archiviazione dell'intero e-service quando è già in corso l'archiviazione di uno dei suoi descrittori
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -2108,7 +2088,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     And il vecchio descrittore con id "%actual" dell'e-service avente id "%actual" è in fase di archiviazione tramite l'archiviazione manuale del singolo descrittore
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_COMBINED_PROCESS_1.2] Il delegato NON può richiedere l'archiviazione dell'intero e-service con un tempo di preavviso antecedente a quello di un suo descrittore con archiviazione già in corso
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -2129,7 +2109,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
     And il descrittore più recente non è stato messo in archiviazione tramite l'archiviazione manuale dell'intero e-service
 
   @sad-path
-  @delegation-isolation
+  @delegation
   Scenario: [DELEGATION_MANUAL_ARCHIVING_COMBINED_PROCESS_1.3] Il delegato NON può richiedere l'archiviazione del descrittore diverso dal più recente quando è già in corso l'archiviazione dell'intero e-service
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"

@@ -469,7 +469,7 @@ Feature: API Notifiche - verifica notifiche in-app messaggio e deep link (genera
     da cui il tuo ente ha generato l'e-service.
     """
 
-  @delegation-isolation
+  @delegation
   @delegation-non-concurrent
   Scenario: [Notifica richiesta delega accettata] Il delegato accetta la delega alla fruizione di un e-service delegabile
     Given "PA3" ha già creato e pubblicato 1 e-service delegabile in fruizione
@@ -487,7 +487,7 @@ Feature: API Notifiche - verifica notifiche in-app messaggio e deep link (genera
     tuo ente gli ha conferito per l'e-service "$CONTEXT(eServiceName)". La delega è ora attiva.
     """
 
-  @delegation-isolation
+  @delegation
   @delegation-non-concurrent
   Scenario: [Notifica richiesta delega rifiutata] Il delegato rifiuta la delega alla fruizione di un e-service delegabile
     Given "PA3" ha già creato e pubblicato 1 e-service delegabile in fruizione
@@ -505,7 +505,7 @@ Feature: API Notifiche - verifica notifiche in-app messaggio e deep link (genera
     tuo ente gli ha conferito per l'e-service "$CONTEXT(eServiceName)".
     """
 
-  @delegation-isolation
+  @delegation
   Scenario: [Notifica richiesta approvazione nuova versione e-service] L'ente delegato richiede l'approvazione per pubblicare una nuova versione di e-service
     Given l'ente delegato "PA2"
     And l'ente "PA2" concede la disponibilità a ricevere deleghe in erogazione
@@ -529,7 +529,7 @@ Feature: API Notifiche - verifica notifiche in-app messaggio e deep link (genera
     una nuova versione dell'e-service $CONTEXT(eServiceName).
     """
 
-  @delegation-isolation
+  @delegation
   Scenario: [Notifica approvazione nuova versione e-service] L'ente delegante approva la pubblicazione della nuova versione dell'e-service
     Given l'ente delegato "PA2"
     And l'ente "PA2" concede la disponibilità a ricevere deleghe in erogazione
@@ -555,7 +555,7 @@ Feature: API Notifiche - verifica notifiche in-app messaggio e deep link (genera
     dell'e-service $CONTEXT(eServiceName) che gestisci tramite delega.
     """
 
-  @delegation-isolation
+  @delegation
   Scenario: [Notifica rifiuto nuova versione e-service] L'ente delegante rifiuta la pubblicazione della nuova versione dell'e-service
     Given l'ente delegato "PA2"
     And l'ente "PA2" concede la disponibilità a ricevere deleghe in erogazione
@@ -581,7 +581,7 @@ Feature: API Notifiche - verifica notifiche in-app messaggio e deep link (genera
     dell'e-service $CONTEXT(eServiceName) che gestisci tramite delega.
     """
 
-  @delegation-isolation
+  @delegation
   Scenario: [Notifica ricezione richiesta di delega] L'ente riceve una richiesta di delega all'erogazione per un e-service
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -595,7 +595,7 @@ Feature: API Notifiche - verifica notifiche in-app messaggio e deep link (genera
     l'e-service $CONTEXT(eServiceName).
     """
 
-  @delegation-isolation
+  @delegation
   Scenario: [Notifica delega in erogazione revocata] Viene revocata la delega all'erogazione ad un ente per un e-service
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -918,7 +918,7 @@ Feature: API Notifiche - verifica notifiche in-app messaggio e deep link (genera
     dell'e-service $CONTEXT(eServiceName) a cui sei iscritto.
     """
 
-  @delegation-isolation
+  @delegation
   Scenario: [No Notifica documento per e-service sync WFA] L'erogatore aggiunge un documento all'e-service sincrono in attesa di approvazione e versione 2, il fruitore non riceve notifica
     Given l'ente delegato "PA2"
     And l'ente "PA2" concede la disponibilità a ricevere deleghe in erogazione
@@ -945,7 +945,7 @@ Feature: API Notifiche - verifica notifiche in-app messaggio e deep link (genera
     dell'e-service $CONTEXT(eServiceName) a cui sei iscritto.
     """
 
-  @delegation-isolation
+  @delegation
   Scenario: [No Notifica documento per e-service async WFA] L'erogatore aggiunge un documento all'e-service asincrono in attesa di approvazione e versione 2, il fruitore non riceve notifica
     Given l'ente delegato "PA2"
     And l'ente "PA2" concede la disponibilità a ricevere deleghe in erogazione
