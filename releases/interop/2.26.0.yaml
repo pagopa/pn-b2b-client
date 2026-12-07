@@ -123,10 +123,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic: QA-19755
+      qa_epic: QA-20014
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-19755
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -184,7 +184,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic: QA-19841
+      qa_epic: QA-20015
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
       branch: feature/QA-19841
@@ -211,7 +211,7 @@ release:
       resources:
         # name: nome della persona; role: TA (automatici) | TM (manuali).
         # OBBLIGATORIO.
-        - name: Stefano Capasso
+        - name: Virginia Ventura
           # OBBLIGATORIO.
           role: TM
 
@@ -245,7 +245,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic: QA-19768
+      qa_epic: QA-20004
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
       branch:
@@ -306,7 +306,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic: QA-19816
+      qa_epic: QA-20003
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
       branch:
@@ -428,7 +428,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic: QA-19843
+      qa_epic: QA-20010
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
       branch: feature/QA-19843
@@ -443,6 +443,7 @@ release:
       # OBBLIGATORIO.
       strategies:
         - TA VERTICALE
+        - TM VERTICALE
         - NRT TA STANDARD
 
       # Giorni uomo di analisi/progettazione e implementazione.
@@ -493,7 +494,7 @@ release:
       qa_epic: QA-19844
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch: feature/QA-19844
+      branch: feature/QA-18872-aggiornamento-breadcrumbs
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -505,12 +506,13 @@ release:
       # OBBLIGATORIO.
       strategies:
         - TA VERTICALE
+        - TM VERTICALE
 
       # Giorni uomo di analisi/progettazione e implementazione.
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
       # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
       # FACOLTATIVO.
-      size: 3
+      size: 6.5
 
       # Lista di persone; usare [] se non ancora assegnate.
       # FACOLTATIVO.
@@ -520,6 +522,9 @@ release:
         - name: Carmen Coviello
           # OBBLIGATORIO.
           role: TA
+        - name: Virginia Ventura
+          # OBBLIGATORIO.
+          role: TM
 
       # Valori: Critical | High | Medium | Low. Priorità della pianificazione QA.
       # OBBLIGATORIO.
@@ -551,7 +556,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic: QA-19845
+      qa_epic: QA-20002
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
       branch: feature/QA-19845
@@ -565,7 +570,7 @@ release:
       # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
       # OBBLIGATORIO.
       strategies:
-        - TA VERTICALE
+        - TM VERTICALE
 
       # Giorni uomo di analisi/progettazione e implementazione.
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
@@ -578,9 +583,9 @@ release:
       resources:
         # name: nome della persona; role: TA (automatici) | TM (manuali).
         # OBBLIGATORIO.
-        - name: Matteo Sperati
+        - name: Stefano Capasso
           # OBBLIGATORIO.
-          role: TA
+          role: TM
 
       # Valori: Critical | High | Medium | Low. Priorità della pianificazione QA.
       # OBBLIGATORIO.
@@ -615,7 +620,7 @@ release:
       qa_epic: QA-19846
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch: feature/QA-19846
+      branch: hotfix/QA-19846_Validation_PIN-11549
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -632,7 +637,7 @@ release:
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
       # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
       # FACOLTATIVO.
-      size: 3
+      size: 5
 
       # Lista di persone; usare [] se non ancora assegnate.
       # FACOLTATIVO.
@@ -673,7 +678,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic: QA-19847
+      qa_epic: QA-20016
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
       branch: feature/QA-19847
@@ -859,7 +864,7 @@ release:
       qa_epic: QA-18450
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: develop
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -876,7 +881,7 @@ release:
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
       # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
       # FACOLTATIVO.
-      size: 1
+      size: 
 
       # Lista di persone; usare [] se non ancora assegnate.
       # FACOLTATIVO.
@@ -894,7 +899,8 @@ release:
       # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
       # e complessità della fase di esecuzione. Usare > per testi su più righe.
       # FACOLTATIVO.
-      notes:
+      notes: >
+        L'implementazione di questa attività è stata completata nelle release precedenti, pertanto la stima è vuota.
       # Testo libero sui rischi noti oppure vuoto.
       # FACOLTATIVO.
       risks:
@@ -917,10 +923,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic: QA-19848
+      qa_epic: QA-19846
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch: feature/QA-19848
+      branch: hotfix/QA-19846_Validation_PIN-11549
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -937,7 +943,7 @@ release:
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
       # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
       # FACOLTATIVO.
-      size: 1
+      size:
 
       # Lista di persone; usare [] se non ancora assegnate.
       # FACOLTATIVO.
@@ -955,7 +961,9 @@ release:
       # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
       # e complessità della fase di esecuzione. Usare > per testi su più righe.
       # FACOLTATIVO.
-      notes:
+      notes: >
+        La validazione di questa attività è coperta dalla validazione del PIN-11549.
+        La stima pertanto non è stata inserita.
       # Testo libero sui rischi noti oppure vuoto.
       # FACOLTATIVO.
       risks:
@@ -978,10 +986,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic: QA-19849
+      qa_epic: QA-19846
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch: feature/QA-19849
+      branch: hotfix/QA-19846_Validation_PIN-11549
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -998,7 +1006,7 @@ release:
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
       # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
       # FACOLTATIVO.
-      size: 1
+      size:
 
       # Lista di persone; usare [] se non ancora assegnate.
       # FACOLTATIVO.
@@ -1016,7 +1024,9 @@ release:
       # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
       # e complessità della fase di esecuzione. Usare > per testi su più righe.
       # FACOLTATIVO.
-      notes:
+      notes: >
+        La validazione di questa attività è coperta dalla validazione del PIN-11549.
+        La stima pertanto non è stata inserita.
       # Testo libero sui rischi noti oppure vuoto.
       # FACOLTATIVO.
       risks:
@@ -1039,10 +1049,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic: QA-19850
+      qa_epic: QA-19846
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch: feature/QA-19850
+      branch: hotfix/QA-19846_Validation_PIN-11549
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -1059,7 +1069,7 @@ release:
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
       # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
       # FACOLTATIVO.
-      size: 1
+      size:
 
       # Lista di persone; usare [] se non ancora assegnate.
       # FACOLTATIVO.
@@ -1077,7 +1087,9 @@ release:
       # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
       # e complessità della fase di esecuzione. Usare > per testi su più righe.
       # FACOLTATIVO.
-      notes:
+      notes: >
+        Il seguente PIN è coperto con la validazione del PIN-11549, pertanto la
+        stima non è stata indicata.
       # Testo libero sui rischi noti oppure vuoto.
       # FACOLTATIVO.
       risks:
@@ -1103,7 +1115,7 @@ release:
       qa_epic: QA-17502
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: develop
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -1120,7 +1132,7 @@ release:
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
       # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
       # FACOLTATIVO.
-      size: 1
+      size:
 
       # Lista di persone; usare [] se non ancora assegnate.
       # FACOLTATIVO.
@@ -1138,7 +1150,8 @@ release:
       # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
       # e complessità della fase di esecuzione. Usare > per testi su più righe.
       # FACOLTATIVO.
-      notes:
+      notes: >
+        L'implementazione di questa attività è stata completata nelle release precedenti, pertanto la stima è vuota.
       # Testo libero sui rischi noti oppure vuoto.
       # FACOLTATIVO.
       risks:
@@ -1161,10 +1174,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic: QA-19851
+      qa_epic: QA-20009
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch: feature/QA-19851
+      branch: develop
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -1181,7 +1194,7 @@ release:
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
       # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
       # FACOLTATIVO.
-      size: 1
+      size:
 
       # Lista di persone; usare [] se non ancora assegnate.
       # FACOLTATIVO.
@@ -1199,7 +1212,8 @@ release:
       # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
       # e complessità della fase di esecuzione. Usare > per testi su più righe.
       # FACOLTATIVO.
-      notes:
+      notes: >
+        L'implementazione di questa attività è stata completata nelle release precedenti, pertanto la stima è vuota.
       # Testo libero sui rischi noti oppure vuoto.
       # FACOLTATIVO.
       risks:
@@ -1222,10 +1236,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic: QA-19852
+      qa_epic: QA-20012
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch: feature/QA-19852
+      branch: develop
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -1242,7 +1256,7 @@ release:
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
       # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
       # FACOLTATIVO.
-      size: 1
+      size:
 
       # Lista di persone; usare [] se non ancora assegnate.
       # FACOLTATIVO.
@@ -1260,7 +1274,8 @@ release:
       # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
       # e complessità della fase di esecuzione. Usare > per testi su più righe.
       # FACOLTATIVO.
-      notes:
+      notes: >
+        L'implementazione di questa attività è stata completata nelle release precedenti, pertanto la stima è vuota.
       # Testo libero sui rischi noti oppure vuoto.
       # FACOLTATIVO.
       risks:
@@ -1283,7 +1298,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic: QA-19853
+      qa_epic: QA-20007
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
       branch: feature/QA-19853
@@ -1344,7 +1359,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic: QA-19854
+      qa_epic: QA-20005
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
       branch: feature/QA-19854
@@ -1408,7 +1423,7 @@ release:
       qa_epic: QA-18446
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: develop
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -1425,7 +1440,7 @@ release:
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
       # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
       # FACOLTATIVO.
-      size: 1
+      size:
 
       # Lista di persone; usare [] se non ancora assegnate.
       # FACOLTATIVO.
@@ -1443,7 +1458,8 @@ release:
       # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
       # e complessità della fase di esecuzione. Usare > per testi su più righe.
       # FACOLTATIVO.
-      notes:
+      notes: >
+        L'implementazione di questa attività è stata completata nelle release precedenti, pertanto la stima è vuota.
       # Testo libero sui rischi noti oppure vuoto.
       # FACOLTATIVO.
       risks:
@@ -1469,7 +1485,7 @@ release:
       qa_epic: QA-18443
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: develop
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -1486,7 +1502,7 @@ release:
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
       # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
       # FACOLTATIVO.
-      size: 1
+      size:
 
       # Lista di persone; usare [] se non ancora assegnate.
       # FACOLTATIVO.
@@ -1504,7 +1520,8 @@ release:
       # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
       # e complessità della fase di esecuzione. Usare > per testi su più righe.
       # FACOLTATIVO.
-      notes:
+      notes: >
+        L'implementazione di questa attività è stata completata nelle release precedenti, pertanto la stima è vuota.
       # Testo libero sui rischi noti oppure vuoto.
       # FACOLTATIVO.
       risks:
@@ -1527,10 +1544,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic: QA-19855
+      qa_epic: QA-20006
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch: feature/QA-19855
+      branch:
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -1555,6 +1572,497 @@ release:
         # name: nome della persona; role: TA (automatici) | TM (manuali).
         # OBBLIGATORIO.
         - name: Virginia Ventura
+          # OBBLIGATORIO.
+          role: TM
+
+      # Valori: Critical | High | Medium | Low. Priorità della pianificazione QA.
+      # OBBLIGATORIO.
+      priority: Medium
+
+      # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
+      # e complessità della fase di esecuzione. Usare > per testi su più righe.
+      # FACOLTATIVO.
+      notes:
+      # Testo libero sui rischi noti oppure vuoto.
+      # FACOLTATIVO.
+      risks:
+      # Lista di descrizioni testuali dei prerequisiti; usare [] se assenti.
+      # FACOLTATIVO.
+      dependencies:
+    - id: PIN-11573
+      # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
+      # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
+      # OBBLIGATORIO.
+      sequence: 29
+      # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
+      # FACOLTATIVO.
+      title:
+
+      # Valori: pn-b2b-client | qe_suit (repository degli scenari QA).
+      # OBBLIGATORIO.
+      repo: qe_suit
+      # Compilati dalla PR di epic_generator, oppure con riferimenti esistenti.
+      # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
+      # La coppia (id, qa_epic) valorizzata deve essere unica.
+      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
+      qa_epic: QA-20001
+      # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
+      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
+      branch: feature/QA-19875
+      # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
+      # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
+
+      # Lista con uno o più dei seguenti valori:
+      # NRT TA STANDARD | TA VERTICALE | NRT TA AD-HOC | NRT TM STANDARD |
+      # TM VERTICALE | TM ESPLORATIVO | NRT TM AD-HOC | DESIGN ONLY |
+      # TEST DI CARICO | TA FE VERTICALE.
+      # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
+      # OBBLIGATORIO.
+      strategies:
+        - TM VERTICALE
+
+      # Giorni uomo di analisi/progettazione e implementazione.
+      # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
+      # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
+      # FACOLTATIVO.
+      size: 1
+
+      # Lista di persone; usare [] se non ancora assegnate.
+      # FACOLTATIVO.
+      resources:
+        # name: nome della persona; role: TA (automatici) | TM (manuali).
+        # OBBLIGATORIO.
+        - name: Stefano Capasso
+          # OBBLIGATORIO.
+          role: TM
+
+      # Valori: Critical | High | Medium | Low. Priorità della pianificazione QA.
+      # OBBLIGATORIO.
+      priority: Medium
+
+      # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
+      # e complessità della fase di esecuzione. Usare > per testi su più righe.
+      # FACOLTATIVO.
+      notes:
+      # Testo libero sui rischi noti oppure vuoto.
+      # FACOLTATIVO.
+      risks:
+      # Lista di descrizioni testuali dei prerequisiti; usare [] se assenti.
+      # FACOLTATIVO.
+      dependencies:
+    - id: PIN-11719
+      # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
+      # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
+      # OBBLIGATORIO.
+      sequence: 30
+      # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
+      # FACOLTATIVO.
+      title:
+
+      # Valori: pn-b2b-client | qe_suit (repository degli scenari QA).
+      # OBBLIGATORIO.
+      repo: qe_suit
+      # Compilati dalla PR di epic_generator, oppure con riferimenti esistenti.
+      # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
+      # La coppia (id, qa_epic) valorizzata deve essere unica.
+      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
+      qa_epic: QA-20008
+      # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
+      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
+      branch:
+      # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
+      # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
+
+      # Lista con uno o più dei seguenti valori:
+      # NRT TA STANDARD | TA VERTICALE | NRT TA AD-HOC | NRT TM STANDARD |
+      # TM VERTICALE | TM ESPLORATIVO | NRT TM AD-HOC | DESIGN ONLY |
+      # TEST DI CARICO | TA FE VERTICALE.
+      # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
+      # OBBLIGATORIO.
+      strategies:
+        - TM VERTICALE
+
+      # Giorni uomo di analisi/progettazione e implementazione.
+      # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
+      # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
+      # FACOLTATIVO.
+      size: 1
+
+      # Lista di persone; usare [] se non ancora assegnate.
+      # FACOLTATIVO.
+      resources:
+        # name: nome della persona; role: TA (automatici) | TM (manuali).
+        # OBBLIGATORIO.
+        - name: Virginia Ventura
+          # OBBLIGATORIO.
+          role: TM
+
+      # Valori: Critical | High | Medium | Low. Priorità della pianificazione QA.
+      # OBBLIGATORIO.
+      priority: Medium
+
+      # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
+      # e complessità della fase di esecuzione. Usare > per testi su più righe.
+      # FACOLTATIVO.
+      notes:
+      # Testo libero sui rischi noti oppure vuoto.
+      # FACOLTATIVO.
+      risks:
+      # Lista di descrizioni testuali dei prerequisiti; usare [] se assenti.
+      # FACOLTATIVO.
+      dependencies:
+    - id: PIN-11603
+      # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
+      # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
+      # OBBLIGATORIO.
+      sequence: 31
+      # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
+      # FACOLTATIVO.
+      title:
+
+      # Valori: pn-b2b-client | qe_suit (repository degli scenari QA).
+      # OBBLIGATORIO.
+      repo: qe_suit
+      # Compilati dalla PR di epic_generator, oppure con riferimenti esistenti.
+      # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
+      # La coppia (id, qa_epic) valorizzata deve essere unica.
+      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
+      qa_epic: QA-20017
+      # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
+      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
+      branch: feature/QA-20017
+      # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
+      # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
+
+      # Lista con uno o più dei seguenti valori:
+      # NRT TA STANDARD | TA VERTICALE | NRT TA AD-HOC | NRT TM STANDARD |
+      # TM VERTICALE | TM ESPLORATIVO | NRT TM AD-HOC | DESIGN ONLY |
+      # TEST DI CARICO | TA FE VERTICALE.
+      # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
+      # OBBLIGATORIO.
+      strategies:
+        - TA VERTICALE
+
+      # Giorni uomo di analisi/progettazione e implementazione.
+      # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
+      # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
+      # FACOLTATIVO.
+      size:
+
+      # Lista di persone; usare [] se non ancora assegnate.
+      # FACOLTATIVO.
+      resources:
+        # name: nome della persona; role: TA (automatici) | TM (manuali).
+        # OBBLIGATORIO.
+        - name: Emanuele Scozzafava
+          # OBBLIGATORIO.
+          role: TA
+
+      # Valori: Critical | High | Medium | Low. Priorità della pianificazione QA.
+      # OBBLIGATORIO.
+      priority: Medium
+
+      # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
+      # e complessità della fase di esecuzione. Usare > per testi su più righe.
+      # FACOLTATIVO.
+      notes: >
+        Il test è gia presente in develop nella suite del fuzzing. Richiede esecuzione ed analisi.
+      # Testo libero sui rischi noti oppure vuoto.
+      # FACOLTATIVO.
+      risks:
+      # Lista di descrizioni testuali dei prerequisiti; usare [] se assenti.
+      # FACOLTATIVO.
+      dependencies:
+    - id: PIN-11717
+      # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
+      # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
+      # OBBLIGATORIO.
+      sequence: 32
+      # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
+      # FACOLTATIVO.
+      title:
+
+      # Valori: pn-b2b-client | qe_suit (repository degli scenari QA).
+      # OBBLIGATORIO.
+      repo: qe_suit
+      # Compilati dalla PR di epic_generator, oppure con riferimenti esistenti.
+      # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
+      # La coppia (id, qa_epic) valorizzata deve essere unica.
+      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
+      qa_epic: QA-20013
+      # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
+      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
+      branch:
+      # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
+      # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
+
+      # Lista con uno o più dei seguenti valori:
+      # NRT TA STANDARD | TA VERTICALE | NRT TA AD-HOC | NRT TM STANDARD |
+      # TM VERTICALE | TM ESPLORATIVO | NRT TM AD-HOC | DESIGN ONLY |
+      # TEST DI CARICO | TA FE VERTICALE.
+      # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
+      # OBBLIGATORIO.
+      strategies:
+        - TM VERTICALE
+
+      # Giorni uomo di analisi/progettazione e implementazione.
+      # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
+      # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
+      # FACOLTATIVO.
+      size: 1
+
+      # Lista di persone; usare [] se non ancora assegnate.
+      # FACOLTATIVO.
+      resources:
+        # name: nome della persona; role: TA (automatici) | TM (manuali).
+        # OBBLIGATORIO.
+        - name: Virginia Ventura
+          # OBBLIGATORIO.
+          role: TM
+
+      # Valori: Critical | High | Medium | Low. Priorità della pianificazione QA.
+      # OBBLIGATORIO.
+      priority: Medium
+
+      # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
+      # e complessità della fase di esecuzione. Usare > per testi su più righe.
+      # FACOLTATIVO.
+      notes:
+      # Testo libero sui rischi noti oppure vuoto.
+      # FACOLTATIVO.
+      risks:
+      # Lista di descrizioni testuali dei prerequisiti; usare [] se assenti.
+      # FACOLTATIVO.
+      dependencies:
+    - id: PIN-11710
+      # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
+      # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
+      # OBBLIGATORIO.
+      sequence: 33
+      # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
+      # FACOLTATIVO.
+      title:
+
+      # Valori: pn-b2b-client | qe_suit (repository degli scenari QA).
+      # OBBLIGATORIO.
+      repo: qe_suit
+      # Compilati dalla PR di epic_generator, oppure con riferimenti esistenti.
+      # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
+      # La coppia (id, qa_epic) valorizzata deve essere unica.
+      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
+      qa_epic: QA-20018
+      # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
+      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
+      branch: feature/QA-20018
+      # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
+      # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
+
+      # Lista con uno o più dei seguenti valori:
+      # NRT TA STANDARD | TA VERTICALE | NRT TA AD-HOC | NRT TM STANDARD |
+      # TM VERTICALE | TM ESPLORATIVO | NRT TM AD-HOC | DESIGN ONLY |
+      # TEST DI CARICO | TA FE VERTICALE.
+      # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
+      # OBBLIGATORIO.
+      strategies:
+        - TA VERTICALE
+
+      # Giorni uomo di analisi/progettazione e implementazione.
+      # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
+      # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
+      # FACOLTATIVO.
+      size:
+
+      # Lista di persone; usare [] se non ancora assegnate.
+      # FACOLTATIVO.
+      resources:
+        # name: nome della persona; role: TA (automatici) | TM (manuali).
+        # OBBLIGATORIO.
+        - name: Giuseppe Veldorale
+          # OBBLIGATORIO.
+          role: TA
+
+      # Valori: Critical | High | Medium | Low. Priorità della pianificazione QA.
+      # OBBLIGATORIO.
+      priority: High
+
+      # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
+      # e complessità della fase di esecuzione. Usare > per testi su più righe.
+      # FACOLTATIVO.
+      notes: >
+        L'implementazione della suite è gia presente dalla release precedente, la stima dunque rimane vuota.
+      # Testo libero sui rischi noti oppure vuoto.
+      # FACOLTATIVO.
+      risks:
+      # Lista di descrizioni testuali dei prerequisiti; usare [] se assenti.
+      # FACOLTATIVO.
+      dependencies:
+    - id: PIN-11679
+      # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
+      # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
+      # OBBLIGATORIO.
+      sequence: 34
+      # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
+      # FACOLTATIVO.
+      title:
+
+      # Valori: pn-b2b-client | qe_suit (repository degli scenari QA).
+      # OBBLIGATORIO.
+      repo: qe_suit
+      # Compilati dalla PR di epic_generator, oppure con riferimenti esistenti.
+      # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
+      # La coppia (id, qa_epic) valorizzata deve essere unica.
+      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
+      qa_epic: QA-19846
+      # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
+      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
+      branch: hotfix/QA-19846_Validation_PIN-11549
+      # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
+      # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
+
+      # Lista con uno o più dei seguenti valori:
+      # NRT TA STANDARD | TA VERTICALE | NRT TA AD-HOC | NRT TM STANDARD |
+      # TM VERTICALE | TM ESPLORATIVO | NRT TM AD-HOC | DESIGN ONLY |
+      # TEST DI CARICO | TA FE VERTICALE.
+      # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
+      # OBBLIGATORIO.
+      strategies:
+        - TA VERTICALE
+
+      # Giorni uomo di analisi/progettazione e implementazione.
+      # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
+      # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
+      # FACOLTATIVO.
+      size:
+
+      # Lista di persone; usare [] se non ancora assegnate.
+      # FACOLTATIVO.
+      resources:
+        # name: nome della persona; role: TA (automatici) | TM (manuali).
+        # OBBLIGATORIO.
+        - name: Matteo Sperati
+          # OBBLIGATORIO.
+          role: TA
+
+      # Valori: Critical | High | Medium | Low. Priorità della pianificazione QA.
+      # OBBLIGATORIO.
+      priority: Medium
+
+      # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
+      # e complessità della fase di esecuzione. Usare > per testi su più righe.
+      # FACOLTATIVO.
+      notes: >
+        Il ticket viene coperto dai test associati al PIN-11549, pertanto la stima non viene specificata.
+      # Testo libero sui rischi noti oppure vuoto.
+      # FACOLTATIVO.
+      risks:
+      # Lista di descrizioni testuali dei prerequisiti; usare [] se assenti.
+      # FACOLTATIVO.
+      dependencies:
+    - id: PIN-8976
+      # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
+      # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
+      # OBBLIGATORIO.
+      sequence: 35
+      # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
+      # FACOLTATIVO.
+      title:
+
+      # Valori: pn-b2b-client | qe_suit (repository degli scenari QA).
+      # OBBLIGATORIO.
+      repo: qe_suit
+      # Compilati dalla PR di epic_generator, oppure con riferimenti esistenti.
+      # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
+      # La coppia (id, qa_epic) valorizzata deve essere unica.
+      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
+      qa_epic: QA-20019
+      # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
+      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
+      branch: feature/QA-20019
+      # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
+      # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
+
+      # Lista con uno o più dei seguenti valori:
+      # NRT TA STANDARD | TA VERTICALE | NRT TA AD-HOC | NRT TM STANDARD |
+      # TM VERTICALE | TM ESPLORATIVO | NRT TM AD-HOC | DESIGN ONLY |
+      # TEST DI CARICO | TA FE VERTICALE.
+      # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
+      # OBBLIGATORIO.
+      strategies:
+        - TA VERTICALE
+
+      # Giorni uomo di analisi/progettazione e implementazione.
+      # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
+      # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
+      # FACOLTATIVO.
+      size: 1
+
+      # Lista di persone; usare [] se non ancora assegnate.
+      # FACOLTATIVO.
+      resources:
+        # name: nome della persona; role: TA (automatici) | TM (manuali).
+        # OBBLIGATORIO.
+        - name: Matteo Sperati
+          # OBBLIGATORIO.
+          role: TA
+
+      # Valori: Critical | High | Medium | Low. Priorità della pianificazione QA.
+      # OBBLIGATORIO.
+      priority: Medium
+
+      # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
+      # e complessità della fase di esecuzione. Usare > per testi su più righe.
+      # FACOLTATIVO.
+      notes:
+      # Testo libero sui rischi noti oppure vuoto.
+      # FACOLTATIVO.
+      risks:
+      # Lista di descrizioni testuali dei prerequisiti; usare [] se assenti.
+      # FACOLTATIVO.
+      dependencies:
+    - id: PIN-11741
+      # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
+      # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
+      # OBBLIGATORIO.
+      sequence: 36
+      # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
+      # FACOLTATIVO.
+      title:
+
+      # Valori: pn-b2b-client | qe_suit (repository degli scenari QA).
+      # OBBLIGATORIO.
+      repo: qe_suit
+      # Compilati dalla PR di epic_generator, oppure con riferimenti esistenti.
+      # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
+      # La coppia (id, qa_epic) valorizzata deve essere unica.
+      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
+      qa_epic: QA-20020
+      # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
+      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
+      branch: feature/QA-20020
+      # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
+      # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
+
+      # Lista con uno o più dei seguenti valori:
+      # NRT TA STANDARD | TA VERTICALE | NRT TA AD-HOC | NRT TM STANDARD |
+      # TM VERTICALE | TM ESPLORATIVO | NRT TM AD-HOC | DESIGN ONLY |
+      # TEST DI CARICO | TA FE VERTICALE.
+      # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
+      # OBBLIGATORIO.
+      strategies:
+        - TM VERTICALE
+
+      # Giorni uomo di analisi/progettazione e implementazione.
+      # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
+      # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
+      # FACOLTATIVO.
+      size: 1
+
+      # Lista di persone; usare [] se non ancora assegnate.
+      # FACOLTATIVO.
+      resources:
+        # name: nome della persona; role: TA (automatici) | TM (manuali).
+        # OBBLIGATORIO.
+        - name: Stefano Capasso
           # OBBLIGATORIO.
           role: TM
 
@@ -1616,3 +2124,6 @@ release:
     - id: PIN-11668
       # OBBLIGATORIO.
       reason: Attività di bump, non è necessario l'intervento di QA.
+    - id: PIN-10901
+      # OBBLIGATORIO.
+      reason: Attività di miglioramento delle PR di prodotto, non è necessario l'intervento di QA.
