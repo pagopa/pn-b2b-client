@@ -120,8 +120,6 @@ def validate(data: object, filename: str | None = None, *, draft: bool = False) 
         errors.append('rae.issue_jira: link Jira non valido')
     if meta.get('scope', 'NIGHTLY') not in ('NO-PROMO', 'NIGHTLY', 'PROMO'):
         errors.append('rae.scope: deve essere NO-PROMO, NIGHTLY o PROMO')
-    if meta.get('environment') not in ('qa', 'dev'):
-        errors.append('rae.environment: deve essere dev o qa')
     if meta.get('environment') not in VALID_ENVIRONMENTS:
         errors.append('rae.environment: deve essere uno tra ' + ', '.join(VALID_ENVIRONMENTS))
     if not re.fullmatch(r'\d{2}:\d{2}:\d{2}', str(meta.get('durata', ''))):
