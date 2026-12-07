@@ -30,8 +30,8 @@ import static io.cucumber.junit.platform.engine.Constants.*;
 
         // serializza gli scenari che eseguono operazioni sulle deleghe
         @ConfigurationParameter(
-                key = "cucumber.execution.exclusive-resources.delegation-isolation.read-write",
-                value = "delegation-isolation"
+                key = "cucumber.execution.exclusive-resources.delegation-non-concurrent.read-write",
+                value = "delegation-non-concurrent"
         ),
 
         @ConfigurationParameter(
