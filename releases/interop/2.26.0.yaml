@@ -864,7 +864,7 @@ release:
       qa_epic: QA-18450
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: develop
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -881,7 +881,7 @@ release:
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
       # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
       # FACOLTATIVO.
-      size: 1
+      size: 
 
       # Lista di persone; usare [] se non ancora assegnate.
       # FACOLTATIVO.
@@ -899,7 +899,8 @@ release:
       # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
       # e complessità della fase di esecuzione. Usare > per testi su più righe.
       # FACOLTATIVO.
-      notes:
+      notes: >
+        L'implementazione di questa attività è stata completata nelle release precedenti, pertanto la stima è vuota.
       # Testo libero sui rischi noti oppure vuoto.
       # FACOLTATIVO.
       risks:
@@ -1208,7 +1209,8 @@ release:
       # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
       # e complessità della fase di esecuzione. Usare > per testi su più righe.
       # FACOLTATIVO.
-      notes:
+      notes: >
+        L'implementazione di questa attività è stata completata nelle release precedenti, pertanto la stima è vuota.
       # Testo libero sui rischi noti oppure vuoto.
       # FACOLTATIVO.
       risks:
@@ -1269,7 +1271,8 @@ release:
       # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
       # e complessità della fase di esecuzione. Usare > per testi su più righe.
       # FACOLTATIVO.
-      notes:
+      notes: >
+        L'implementazione di questa attività è stata completata nelle release precedenti, pertanto la stima è vuota.
       # Testo libero sui rischi noti oppure vuoto.
       # FACOLTATIVO.
       risks:
