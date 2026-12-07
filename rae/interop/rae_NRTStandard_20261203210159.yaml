@@ -977,10 +977,17 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.checkDelegation(DelegationCreateStep.java:308)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.givenConsumerDelegatingTenantHasRequestedDelegationSuccessfully(DelegationCreateStep.java:136)
     	at ✽.l'ente delegante ha inoltrato una richiesta di delega in fruizione all'ente delegato con successo(classpath:it/pagopa/pn/cucumber/m2mgateway/delegations-consumer-fruizione.feature:31)
-  procedure: ''
-  result: ''
+  procedure: |
+    Rieseguire lo scenario in locale e verificare che si concluda con successo.
+  result: |
+    Lo scenario, fallito in NRT, si conclude con successo nel rerun locale.
+    Una possibile causa del KO è il parallelismo tra scenari che modificano
+    la disponibilità a ricevere deleghe di uno stesso ente condiviso. Una
+    modifica concorrente può alterare la precondizione del test e produrre
+    un falso KO. I log disponibili non identificano la modifica responsabile
+    di questa specifica esecuzione.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19759
 - id_test: '[PURPOSE_DOC_ARCHIVE_1] Attivazione di una finalità - archiviazione PDF firmato [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
     java.lang.AssertionError: [Atteso file PURPOSE_ACTIVATE_EVENTS_LOG dopo l'evento PURPOSE_ACTIVATED nel bucket STANDARD ma non è stato trovato] 
@@ -1214,10 +1221,18 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.checkDelegation(DelegationCreateStep.java:308)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.givenDelegatingTenantHasSuccessfullyRequestedDelegation(DelegationCreateStep.java:116)
     	at ✽.l'ente delegante ha inoltrato una richiesta di delega all'ente delegato con successo(classpath:it/pagopa/pn/cucumber/catalog/delegation-archiving.feature:53)
-  procedure: ''
-  result: ''
+  procedure: |
+    Rieseguire lo scenario in locale e verificare che si concluda con successo.
+  result: |
+    Lo scenario, fallito in NRT, si conclude con successo nel rerun locale.
+
+    Una possibile causa del KO è il parallelismo tra scenari che modificano
+    la disponibilità a ricevere deleghe di uno stesso ente condiviso. Una
+    modifica concorrente può alterare la precondizione del test e produrre
+    un falso KO. I log disponibili non identificano la modifica responsabile
+    di questa specifica esecuzione.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19759
 - id_test: '[DELEGATION_MANUAL_ARCHIVING_2.1] Un ente delegante può accettare la richiesta di archiviazione di un
     e-service inviata dall''ente delegato [Examples: (senza nome) | Example #2 | line: 214] [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
@@ -1225,10 +1240,18 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.checkDelegation(DelegationCreateStep.java:308)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.givenDelegatingTenantHasSuccessfullyRequestedDelegation(DelegationCreateStep.java:116)
     	at ✽.l'ente delegante ha inoltrato una richiesta di delega all'ente delegato con successo(classpath:it/pagopa/pn/cucumber/catalog/delegation-archiving.feature:200)
-  procedure: ''
-  result: ''
+  procedure: |
+    Rieseguire lo scenario in locale e verificare che si concluda con successo.
+  result: |
+    Lo scenario, fallito in NRT, si conclude con successo nel rerun locale.
+
+    Una possibile causa del KO è il parallelismo tra scenari che modificano
+    la disponibilità a ricevere deleghe di uno stesso ente condiviso. Una
+    modifica concorrente può alterare la precondizione del test e produrre
+    un falso KO. I log disponibili non identificano la modifica responsabile
+    di questa specifica esecuzione.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19759
 - id_test: '[TC_INCARICATO_85_BIS] Richiamare l’API di visualizzazione elenco deleghe conferite lato delegante [Examples:
     (senza nome) | Example #1 | line: 817] [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
@@ -1395,10 +1418,23 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCommonStep.buildWFAEService(DelegationCommonStep.java:158)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCommonStep.createWFAEService(DelegationCommonStep.java:95)
     	at ✽."PA1" ha già creato un e-service con un descrittore in stato WAITING_FOR_APPROVAL usando "PA2" come delegato(classpath:it/pagopa/pn/cucumber/m2mgateway/documents.feature:143)
-  procedure: ''
-  result: ''
+  procedure: |
+    Rieseguire lo scenario in locale e verificare che si concluda con successo.
+  result: |
+    Lo scenario, fallito in NRT, si conclude con successo nel rerun locale.
+    La causa del KO è il parallelismo tra scenari che modificano
+    la disponibilità a ricevere deleghe di uno stesso ente condiviso. Una
+    modifica concorrente può alterare la precondizione del test e produrre
+    un falso KO. I log disponibili non identificano la modifica responsabile
+    di questa specifica esecuzione.
+    Questo è stato recuperato dal log:
+    "title":"Insufficient privileges","status":403,
+    "errors":[{"code":"001-9989","detail":"Insufficient privileges"}],
+    "userMessage":"Non puoi pubblicare questa versione: la tua delega per 
+    l?erogazione di questo e-service non ? pi? attiva. Torna ai tuoi e-service 
+    per vedere quelli che puoi gestire."}
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19759
 - id_test: '[M2M_ESERVICES_DECLARED_ATTRIBUTES_LIST_01_B] Un utente con ruolo M2M o M2M-ADMIN può leggere gli attributi
     dichiarati di una versione di un e-service in stato WAITING_FOR_APPROVAL solo se appartiene all''ente creatore
     (Parte2#Scenario intorno a 244) [cucumber-report-nrt-bff-m2mv2.json]'
@@ -1410,10 +1446,23 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCommonStep.buildWFAEService(DelegationCommonStep.java:158)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCommonStep.bringDescriptorToStateWFA(DelegationCommonStep.java:100)
     	at ✽."PA1" porta il descrittore dell'e-service in stato WAITING_FOR_APPROVAL usando "PA2" come delegato(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices-declared-attributes.feature:195)
-  procedure: ''
-  result: ''
+  procedure: |
+    Rieseguire lo scenario in locale e verificare che si concluda con successo.
+  result: |
+    Lo scenario, fallito in NRT, si conclude con successo nel rerun locale.
+    La causa del KO è il parallelismo tra scenari che modificano
+    la disponibilità a ricevere deleghe di uno stesso ente condiviso. Una
+    modifica concorrente può alterare la precondizione del test e produrre
+    un falso KO. I log disponibili non identificano la modifica responsabile
+    di questa specifica esecuzione.
+    Questo è stato recuperato dal log:
+    "title":"Insufficient privileges","status":403,
+    "errors":[{"code":"001-9989","detail":"Insufficient privileges"}],
+    "userMessage":"Non puoi pubblicare questa versione: la tua delega per 
+    l?erogazione di questo e-service non ? pi? attiva. Torna ai tuoi e-service 
+    per vedere quelli che puoi gestire."}
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19759
 - id_test: '[M2M_E-SERVICE_EVENTS_04] Verifica che il producer di un e-service in stato PUBLISHED, con delega in
     erogazione in attesa di approvazione verso un altro ente, visualizza gli eventi di creazione e pubblicazione
     senza producerDelegationId [cucumber-report-nrt-bff-m2mv2.json]'
@@ -1497,10 +1546,18 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.checkDelegation(DelegationCreateStep.java:308)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.createDelegateSuccessfully(DelegationCreateStep.java:284)
     	at ✽.l'ente "PA1" richiede la creazione di una delega in erogazione per l'ente "PA2" con successo(classpath:it/pagopa/pn/cucumber/m2mgateway/events.feature:194)
-  procedure: ''
-  result: ''
+  procedure: |
+    Rieseguire lo scenario in locale e verificare che si concluda con successo.
+  result: |
+    Lo scenario, fallito in NRT, si conclude con successo nel rerun locale.
+
+    Una possibile causa del KO è il parallelismo tra scenari che modificano
+    la disponibilità a ricevere deleghe di uno stesso ente condiviso. Una
+    modifica concorrente può alterare la precondizione del test e produrre
+    un falso KO. I log disponibili non identificano la modifica responsabile
+    di questa specifica esecuzione.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19759
 - id_test: '[M2M_E-SERVICE_EVENTS_11] Verifica che il client con delega rifiutata visualizzi solo l''evento di pubblicazione
     di un e-service di un producer [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
@@ -1682,10 +1739,18 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.checkDelegation(DelegationCreateStep.java:308)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.createDelegateSuccessfully(DelegationCreateStep.java:284)
     	at ✽.l'ente "PA1" richiede la creazione di una delega in erogazione per l'ente "PA2" con successo(classpath:it/pagopa/pn/cucumber/notification/notification-api-body.feature:508)
-  procedure: ''
-  result: ''
+  procedure: |
+    Rieseguire lo scenario in locale e verificare che si concluda con successo.
+  result: |
+    Lo scenario, fallito in NRT, si conclude con successo nel rerun locale.
+
+    Una possibile causa del KO è il parallelismo tra scenari che modificano
+    la disponibilità a ricevere deleghe di uno stesso ente condiviso. Una
+    modifica concorrente può alterare la precondizione del test e produrre
+    un falso KO. I log disponibili non identificano la modifica responsabile
+    di questa specifica esecuzione.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19759
 - id_test: '[Notifica rifiuto nuova versione e-service] L''ente delegante rifiuta la pubblicazione della nuova versione
     dell''e-service [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
@@ -1733,10 +1798,18 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.checkDelegation(DelegationCreateStep.java:308)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.createDelegateSuccessfully(DelegationCreateStep.java:284)
     	at ✽.l'ente "PA1" richiede la creazione di una delega in erogazione per l'ente "PA2" con successo(classpath:it/pagopa/pn/cucumber/notification/notification-api-body.feature:961)
-  procedure: ''
-  result: ''
+  procedure: |
+    Rieseguire lo scenario in locale e verificare che si concluda con successo.
+  result: |
+    Lo scenario, fallito in NRT, si conclude con successo nel rerun locale.
+
+    Una possibile causa del KO è il parallelismo tra scenari che modificano
+    la disponibilità a ricevere deleghe di uno stesso ente condiviso. Una
+    modifica concorrente può alterare la precondizione del test e produrre
+    un falso KO. I log disponibili non identificano la modifica responsabile
+    di questa specifica esecuzione.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19759
 - id_test: '[NOTIFICA_ARCHIVIAZIONE_VIA_DELEGA_1.5] Un delegato all''erogazione annulla la richiesta di archiviazione
     di una versione di un e-service [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
