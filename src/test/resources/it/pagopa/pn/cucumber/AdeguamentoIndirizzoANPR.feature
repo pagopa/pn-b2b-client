@@ -26,6 +26,8 @@ Feature: Adeguamento Indirizzo ANPR (SRS: https://pagopa.atlassian.net/wiki/spac
       | RZORNZ95C11L781S |
       #toponimo!=null;numeroCivico!=null;specie!=null;numero!=null;lettera!=null;metrico=lettera;colore=5;isolato!=null;esponente1=null
       | RGHLVC01H09H501K |
+      #address con numero caratteri maggiore di 44
+      | MNZLSN99E05F205J |
 
   @AdeguamentoIndirizzoANPR_Minimal
   Scenario Outline: [DIRECT_CALL_TO_ANPR_MINIMAL] Interrogando NationalRegistry quando l'algoritmo per il calcolo di address e addressDetail è impostato a MINIMAL, verificare la correttezza dei dati
@@ -53,6 +55,8 @@ Feature: Adeguamento Indirizzo ANPR (SRS: https://pagopa.atlassian.net/wiki/spac
       | RZORNZ95C11L781S |
       #toponimo!=null;numeroCivico!=null;specie!=null;numero!=null;lettera!=null;metrico=lettera;colore=5;isolato!=null;esponente1=null
       | RGHLVC01H09H501K |
+      #address con numero caratteri maggiore di 44
+      | MNZLSN99E05F205J |
 
 
   @AdeguamentoIndirizzoANPR_Full
@@ -81,6 +85,8 @@ Feature: Adeguamento Indirizzo ANPR (SRS: https://pagopa.atlassian.net/wiki/spac
       | RZORNZ95C11L781S |
       #toponimo!=null;numeroCivico!=null;specie!=null;numero!=null;lettera!=null;metrico=lettera;colore=5;isolato!=null;esponente1=null
       | RGHLVC01H09H501K |
+      #address con numero caratteri maggiore di 44
+      | MNZLSN99E05F205J |
 
   @AdeguamentoIndirizzoANPR_Old_UAT
   Scenario Outline: [DIRECT_CALL_TO_ANPR_OLD_UAT] Interrogando NationalRegistry quando l'algoritmo per il calcolo di address e addressDetail è impostato a OLD, verificare la correttezza dei dati

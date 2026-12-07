@@ -12,14 +12,15 @@ from .core import parse_test_cases
 from .collection import ScenarioCollector, CollectionError, active_source_specs, collect_from_sources, validate_qa_epic
 from .markdown import render_document
 from .jira import issue_metadata
-from .state import digest, document_fingerprint, input_fingerprint, is_current, matches_state, save_state, version_history
+from .state import digest, document_fingerprint, input_fingerprint, is_current, matches_state, save_state, source_path, version_history
 
 
 def generate_pst(repo: Path, qa_epic: str, branch: str | list[str], config_path: Path,
                  collector: ScenarioCollector | None = None,
                  output_dir: Path | None = None, cases: list | None = None,
                  jira_base_url: str = '', jira_statuses: dict[str, str] | None = None,
-                 versions: list[dict] | None = None) -> int:
+                 versions: list[dict] | None = None,
+                 missing_sources: list[tuple[str, str]] | None = None) -> int:
     validate_qa_epic(qa_epic)
     config = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
     input_config = config.get("input", {})
@@ -40,12 +41,19 @@ def generate_pst(repo: Path, qa_epic: str, branch: str | list[str], config_path:
         output_config.get("layout", "cards"),
         output_config.get("technical_details", "none"),
         qa_epic=qa_epic,
+        releases=release_metadata_for_qa_epic(repo, qa_epic),
         work_item_ids=work_item_ids_for_qa_epic(repo, qa_epic),
         excluded_fields=output_config.get("exclude_fields", []),
         field_value_phrases=config.get("field_value_phrases", {}),
         step_phrases=config.get("step_phrases", []),
         jira_base_url=jira_base_url, jira_statuses=jira_statuses, versions=versions,
     )
+    if missing_sources:
+        document += '\n<details>\n<summary>Warning: fonti mancanti</summary>\n\n'
+        document += 'La raccolta potrebbe essere incompleta: i seguenti branch non sono disponibili.\n\n'
+        for name, branch in missing_sources:
+            document += f'- `{name or "pn-b2b-client"}` / `{branch}`\n'
+        document += '\n</details>\n'
     source_count = sum(len(case.sources) for case in cases)
     document += f"\n<details>\n<summary>Fonti ({source_count})</summary>\n\n"
     for case in cases:
@@ -59,6 +67,19 @@ def generate_pst(repo: Path, qa_epic: str, branch: str | list[str], config_path:
         output.write_text(document, encoding="utf-8")
     print(f"Generated {output} with {len(cases)} scenario(s)")
     return len(cases)
+
+
+def release_metadata_for_qa_epic(repo: Path, qa_epic: str) -> list[dict]:
+    releases = []
+    for path in sorted(repo.glob('releases/**/*.yaml')) + sorted(repo.glob('releases/**/*.yml')):
+        release = (yaml.safe_load(path.read_text(encoding='utf-8')) or {}).get('release', {})
+        if release.get('status') == 'in-progress' and any(
+                item.get('qa_epic') == qa_epic for item in release.get('work-items', [])):
+            releases.append({'version': release.get('version') or path.stem,
+                             'product': release.get('product') or path.parent.name.upper(),
+                             'status': release['status'],
+                             'fix_version': release.get('fix_version')})
+    return releases
 
 
 def work_item_ids_for_qa_epic(repo: Path, qa_epic: str) -> list[str]:
@@ -107,21 +128,48 @@ def generate_active(repo: Path, config: Path,
         legacy_html.unlink()
     for epic, specs in (selected_sources if selected_sources is not None else active_source_specs(repo)).items():
         try:
-            fingerprint = input_fingerprint(repo, config, epic, specs, repo_paths)
-            if use_state and is_current(destination, epic, fingerprint):
-                results.append(f"- {epic}: invariato")
+            available, missing = [], []
+            for name, branch in specs:
+                checkout = source_path(repo, name, repo_paths)
+                if not checkout.is_dir():
+                    raise CollectionError(f"Repository '{name}' not found at {checkout}")
+                try:
+                    ScenarioCollector(checkout, '').resolve(branch)
+                    available.append((name, branch))
+                except CollectionError as exc:
+                    if 'not found (local or origin)' not in str(exc):
+                        raise
+                    missing.append((name, branch))
+            if not available:
+                if missing_branch_is_error:
+                    failed = True
+                existing = (destination / f'pst_{epic}.md').is_file()
+                outcome = 'PST esistente conservato' if existing else 'PST non generato'
+                results.append(f"- {epic}: {outcome}, branch mancante: " +
+                               ', '.join(f'{name or "pn-b2b-client"}/{branch}' for name, branch in missing))
                 continue
-            cases = collect_from_sources(repo, epic, specs, collector.pattern, repo_paths)
+            warning = ('; warning: branch mancanti: ' + ', '.join(
+                f'{name or "pn-b2b-client"}/{branch}' for name, branch in missing)) if missing else ''
+            fingerprint = input_fingerprint(repo, config, epic, available, repo_paths, missing)
+            if use_state and is_current(destination, epic, fingerprint):
+                results.append(f"- {epic}: invariato{warning}")
+                continue
+            cases = collect_from_sources(repo, epic, available, collector.pattern, repo_paths)
+            if not cases and missing:
+                existing = (destination / f'pst_{epic}.md').is_file()
+                outcome = 'PST esistente conservato' if existing else 'PST non generato'
+                results.append(f'- {epic}: {outcome}, nessuno scenario nelle fonti disponibili{warning}')
+                continue
             scenarios = digest(json.dumps(
                 [(case.test_id, case.semantic_content) for case in cases],
                 sort_keys=True, ensure_ascii=False).encode('utf-8'))
-            document = document_fingerprint(repo, config, epic)
+            document = document_fingerprint(repo, config, epic, missing)
             if (use_state and
                     matches_state(destination, epic, 'scenarios', scenarios) and
                     matches_state(destination, epic, 'document', document)):
                 save_state(destination, epic, fingerprint, scenarios, document,
                            version_history(destination, epic))
-                results.append(f"- {epic}: invariato (scenari invariati)")
+                results.append(f"- {epic}: invariato (scenari invariati){warning}")
                 continue
             versions = version_history(destination, epic)
             description = 'Prima generazione' if not versions else 'Aggiornamento del PST'
@@ -130,10 +178,10 @@ def generate_active(repo: Path, config: Path,
             jira_base_url, jira_statuses, jira_warning = issue_metadata(
                 [epic, *work_item_ids_for_qa_epic(repo, epic)])
             count = generate_pst(repo, epic, [], config, collector, output_dir, cases,
-                                 jira_base_url, jira_statuses, versions)
+                                 jira_base_url, jira_statuses, versions, missing)
             save_state(destination, epic, fingerprint, scenarios, document, versions)
             results.append(f"- {epic}: generato ({count} scenari)" +
-                           (f"; {jira_warning}" if jira_warning else ""))
+                           (f"; {jira_warning}" if jira_warning else "") + warning)
         except CollectionError as exc:
             if "not found (local or origin)" in str(exc):
                 if missing_branch_is_error:

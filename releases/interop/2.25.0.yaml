@@ -3,7 +3,7 @@ release:
     date: 2024-06-19
     description: >
         This release includes several bug fixes and improvements to the interop suite.
-    status: in-progress
+    status: closed
     work-items:
         - id: PIN-10841
           title:

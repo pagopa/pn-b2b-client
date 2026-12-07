@@ -1,0 +1,4 @@
+PyYAML==6.0.3
+certifi==2026.10.23
+google-auth==2.48.0
+requests==2.33.0

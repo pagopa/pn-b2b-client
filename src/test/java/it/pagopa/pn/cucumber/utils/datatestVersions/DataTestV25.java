@@ -341,6 +341,15 @@ public class DataTestV25 extends AbstractDataTest {
                     assertThat(actual.getRegistry()).as(error + EQUALITY_REGISTRY).isEqualTo(expected.getRegistry());
                 }
             }
+            case SEND_ANALOG_DOMICILE -> {
+                if (expected != null) {
+                    assertThat(actual.getRecIndex()).as(error + EQUALITY_REC_INDEX).isEqualTo(expected.getRecIndex());
+                    assertThat(actual.getSentAttemptMade()).as(error + "sentAttemptMade").isEqualTo(expected.getSentAttemptMade());
+                    if (expected.getPhysicalAddress() != null) {
+                        B2bUtils.compareActualAndExpected(error + EQUALITY_PHYSICAL_ADDRESS, actual.getPhysicalAddress(), expected.getPhysicalAddress());
+                    }
+                }
+            }
             case PREPARE_ANALOG_DOMICILE_FAILURE -> {
                 if (expected != null) {
                     assertThat(actual.getRecIndex()).as(error + EQUALITY_REC_INDEX).isEqualTo(expected.getRecIndex());

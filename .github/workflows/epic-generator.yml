@@ -1,4 +1,4 @@
-name: epic_generator
+name: Generate Epic
 
 on:
   workflow_dispatch:

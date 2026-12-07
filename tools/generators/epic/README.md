@@ -1,13 +1,13 @@
 # epic_generator
 
-La GitHub Action manuale `epic_generator` legge il manifest di una release da
-`develop` e prepara una QA Epic per ogni work item che non ne ha ancora una.
+La GitHub Action manuale **Generate Epic** legge il manifest di una release da
+`develop` e prepara una QE Epic per ogni work item che non ne ha ancora una.
 Collega le Epic ai work item di prodotto, crea i branch QA e propone le chiavi
 e i branch nel manifest tramite una PR da revisionare.
 
 ## Uso
 
-Da GitHub: **Actions → epic_generator → Run workflow → develop**. Compilare:
+Da GitHub: **Actions → Generate Epic → Run workflow → develop**. Compilare:
 
 | Campo | Esempio | Significato |
 | --- | --- | --- |
@@ -31,32 +31,61 @@ prima della generazione. Questa regola si applica ai manifest usati con
 `epic_generator` per le nuove release; i manifest già avviati restano intatti.
 La validazione avviene prima di qualsiasi chiamata Jira. Una `qa_epic` già
 valorizzata viene saltata. La coppia `(id, qa_epic)` valorizzata deve essere
-unica nel file. Il campo `branch` non serve alla creazione della QA Epic.
+unica nel file. Il campo `branch` non serve alla creazione della QE Epic.
+
+## Se `qa_epic` è già valorizzato
+
+**Il generatore salta l'intero work item, incluso il setup del branch QA.**
+Questo permette di mantenere nel manifest Epic già associate e di elaborare
+soltanto i work item con `qa_epic` vuoto.
+
+| Situazione nel manifest | Comportamento |
+| --- | --- |
+| `qa_epic` valorizzato e `branch` valorizzato | Salta il work item e lascia invariati entrambi i campi |
+| `qa_epic` valorizzato e `branch` vuoto | Salta il work item: non crea né compila il branch |
+| `qa_epic` vuoto e `branch` vuoto | In modalità `apply`, crea o recupera la QE Epic; la Action crea o riusa il branch e propone l'aggiornamento del manifest in PR |
+| `qa_epic` vuoto e `branch` valorizzato | Errore di validazione: il branch deve restare vuoto finché non viene assegnata la QE Epic |
+
+Per una `qa_epic` già valorizzata:
+
+- Non crea una nuova Epic e non aggiorna quella indicata: niente modifiche a
+  label, Fix Version, stima, link o commenti.
+- Controlla il formato della chiave (per esempio `QA-19720`) e l'unicità della
+  coppia `(id, qa_epic)` nel manifest, ma **non verifica che l'Epic esista su Jira**.
+  Restano applicabili anche le altre regole di validazione del manifest.
+- Non verifica né ripristina il branch QA. Se `branch` è vuoto, occorre
+  predisporre il branch e compilare il campo manualmente.
+
+**Se tutte le `qa_epic` sono già valorizzate, la Action non crea branch né apre PR.**
+
+Il recupero di un'Epic tramite label, descritto sotto, riguarda invece i work
+item con `qa_epic` ancora vuoto: non viene eseguito per le chiavi già inserite
+nel manifest.
 
 ## Funzionamento
 
 Per ciascuna `qa_epic` vuota l'anteprima mostra le richieste Jira previste:
-creazione di una `QA Epic` nel progetto QA, collegamento `tests` al work item
+creazione di una `QE Epic` nel progetto QA, collegamento `tests` al work item
 di prodotto e commento con la versione della release. Non interroga Jira e
 non può quindi conoscere in anticipo la chiave della nuova Epic. Nei payload
 di link e commento appare un valore temporaneo come
 `<QA_EPIC_KEY_FROM_CREATE_2>`: indica la chiave che Jira restituirà creando
 l'Epic per il secondo work item. Se Jira restituisce `QA-19724`, il generatore
 usa `QA-19724` per il link e il commento e lo scrive in `qa_epic`.
-Il titolo della QA Epic usa `title` del manifest, se presente. Altrimenti usa
+Il titolo della QE Epic usa `title` del manifest, se presente. Altrimenti usa
 il summary della card indicata da `id`, letto da Jira in modalità `apply`;
 l'anteprima mostra un segnaposto quando il summary va ancora recuperato.
 Il campo Jira Product (`customfield_10648`) vale `INTEROP` per i manifest in
 `releases/interop/` e `SEND` per quelli in `releases/send/`.
-`size`, se presente, indica giorni uomo come numero positivo (per esempio
-`size: 2.5`) e viene inviato a Jira come `timetracking.originalEstimate: 2.5d`.
+`size`, se presente, indica giorni uomo come numero non negativo (per esempio
+`size: 2.5`). Un valore positivo viene inviato a Jira come `timetracking.originalEstimate: 2.5d`; per zero il campo non viene inviato a Jira. Zero indica nessun effort aggiuntivo attribuito al work item, ad esempio per NRT condivisa.
 `fixVersions` usa la versione con nome identico a `release.version` nel progetto
 Jira QA. In modalità `apply`, il generatore ne cerca l'ID prima di creare le
 Epic e si ferma se la versione non esiste; non crea versioni Jira.
 L'issue riceve le label `<version>` e `release-<version>-<id>-<sequence>`;
 la seconda è usata dalla modalità `apply` per cercare Epic già create. La
 ricerca confronta anche il campo Product, così release di prodotti diversi
-con la stessa versione, issue e sequence non riusano la stessa QA Epic. Se ne
+con la stessa versione, issue e sequence non riusano la stessa QE Epic. Se ne
 trova una sola per il prodotto, verifica progetto, tipo, label e direzione del link `tests`,
 completa link e commento se mancanti e usa la chiave nella stessa PR. In caso
 di più risultati o dati incoerenti, si ferma. Il workflow serializza gli avvii
@@ -75,8 +104,9 @@ python3 -m pip install PyYAML==6.0.3
 python3 tools/generators/epic/epic_generator.py releases/interop/2.26.0.yaml
 ```
 
-Il payload usa Jira REST API v3. Il tipo issue `QA Epic` deve esistere nel
-progetto QA. Il nome interno della relazione viene letto dall'istanza Jira.
+Il payload usa Jira REST API v3. Le nuove issue usano il tipo `QE Epic` (ID `17878`) nel progetto QA.
+Il recupero di una issue già creata accetta anche il tipo storico `QA Epic`
+(ID `11446`). Il nome interno della relazione viene letto dall'istanza Jira.
 Con il comando locale `--apply` si aggiornano Jira e il campo `qa_epic` del
 file locale; branch e PR vengono creati soltanto dalla Action. Le chiavi
 create o recuperate compaiono nei log. La Action
