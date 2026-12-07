@@ -511,7 +511,7 @@ release:
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
       # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
       # FACOLTATIVO.
-      size: 5
+      size: 6.5
 
       # Lista di persone; usare [] se non ancora assegnate.
       # FACOLTATIVO.
