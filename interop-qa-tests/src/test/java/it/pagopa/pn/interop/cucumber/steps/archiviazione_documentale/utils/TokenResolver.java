@@ -9,11 +9,15 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @RequiredArgsConstructor
 public class TokenResolver {
 
+    private static final Pattern TENANT_ID_TOKEN = Pattern.compile(":tenantId\\(([A-Za-z0-9_]+)\\)");
     private static final DateTimeFormatter DAY_FORMAT = DateTimeFormatter.ofPattern("dd");
     private static final DateTimeFormatter MONTH_FORMAT = DateTimeFormatter.ofPattern("MM");
     private static final LocalDate TODAY = LocalDate.now();
@@ -56,6 +60,26 @@ public class TokenResolver {
 
 
     private final SharedStepsContext sharedContext;
+
+    /**
+     * Resolves a {@code :tenantId(alias)} token to its UUID.
+     * Kept separate so event filters can opt in without changing the tokens accepted by {@link #resolve(String)}.
+     */
+    public String resolveTenantIdToken(String value) {
+        if (value == null) {
+            throw new IllegalArgumentException("Token tenant non valido: null");
+        }
+        Matcher matcher = TENANT_ID_TOKEN.matcher(value);
+        if (!matcher.matches()) {
+            throw new IllegalArgumentException("Token tenant non valido: " + value);
+        }
+        String tenantAlias = matcher.group(1);
+        UUID tenantId = sharedContext.getIdentityService().getOrganizationId(tenantAlias);
+        if (tenantId == null) {
+            throw new IllegalArgumentException("UUID non disponibile per il tenant: " + tenantAlias);
+        }
+        return tenantId.toString();
+    }
 
     public String resolve(String value) {
         if (value == null) return null;

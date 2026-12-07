@@ -1426,7 +1426,7 @@ public class BFFDataPreparationService {
 
         pollingService.makePolling(
                 () -> tenantsApi.getTenant(tenantId),
-                res -> res.getContactMail().getAddress().equals(mailSeed.getAddress()),
+                res -> res.getContactMail() != null && mailSeed.getAddress().equals(res.getContactMail().getAddress()),
                 "The desired email was not added to tenant!"
         );
     }

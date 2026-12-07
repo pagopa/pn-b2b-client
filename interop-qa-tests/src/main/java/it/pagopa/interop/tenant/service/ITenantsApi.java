@@ -50,5 +50,8 @@ public interface ITenantsApi extends SettableBearerToken {
 
     ResponseEntity<Void> addTenantMailWithHttpInfo(UUID tenantId, MailSeed mailSeed);
 
+    /** Deletes the tenant mail and preserves the HTTP status. */
+    ResponseEntity<Void> deleteTenantMailWithHttpInfo(UUID tenantId, String mailId);
+
     Boolean isTenantAllowedToDelegation(UUID tenantId);
 }
