@@ -275,6 +275,11 @@ public class PaymentEventsAssertionSteps {
                 .isEqualTo(1);
     }
 
+    @Then("la comunicazione bonaria riporta la data di pagamento comunicata da pagoPA")
+    public void informalPaymentDateFromPagoPa() {
+        informalPaymentWrittenBy("pagoPA");
+    }
+
     /**
      * Il paymentSourceChannel non distingue i canali (vedi {@link PaymentChannel}): solo il PAYMENT scritto da pagoPA
      * ha come eventTimestamp la data di pagamento pubblicata dal test.

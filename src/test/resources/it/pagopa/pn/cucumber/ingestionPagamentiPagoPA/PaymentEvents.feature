@@ -10,10 +10,13 @@ Feature: Recupero degli eventi di pagamento pagoPA
   # - DUPLICATE: stesso avviso pagato da più canali o usato da più notifiche
   # - DATA: eventi malformati scartati senza bloccare i successivi
   # - ENDED_FLOW: pagamento su legale annullata o bonaria conclusa
+  # - FORMAT: formati della data di pagamento e dell'importo accettati da SEND
   #
   # Limiti non coperti:
   # - notifiche con più destinatari o più avvisi
   # - eventi non JSON o con campi diversi da avviso, ente, data e importo
+  # - enti creditori con codice fiscale che inizia con 0
+  # - date di pagamento senza decimali o con fuso orario: il mock di pagoPA non le pubblica
   # - creazione delle campagne: gli scenari verificano solo che la campagna nominata abbia la configurazione attesa
   #
   # Runner dedicati, da attivare su richiesta:
@@ -223,6 +226,8 @@ Feature: Recupero degli eventi di pagamento pagoPA
       | numero avviso mancante                      |
       | codice fiscale dell'ente creditore mancante |
       | data di pagamento mancante                  |
+      | importo con più di due decimali             |
+      | importo oltre il massimo rappresentabile    |
 
   @paymentEventsDlq @work-item:QA-18499
   Scenario: [PAYMENT_EVENTS_DATA_03_2_A] Un evento malformato non blocca l'elaborazione dei pagamenti successivi
@@ -250,3 +255,47 @@ Feature: Recupero degli eventi di pagamento pagoPA
     When pagoPA comunica il pagamento dell'avviso
     Then SEND registra il pagamento pagoPA nella timeline della notifica
     And la comunicazione bonaria resta nello stato "COMPLETED_REACHED"
+
+  # FORMAT_06 - Formati dell'evento di pagamento
+
+  @ingestionPagamentiPagoPA @work-item:QA-18499
+  Scenario Outline: [PAYMENT_EVENTS_FORMAT_06_1_<variante>] Il pagamento pagoPA con la data di pagamento a <decimali> decimali viene registrato con la data comunicata
+    Given il "Comune_Multi" ha inviato una comunicazione bonaria con avviso pagoPA nella campagna "FattOrd"
+    When pagoPA comunica il pagamento dell'avviso con la data di pagamento a <decimali> decimali
+    Then SEND registra il pagamento pagoPA nella timeline della notifica
+    And la comunicazione bonaria risulta pagata
+    And la comunicazione bonaria riporta la data di pagamento comunicata da pagoPA
+
+    Examples:
+      | variante | decimali |
+      | A        | 1        |
+      | B        | 3        |
+      | C        | 5        |
+      | D        | 6        |
+      | E        | 9        |
+
+  @ingestionPagamentiPagoPA @work-item:QA-18499
+  Scenario Outline: [PAYMENT_EVENTS_FORMAT_06_2_<variante>] La data di pagamento pagoPA <formato> senza fuso orario viene interpretata come ora italiana
+    Given il "Comune_Multi" ha inviato una comunicazione bonaria con avviso pagoPA nella campagna "FattOrd"
+    When pagoPA comunica il pagamento dell'avviso con la data di pagamento "<formato>"
+    Then SEND registra il pagamento pagoPA nella timeline della notifica
+    And la comunicazione bonaria risulta pagata
+    And la comunicazione bonaria riporta la data di pagamento comunicata da pagoPA
+
+    Examples:
+      | variante | formato       |
+      | A        | in ora solare |
+      | B        | in ora legale |
+
+  @ingestionPagamentiPagoPA @work-item:QA-18499
+  Scenario Outline: [PAYMENT_EVENTS_FORMAT_06_3_<variante>] Il pagamento pagoPA con l'importo "<importo>" viene registrato
+    Given il "Comune_Multi" ha inviato una comunicazione bonaria con avviso pagoPA nella campagna "FattOrd"
+    When pagoPA comunica il pagamento dell'avviso con l'importo "<importo>"
+    Then SEND registra il pagamento pagoPA nella timeline della notifica
+    And la comunicazione bonaria risulta pagata
+
+    Examples:
+      | variante | importo |
+      | A        | 100     |
+      | B        | 100.5   |
+      | C        | 100.50  |
