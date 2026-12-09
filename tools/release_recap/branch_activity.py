@@ -71,28 +71,33 @@ class BranchActivity:
         activities = self.repositories[name]
         if activities is None:
             return UNAVAILABLE
-        ranges = activities.get(f'refs/heads/{branch}')
+        ref = f'refs/heads/{branch}'
+        ranges = activities.get(ref)
         if not ranges:
             return 'Nessun push oggi sul branch'
         key = (name, branch)
         if key not in self.summaries:
             try:
-                self.summaries[key] = self.commit_summary(self.checkout(name), ranges)
+                self.summaries[key] = self.commit_summary(self.checkout(name), ref, ranges)
             except (ValueError, OSError, subprocess.TimeoutExpired):
                 self.summaries[key] = 'Push oggi · dettaglio dei commit non verificabile'
         return self.summaries[key]
 
-    def commit_summary(self, repo, ranges):
+    def commit_summary(self, repo, ref, ranges):
         endpoints = {sha for pair in ranges for sha in pair}
         if ZERO_SHA in endpoints:
             raise ValueError('Estremi del push non disponibili')
         commits = {}
+        fetched = False
         for before, after in sorted(ranges):
             log_args = ('log', '--no-merges', '--format=%H %at', f'{before}..{after}', '--')
             try:
                 output = self.git(self.temporary_repos.get(repo, repo), *log_args)
             except ValueError:
-                temporary_repo = self.fetch_range(repo, before, after)
+                if fetched:
+                    raise
+                temporary_repo = self.fetch_branch(repo, ref)
+                fetched = True
                 output = self.git(temporary_repo, *log_args)
             for line in output.splitlines():
                 commit, authored = line.split()
@@ -123,7 +128,8 @@ class BranchActivity:
         return (f'Push oggi · {len(today)} commit di oggi{older_text} · '
                 f'Gherkin oggi {"sì" if gherkin else "no"} · +{added} / −{removed} righe oggi')
 
-    def fetch_range(self, repo, before, after):
+    def fetch_branch(self, repo, ref):
+        self.git(repo, 'check-ref-format', ref)
         if repo not in self.temporary_repos:
             objects = self.git(repo, 'rev-parse', '--path-format=absolute', '--git-path', 'objects').strip()
             temporary_repo = Path(self.resources.enter_context(TemporaryDirectory(prefix='recap-git-')))
@@ -132,15 +138,8 @@ class BranchActivity:
             (temporary_repo / 'objects/info/alternates').write_text(objects + '\n', encoding='utf-8')
             self.temporary_repos[repo] = temporary_repo
         temporary_repo = self.temporary_repos[repo]
-        missing = []
-        for sha in dict.fromkeys((before, after)):
-            try:
-                self.git(temporary_repo, 'cat-file', '-e', f'{sha}^{{commit}}')
-            except ValueError:
-                missing.append(sha)
-        if missing:
-            remote = self.git(repo, 'remote', 'get-url', 'origin').strip()
-            if not remote:
-                raise ValueError('URL del remoto origin non disponibile')
-            self.git(temporary_repo, 'fetch', '--no-tags', '--no-write-fetch-head', '--', remote, *missing)
+        remote = self.git(repo, 'remote', 'get-url', 'origin').strip()
+        if not remote:
+            raise ValueError('URL del remoto origin non disponibile')
+        self.git(temporary_repo, 'fetch', '--no-tags', '--no-write-fetch-head', '--', remote, ref)
         return temporary_repo

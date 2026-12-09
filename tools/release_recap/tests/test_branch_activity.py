@@ -34,6 +34,8 @@ class BranchActivityTest(unittest.TestCase):
             git(repo, 'switch', '-c', 'feature/QA-123')
             older = commit(9, 'Feature: Updated\n')
             today = commit(10, 'Feature: Updated\nScenario: New\n')
+            git(repo, 'branch', 'feature/older', older)
+            commit(10, 'Feature: Updated\nScenario: New\nScenario: Beyond the event\n')
             with self.assertRaises(ValueError):
                 git(checkout, 'cat-file', '-e', today)
             refs = git(checkout, 'for-each-ref')
@@ -42,16 +44,16 @@ class BranchActivityTest(unittest.TestCase):
                 return {'ref': f'refs/heads/{branch}', 'activity_type': 'push',
                         'timestamp': stamp, 'before': before, 'after': after}
 
-            push = event('mixed', base, today)
-            api = Mock(return_value=json.dumps([[push, event('older', base, older)],
+            push = event('feature/QA-123', base, today)
+            api = Mock(return_value=json.dumps([[push, event('feature/older', base, older)],
                                                [push, event('ignored', base, today, '2026-12-09T22:59:59Z')]]))
             tracked_git = Mock(wraps=git)
             activity = BranchActivity(api, tracked_git, lambda _: checkout,
                                       datetime.fromisoformat('2026-12-10T17:20:00+01:00'))
             self.addCleanup(activity.close)
-            self.assertEqual(activity.summarize('qe_suit', 'mixed'),
+            self.assertEqual(activity.summarize('qe_suit', 'feature/QA-123'),
                              'Push oggi · 1 commit di oggi, 1 precedente · Gherkin oggi sì · +1 / −0 righe oggi')
-            self.assertEqual(activity.summarize('qe_suit', 'older'),
+            self.assertEqual(activity.summarize('qe_suit', 'feature/older'),
                              'Push oggi · 1 commit di giorni precedenti · +0 / −0 righe oggi')
             self.assertEqual(activity.summarize('qe_suit', 'ignored'), 'Nessun push oggi sul branch')
             self.assertEqual(git(checkout, 'for-each-ref'), refs)
@@ -60,7 +62,7 @@ class BranchActivityTest(unittest.TestCase):
                 git(checkout, 'cat-file', '-e', today)
             fetches = [call for call in tracked_git.call_args_list if call.args[1] == 'fetch']
             self.assertEqual(len(fetches), 1)
-            self.assertEqual(fetches[0].args[-1], today)
+            self.assertEqual(fetches[0].args[-1], 'refs/heads/feature/QA-123')
             temporary_repo = fetches[0].args[0]
             self.assertNotEqual(temporary_repo, checkout)
             activity.close()

@@ -47,10 +47,11 @@ git -C ../qe_suit fetch origin
 
 Con `--github`, il recap legge anche l’attività dei branch nella giornata
 del recap (ora italiana). Le statistiche usano gli oggetti Git locali.
-Se mancano gli estremi di un push, il recap tenta un fetch mirato in un
+Se mancano gli estremi di un push, il recap scarica il riferimento del branch in un
 repository temporaneo, riutilizzato per i branch dello stesso repository
 e rimosso al termine del report. Il checkout originale
-rimane in sola lettura. Se gli oggetti non sono recuperabili, il recap
+rimane in sola lettura. Il calcolo usa gli SHA originali del push. Se gli oggetti
+non sono raggiungibili dal riferimento scaricato, per esempio dopo un force push, il recap
 riporta il push con il dettaglio dei commit non verificabile.
 
 I PST sono letti da uno snapshot di `origin/pst-output`, senza checkout.
