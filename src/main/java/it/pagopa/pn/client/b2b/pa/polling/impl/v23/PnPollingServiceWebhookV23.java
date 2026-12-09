@@ -14,6 +14,7 @@ import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.Callable;
@@ -37,6 +38,8 @@ public class PnPollingServiceWebhookV23 extends PnPollingTemplate<PnPollingRespo
     @Override
     protected Callable<PnPollingResponseV23> getPollingResponse(String iun, PnPollingParameter pnPollingParameter) {
         this.iun = iun;
+        // a tempo di attesa scaduto il lettore non lancia altre chiamate
+        Instant pollDeadline = Instant.now().plusMillis(getAtMost(pnPollingParameter.getValue()));
         return () -> {
             PnPollingResponseV23 pnPollingResponse = new PnPollingResponseV23();
             int deepCount = pnPollingParameter.getDeepCount();
@@ -45,10 +48,11 @@ public class PnPollingServiceWebhookV23 extends PnPollingTemplate<PnPollingRespo
                 ++deepCount;
                 pnPollingParameter.setDeepCount(deepCount);
                 progressResponseElementList = PnPollingWebhookStreamReader.readQueuedEvents(
+                        pnPollingParameter,
                         lastEventId -> webhookB2bClient.consumeEventStreamHttpV23(pnPollingParameter.getStreamId(), lastEventId),
-                        pnPollingParameter.getLastEventId(),
                         ProgressResponseElementV23::getEventId,
-                        toCheckCondition(pnPollingParameter));
+                        toCheckCondition(pnPollingParameter),
+                        pollDeadline);
                 pnPollingResponse.setProgressResponseElementList(progressResponseElementList);
                 log.info("ELEMENTI NEL WEBHOOK: " + Objects.requireNonNull(progressResponseElementList));
                 if (deepCount >= 250) {
