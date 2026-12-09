@@ -17,6 +17,8 @@ import unicodedata
 
 import yaml
 
+from branch_activity import BranchActivity, UNAVAILABLE
+
 ACTIVE = {'planned', 'in-progress', 'execution'}
 REPOS = {'pn-b2b-client', 'qe_suit'}
 EPIC = re.compile(r'QA-[1-9][0-9]*')
@@ -97,6 +99,7 @@ class Recap:
         self.repo = repo.resolve()
         self.source_paths = source_paths or {}
         self.github = github
+        self.branch_activity = BranchActivity(run, self.git, self.checkout) if github else None
         self.check_inputs = check_inputs
         self.cache = {}
         self.pr_indexes = {}
@@ -308,6 +311,13 @@ class Recap:
         return lines + ['', 'Le run sono del workflow complessivo: non certificano la singola release.', '']
 
     def render(self, product=None, version=None):
+        try:
+            return self.render_report(product, version)
+        finally:
+            if self.branch_activity:
+                self.branch_activity.close()
+
+    def render_report(self, product, version):
         lines = ['# Release Recap', '',
                  f'Generato: {datetime.now().astimezone().isoformat(timespec="seconds")}.', '']
         if self.schedule_warning:
@@ -362,7 +372,7 @@ class Recap:
         if not selected:
             lines.extend(['Nessuna release attiva trovata per la selezione.', ''])
         return '\n'.join(lines + self.workflow_status() + [
-            'Recap informativo: manifest dal workspace, branch e PST dai riferimenti Git locali (senza fetch automatico).',
+            'Recap informativo: manifest dal workspace, presenza di branch e PST dai riferimenti Git locali.',
             'PST disponibile non significa PST approvato. Le approvazioni riportate riguardano le PR dei feature file.',
             'Risorse ed effort previsto provengono dal manifest; non sono assegnatari o consuntivi letti da Jira. PR non presente indica nessuna PR aperta verso develop.',
             'L’integrità è controllata sullo stato salvato; l’allineamento agli input richiede `--check-inputs`.', ''])
@@ -427,6 +437,7 @@ class Recap:
                 continue
             name = item.get('repo') or 'pn-b2b-client'
             branch = item.get('branch') or f'feature/{epic}'
+            activity = UNAVAILABLE
             if not isinstance(name, str) or name not in REPOS or not isinstance(branch, str):
                 branch_text, pr_text = 'repo o branch non valido', ''
             else:
@@ -438,6 +449,8 @@ class Recap:
                 else:
                     branch_text = f'branch QA in `{name}` non verificabile: {cell(status)}'
                 pr_text = self.pr_status(name, branch) if self.github else ''
+                if self.branch_activity:
+                    activity = self.branch_activity.summarize(name, branch)
             effort = re.sub(r'^effort previsto: (.+)$', r'Effort previsto: **\1**', effort)
             effort = effort[:1].upper() + effort[1:]
             block = [f'**{epic} · {cell(issue_text)} — {cell(people)}**']
@@ -460,6 +473,8 @@ class Recap:
             else:
                 block.append(cell(effort) + '.')
             block.append('; '.join(cell(value) for value in [branch_text, pr_text, self.pst_summary(epic, release['status'])] if value) + '.')
+            if self.branch_activity:
+                block.append(activity)
             warning = self.progress_warning(item, release['status'], pr_text, ambiguous)
             if warning:
                 block.append(cell(warning))
