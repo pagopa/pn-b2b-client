@@ -4,20 +4,27 @@ import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import it.pagopa.common.polling.Poller;
+import it.pagopa.common.polling.PollingConfig;
+import it.pagopa.common.polling.PollingTimeoutException;
 import it.pagopa.pn.client.b2b.pa.service.IPnDowntimeLogsClient;
 import it.pagopa.pn.client.b2b.web.generated.openapi.clients.externalDowntimeLogs.model.LegalFactDownloadMetadataResponse;
 import it.pagopa.pn.client.b2b.web.generated.openapi.clients.externalDowntimeLogs.model.PnDowntimeEntry;
 import it.pagopa.pn.client.b2b.web.generated.openapi.clients.externalDowntimeLogs.model.PnDowntimeHistoryResponse;
 import it.pagopa.pn.client.b2b.web.generated.openapi.clients.externalDowntimeLogs.model.PnFunctionality;
+import it.pagopa.pn.cucumber.steps.pa.builders.DowntimeEventBuilder;
 import it.pagopa.pn.cucumber.steps.pa.utilityVersions.B2bUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientResponseException;
 
 import java.io.ByteArrayInputStream;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.Collections;
 import java.util.List;
 
@@ -26,6 +33,7 @@ import java.util.List;
 public class DowntimeLogsSteps {
     private final IPnDowntimeLogsClient downtimeLogsClient;
     private final LegalFactContentVerifySteps legalFactContentVerifySteps;
+    private final DowntimeEventBuilder downtimeEventBuilder;
     private PnDowntimeHistoryResponse pnDowntimeHistoryResponse;
     private PnDowntimeEntry pnDowntimeEntry;
     private String sha256;
@@ -33,9 +41,11 @@ public class DowntimeLogsSteps {
     private RestClientResponseException exception;
 
     @Autowired
-    public DowntimeLogsSteps(IPnDowntimeLogsClient downtimeLogsClient, LegalFactContentVerifySteps legalFactContentVerifySteps) {
+    public DowntimeLogsSteps(IPnDowntimeLogsClient downtimeLogsClient, LegalFactContentVerifySteps legalFactContentVerifySteps,
+                             DowntimeEventBuilder downtimeEventBuilder) {
         this.downtimeLogsClient = downtimeLogsClient;
         this.legalFactContentVerifySteps = legalFactContentVerifySteps;
+        this.downtimeEventBuilder = downtimeEventBuilder;
     }
 
     @Given("vengono letti gli eventi di disservizio degli ultimi {int} giorni relativi al(la) {string}")
@@ -102,7 +112,7 @@ public class DowntimeLogsSteps {
     @Given("si chiama l'api di recupero elenco disservizi nell'anno e mese corrente")
     public void siChiamaLApiDiRecuperoElencoDisserviziNellAnnoEMeseCorrente() {
         try {
-            LocalDate now = LocalDate.now();
+            LocalDate now = LocalDate.now(ZoneOffset.UTC);
             pnDowntimeHistoryResponse = downtimeLogsClient.getResolved(now.getYear(), now.getMonthValue());
         } catch (RestClientResponseException e) {
             exception = e;
@@ -141,7 +151,7 @@ public class DowntimeLogsSteps {
     }
 
     private void checkFileAvailableTimestamp(PnDowntimeEntry data) {
-        LocalDate now = LocalDate.now();
+        LocalDate now = LocalDate.now(ZoneOffset.UTC);
         if (now.getYear() == data.getEndDate().getYear() && now.getMonthValue() == data.getEndDate().getMonth().getValue() && now.getDayOfMonth() == data.getEndDate().getDayOfMonth()) {
             OffsetDateTime fileAvailableTimestamp = data.getFileAvailableTimestamp();
             Assertions.assertNotNull(fileAvailableTimestamp);
@@ -150,7 +160,7 @@ public class DowntimeLogsSteps {
 
     @Then("viene restituito l'elenco dei disservizi del mese e dell'anno corrente")
     public void vieneRestituitoLElencoDeiDisserviziDelMeseCorrente() {
-        LocalDate date = LocalDate.now();
+        LocalDate date = LocalDate.now(ZoneOffset.UTC);
         vieneRestituitoLElencoDeiDisserviziDelMeseMeseDellAnno(date.getMonthValue(), date.getYear());
     }
 
@@ -165,6 +175,39 @@ public class DowntimeLogsSteps {
         Assertions.assertNotNull(pnDowntimeHistoryResponse);
         Assertions.assertNotNull(pnDowntimeHistoryResponse.getResult());
         Assertions.assertTrue(pnDowntimeHistoryResponse.getResult().isEmpty());
+    }
+
+    @Given("esiste un disservizio concluso nel mese corrente")
+    public void ensureResolvedDowntimeInCurrentMonth() {
+        siChiamaLApiDiRecuperoElencoDisserviziNellAnnoEMeseCorrente();
+        if (!isResolvedListEmpty()) {
+            return;
+        }
+        log.info("Nessun disservizio concluso nel mese corrente, ne viene creato uno");
+        try {
+            downtimeLogsClient.addStatusChangeEvent(DowntimeEventBuilder.SOURCE,
+                    downtimeEventBuilder.buildResolvedDowntime(PnFunctionality.NOTIFICATION_CREATE));
+        } catch (HttpClientErrorException.Conflict e) {
+            // un'altra esecuzione può aver creato nello stesso momento un disservizio sovrapposto: basta che ne risulti uno concluso
+            log.warn("Disservizio sovrapposto a uno esistente: {}", e.getResponseBodyAsString());
+        }
+        // l'elenco riporta il disservizio solo quando il suo atto opponibile è disponibile
+        try {
+            Poller.pollUntil(() -> {
+                        siChiamaLApiDiRecuperoElencoDisserviziNellAnnoEMeseCorrente();
+                        return isResolvedListEmpty();
+                    },
+                    empty -> !empty,
+                    PollingConfig.of(Duration.ofMinutes(5), Duration.ofSeconds(10)));
+        } catch (PollingTimeoutException e) {
+            log.warn("Disservizio concluso non ancora disponibile: {}", e.getMessage());
+        }
+        Assertions.assertFalse(isResolvedListEmpty(), "Nessun disservizio concluso con atto opponibile disponibile nel mese corrente");
+    }
+
+    private boolean isResolvedListEmpty() {
+        return pnDowntimeHistoryResponse == null || pnDowntimeHistoryResponse.getResult() == null
+                || pnDowntimeHistoryResponse.getResult().isEmpty();
     }
 
     @Given("viene chiamata l’API per il download dell'atto opponibile ai terzi con id {string}")
