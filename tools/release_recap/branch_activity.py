@@ -1,10 +1,13 @@
 """Summarize today's remote branch updates using local commit objects."""
 
 from collections import defaultdict
+from contextlib import ExitStack
 from datetime import datetime
 import json
+from pathlib import Path
 import re
 import subprocess
+from tempfile import TemporaryDirectory
 from zoneinfo import ZoneInfo
 
 
@@ -24,6 +27,12 @@ class BranchActivity:
         self.cutoff = self.now.timestamp()
         self.repositories = {}
         self.summaries = {}
+        self.temporary_repos = {}
+        self.resources = ExitStack()
+
+    def close(self):
+        self.resources.close()
+        self.temporary_repos.clear()
 
     def read_repository(self, name):
         # A rolling 24-hour window can omit the first hour of the Rome
@@ -74,19 +83,17 @@ class BranchActivity:
         return self.summaries[key]
 
     def commit_summary(self, repo, ranges):
+        endpoints = {sha for pair in ranges for sha in pair}
+        if ZERO_SHA in endpoints:
+            raise ValueError('Estremi del push non disponibili')
         commits = {}
         for before, after in sorted(ranges):
-            if ZERO_SHA in (before, after):
-                raise ValueError('Estremi del push non disponibili')
             log_args = ('log', '--no-merges', '--format=%H %at', f'{before}..{after}', '--')
             try:
-                output = self.git(repo, *log_args)
+                output = self.git(self.temporary_repos.get(repo, repo), *log_args)
             except ValueError:
-                # Activity can reference objects omitted from the checkout,
-                # for example after a push races the checkout or rewrites a ref.
-                self.git(repo, 'fetch', '--no-tags', '--no-write-fetch-head', '--refmap=',
-                         'origin', before, after)
-                output = self.git(repo, *log_args)
+                temporary_repo = self.fetch_range(repo, before, after)
+                output = self.git(temporary_repo, *log_args)
             for line in output.splitlines():
                 commit, authored = line.split()
                 commits[commit] = int(authored)
@@ -98,7 +105,7 @@ class BranchActivity:
         if not today:
             return f'Push oggi · {len(commits)} commit di giorni precedenti · +0 / −0 righe oggi'
 
-        stats = self.git(repo, 'log', '--no-walk', '--format=', '--numstat', '-z',
+        stats = self.git(self.temporary_repos.get(repo, repo), 'log', '--no-walk', '--format=', '--numstat', '-z',
                          '--no-renames', '--no-ext-diff', '--no-textconv', *today, '--')
         added = removed = 0
         gherkin = False
@@ -115,3 +122,25 @@ class BranchActivity:
             older_text = f', {previous} ' + ('precedente' if previous == 1 else 'precedenti')
         return (f'Push oggi · {len(today)} commit di oggi{older_text} · '
                 f'Gherkin oggi {"sì" if gherkin else "no"} · +{added} / −{removed} righe oggi')
+
+    def fetch_range(self, repo, before, after):
+        if repo not in self.temporary_repos:
+            objects = self.git(repo, 'rev-parse', '--path-format=absolute', '--git-path', 'objects').strip()
+            temporary_repo = Path(self.resources.enter_context(TemporaryDirectory(prefix='recap-git-')))
+            self.git(temporary_repo, 'init', '--bare', '--quiet')
+            # Reuse checkout objects without writing into its object store.
+            (temporary_repo / 'objects/info/alternates').write_text(objects + '\n', encoding='utf-8')
+            self.temporary_repos[repo] = temporary_repo
+        temporary_repo = self.temporary_repos[repo]
+        missing = []
+        for sha in dict.fromkeys((before, after)):
+            try:
+                self.git(temporary_repo, 'cat-file', '-e', f'{sha}^{{commit}}')
+            except ValueError:
+                missing.append(sha)
+        if missing:
+            remote = self.git(repo, 'remote', 'get-url', 'origin').strip()
+            if not remote:
+                raise ValueError('URL del remoto origin non disponibile')
+            self.git(temporary_repo, 'fetch', '--no-tags', '--no-write-fetch-head', '--', remote, *missing)
+        return temporary_repo

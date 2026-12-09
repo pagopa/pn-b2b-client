@@ -48,6 +48,7 @@ class BranchActivityTest(unittest.TestCase):
             tracked_git = Mock(wraps=git)
             activity = BranchActivity(api, tracked_git, lambda _: checkout,
                                       datetime.fromisoformat('2026-12-10T17:20:00+01:00'))
+            self.addCleanup(activity.close)
             self.assertEqual(activity.summarize('qe_suit', 'mixed'),
                              'Push oggi · 1 commit di oggi, 1 precedente · Gherkin oggi sì · +1 / −0 righe oggi')
             self.assertEqual(activity.summarize('qe_suit', 'older'),
@@ -55,9 +56,15 @@ class BranchActivityTest(unittest.TestCase):
             self.assertEqual(activity.summarize('qe_suit', 'ignored'), 'Nessun push oggi sul branch')
             self.assertEqual(git(checkout, 'for-each-ref'), refs)
             self.assertFalse((checkout / '.git' / 'FETCH_HEAD').exists())
+            with self.assertRaises(ValueError):
+                git(checkout, 'cat-file', '-e', today)
             fetches = [call for call in tracked_git.call_args_list if call.args[1] == 'fetch']
             self.assertEqual(len(fetches), 1)
-            self.assertEqual(fetches[0].args[-2:], (base, today))
+            self.assertEqual(fetches[0].args[-1], today)
+            temporary_repo = fetches[0].args[0]
+            self.assertNotEqual(temporary_repo, checkout)
+            activity.close()
+            self.assertFalse(temporary_repo.exists())
             api.assert_called_once()
 
     def test_api_failure_is_cached_and_does_not_report_no_push(self):

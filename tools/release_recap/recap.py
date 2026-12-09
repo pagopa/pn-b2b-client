@@ -311,6 +311,13 @@ class Recap:
         return lines + ['', 'Le run sono del workflow complessivo: non certificano la singola release.', '']
 
     def render(self, product=None, version=None):
+        try:
+            return self.render_report(product, version)
+        finally:
+            if self.branch_activity:
+                self.branch_activity.close()
+
+    def render_report(self, product, version):
         lines = ['# Release Recap', '',
                  f'Generato: {datetime.now().astimezone().isoformat(timespec="seconds")}.', '']
         if self.schedule_warning:
@@ -365,7 +372,7 @@ class Recap:
         if not selected:
             lines.extend(['Nessuna release attiva trovata per la selezione.', ''])
         return '\n'.join(lines + self.workflow_status() + [
-            'Recap informativo: manifest dal workspace, branch e PST dai riferimenti Git locali (senza fetch automatico).',
+            'Recap informativo: manifest dal workspace, presenza di branch e PST dai riferimenti Git locali.',
             'PST disponibile non significa PST approvato. Le approvazioni riportate riguardano le PR dei feature file.',
             'Risorse ed effort previsto provengono dal manifest; non sono assegnatari o consuntivi letti da Jira. PR non presente indica nessuna PR aperta verso develop.',
             'L’integrità è controllata sullo stato salvato; l’allineamento agli input richiede `--check-inputs`.', ''])

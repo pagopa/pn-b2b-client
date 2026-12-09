@@ -123,13 +123,22 @@ class RecapTest(unittest.TestCase):
                         'branch: feature/missing\n      size: 3\n      resources:\n'
                         '        - name: Alice Example\n          role: TA'))
         activity_line = 'Push oggi · 1 commit di oggi · Gherkin oggi sì · +2 / −1 righe oggi'
-        with patch('recap.BranchActivity') as activity, patch('recap.sdp_link', return_value=''):
+        real_run = subprocess.run
+
+        def run_without_github(args, **kwargs):
+            self.assertNotEqual(args[0], 'gh', 'Il rendering di test non deve invocare GitHub')
+            return real_run(args, **kwargs)
+
+        with (patch('recap.BranchActivity') as activity,
+              patch('recap.sdp_link', return_value=''),
+              patch('recap.subprocess.run', side_effect=run_without_github)):
             activity.return_value.summarize.return_value = activity_line
             recap = Recap(self.repo, github=True)
             with (patch.object(recap, 'pr_status', return_value='PR non presente'),
                   patch.object(recap, 'workflow_status', return_value=[])):
                 text = recap.render()
             activity.return_value.summarize.assert_called_once_with('pn-b2b-client', 'feature/missing')
+            activity.return_value.close.assert_called_once_with()
         self.assertIn('**QA-123 · PIN-1 — Alice Example**', text)
         self.assertIn('Effort previsto: **3 gg/uomo**', text)
         self.assertIn('branch `feature/missing` non trovato in `pn-b2b-client`', text)
