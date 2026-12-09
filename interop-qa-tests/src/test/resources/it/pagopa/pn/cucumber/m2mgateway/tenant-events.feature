@@ -108,6 +108,36 @@ Feature: Eventi M2M degli aderenti
       | tenantId | :tenantId(PA1) |
     And "PA3" visualizza l'evento TenantMailDeleted appena trovato
 
+  @m2m-events-tenant-mail @m2m-events-tenant-contact-absence @noparallel
+  Scenario: [M2M_TENANT_EVENTS_17] L'aggiunta di una mail non rende visibile l'evento TenantContactAdded
+    Given l'utente è un "admin" di "PA1"
+    And l'utente conserva la mail di contatto iniziale del proprio ente di test
+    And si memorizza il riferimento temporale degli eventi prima della modifica
+    When l'utente richiede una operazione di aggiunta di una mail di contatto senza description
+    Then la response ha status code 204
+    And "PA1" non visualizza l'evento TenantContactAdded con:
+      | field    | value          |
+      | tenantId | :tenantId(PA1) |
+    And "PA3" non visualizza l'evento TenantContactAdded con:
+      | field    | value          |
+      | tenantId | :tenantId(PA1) |
+
+  @m2m-events-tenant-mail @m2m-events-tenant-contact-absence @noparallel
+  Scenario: [M2M_TENANT_EVENTS_18] La cancellazione di una mail non rende visibile l'evento TenantContactDeleted
+    Given l'utente è un "admin" di "PA1"
+    And l'utente conserva la mail di contatto iniziale del proprio ente di test
+    And l'utente richiede una operazione di aggiunta di una mail di contatto senza description
+    And la response ha status code 204
+    And si memorizza il riferimento temporale degli eventi prima della modifica
+    When l'utente elimina la mail di contatto di test appena inserita
+    Then la response ha status code 204
+    And "PA1" non visualizza l'evento TenantContactDeleted con:
+      | field    | value          |
+      | tenantId | :tenantId(PA1) |
+    And "PA3" non visualizza l'evento TenantContactDeleted con:
+      | field    | value          |
+      | tenantId | :tenantId(PA1) |
+
   @noparallel
   Scenario: [M2M_TENANT_EVENTS_14] L'assegnazione di un attributo verificato genera un evento per il fruitore
     Given l'utente è un "admin" di "PA1"

@@ -60,6 +60,10 @@ public enum InteropEvent {
     TENANT_DELEGATED_PRODUCER_FEATURE_REMOVED("TenantDelegatedProducerFeatureRemoved", Family.TENANT),
     TENANT_MAIL_ADDED("TenantMailAdded", Family.TENANT),
     TENANT_MAIL_DELETED("TenantMailDeleted", Family.TENANT),
+    // 09/12/2026: Per il momento se ne testa solo l'assenza. Specifica OpenAPI non disponibile, i nomi ppotrebbero
+    // essere rivisti non appena rilasceranno le API di gestione del contatto tenant (post release 2.26 non meglio preciata).
+    TENANT_CONTACT_ADDED("TenantContactAdded", Family.TENANT),
+    TENANT_CONTACT_DELETED("TenantContactDeleted", Family.TENANT),
     TENANT_VERIFIED_ATTRIBUTE_ASSIGNED("TenantVerifiedAttributeAssigned", Family.TENANT),
     TENANT_VERIFIED_ATTRIBUTE_EXPIRATION_UPDATED("TenantVerifiedAttributeExpirationUpdated", Family.TENANT),
     TENANT_VERIFIED_ATTRIBUTE_REVOKED("TenantVerifiedAttributeRevoked", Family.TENANT);
