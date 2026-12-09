@@ -14,7 +14,9 @@ from recap import run
 class BranchActivityTest(unittest.TestCase):
     def test_push_day_and_author_day_are_distinct(self):
         with tempfile.TemporaryDirectory() as directory:
-            repo = Path(directory)
+            repo = Path(directory) / 'origin'
+            checkout = Path(directory) / 'checkout'
+            repo.mkdir()
 
             def git(repo, *args):
                 return run('git', '-C', str(repo), *args)
@@ -28,8 +30,13 @@ class BranchActivityTest(unittest.TestCase):
 
             git(repo, 'init')
             base = commit(8, 'Feature: Base\n')
+            run('git', 'clone', '--single-branch', repo.as_uri(), str(checkout))
+            git(repo, 'switch', '-c', 'feature/QA-123')
             older = commit(9, 'Feature: Updated\n')
             today = commit(10, 'Feature: Updated\nScenario: New\n')
+            with self.assertRaises(ValueError):
+                git(checkout, 'cat-file', '-e', today)
+            refs = git(checkout, 'for-each-ref')
 
             def event(branch, before, after, stamp='2026-12-09T23:30:00Z'):
                 return {'ref': f'refs/heads/{branch}', 'activity_type': 'push',
@@ -38,13 +45,19 @@ class BranchActivityTest(unittest.TestCase):
             push = event('mixed', base, today)
             api = Mock(return_value=json.dumps([[push, event('older', base, older)],
                                                [push, event('ignored', base, today, '2026-12-09T22:59:59Z')]]))
-            activity = BranchActivity(api, git, lambda _: repo,
+            tracked_git = Mock(wraps=git)
+            activity = BranchActivity(api, tracked_git, lambda _: checkout,
                                       datetime.fromisoformat('2026-12-10T17:20:00+01:00'))
             self.assertEqual(activity.summarize('qe_suit', 'mixed'),
                              'Push oggi · 1 commit di oggi, 1 precedente · Gherkin oggi sì · +1 / −0 righe oggi')
             self.assertEqual(activity.summarize('qe_suit', 'older'),
                              'Push oggi · 1 commit di giorni precedenti · +0 / −0 righe oggi')
             self.assertEqual(activity.summarize('qe_suit', 'ignored'), 'Nessun push oggi sul branch')
+            self.assertEqual(git(checkout, 'for-each-ref'), refs)
+            self.assertFalse((checkout / '.git' / 'FETCH_HEAD').exists())
+            fetches = [call for call in tracked_git.call_args_list if call.args[1] == 'fetch']
+            self.assertEqual(len(fetches), 1)
+            self.assertEqual(fetches[0].args[-2:], (base, today))
             api.assert_called_once()
 
     def test_api_failure_is_cached_and_does_not_report_no_push(self):

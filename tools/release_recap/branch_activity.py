@@ -78,7 +78,15 @@ class BranchActivity:
         for before, after in sorted(ranges):
             if ZERO_SHA in (before, after):
                 raise ValueError('Estremi del push non disponibili')
-            output = self.git(repo, 'log', '--no-merges', '--format=%H %at', f'{before}..{after}', '--')
+            log_args = ('log', '--no-merges', '--format=%H %at', f'{before}..{after}', '--')
+            try:
+                output = self.git(repo, *log_args)
+            except ValueError:
+                # Activity can reference objects omitted from the checkout,
+                # for example after a push races the checkout or rewrites a ref.
+                self.git(repo, 'fetch', '--no-tags', '--no-write-fetch-head', '--refmap=',
+                         'origin', before, after)
+                output = self.git(repo, *log_args)
             for line in output.splitlines():
                 commit, authored = line.split()
                 commits[commit] = int(authored)
