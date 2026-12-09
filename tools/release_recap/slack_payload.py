@@ -182,8 +182,18 @@ def release_threads(markdown):
         root = heading.group()
         if blocks and blocks[0].startswith('Stato:'):
             root += '\n' + blocks.pop(0)
+        if blocks and blocks[0].startswith('SDP: '):
+            sdp = blocks.pop(0).removeprefix('SDP: ')
+            if sdp.startswith('['):
+                root += ('\n\n📄 **' + sdp + '**\n'
+                         'Prima dello stand-up, verifica che tutte le attività di tua competenza '
+                         'siano presenti nell’SDP e che le informazioni siano corrette.')
+            else:
+                root += '\n\nSDP: ' + sdp
         attention = sum(block.count('**Da attenzionare:') for block in blocks)
-        root += f'\nAvvisi di avanzamento: **{attention}**. Recap completo nel thread.'
+        root += (f'\n\nAvvisi di avanzamento: **{attention}** · Recap completo nel thread'
+                 '\n\n**Per lo stand-up**\nUsa il recap come riferimento per il tuo aggiornamento '
+                 'e segnala eventuali discrepanze o punti da discutere.')
         if context:
             blocks.append('**Contesto del recap**\n\n' + context)
         threads.append({'root': root, 'replies': compact_replies(blocks)})
