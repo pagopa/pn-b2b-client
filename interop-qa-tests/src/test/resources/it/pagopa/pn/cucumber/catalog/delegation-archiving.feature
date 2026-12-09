@@ -387,6 +387,7 @@ Feature: Gestione deleghe per archiviazione manuale e-service
 
   @sad-path
   @delegation
+  @delegation-non-concurrent
   Scenario Outline: [DELEGATION_MANUAL_ARCHIVING_3.3] Un utente appartente all'ente delegante ma con ruolo non ammesso NON può rifiutare la richiesta di archiviazione di un e-service inviata dall'ente delegato
     Given l'ente delegante "PA2"
     And l'ente delegato "PA1"
