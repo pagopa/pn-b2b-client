@@ -30,7 +30,7 @@ Feature: Recupero degli eventi di pagamento pagoPA
 
   # BASIC_01 - Pagamenti su notifiche legali e comunicazioni bonarie
 
-  @ingestionPagamentiPagoPA @cleanWebhook @work-item:QA-18499
+  @ingestionPagamentiPagoPA @cleanWebhook @webhook3 @work-item:QA-18499
   Scenario: [PAYMENT_EVENTS_BASIC_01_1_A] Il pagamento pagoPA di una notifica legale viene registrato in timeline
     Given si predispone 1 nuovo stream denominato "stream-payment-events" con eventType "TIMELINE" con versione "V30"
     And si crea il nuovo stream per il "Comune_Multi" con versione "V30"
@@ -65,7 +65,7 @@ Feature: Recupero degli eventi di pagamento pagoPA
     And il pagamento pagoPA non è esposto nella timeline della notifica
     And il workflow della comunicazione bonaria prosegue sugli altri canali dopo il pagamento
 
-  @ingestionPagamentiPagoPA @ignore @cleanWebhook @work-item:QA-18499
+  @ingestionPagamentiPagoPA @ignore @cleanWebhook @webhook3 @work-item:QA-18499
   Scenario: [PAYMENT_EVENTS_BASIC_01_2_C] Il pagamento pagoPA non conclude il workflow di una bonaria di una campagna senza stopOnPaid
     Given la campagna "BonarieAllChannels" del "Comune_Multi" non specifica se concludere il workflow al pagamento
     And si predispone 1 nuovo stream denominato "stream-payment-events" con eventType "TIMELINE" con versione "V30"
@@ -97,7 +97,7 @@ Feature: Recupero degli eventi di pagamento pagoPA
     When il "Comune_Multi" ha notificato a Mario Gherkin una notifica legale con avviso pagoPA
     Then la posizione debitoria dell'avviso è censita come "LEGAL"
 
-  @ingestionPagamentiPagoPA @cleanWebhook @work-item:QA-18499
+  @ingestionPagamentiPagoPA @cleanWebhook @webhook3 @work-item:QA-18499
   Scenario: [PAYMENT_EVENTS_BASIC_01_5_B] L'avviso di una comunicazione bonaria è censito come posizione debitoria bonaria
     Given si predispone 1 nuovo stream denominato "stream-payment-events" con eventType "TIMELINE" con versione "V30"
     And allo stream versione "V30" si setta il campo communicationType a "INFORMAL"

@@ -30,6 +30,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -184,18 +185,23 @@ public class PaymentEventsAssertionSteps {
     }
 
     /**
-     * Lo stream viene riletto dall'inizio per tutto il tempo di propagazione verso pn-stream. Deve contenere eventi
-     * della notifica, altrimenti l'assenza dell'elemento non sarebbe significativa.
+     * Lo stream viene letto per tutto il tempo di propagazione verso pn-stream. Ogni lettura oltre la prima pagina
+     * conferma gli eventi letti, che non vengono più restituiti: si accumulano quindi gli eventi visti in tutte le
+     * letture. Devono esserci eventi della notifica, altrimenti l'assenza dell'elemento non sarebbe significativa.
      */
     private void assertElementNotStreamed(String elementIdPrefix) {
         UUID streamId = webhookSteps.getStreamId(STREAM_VERSION);
         String iun = sharedSteps.getNotificationIun();
-        List<ProgressResponseElementV30> events = assertHoldsFor(settings.getStreamPropagationDelay(), STREAM_POLL_INTERVAL,
-                () -> streamEventsOf(streamId, iun),
+        Map<String, ProgressResponseElementV30> seen = new LinkedHashMap<>();
+        assertHoldsFor(settings.getStreamPropagationDelay(), STREAM_POLL_INTERVAL,
+                () -> {
+                    streamEventsOf(streamId, iun).forEach(event -> seen.putIfAbsent(event.getEventId(), event));
+                    return List.copyOf(seen.values());
+                },
                 streamed -> assertThat(streamed.stream().map(this::streamedElementId).toList())
                         .as("Lo stream dell'ente non deve esporre elementi %s della notifica %s", elementIdPrefix, iun)
                         .noneMatch(elementId -> elementId != null && elementId.startsWith(elementIdPrefix)));
-        assertThat(events).as("Lo stream dell'ente non contiene eventi della notifica %s", iun).isNotEmpty();
+        assertThat(seen).as("Lo stream dell'ente non contiene eventi della notifica %s", iun).isNotEmpty();
     }
 
     private String streamedElementId(ProgressResponseElementV30 event) {
