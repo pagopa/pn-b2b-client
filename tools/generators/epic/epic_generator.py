@@ -1,4 +1,4 @@
-"""Preview the Jira requests needed for QA Epics in a release manifest."""
+"""Preview the Jira requests needed for QE Epics in a release manifest."""
 
 import argparse
 import json
@@ -14,6 +14,8 @@ import yaml
 ISSUE_KEY = re.compile(r"[A-Z][A-Z0-9_]*-[1-9][0-9]*\Z")
 RELEASE_LABEL_PART = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\Z")
 PRODUCT_BY_RELEASE_FOLDER = {"interop": "INTEROP", "send": "SEND"}
+QE_EPIC_TYPE_ID = "17878"
+LEGACY_QA_EPIC_TYPE_ID = "11446"
 QA_REPOSITORIES = {"qe_suit", "pn-b2b-client"}
 
 
@@ -101,7 +103,7 @@ def preview(path: Path) -> list[dict]:
             "calls": [
                 {"method": "POST", "path": "/rest/api/3/issue", "body": {
                     "fields": {"project": {"key": "QA"},
-                               "issuetype": {"name": "QA Epic"}, "summary": summary,
+                               "issuetype": {"id": QE_EPIC_TYPE_ID}, "summary": summary,
                                "labels": [label, version],
                                "fixVersions": [{"id": "<QA_PROJECT_VERSION_ID>"}],
                                "customfield_10648": {"value": product},
@@ -172,7 +174,7 @@ def apply(requests: list[dict], client: JiraClient) -> list[dict]:
         summary = f"QA validation for {item['work_item']} - " \
                   f"{item['title'] or summaries[item['work_item']]}"
         if len(summary) > 255:
-            raise ValueError(f"QA Epic summary exceeds 255 characters for {item['work_item']}")
+            raise ValueError(f"QE Epic summary exceeds 255 characters for {item['work_item']}")
     existing = {}
     for item in requests:
         search = client.call("POST", "/rest/api/3/search/jql", {
@@ -208,7 +210,8 @@ def apply(requests: list[dict], client: JiraClient) -> list[dict]:
             issue_fields = issue.get("fields", {})
             if (issue.get("key") != key
                     or issue_fields.get("project", {}).get("key") != "QA"
-                    or issue_fields.get("issuetype", {}).get("name") != "QA Epic"
+                    or issue_fields.get("issuetype", {}).get("id")
+                    not in (QE_EPIC_TYPE_ID, LEGACY_QA_EPIC_TYPE_ID)
                     or issue_fields.get("customfield_10648", {}).get("value")
                     != create["body"]["fields"]["customfield_10648"]["value"]
                     or item["label"] not in issue_fields.get("labels", [])):
@@ -321,7 +324,7 @@ def main() -> None:
     parser.add_argument("--apply", action="store_true",
                         help="Create or reconcile Jira issues and fill qa_epic in the manifest")
     parser.add_argument("--result-file", type=Path,
-                        help="With --apply, save resolved QA Epic keys for the branch step")
+                        help="With --apply, save resolved QE Epic keys for the branch step")
     args = parser.parse_args()
     if args.result_file and not args.apply:
         parser.error("--result-file requires --apply")
