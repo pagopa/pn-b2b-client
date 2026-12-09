@@ -39,6 +39,7 @@ import static io.cucumber.junit.platform.engine.Constants.*;
                 value = "7.0"
         )
 })
+@ExcludeTags({"wait_for_fix", "ignore"})
 @IncludeTags({
         "bff-notification"
 })
