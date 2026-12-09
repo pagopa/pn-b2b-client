@@ -27,17 +27,6 @@ import static io.cucumber.junit.platform.engine.Constants.*;
 
         // abilita parallelismo Cucumber
         @ConfigurationParameter(key = EXECUTION_MODE_FEATURE_PROPERTY_NAME, value = "concurrent"),
-
-        // serializza soltanto gli scenari che eseguono operazioni sulle deleghe che non possono essere eseguiti in concorrenza
-        @ConfigurationParameter(
-                key = "cucumber.execution.exclusive-resources.delegation-non-concurrent.read-write",
-                value = "delegation-non-concurrent"
-        ),
-
-        @ConfigurationParameter(
-                key = "cucumber.execution.parallel.config.dynamic.factor",
-                value = "7.0"
-        )
 })
 @ExcludeTags({
         "wait_for_fix", "ignore", "adeguamento-analisi-rischio",
