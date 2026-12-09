@@ -760,8 +760,11 @@ public class AvanzamentoNotificheWebhookB2bSteps {
         boolean finish = webhookStepsInterface.checkTimeline(timelineForStream);
         Assertions.assertTrue(finish);
         Object progressResponseElement = null;
+        String lastEventId = null;
         for (int i = 0; i < 4; i++) {
-            progressResponseElement = webhookStepsInterface.searchTimelineElementInWebhook(null, 0, position, timelineForStream);
+            // si riparte dall'ultimo evento letto, altrimenti ogni tentativo rilegge lo stream dall'inizio
+            progressResponseElement = webhookStepsInterface.searchTimelineElementInWebhook(lastEventId, 0, position, timelineForStream);
+            lastEventId = webhookStepsInterface.getLastReadEventId();
             log.debug("PROGRESS-ELEMENT: " + progressResponseElement);
             if (progressResponseElement != null) {
                 break;

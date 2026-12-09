@@ -2,6 +2,7 @@ package it.pagopa.pn.client.b2b.pa.polling.impl.v23;
 
 import it.pagopa.pn.client.b2b.pa.polling.design.PnPollingStrategy;
 import it.pagopa.pn.client.b2b.pa.polling.design.PnPollingTemplate;
+import it.pagopa.pn.client.b2b.pa.polling.design.PnPollingWebhookStreamReader;
 import it.pagopa.pn.client.b2b.pa.polling.dto.PnPollingParameter;
 import it.pagopa.pn.client.b2b.pa.polling.dto.PnPollingResponseV23;
 import it.pagopa.pn.client.b2b.pa.polling.exception.PnPollingException;
@@ -11,7 +12,6 @@ import it.pagopa.pn.client.b2b.webhook.generated.openapi.clients.externalb2bwebh
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -39,15 +39,17 @@ public class PnPollingServiceWebhookV23 extends PnPollingTemplate<PnPollingRespo
         this.iun = iun;
         return () -> {
             PnPollingResponseV23 pnPollingResponse = new PnPollingResponseV23();
-            ResponseEntity<List<ProgressResponseElementV23>> listResponseEntity;
             int deepCount = pnPollingParameter.getDeepCount();
 
             try {
                 ++deepCount;
                 pnPollingParameter.setDeepCount(deepCount);
-                listResponseEntity = webhookB2bClient.consumeEventStreamHttpV23(pnPollingParameter.getStreamId(), pnPollingParameter.getLastEventId());
-                progressResponseElementList = listResponseEntity.getBody();
-                pnPollingResponse.setProgressResponseElementList(listResponseEntity.getBody());
+                progressResponseElementList = PnPollingWebhookStreamReader.readQueuedEvents(
+                        lastEventId -> webhookB2bClient.consumeEventStreamHttpV23(pnPollingParameter.getStreamId(), lastEventId),
+                        pnPollingParameter.getLastEventId(),
+                        ProgressResponseElementV23::getEventId,
+                        toCheckCondition(pnPollingParameter));
+                pnPollingResponse.setProgressResponseElementList(progressResponseElementList);
                 log.info("ELEMENTI NEL WEBHOOK: " + Objects.requireNonNull(progressResponseElementList));
                 if (deepCount >= 250) {
                     throw new PnPollingException("LOP: PROGRESS-ELEMENTS: " + progressResponseElementList

@@ -35,6 +35,7 @@ public class WebhookStepsV29 implements WebhookStepsInterface {
 
     private ResponseEntity<List<ProgressResponseElementV29>> consumeResponseWithHttpInfo;
     private ProgressResponseElementV29 progressResponseElement;
+    private String lastReadEventId;
     private List<ProgressResponseElementV29> progressResponseElementList;
     private List<StreamCreationRequestV29> streamCreationRequestList;
     private List<StreamMetadataResponseV29> eventStreamList;
@@ -347,14 +348,15 @@ public class WebhookStepsV29 implements WebhookStepsInterface {
         TimelineElementCategoryV28 timeLineOrStatus = ((TimelineElementCategoryV28) timelineForStream.getTimelineElementCategory());
         PnPollingWebhook pnPollingWebhook = getPnPollingWebhook(timeLineOrStatus);
         PnPollingServiceWebhookV29 webhook = (PnPollingServiceWebhookV29) sharedSteps.getPollingFactory().getPollingService(PnPollingStrategy.WEBHOOK_V29);
-        PnPollingResponseV29 pnPollingResponse = webhook.waitForEvent(sharedSteps.getNotificationIun(),
-                PnPollingParameter.builder()
-                        .value("WEBHOOK")
-                        .pnPollingWebhook(pnPollingWebhook)
-                        .deepCount(deepCount)
-                        .lastEventId(lastEventId)
-                        .streamId(eventStreamList.get(position).getStreamId())
-                        .build());
+        PnPollingParameter pnPollingParameter = PnPollingParameter.builder()
+                .value("WEBHOOK")
+                .pnPollingWebhook(pnPollingWebhook)
+                .deepCount(deepCount)
+                .lastEventId(lastEventId)
+                .streamId(eventStreamList.get(position).getStreamId())
+                .build();
+        PnPollingResponseV29 pnPollingResponse = webhook.waitForEvent(sharedSteps.getNotificationIun(), pnPollingParameter);
+        lastReadEventId = pnPollingParameter.getLastEventId();
 
         log.info("WEBHOOK_PROGRESS_RESPONSE_ELEMENT " + streamVersion + ": " + pnPollingResponse.getProgressResponseElement());
         if (pnPollingResponse.getProgressResponseElement() != null) {
