@@ -17,6 +17,8 @@ import unicodedata
 
 import yaml
 
+from branch_activity import BranchActivity
+
 ACTIVE = {'planned', 'in-progress', 'execution'}
 REPOS = {'pn-b2b-client', 'qe_suit'}
 EPIC = re.compile(r'QA-[1-9][0-9]*')
@@ -72,18 +74,39 @@ def assignee_sort_key(item):
     return (not names, tuple(sorted(set(names))), str(item.get('qa_epic') or ''), str(item.get('id') or ''))
 
 
+def sdp_link(product, version):
+    if not os.getenv('CONFLUENCE_API_TOKEN'):
+        return 'SDP: link non disponibile.'
+    generator = Path(__file__).resolve().parents[1] / 'generators/sdp'
+    sys.path.insert(0, str(generator))
+    try:
+        from confluence import find_sdp_page_id
+
+        page_id = find_sdp_page_id(product, version)
+    except ValueError as exc:
+        print(f'SDP {product} {version}: {exc}', file=sys.stderr)
+        page_id = None
+    finally:
+        sys.path.pop(0)
+    if page_id is None:
+        return 'SDP: link non disponibile.'
+    return f'SDP: [Apri l’SDP in Confluence](https://pagopa.atlassian.net/wiki/pages/viewpage.action?pageId={page_id})'
+
+
 class Recap:
     def __init__(self, repo, source_paths=None, github=False, check_inputs=False,
                  schedule=None, schedule_warning=None, jira=False):
         self.repo = repo.resolve()
         self.source_paths = source_paths or {}
         self.github = github
+        self.branch_activity = BranchActivity(run, self.git, self.checkout) if github else None
         self.check_inputs = check_inputs
         self.cache = {}
         self.pr_indexes = {}
         self.schedule = schedule
         self.schedule_warning = schedule_warning
         self.schedule_counts = Counter()
+        self.branch_cards = {}
         self.jira = jira
         self.jira_statuses = {}
         try:
@@ -99,6 +122,18 @@ class Recap:
             return self.repo
         embedded = self.repo / 'source-repos' / name
         return self.source_paths.get(name, embedded if embedded.is_dir() else self.repo.parent / name)
+
+    def branch_is_dedicated(self, name, branch):
+        if branch in {'develop', 'main', 'master'} or len(self.branch_cards.get((name, branch), ())) > 1:
+            return False
+        key = ('default_branch', name)
+        if key not in self.cache:
+            try:
+                self.cache[key] = self.git(self.checkout(name), 'symbolic-ref', '--short',
+                                           'refs/remotes/origin/HEAD').strip()
+            except (ValueError, OSError, subprocess.TimeoutExpired):
+                self.cache[key] = None
+        return self.cache[key] != f'origin/{branch}'
 
     def branch_status(self, name, branch):
         key = ('branch', name, branch)
@@ -289,6 +324,13 @@ class Recap:
         return lines + ['', 'Le run sono del workflow complessivo: non certificano la singola release.', '']
 
     def render(self, product=None, version=None):
+        try:
+            return self.render_report(product, version)
+        finally:
+            if self.branch_activity:
+                self.branch_activity.close()
+
+    def render_report(self, product, version):
         lines = ['# Release Recap', '',
                  f'Generato: {datetime.now().astimezone().isoformat(timespec="seconds")}.', '']
         if self.schedule_warning:
@@ -302,7 +344,9 @@ class Recap:
                           'Usare i filtri di periodo se il riferimento Prodotto è riutilizzato.', '']
             lines += [f'- Calendario: {cell(warning)}' for warning in dict.fromkeys(self.schedule.warnings)]
             lines.append('')
-            self.schedule_counts.clear()
+        self.schedule_counts.clear()
+        self.branch_cards.clear()
+        if self.schedule or self.branch_activity:
             for path in sorted((self.repo / 'releases').glob('*/*.y*ml')):
                 try:
                     data = yaml.safe_load(path.read_text(encoding='utf-8'))
@@ -311,8 +355,16 @@ class Recap:
                             or release['status'] not in ACTIVE):
                         continue
                     for item in release.get('work-items', []):
-                        if isinstance(item, dict) and isinstance(item.get('id'), str):
+                        if not isinstance(item, dict):
+                            continue
+                        if self.schedule and isinstance(item.get('id'), str):
                             self.schedule_counts[item['id'].upper()] += 1
+                        epic = item.get('qa_epic')
+                        if self.branch_activity and isinstance(epic, str) and EPIC.fullmatch(epic):
+                            name = item.get('repo') or 'pn-b2b-client'
+                            branch = item.get('branch') or f'feature/{epic}'
+                            if isinstance(name, str) and name in REPOS and isinstance(branch, str):
+                                self.branch_cards.setdefault((name, branch), set()).add(epic)
                 except (ValueError, TypeError, OSError, yaml.YAMLError):
                     continue
         selected = 0
@@ -343,7 +395,7 @@ class Recap:
         if not selected:
             lines.extend(['Nessuna release attiva trovata per la selezione.', ''])
         return '\n'.join(lines + self.workflow_status() + [
-            'Recap informativo: manifest dal workspace, branch e PST dai riferimenti Git locali (senza fetch automatico).',
+            'Recap informativo: manifest dal workspace, presenza di branch e PST dai riferimenti Git locali.',
             'PST disponibile non significa PST approvato. Le approvazioni riportate riguardano le PR dei feature file.',
             'Risorse ed effort previsto provengono dal manifest; non sono assegnatari o consuntivi letti da Jira. PR non presente indica nessuna PR aperta verso develop.',
             'L’integrità è controllata sullo stato salvato; l’allineamento agli input richiede `--check-inputs`.', ''])
@@ -366,8 +418,10 @@ class Recap:
         return '; '.join(parts)
 
     def release_lines(self, product, path, release):
-        lines = [f'**{product.upper()} {cell(release.get("version") or path.stem)} — elementi da verificare**', '',
-                 f'Stato: {cell(release["status"])}.', '']
+        version = release.get('version') or path.stem
+        lines = [f'**{product.upper()} {cell(version)} — elementi da verificare**', '',
+                 f'Stato: {cell(release["status"])}.', '',
+                 sdp_link(product.upper(), version), '']
         if release.get('product') and release['product'] != product.upper():
             lines += ['ATTENZIONE: product del manifest diverso dalla cartella.', '']
         items = release.get('work-items', [])
@@ -406,6 +460,7 @@ class Recap:
                 continue
             name = item.get('repo') or 'pn-b2b-client'
             branch = item.get('branch') or f'feature/{epic}'
+            activity = None
             if not isinstance(name, str) or name not in REPOS or not isinstance(branch, str):
                 branch_text, pr_text = 'repo o branch non valido', ''
             else:
@@ -417,6 +472,8 @@ class Recap:
                 else:
                     branch_text = f'branch QA in `{name}` non verificabile: {cell(status)}'
                 pr_text = self.pr_status(name, branch) if self.github else ''
+                if self.branch_activity and self.branch_is_dedicated(name, branch):
+                    activity = self.branch_activity.summarize(name, branch)
             effort = re.sub(r'^effort previsto: (.+)$', r'Effort previsto: **\1**', effort)
             effort = effort[:1].upper() + effort[1:]
             block = [f'**{epic} · {cell(issue_text)} — {cell(people)}**']
@@ -439,6 +496,8 @@ class Recap:
             else:
                 block.append(cell(effort) + '.')
             block.append('; '.join(cell(value) for value in [branch_text, pr_text, self.pst_summary(epic, release['status'])] if value) + '.')
+            if activity is not None:
+                block.append(activity)
             warning = self.progress_warning(item, release['status'], pr_text, ambiguous)
             if warning:
                 block.append(cell(warning))
