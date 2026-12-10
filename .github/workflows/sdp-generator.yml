@@ -2,7 +2,7 @@ name: Generate SDP
 
 on:
   schedule:
-    - cron: "0 18 * * *"
+    - cron: "0 17 * * *"
       timezone: Europe/Rome
   workflow_dispatch:
     inputs:
