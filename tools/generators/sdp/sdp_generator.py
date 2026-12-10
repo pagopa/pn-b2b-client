@@ -216,6 +216,10 @@ def storage_cell(value):
         separator = '<br />' if value.separator == '\n' else html.escape(value.separator).replace(' ', '&#160;')
         return separator.join(storage_cell(part) for part in value.parts)
     if isinstance(value, Link):
+        if value.url.startswith('#'):
+            anchor = html.escape(value.url[1:], quote=True)
+            return (f'<ac:link ac:anchor="{anchor}"><ac:link-body>'
+                    f'{storage_cell(value.label)}</ac:link-body></ac:link>')
         if value.inline:
             url = html.escape(value.url, quote=True)
             return f'<a href="{url}" data-card-appearance="inline">{url}</a>'
@@ -269,10 +273,31 @@ def render(release, storage=False, manifest_url=None, generated_at=None):
         paragraph('Conteggi per attività del manifest, anche quando condividono una QA Epic. Raggruppamento basato sulle categorie Jira; le attività senza Epic sono da avviare.'), '',
         heading('Piano di delivery QA'), '']
     rows = []
-    for item in release['work-items']:
+    details = []
+    for item in items:
+        work_item = issue(item['id'])
+        work_item_cell = work_item
+        entries = [('Note', item.get('notes')), ('Rischi', item.get('risks')),
+                   ('Dipendenze', '; '.join(item.get('dependencies') or []))]
+        entries = [(name, value) for name, value in entries if value and value.strip()]
+        if entries:
+            anchor = f"sdp-{item['id'].lower()}-{item['sequence']}"
+            work_item_cell = InlineGroup((work_item, Link('Dettagli', f'#{anchor}')), ' · ')
+            if storage:
+                details.append(f'<ac:structured-macro ac:name="anchor">'
+                               f'<ac:parameter ac:name="">{anchor}</ac:parameter>'
+                               '</ac:structured-macro>')
+            else:
+                details += [f'<a id="{anchor}"></a>', '']
+            label = escape(work_item) + ' - ' + escape(item.get('title') or 'Titolo da recuperare da Jira')
+            if item.get('qa_epic'):
+                label += ' (' + escape(issue(item['qa_epic'])) + ')'
+            details += [heading(label, 6)]
+            details += [heading(field(name, value), 6) for name, value in entries]
+            details.append('')
         resources = InlineGroup(tuple(InlineGroup((person['name'], Badge(person['role'], ROLE_COLORS[person['role']])))
                                       for person in item.get('resources', [])), '\n')
-        rows.append([issue(item['id']),
+        rows.append([work_item_cell,
                      issue(item['qa_epic']) if item.get('qa_epic') else 'QA Epic da creare', InlineGroup(tuple(Badge(strategy, STRATEGY_COLORS[strategy]) for strategy in item['strategies']), '\n'),
                      effort_badge(item.get('size')), resources if resources.parts else 'Da assegnare', item['priority'],
                      Link('Apri PST', item['_pst_url']) if item.get('_pst_url') else ('Non disponibile' if release.get('_jira_synced') else 'Non verificato (anteprima offline)')])
@@ -281,17 +306,6 @@ def render(release, storage=False, manifest_url=None, generated_at=None):
                          'Risorse', 'Priorità', 'PST'], rows)]
     else:
         lines += [paragraph('Nessuna attività QA pianificata.')]
-    details = []
-    for item in items:
-        entries = [(label, item.get(field)) for field, label in [('notes', 'Note'), ('risks', 'Rischi')]]
-        entries.append(('Dipendenze', '; '.join(item.get('dependencies') or [])))
-        entries = [(label, value) for label, value in entries if value and value.strip()]
-        if entries:
-            label = escape(issue(item['id'])) + ' - ' + escape(item.get('title') or 'Titolo da recuperare da Jira')
-            if item.get('qa_epic'):
-                label += ' (' + escape(issue(item['qa_epic'])) + ')'
-            details += [heading(label, 3)]
-            details += [paragraph(field(name, value)) for name, value in entries]
     if details:
         lines += ['', heading('Note, rischi e dipendenze'), ''] + details
     lines += ['', heading('Work item esclusi dal perimetro QA'), '']
