@@ -1,5 +1,5 @@
 rae:
-  release: ''
+  release: 'CONF-SEND-26.29'
   scope: NIGHTLY
   issue_jira: 'https://pagopa.atlassian.net/jira/browse/QA-20088'
   data_ora: '2026-12-10T15:25:17Z'
