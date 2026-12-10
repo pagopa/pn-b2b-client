@@ -141,8 +141,14 @@ public class EserviceTemplateSteps {
         Map<String, String> data = dataTable.asMap(String.class, String.class);
         if (data.containsKey("description-length")) {
             int descriptionLength = Integer.parseInt(data.get("description-length"));
-            if (descriptionLength >= 0) {
                 eServiceTemplateSeed.description((new StringRandomizer(descriptionLength, descriptionLength, System.currentTimeMillis())).getRandomValue());
+        }
+        if (data.containsKey("version-description-length")) {
+            int versionDescriptionLength = Integer.parseInt(data.get("version-description-length"));
+            if (versionDescriptionLength >= 0) {
+                eServiceTemplateSeed.getVersion().description("a".repeat(versionDescriptionLength));
+            } else {
+                eServiceTemplateSeed.getVersion().description(null);
             }
         }
 
