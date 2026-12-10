@@ -46,7 +46,27 @@ public enum InteropEvent {
     PURPOSE_TEMPLATE_ADDED("PurposeTemplateAdded", Family.PURPOSE_TEMPLATE),
     PURPOSE_TEMPLATE_UNSUSPENDED("PurposeTemplateUnsuspended", Family.PURPOSE_TEMPLATE),
     PURPOSE_TEMPLATE_ARCHIVED("PurposeTemplateArchived", Family.PURPOSE_TEMPLATE),
-    PURPOSE_TEMPLATE_PUBLISHED("PurposeTemplatePublished", Family.PURPOSE_TEMPLATE);
+    PURPOSE_TEMPLATE_PUBLISHED("PurposeTemplatePublished", Family.PURPOSE_TEMPLATE),
+    TENANT_CERTIFIED_ATTRIBUTE_ASSIGNED("TenantCertifiedAttributeAssigned", Family.TENANT),
+    TENANT_CERTIFIED_ATTRIBUTE_REVOKED("TenantCertifiedAttributeRevoked", Family.TENANT),
+    TENANT_CERTIFIED_DISCRETE_ATTRIBUTE_ASSIGNED("TenantCertifiedDiscreteAttributeAssigned", Family.TENANT),
+    TENANT_CERTIFIED_DISCRETE_ATTRIBUTE_REVOKED("TenantCertifiedDiscreteAttributeRevoked", Family.TENANT),
+    TENANT_CERTIFIED_DISCRETE_ATTRIBUTE_UPDATED("TenantCertifiedDiscreteAttributeUpdated", Family.TENANT),
+    TENANT_DECLARED_ATTRIBUTE_ASSIGNED("TenantDeclaredAttributeAssigned", Family.TENANT),
+    TENANT_DECLARED_ATTRIBUTE_REVOKED("TenantDeclaredAttributeRevoked", Family.TENANT),
+    TENANT_DELEGATED_CONSUMER_FEATURE_ADDED("TenantDelegatedConsumerFeatureAdded", Family.TENANT),
+    TENANT_DELEGATED_CONSUMER_FEATURE_REMOVED("TenantDelegatedConsumerFeatureRemoved", Family.TENANT),
+    TENANT_DELEGATED_PRODUCER_FEATURE_ADDED("TenantDelegatedProducerFeatureAdded", Family.TENANT),
+    TENANT_DELEGATED_PRODUCER_FEATURE_REMOVED("TenantDelegatedProducerFeatureRemoved", Family.TENANT),
+    TENANT_MAIL_ADDED("TenantMailAdded", Family.TENANT),
+    TENANT_MAIL_DELETED("TenantMailDeleted", Family.TENANT),
+    // 09/12/2026: Per il momento se ne testa solo l'assenza. Specifica OpenAPI non disponibile, i nomi ppotrebbero
+    // essere rivisti non appena rilasceranno le API di gestione del contatto tenant (post release 2.26 non meglio preciata).
+    TENANT_CONTACT_ADDED("TenantContactAdded", Family.TENANT),
+    TENANT_CONTACT_DELETED("TenantContactDeleted", Family.TENANT),
+    TENANT_VERIFIED_ATTRIBUTE_ASSIGNED("TenantVerifiedAttributeAssigned", Family.TENANT),
+    TENANT_VERIFIED_ATTRIBUTE_EXPIRATION_UPDATED("TenantVerifiedAttributeExpirationUpdated", Family.TENANT),
+    TENANT_VERIFIED_ATTRIBUTE_REVOKED("TenantVerifiedAttributeRevoked", Family.TENANT);
 
     private final String value;
     private final Family family;

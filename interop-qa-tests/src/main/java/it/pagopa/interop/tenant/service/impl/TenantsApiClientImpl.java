@@ -146,6 +146,12 @@ public class TenantsApiClientImpl implements ITenantsApi {
         return tenantsApi.addTenantMailWithHttpInfo(tenantId, mailSeed);
     }
 
+    /** {@inheritDoc} */
+    @Override
+    public ResponseEntity<Void> deleteTenantMailWithHttpInfo(UUID tenantId, String mailId) {
+        return tenantsApi.deleteTenantMailWithHttpInfo(tenantId, mailId);
+    }
+
     @Override
     public RequesterCertifiedAttributes getRequesterCertifiedAttributes(Integer offset, Integer limit) {
         return tenantsApi.getRequesterCertifiedAttributes(offset, limit);
