@@ -2,7 +2,7 @@
 
 | Campo | Valore |
 | --- | --- |
-| Release |  |
+| Release | CONF-SEND-26.29 |
 | Scope | NIGHTLY |
 | Issue Jira | https://pagopa.atlassian.net/jira/browse/QA-20088 |
 | Data e ora | 2026-12-10T15:25:17Z |
