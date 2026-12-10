@@ -17,7 +17,7 @@ import unicodedata
 
 import yaml
 
-from branch_activity import BranchActivity, UNAVAILABLE
+from branch_activity import BranchActivity
 
 ACTIVE = {'planned', 'in-progress', 'execution'}
 REPOS = {'pn-b2b-client', 'qe_suit'}
@@ -106,6 +106,7 @@ class Recap:
         self.schedule = schedule
         self.schedule_warning = schedule_warning
         self.schedule_counts = Counter()
+        self.branch_cards = {}
         self.jira = jira
         self.jira_statuses = {}
         try:
@@ -121,6 +122,18 @@ class Recap:
             return self.repo
         embedded = self.repo / 'source-repos' / name
         return self.source_paths.get(name, embedded if embedded.is_dir() else self.repo.parent / name)
+
+    def branch_is_dedicated(self, name, branch):
+        if branch in {'develop', 'main', 'master'} or len(self.branch_cards.get((name, branch), ())) > 1:
+            return False
+        key = ('default_branch', name)
+        if key not in self.cache:
+            try:
+                self.cache[key] = self.git(self.checkout(name), 'symbolic-ref', '--short',
+                                           'refs/remotes/origin/HEAD').strip()
+            except (ValueError, OSError, subprocess.TimeoutExpired):
+                self.cache[key] = None
+        return self.cache[key] != f'origin/{branch}'
 
     def branch_status(self, name, branch):
         key = ('branch', name, branch)
@@ -331,7 +344,9 @@ class Recap:
                           'Usare i filtri di periodo se il riferimento Prodotto è riutilizzato.', '']
             lines += [f'- Calendario: {cell(warning)}' for warning in dict.fromkeys(self.schedule.warnings)]
             lines.append('')
-            self.schedule_counts.clear()
+        self.schedule_counts.clear()
+        self.branch_cards.clear()
+        if self.schedule or self.branch_activity:
             for path in sorted((self.repo / 'releases').glob('*/*.y*ml')):
                 try:
                     data = yaml.safe_load(path.read_text(encoding='utf-8'))
@@ -340,8 +355,16 @@ class Recap:
                             or release['status'] not in ACTIVE):
                         continue
                     for item in release.get('work-items', []):
-                        if isinstance(item, dict) and isinstance(item.get('id'), str):
+                        if not isinstance(item, dict):
+                            continue
+                        if self.schedule and isinstance(item.get('id'), str):
                             self.schedule_counts[item['id'].upper()] += 1
+                        epic = item.get('qa_epic')
+                        if self.branch_activity and isinstance(epic, str) and EPIC.fullmatch(epic):
+                            name = item.get('repo') or 'pn-b2b-client'
+                            branch = item.get('branch') or f'feature/{epic}'
+                            if isinstance(name, str) and name in REPOS and isinstance(branch, str):
+                                self.branch_cards.setdefault((name, branch), set()).add(epic)
                 except (ValueError, TypeError, OSError, yaml.YAMLError):
                     continue
         selected = 0
@@ -437,7 +460,7 @@ class Recap:
                 continue
             name = item.get('repo') or 'pn-b2b-client'
             branch = item.get('branch') or f'feature/{epic}'
-            activity = UNAVAILABLE
+            activity = None
             if not isinstance(name, str) or name not in REPOS or not isinstance(branch, str):
                 branch_text, pr_text = 'repo o branch non valido', ''
             else:
@@ -449,7 +472,7 @@ class Recap:
                 else:
                     branch_text = f'branch QA in `{name}` non verificabile: {cell(status)}'
                 pr_text = self.pr_status(name, branch) if self.github else ''
-                if self.branch_activity:
+                if self.branch_activity and self.branch_is_dedicated(name, branch):
                     activity = self.branch_activity.summarize(name, branch)
             effort = re.sub(r'^effort previsto: (.+)$', r'Effort previsto: **\1**', effort)
             effort = effort[:1].upper() + effort[1:]
@@ -473,7 +496,7 @@ class Recap:
             else:
                 block.append(cell(effort) + '.')
             block.append('; '.join(cell(value) for value in [branch_text, pr_text, self.pst_summary(epic, release['status'])] if value) + '.')
-            if self.branch_activity:
+            if activity is not None:
                 block.append(activity)
             warning = self.progress_warning(item, release['status'], pr_text, ambiguous)
             if warning:
