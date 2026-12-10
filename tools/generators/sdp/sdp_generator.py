@@ -216,10 +216,6 @@ def storage_cell(value):
         separator = '<br />' if value.separator == '\n' else html.escape(value.separator).replace(' ', '&#160;')
         return separator.join(storage_cell(part) for part in value.parts)
     if isinstance(value, Link):
-        if value.url.startswith('#'):
-            anchor = html.escape(value.url[1:], quote=True)
-            return (f'<ac:link ac:anchor="{anchor}"><ac:link-body>'
-                    f'{storage_cell(value.label)}</ac:link-body></ac:link>')
         if value.inline:
             url = html.escape(value.url, quote=True)
             return f'<a href="{url}" data-card-appearance="inline">{url}</a>'
@@ -281,14 +277,11 @@ def render(release, storage=False, manifest_url=None, generated_at=None):
                    ('Dipendenze', '; '.join(item.get('dependencies') or []))]
         entries = [(name, value) for name, value in entries if value and value.strip()]
         if entries:
-            anchor = f"sdp-{item['id'].lower()}-{item['sequence']}"
+            anchor = f"{item['id'].lower()}-{item['sequence']}"
             work_item_cell = InlineGroup((work_item, Link('Dettagli', f'#{anchor}')), ' · ')
-            if storage:
-                details.append(f'<ac:structured-macro ac:name="anchor">'
-                               f'<ac:parameter ac:name="">{anchor}</ac:parameter>'
-                               '</ac:structured-macro>')
-            else:
+            if not storage:
                 details += [f'<a id="{anchor}"></a>', '']
+            details.append(heading(anchor, 6))
             label = escape(work_item) + ' - ' + escape(item.get('title') or 'Titolo da recuperare da Jira')
             if item.get('qa_epic'):
                 label += ' (' + escape(issue(item['qa_epic'])) + ')'
