@@ -146,6 +146,26 @@ class RecapTest(unittest.TestCase):
         self.assertIn(activity_line, text)
         self.assertNotIn('branch QA `', text)
 
+    def test_activity_is_limited_to_dedicated_branches_across_active_releases(self):
+        self.manifest(extra=(
+            '    - id: PIN-2\n      qa_epic: QA-124\n      branch: develop\n'
+            '    - id: PIN-3\n      qa_epic: QA-125\n      branch: custom-default\n'
+            '    - id: PIN-4\n      qa_epic: QA-126\n      branch: feature/custom-title\n'
+        ))
+        other = self.manifest(name='2.yaml')
+        other.write_text(other.read_text().replace('QA-123', 'QA-127', 1))
+        self.git('symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/custom-default')
+
+        with (patch('recap.BranchActivity') as activity,
+              patch('recap.sdp_link', return_value=''),
+              patch.object(Recap, 'pr_status', return_value='PR non presente'),
+              patch.object(Recap, 'workflow_status', return_value=[])):
+            activity.return_value.summarize.return_value = 'Nessun push oggi sul branch'
+            text = Recap(self.repo, github=True).render('interop', '1')
+
+        activity.return_value.summarize.assert_called_once_with('pn-b2b-client', 'feature/custom-title')
+        self.assertEqual(text.count('Nessun push oggi sul branch'), 1)
+
     def setUp(self):
         self.temp = TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
