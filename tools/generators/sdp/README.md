@@ -71,7 +71,8 @@ La tabella contiene link alle issue Jira e ai PST verificati nel repository
 `pagopa/pn-b2b-client`, branch `pst-output`, file `pst_<QA-Epic>.md`.
 Il workflow usa `GITHUB_TOKEN` in sola lettura; un file non trovato è indicato
 come non disponibile. Altri errori GitHub interrompono la pubblicazione.
-Note, rischi e dipendenze sono riportati sotto la tabella, solo quando compilati.
+Note, rischi e dipendenze sono riportati in H6 sotto la tabella, solo quando compilati.
+Il link **Dettagli** accanto al work item porta al blocco della relativa attività nella stessa pagina.
 
 Il riepilogo conta le attività del manifest (non le Epic distinte): categorie
 Jira `new`, `indeterminate`, `done` corrispondono a Da avviare, In corso,
