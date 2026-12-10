@@ -35,7 +35,7 @@ public class TemplateEngineGoldenRenderer {
         Resource pdf = switch (document) {
             case SENDER_ACK -> client.notificationReceivedLegalFact(LANGUAGE,
                     fixture.templateEngineRequest(NotificationReceivedLegalFact.class));
-            case PEC_DELIVERY -> client.pecDeliveryWorkflowLegalFact(LANGUAGE,
+            case PEC_DELIVERY, PEC_DELIVERY_FAILURE -> client.pecDeliveryWorkflowLegalFact(LANGUAGE,
                     fixture.templateEngineRequest(PecDeliveryWorkflowLegalFact.class));
             case NOTIFICATION_VIEWED -> client.notificationViewedLegalFact(LANGUAGE,
                     fixture.templateEngineRequest(NotificationViewedLegalFact.class));

@@ -111,3 +111,11 @@ Feature: Visual regression dei documenti PDF prodotti da SEND
     And si attende che venga prodotto l'elemento "COVERPAGE_CREATION_REQUEST" della notifica bonaria
     And si recupera il documento "INFORMAL_ANALOG_COMMUNICATION" della notifica bonaria
     Then il documento è conforme al golden master
+
+  @visualTest @work-item:QA-20028
+  Scenario: [VRT-11] L'attestazione di mancato recapito digitale corrisponde al golden master
+    Given viene generata la notifica di riferimento del documento "PEC_DELIVERY_FAILURE"
+    When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
+    And vengono letti gli eventi fino all'elemento di timeline della notifica "DIGITAL_FAILURE_WORKFLOW"
+    And si recupera il documento "PEC_DELIVERY_FAILURE" della notifica
+    Then il documento è conforme al golden master

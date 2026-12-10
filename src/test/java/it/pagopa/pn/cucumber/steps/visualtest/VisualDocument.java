@@ -11,6 +11,7 @@ import it.pagopa.pn.cucumber.steps.visualtest.templates.NotificationAarRaddAltTe
 import it.pagopa.pn.cucumber.steps.visualtest.templates.NotificationAarTemplate;
 import it.pagopa.pn.cucumber.steps.visualtest.templates.NotificationCancelledTemplate;
 import it.pagopa.pn.cucumber.steps.visualtest.templates.NotificationViewedTemplate;
+import it.pagopa.pn.cucumber.steps.visualtest.templates.PecDeliveryFailureTemplate;
 import it.pagopa.pn.cucumber.steps.visualtest.templates.PecDeliveryTemplate;
 import it.pagopa.pn.cucumber.steps.visualtest.templates.SenderAckTemplate;
 
@@ -25,6 +26,8 @@ public enum VisualDocument {
             Source.legalFact(TimelineElementCategoryV28.REQUEST_ACCEPTED, "SENDER_ACK")),
     PEC_DELIVERY(PecDeliveryTemplate::build,
             Source.legalFact(TimelineElementCategoryV28.DIGITAL_SUCCESS_WORKFLOW, "DIGITAL_DELIVERY")),
+    PEC_DELIVERY_FAILURE(PecDeliveryFailureTemplate::build,
+            Source.legalFact(TimelineElementCategoryV28.DIGITAL_FAILURE_WORKFLOW, "DIGITAL_DELIVERY")),
     NOTIFICATION_VIEWED(NotificationViewedTemplate::build,
             Source.legalFact(TimelineElementCategoryV28.NOTIFICATION_VIEWED, "RECIPIENT_ACCESS")),
     ANALOG_FAILURE(AnalogFailureTemplate::build,
