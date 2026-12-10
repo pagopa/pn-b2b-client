@@ -46,8 +46,9 @@ class EnrichmentTests(unittest.TestCase):
             self.assertIn(f'<a id="{anchor}"></a>', markdown)
         self.assertEqual(storage.count('>Dettagli</a>'), 2)
         self.assertNotIn('ac:structured-macro', storage)
-        self.assertIn('<h6><strong>Note:</strong> Nota &lt;1&gt;</h6>', storage)
-        self.assertIn('<h6><strong>Dipendenze:</strong> Prerequisito</h6>', storage)
+        self.assertEqual(storage.count('<hr />'), 1)
+        self.assertIn('<br /><strong>Note:</strong> Nota &lt;1&gt;</h6>', storage)
+        self.assertIn('<br /><strong>Dipendenze:</strong> Prerequisito</h6>', storage)
 
     @patch.dict(os.environ, {'JIRA_API_TOKEN': 'secret', 'JIRA_CLOUD_ID': 'f985e071-a2d6-442d-a5f4-a425cf8beb72'})
     def test_enrichment_render_and_no_manifest_mutation(self):
