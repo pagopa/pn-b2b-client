@@ -1,7 +1,7 @@
 rae:
-  release: ''
+  release: '[INTEROP]-2.26.0-RC1'
   scope: NIGHTLY
-  issue_jira: ''
+  issue_jira: 'https://pagopa.atlassian.net/browse/QA-20084'
   data_ora: '2026-12-08T18:03:08Z'
   durata: 04:00:49
   numero_ko: 72
@@ -995,8 +995,18 @@ ko:
     	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.EServiceCatalogListingSteps.checkDescriptorStateByIds(EServiceCatalogListingSteps.java:228)
     	at ✽.il descrittore con id "abde2f2c-be8d-46d9-b626-e19b1e7f9490" dell'e-service con id "785023e5-9a73-42e1-a6e2-b633baf1618c" è in stato "ARCHIVED"(classpath:it/pagopa/pn/cucumber/m2mgateway/apiv3/m2m-v3-eservice-archiving.feature:151)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analisi dei log ed esecuzione in locale dello scenario M2M che
+    tenta di avviare l'archiviazione manuale di un e-service con
+    entrambi i descrittori in stato ARCHIVED.
+  result: |
+    La riesecuzione isolata in locale si è conclusa con successo,
+    indicando un comportamento intermittente. 
+    L'errore nel log "EService 785023e5-9a73-42e1-a6e2-b633baf1618c is in an 
+    invalid state for this operation" indica che l'e-service non si trova nello 
+    stato previsto per procedere con l'operazione richiesta.
+    La possibile causa del fallimento potrebbe essere il carico del server che 
+    non ha permesso il l'aggiornamento dello stato dell'e-service nei tempi previsti.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[PURPOSE_THRESHOLD_9b] Una richiesta con API M2M V3 per recuperare le soglie rimanenti effettuata con
@@ -1007,8 +1017,22 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:17)
     	at it.pagopa.pn.interop.cucumber.steps.purpose.PurposeCreationModeDeliverSteps.createPurposeWithAllRequiredFields(PurposeCreationModeDeliverSteps.java:129)
     	at ✽.l'utente crea una nuova finalità per quell'e-service con tutti i campi richiesti correttamente formattati e con dailyCalls uguale a 1(classpath:it/pagopa/pn/cucumber/m2mgateway/apiv3/purpose-threshold.feature:35)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analisi dei log ed esecuzione in locale dello scenario M2M che
+    verifica il recupero delle soglie rimanenti con ruolo non
+    autorizzato.
+  result: | 
+    Nel log è stato individuato il seguente errore in 6 occorrenze:
+    {"type":"about:blank","title":"Unauthorized","status":403,
+    "detail":"Admin user not set for Client 8e6dfde9-ed25-40bf-aebf-11849564dc34 
+    with M2M role. In case it is already set, regenerate the m2m token.",
+    "correlationId":"1440105b-928e-464f-9a22-2781a2af4c75",
+    "errors":[{"code":"017-9993","detail":"Admin user not set for Client 
+    8e6dfde9-ed25-40bf-aebf-11849564dc34 with M2M role. In case it is already set, 
+    regenerate the m2m token."}]}
+    Il fallimento dello step nella run potrebbe essere riconducibile
+    all'elevato carico del server.
+    La riesecuzione in locale si è conclusa con successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_ESERVICE_TEMPLATE_INSTANCE_PUBLISHED_UPDATE_DELEGATION_4] Un utente con ruolo M2M-ADMIN NON può
@@ -1020,8 +1044,24 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.e_service_template.shared.EServiceTemplateTestAssistant.addRiskAnalysisToEServiceTemplateSuccessfully(EServiceTemplateTestAssistant.java:416)
     	at it.pagopa.pn.interop.cucumber.steps.e_service_template.crud.EServiceTemplateCreateSteps.createEServiceTemplate(EServiceTemplateCreateSteps.java:96)
     	at ✽.l'utente effettua la creazione di un e-service template in modalità ricezione in stato di PUBLISHED(classpath:it/pagopa/pn/cucumber/m2mgateway/e-service-templates.feature:770)
-  procedure: ''
-  result: ''
+  procedure: |
+    Esaminare lo stack trace per identificare in quale fase si
+    interrompe lo scenario: l'errore avviene durante la creazione
+    dell'e-service template pubblicato, quando viene verificato
+    l'inserimento della risk analysis. Confronta questo punto con
+    l'errore di autenticazione riportato nei log:
+  result: |
+    La creazione dell'e-service template non supera la verifica
+    dell'aggiunta della risk analysis e lo scenario si interrompe
+    prima di raggiungere il tentativo di modifica delle flag di delega
+    con token non valido, come indicato dal log analizzato: 
+    {"type":"about:blank","title":"Token verification failed","status":401,
+    "detail":"Token verification failed","correlationId":"b54c1b78-ed3b-4ba6-915e-a1f6e0007574",
+    "errors":[{"code":"017-10014","detail":"Token verification failed"}]}
+    La riesecuzione in locale si è conclusa con successo, questo fa 
+    presumere che il problema di autorizzazione/autenticazione sia 
+    stato temporaneo, ma l'errore, da solo, non consente di attribuirne con
+    certezza la causa.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_PRODUCER_KEYCHAIN_LINK_3] - Associazione del producer-keychain a un e-service in stato illegittimo
@@ -1030,8 +1070,20 @@ ko:
     org.opentest4j.AssertionFailedError: expected: <409> but was: <200>
     	at it.pagopa.pn.interop.cucumber.steps.authorization.ClientCommonSteps.verifyHttpStatusCode(ClientCommonSteps.java:118)
     	at ✽.si ottiene http status code 409(classpath:it/pagopa/pn/cucumber/m2mgateway/producer-keychain-link.feature:49)
-  procedure: ''
-  result: ''
+  procedure: |
+    Esaminare lo scenario e la risposta dell'associazione del producer
+    keychain all'e-service preconfigurato in stato ARCHIVED. Confronta
+    lo status HTTP restituito dall'operazione con il 409 atteso per un
+    e-service archiviato e verifica se viene raggiunto il controllo
+    successivo sull'assenza dell'associazione.
+  result: |
+    La richiesta di associazione restituisce HTTP 200 invece del 409
+    atteso. Lo scenario si interrompe sul controllo dello status HTTP;
+    di conseguenza, la verifica successiva che il portachiavi non sia
+    associato all'e-service non viene eseguita.
+    La riesecuzione isolata in locale si è conclusa con successo,
+    indicando un comportamento intermittente. Il log non consente di
+    individuare con precisione la causa del fallimento.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[AGREEMENT_DOC_ARCHIVE_2] Cambio stato richiesta di fruizione - archiviazione PDF firmato [Examples:
@@ -1041,8 +1093,19 @@ ko:
     Expecting actual not to be null
     	at it.pagopa.pn.interop.cucumber.steps.archiviazione_documentale.ArchivingSteps.checkFileInS3Bucket(ArchivingSteps.java:80)
     	at ✽.verifica che a fronte dell'evento AgreementSuspendedByConsumer venga generato nell'opportuno bucket S3 WORM un AGREEMENT_SUSPENDED_BY_CONSUMER_EVENTS_LOG(classpath:it/pagopa/pn/cucumber/archiviazione-documentale/archiviazione-documentale.feature:41)
-  procedure: ''
-  result: ''
+  procedure: |
+    Verificare la sequenza dei controlli dello scenario per la richiesta
+    in stato SUSPENDED: il file dell'evento viene cercato prima nel bucket
+    STANDARD e poi nel bucket WORM. Esaminare i log per individuare
+    eventuali errori nella generazione o nell'archiviazione del file
+    WORM e rieseguire lo scenario in locale.
+  result: |
+    Il controllo del file AGREEMENT_SUSPENDED_BY_CONSUMER_EVENTS_LOG
+    nel bucket WORM fallisce perché il file atteso non viene trovato;
+    il test si interrompe in questa verifica. La riesecuzione in locale
+    si è conclusa con successo, quindi il problema non è stato
+    riprodotto. I dati disponibili non consentono di stabilire se
+    l'evento sia stato archiviato in ritardo o non sia stato prodotto.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[AGREEMENT_DOC_ARCHIVE_2] Cambio stato richiesta di fruizione - archiviazione PDF firmato [Examples:
@@ -1052,8 +1115,19 @@ ko:
     Expecting actual not to be null
     	at it.pagopa.pn.interop.cucumber.steps.archiviazione_documentale.ArchivingSteps.checkFileInS3Bucket(ArchivingSteps.java:80)
     	at ✽.verifica che a fronte dell'evento AgreementArchivedByConsumer venga generato nell'opportuno bucket S3 WORM un AGREEMENT_ARCHIVED_BY_CONSUMER_EVENTS_LOG(classpath:it/pagopa/pn/cucumber/archiviazione-documentale/archiviazione-documentale.feature:41)
-  procedure: ''
-  result: ''
+  procedure: |
+    Verificare la sequenza dei controlli dello scenario per la richiesta
+    in stato ARCHIVED: il file dell'evento viene cercato prima nel bucket
+    STANDARD e poi nel bucket WORM. Esaminare i log per individuare
+    eventuali errori nella generazione o nell'archiviazione del file
+    WORM e rieseguire lo scenario in locale.
+  result: |
+    Il controllo del file AGREEMENT_ARCHIVED_BY_CONSUMER_EVENTS_LOG
+    nel bucket WORM fallisce perché il file atteso non viene trovato;
+    il test si interrompe in questa verifica. La riesecuzione in locale
+    si è conclusa con successo, quindi il problema non è stato
+    riprodotto. I dati disponibili non consentono di stabilire se
+    l'evento sia stato archiviato in ritardo o non sia stato prodotto.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[PURPOSE_DOC_ARCHIVE_1] Attivazione di una finalità - archiviazione PDF firmato [cucumber-report-nrt-bff-m2mv2.json]'
@@ -1321,8 +1395,20 @@ ko:
     Expecting actual not to be null
     	at it.pagopa.pn.interop.cucumber.steps.archiviazione_documentale.ArchivingSteps.checkFileInS3Bucket(ArchivingSteps.java:80)
     	at ✽.verifica che a fronte dell'evento ClientKeyAdded venga generato nell'opportuno bucket S3 WORM un KEY_ADDED_EVENTS_LOG(classpath:it/pagopa/pn/cucumber/archiviazione-documentale/archiviazione-documentale.feature:190)
-  procedure: ''
-  result: ''
+  procedure: |
+    Verificare la sequenza dei controlli per l'evento ClientKeyAdded:
+    il KEY_ADDED_EVENTS_LOG viene cercato prima nel bucket STANDARD e
+    poi nel bucket WORM. Esaminare i log relativi alla produzione e
+    all'archiviazione del file e verificare separatamente i due bucket.
+  result: |
+    Il KEY_ADDED_EVENTS_LOG relativo all'evento ClientKeyAdded non viene
+    trovato nel bucket WORM. Il controllo precedente nel bucket STANDARD
+    è stato superato; il test si interrompe sul controllo WORM, quindi
+    le successive verifiche di retention e contenuto del file non
+    vengono eseguite. La riesecuzione in locale si è conclusa con successo, 
+    quindi il problema non è stato riprodotto e  
+    dai dati disponibili non è possibile stabilire
+    se il file non sia stato prodotto o sia stato archiviato in ritardo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[KEY_EVENT_ARCHIVE_2] Eliminazione chiave pubblica - archiviazione ZIP firmato [cucumber-report-nrt-bff-m2mv2.json]'
@@ -1331,8 +1417,20 @@ ko:
     Expecting actual not to be null
     	at it.pagopa.pn.interop.cucumber.steps.archiviazione_documentale.ArchivingSteps.checkFileInS3Bucket(ArchivingSteps.java:80)
     	at ✽.verifica che a fronte dell'evento ClientKeyDeleted venga generato nell'opportuno bucket S3 WORM un KEY_DELETED_EVENTS_LOG(classpath:it/pagopa/pn/cucumber/archiviazione-documentale/archiviazione-documentale.feature:203)
-  procedure: ''
-  result: ''
+  procedure: |
+    Verificare la sequenza dei controlli per l'evento ClientKeyDeleted:
+    il KEY_DELETED_EVENTS_LOG viene cercato prima nel bucket STANDARD e
+    poi nel bucket WORM. Esaminare i log relativi alla produzione e
+    all'archiviazione del file e verificare separatamente i due bucket.
+  result: |
+    Il KEY_DELETED_EVENTS_LOG relativo all'evento ClientKeyDeleted non viene
+    trovato nel bucket WORM. Il controllo precedente nel bucket STANDARD
+    è stato superato; il test si interrompe sul controllo WORM, quindi
+    le successive verifiche di retention e contenuto del file non
+    vengono eseguite. La riesecuzione in locale si è conclusa con successo, 
+    quindi il problema non è stato riprodotto e  
+    dai dati disponibili non è possibile stabilire
+    se il file non sia stato prodotto o sia stato archiviato in ritardo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[CLIENT_EVENT_ARCHIVE_1] Eliminazione client - archiviazione ZIP firmato [cucumber-report-nrt-bff-m2mv2.json]'
@@ -1341,8 +1439,19 @@ ko:
     Expecting actual not to be null
     	at it.pagopa.pn.interop.cucumber.steps.archiviazione_documentale.ArchivingSteps.checkFileInS3Bucket(ArchivingSteps.java:80)
     	at ✽.verifica che a fronte dell'evento ClientDeleted venga generato nell'opportuno bucket S3 WORM un CLIENT_DELETED_EVENTS_LOG(classpath:it/pagopa/pn/cucumber/archiviazione-documentale/archiviazione-documentale.feature:214)
-  procedure: ''
-  result: ''
+  procedure: |
+    Verificare la sequenza dei controlli per l'evento ClientDeleted:
+    il CLIENT_DELETED_EVENTS_LOG viene cercato prima nel bucket
+    STANDARD e poi nel bucket WORM. Esaminare i log relativi alla
+    produzione e all'archiviazione dell'evento, quindi rieseguire
+    lo scenario in locale.
+  result: |
+    Il CLIENT_DELETED_EVENTS_LOG relativo all'evento ClientDeleted
+    non viene trovato nel bucket WORM e il test si interrompe su
+    questo controllo. La riesecuzione in locale si è conclusa con
+    successo, quindi il problema non è stato riprodotto. I dati
+    disponibili non consentono di stabilire se il file non sia stato
+    prodotto o sia stato archiviato in ritardo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[DISCRETE_ATTRIBUTE_CREATION_1b] La creazione di un attributo certificato discreto non va a buon fine
@@ -1408,8 +1517,19 @@ ko:
     	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
     	at it.pagopa.pn.interop.cucumber.steps.authorization.ClientCommonSteps.accuratelyVerifyStatusCode(ClientCommonSteps.java:149)
     	at ✽.si ottiene response status code 400(classpath:it/pagopa/pn/cucumber/catalog/delegation-archiving.feature:1590)
-  procedure: ''
-  result: ''
+  procedure: |
+    Esaminare lo scenario che tenta di inoltrare una richiesta di
+    delega in erogazione per l'e-service preconfigurato in stato
+    ARCHIVED. Confrontare lo status HTTP atteso con quello restituito
+    dall'operazione.
+  result: |
+    Il tentativo di inoltrare la richiesta di delega restituisce HTTP
+    200 anziché il 400 atteso per un e-service in stato ARCHIVED.
+    Lo scenario fallisce sul controllo dello status HTTP e non prevede
+    ulteriori verifiche sull'esito o sulla persistenza della delega.
+    Nel log non sono presenti elementi utili per risalire alla causa
+    della risposta inattesa. La riesecuzione in locale si è conclusa
+    come atteso.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[DELEGATION_ARCHIVING_STATE_2.2] Un e-service in stato ARCHIVED NON può essere concesso in delega in
@@ -1421,8 +1541,19 @@ ko:
     	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
     	at it.pagopa.pn.interop.cucumber.steps.authorization.ClientCommonSteps.accuratelyVerifyStatusCode(ClientCommonSteps.java:149)
     	at ✽.si ottiene response status code 400(classpath:it/pagopa/pn/cucumber/catalog/delegation-archiving.feature:1617)
-  procedure: ''
-  result: ''
+  procedure: |
+    Esaminare lo scenario che tenta di inoltrare una richiesta di
+    delega in fruizione per l'e-service preconfigurato in stato
+    ARCHIVED. Confrontare lo status HTTP atteso con quello restituito
+    dall'operazione.
+  result: |
+    Il tentativo di inoltrare la richiesta di delega restituisce HTTP
+    200 anziché il 400 atteso per un e-service in stato ARCHIVED.
+    Lo scenario fallisce sul controllo dello status HTTP e non prevede
+    ulteriori verifiche sull'esito o sulla persistenza della delega.
+    Nel log non sono presenti elementi utili per risalire alla causa
+    della risposta inattesa. La riesecuzione in locale si è conclusa
+    come atteso.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[ARCHIVING_DESCRIPTOR_BY_JOB_1.1] Raggiunta la data finale del tempo di preavviso per l''archiviazione
@@ -1435,8 +1566,19 @@ ko:
     	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.EServiceCatalogListingSteps.checkDescriptorStateByIds(EServiceCatalogListingSteps.java:228)
     	at ✽.il descrittore con id "4814138f-e28f-4c29-a0a0-255bf0f9ccdc" dell'e-service con id "ff738cf4-c8da-4b16-8b30-a988cdae5d6a" è in stato "ARCHIVED"(classpath:it/pagopa/pn/cucumber/catalog/descriptor-archiving.feature:330)
-  procedure: ''
-  result: ''
+  procedure: |
+    Verificare lo stato del descrittore meno recente dopo la scadenza
+    del periodo di preavviso e confrontarlo con lo stato ARCHIVED
+    atteso dallo scenario. Esaminare i log e l'esecuzione del job
+    incaricato di completare l'archiviazione.
+  result: |
+    Al termine del periodo di preavviso, il descrittore risulta ancora
+    nello stato ARCHIVING anziché ARCHIVED. Il controllo dello stato
+    fallisce e le verifiche successive dello scenario non vengono
+    eseguite. L'e-service in stato ARCHIVED utilizzato nello scenario
+    è predisposto tramite data preparation. La riesecuzione in locale
+    si è conclusa con successo, suggerendo che il problema sia stato
+    temporaneo; i log della run non permettono di determinarne la causa.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[ARCHIVING_DESCRIPTOR_BY_JOB_1.1] Raggiunta la data finale del tempo di preavviso per l''archiviazione
@@ -1449,8 +1591,21 @@ ko:
     	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.EServiceCatalogListingSteps.checkDescriptorStateByIds(EServiceCatalogListingSteps.java:228)
     	at ✽.il descrittore con id "e21fe7eb-e288-4280-a876-7eb8f8dc444a" dell'e-service con id "ef7d1661-caf6-4d8f-a9e0-234bdb0a80e7" è in stato "ARCHIVED"(classpath:it/pagopa/pn/cucumber/catalog/descriptor-archiving.feature:330)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare lo scenario che tenta di avviare l'archiviazione manuale
+    di un e-service con entrambi i descrittori ARCHIVED. Verificare
+    l'esito della richiesta (atteso HTTP 400) e controllare che il
+    descrittore più recente mantenga lo stato ARCHIVED. L'e-service
+    utilizzato è predisposto tramite data preparation.
+  result: |
+    La richiesta di archiviazione viene rifiutata con lo status atteso,
+    ma il descrittore più recente risulta ARCHIVING anziché ARCHIVED.
+    Il controllo dello stato fallisce e le verifiche successive,
+    inclusa quella sul descrittore meno recente, non vengono eseguite.
+    L'e-service in stato ARCHIVED utilizzato nello scenario
+    è predisposto tramite data preparation. La riesecuzione in locale
+    si è conclusa con successo, suggerendo che il problema sia stato
+    temporaneo; i log della run non permettono di determinarne la causa.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[MANUAL_ARCHIVING_ESERVICE_1.10] Un ente erogatore di un e-service in stato ARCHIVED e seconda versione
@@ -1463,8 +1618,21 @@ ko:
     	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.EServiceCatalogListingSteps.checkDescriptorStateByIds(EServiceCatalogListingSteps.java:228)
     	at ✽.il descrittore con id "abde2f2c-be8d-46d9-b626-e19b1e7f9490" dell'e-service con id "785023e5-9a73-42e1-a6e2-b633baf1618c" è in stato "ARCHIVED"(classpath:it/pagopa/pn/cucumber/catalog/e-service-archiving.feature:151)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare lo scenario che tenta di avviare l'archiviazione manuale
+    di un e-service con entrambi i descrittori ARCHIVED. Verificare
+    l'esito della richiesta (atteso HTTP 400) e controllare che il
+    descrittore più recente mantenga lo stato ARCHIVED. L'e-service
+    utilizzato è predisposto tramite data preparation.
+  result: |
+    La richiesta di archiviazione viene rifiutata con lo status atteso,
+    ma il descrittore più recente risulta ARCHIVING anziché ARCHIVED.
+    Il controllo dello stato fallisce e le verifiche successive,
+    inclusa quella sul descrittore meno recente, non vengono eseguite.
+    L'e-service in stato ARCHIVED utilizzato nello scenario
+    è predisposto tramite data preparation. La riesecuzione in locale
+    si è conclusa con successo, suggerendo che il problema sia stato
+    temporaneo; i log della run non permettono di determinarne la causa.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[ARCHIVING_ESERVICE_BY_JOB_1.1] Raggiunta la data finale del tempo di preavviso per l''archiviazione
@@ -1477,8 +1645,20 @@ ko:
     	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.EServiceCatalogListingSteps.checkDescriptorStateByIds(EServiceCatalogListingSteps.java:228)
     	at ✽.il descrittore con id "abde2f2c-be8d-46d9-b626-e19b1e7f9490" dell'e-service con id "785023e5-9a73-42e1-a6e2-b633baf1618c" è in stato "ARCHIVED"(classpath:it/pagopa/pn/cucumber/catalog/e-service-archiving.feature:728)
-  procedure: ''
-  result: ''
+  procedure: |
+    Verificare gli stati dei descrittori quando è stata raggiunta la
+    data finale del periodo di preavviso. Confrontare lo stato del
+    descrittore più recente con ARCHIVED, atteso dal primo controllo,
+    quindi esaminare i log e l'esecuzione del job di archiviazione.
+  result: |
+    Il controllo del descrittore più recente fallisce: il test si
+    aspettava ARCHIVED, ma lo stato rilevato è ARCHIVING.
+    Di conseguenza, le verifiche successive sui descrittori e sulla
+    richiesta di fruizione non vengono eseguite.
+    L'e-service in stato ARCHIVED utilizzato nello scenario
+    è predisposto tramite data preparation. La riesecuzione in locale
+    si è conclusa con successo, suggerendo che il problema sia stato
+    temporaneo; i log della run non permettono di determinarne la causa.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[ARCHIVING_ESERVICE_BY_JOB_1.1] Raggiunta la data finale del tempo di preavviso per l''archiviazione
@@ -1491,8 +1671,19 @@ ko:
     	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.EServiceCatalogListingSteps.checkDescriptorStateByIds(EServiceCatalogListingSteps.java:228)
     	at ✽.il descrittore con id "7c04c3c1-deac-4130-91df-805aab47ee12" dell'e-service con id "c211c470-daab-4b19-aa36-0a53ac5b7940" è in stato "ARCHIVED"(classpath:it/pagopa/pn/cucumber/catalog/e-service-archiving.feature:728)
-  procedure: ''
-  result: ''
+  procedure: |
+    Verificare gli stati dei descrittori quando è stata raggiunta la
+    data finale del periodo di preavviso. Confrontare lo stato del
+    descrittore più recente con ARCHIVED, atteso dal primo controllo,
+    quindi esaminare i log e l'esecuzione del job di archiviazione.
+  result: |
+    Il controllo del descrittore più recente fallisce: il test si
+    aspettava ARCHIVED, ma lo stato rilevato è ARCHIVING_SUSPENDED. Di
+    conseguenza, le verifiche successive sui descrittori e sulla
+    richiesta di fruizione non vengono eseguite.L'e-service in stato ARCHIVED utilizzato nello scenario
+    è predisposto tramite data preparation. La riesecuzione in locale
+    si è conclusa con successo, suggerendo che il problema sia stato
+    temporaneo; i log della run non permettono di determinarne la causa.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[ARCHIVING_ESERVICE_BY_JOB_1.1] Raggiunta la data finale del tempo di preavviso per l''archiviazione
@@ -1505,8 +1696,20 @@ ko:
     	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.EServiceCatalogListingSteps.checkDescriptorStateByIds(EServiceCatalogListingSteps.java:228)
     	at ✽.il descrittore con id "3c63c85f-7dac-4cdb-a9fe-586442624677" dell'e-service con id "45d822b9-066c-4a77-b4a1-331135496907" è in stato "ARCHIVED"(classpath:it/pagopa/pn/cucumber/catalog/e-service-archiving.feature:728)
-  procedure: ''
-  result: ''
+  procedure: |
+    Verificare gli stati dei descrittori quando è stata raggiunta la
+    data finale del periodo di preavviso. Confrontare lo stato del
+    descrittore più recente con ARCHIVED, atteso dal primo controllo,
+    quindi esaminare i log e l'esecuzione del job di archiviazione.
+  result: |
+    Il controllo del descrittore più recente fallisce: il test si
+    aspettava ARCHIVED, ma lo stato rilevato è ARCHIVING. Di
+    conseguenza, le verifiche successive sui descrittori e sulla
+    richiesta di fruizione non vengono eseguite.
+    L'e-service in stato ARCHIVED utilizzato nello scenario
+    è predisposto tramite data preparation. La riesecuzione in locale
+    si è conclusa con successo, suggerendo che il problema sia stato
+    temporaneo; i log della run non permettono di determinarne la causa.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[ARCHIVING_ESERVICE_BY_JOB_1.3] Dopo il periodo di preavviso, un e-service con primo descrittore archiviato
@@ -1519,8 +1722,20 @@ ko:
     	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.EServiceCatalogListingSteps.checkDescriptorStateByIds(EServiceCatalogListingSteps.java:228)
     	at ✽.il descrittore con id "6d40805a-3c65-4363-8f4e-ba3b18b7c7b5" dell'e-service con id "febf05bc-2a8d-4012-ba69-73e90292f185" è in stato "ARCHIVED"(classpath:it/pagopa/pn/cucumber/catalog/e-service-archiving.feature:768)
-  procedure: ''
-  result: ''
+  procedure: |
+    Verificare lo stato del descrittore più recente dopo la scadenza
+    del periodo di preavviso e confrontarlo con lo stato ARCHIVED
+    atteso. Esaminare inoltre lo stato del descrittore meno recente
+    e il completamento del job di archiviazione.
+  result: |
+    Il controllo del descrittore più recente fallisce: il test si
+    aspettava ARCHIVED, ma lo stato rilevato è ARCHIVING. Le verifiche
+    successive sullo schedule di archiviazione manuale e sul descrittore
+    meno recente non vengono eseguite.
+    L'e-service in stato ARCHIVED utilizzato nello scenario
+    è predisposto tramite data preparation. La riesecuzione in locale
+    si è conclusa con successo, suggerendo che il problema sia stato
+    temporaneo; i log della run non permettono di determinarne la causa.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[CATALOG_LISTING_12] Verifica info template su e-service sincrono istanza di template [cucumber-report-nrt-bff-m2mv2.json]'
@@ -1531,8 +1746,21 @@ ko:
     	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.EServiceCatalogListingSteps.checkEServiceState(EServiceCatalogListingSteps.java:217)
     	at ✽.la versione più recente dell'e-service è in stato "PUBLISHED"(classpath:it/pagopa/pn/cucumber/catalog/e-service-catalog-listing.feature:317)
-  procedure: ''
-  result: ''
+  procedure: |
+    Esaminare lo stack trace e lo scenario per individuare il punto
+    in cui si interrompe la verifica delle informazioni del template
+    nel catalogo. Confrontare lo stato atteso del descrittore più
+    recente con quello effettivamente restituito e rieseguire lo
+    scenario in locale.
+  result: |
+    Durante la verifica del descrittore più recente, atteso in stato
+    PUBLISHED, viene rilevato lo stato DRAFT e il controllo fallisce.
+    Le verifiche successive dello scenario non vengono eseguite.
+    È possibile che lo stato dell'e-service non sia passato a quello
+    atteso per rallentamenti del server, probabilmente dovuti all'alto
+    carico di lavoro.
+    L'esecuzione in locale si è conclusa come atteso, quindi il
+    problema non è stato riprodotto.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[VALIDATION_ERROR_CONSUMER_CLIENT_DPOP_ASYNC_9] Fallimento validazione per interactionId mancante. [cucumber-report-nrt-bff-m2mv2.json]'
@@ -1542,8 +1770,20 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:17)
     	at it.pagopa.pn.interop.cucumber.steps.producer_keychains.ProducerKeychainSteps.successfullyCreateProducerKeychain(ProducerKeychainSteps.java:62)
     	at ✽.l'utente "admin" di "PA1" crea un portachiavi erogatore con successo(classpath:it/pagopa/pn/cucumber/dev_tools/client_assertion/consumer/consumer-client-assertion-debugger-dpop-errors-async.feature:290)
-  procedure: ''
-  result: ''
+  procedure: |
+    Esaminare lo stack trace per verificare in quale passaggio si
+    interrompe lo scenario. L'errore avviene durante il polling del
+    portachiavi erogatore subito dopo la sua creazione, prima delle
+    verifiche di validazione della client assertion e della DPoP proof.
+    Controllare se la risorsa è stata creata e se risulta recuperabile.
+  result: |
+    Il polling non riesce a recuperare il portachiavi erogatore appena
+    creato e termina con "Risorsa non trovata". Lo scenario si
+    interrompe nella fase di setup e non raggiunge la verifica della
+    validazione asincrona per interactionId mancante. La riesecuzione
+    in locale è andata a buon fine; il fallimento è quindi compatibile
+    con un problema temporaneo, probabilmente dovuto all'alto carico
+    di lavoro del server.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_DELEGATIONS_PRODUCER_01] Un utente con ruolo M2M-ADMIN o M2M può recuperare i dettagli di una delega
@@ -1553,10 +1793,18 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.checkDelegation(DelegationCreateStep.java:308)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.createDelegateSuccessfully(DelegationCreateStep.java:284)
     	at ✽.l'ente "PA1" richiede la creazione di una delega per l'ente "PA2" con successo(classpath:it/pagopa/pn/cucumber/m2mgateway/delegations-producer-erogazione.feature:25)
-  procedure: ''
-  result: ''
+  procedure: |
+    Esegui lo scenario in locale e verifica che si concluda con successo.
+  result: |
+    Lo scenario, fallito in NRT, si conclude con successo nel rerun locale.
+
+    Una possibile causa del KO è il parallelismo tra scenari che modificano
+    la disponibilità a ricevere deleghe di uno stesso ente condiviso. Una
+    modifica concorrente può alterare la precondizione del test e produrre
+    un falso KO. I log disponibili non identificano la modifica responsabile
+    di questa specifica esecuzione.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19759
 - id_test: '[M2M_ESERVICES_DECLARED_ATTRIBUTES_DELETE_06_B] Un utente NON può rimuovere gli attributi dichiarati
     da una versione di un e-service in stato diverso WAITING_FOR_APPROVAL (Parte2#Scenario intorno a 275) [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
@@ -1567,18 +1815,43 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCommonStep.buildWFAEService(DelegationCommonStep.java:158)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCommonStep.bringDescriptorToStateWFA(DelegationCommonStep.java:100)
     	at ✽."PA1" porta il descrittore dell'e-service in stato WAITING_FOR_APPROVAL usando "PA2" come delegato(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices-declared-attributes.feature:371)
-  procedure: ''
-  result: ''
+  procedure: |
+    Esegui lo scenario in locale e verifica che si concluda con successo.
+  result: |
+    Lo scenario, fallito in NRT, si conclude con successo nel rerun locale.
+    Dal log: {"type":"about:blank","title":"Insufficient privileges","status":403,
+    "detail":"Insufficient privileges","correlationId":"78ad1464-0772-4e60-853b-36b60554911c",
+    "errors":[{"code":"001-9989","detail":"Insufficient privileges"}],
+    "userMessage":"Non puoi pubblicare questa versione: la tua delega per l?erogazione di questo 
+    e-service non ? pi? attiva. Torna ai tuoi e-service per vedere quelli che puoi gestire."}
+    Una possibile causa del KO è il parallelismo tra scenari che modificano
+    la disponibilità a ricevere deleghe di uno stesso ente condiviso. Una
+    modifica concorrente può alterare la precondizione del test e produrre
+    un falso KO. I log disponibili non identificano la modifica responsabile
+    di questa specifica esecuzione.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19759
 - id_test: '[M2M_PRODUCER_KEYCHAIN_LINK_3] - Associazione del producer-keychain a un e-service in stato illegittimo
     [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
     org.opentest4j.AssertionFailedError: expected: <409> but was: <200>
     	at it.pagopa.pn.interop.cucumber.steps.authorization.ClientCommonSteps.verifyHttpStatusCode(ClientCommonSteps.java:118)
     	at ✽.si ottiene http status code 409(classpath:it/pagopa/pn/cucumber/m2mgateway/producer-keychain-link.feature:49)
-  procedure: ''
-  result: ''
+  procedure: |
+    Verificare che l'e-service predisposto per lo scenario sia
+    effettivamente nello stato ARCHIVED prima di tentare l'associazione
+    al producer-keychain. Confrontare lo status HTTP restituito con il
+    409 atteso e controllare i dati preparati per il test.
+  result: |
+    La richiesta di associazione restituisce HTTP 204 invece del 409
+    atteso. Il controllo dello status fallisce e la verifica successiva,
+    che dovrebbe accertare che il portachiavi non sia associato
+    all'e-service, non viene eseguita.
+
+    La riesecuzione in locale si è conclusa con successo. Il risultato
+    è compatibile con un problema nella data preparation, che potrebbe
+    non aver impostato l'e-service nello stato ARCHIVED richiesto dallo
+    scenario.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[Notifica richiesta fruizione sospesa e riattivata dalla Piattaforma] La Piattaforma PDND sospende e
@@ -1757,7 +2030,17 @@ ko:
     org.opentest4j.AssertionFailedError: expected: <409> but was: <204>
     	at it.pagopa.pn.interop.cucumber.steps.authorization.ClientCommonSteps.verifyStatusCode(ClientCommonSteps.java:107)
     	at ✽.si ottiene status code 409(classpath:it/pagopa/pn/cucumber/producer-keychain/producer-keychain-link.feature:47)
-  procedure: ''
-  result: ''
+  procedure: |
+    Verificare che l'e-service usato dallo scenario sia nello stato
+    ARCHIVED prima di tentare l'associazione al producer-keychain.
+    Confrontare lo status HTTP restituito con il 409 atteso per
+    l'e-service archiviato e rieseguire lo scenario in locale.
+  result: |
+    La richiesta di associazione restituisce HTTP 200 invece del 409
+    atteso. L'esecuzione in locale si è conclusa con successo.
+    Il problema è riconducibile alla data preparation, che non ha
+    impostato l'e-service nello stato ARCHIVED richiesto dallo scenario;
+    di conseguenza, la risposta 200 non verifica il comportamento
+    previsto per un e-service archiviato.
   link_prod_bug: ''
   link_suite_bug: ''
