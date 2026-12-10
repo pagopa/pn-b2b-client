@@ -85,6 +85,28 @@ def is_closed(page):
         raise ValueError('Corpo storage mancante: impossibile verificare la chiusura.') from None
 
 
+def find_sdp_page_id(product, version, client=None):
+    """Find the current SDP under the configured container, using only reads."""
+    config = yaml.safe_load(Path(__file__).with_name('config.yaml').read_text(encoding='utf-8'))
+    settings = config['confluence']
+    parent_type = settings['parent_type']
+    parent_id = identifier(settings['parent_id'])
+    title = settings['title_template'].format(product=product, version=version)
+    client = client or Client()
+    parent = client.call('GET', f'/{parent_type}s/{parent_id}')
+    if str(parent.get('id')) != parent_id:
+        raise ValueError('Contenitore Confluence inatteso.')
+    space = identifier(parent.get('spaceId'))
+    matches = [
+        page for page in client.pages(space, title)
+        if page.get('title') == title and page.get('status') == 'current'
+        and str(page.get('parentId')) == parent_id
+    ]
+    if len(matches) == 1:
+        return identifier(matches[0].get('id'))
+    return None
+
+
 def publish(release, body, client=None, config=None):
     if config is None:
         config = yaml.safe_load(Path(__file__).with_name('config.yaml').read_text(encoding='utf-8'))
