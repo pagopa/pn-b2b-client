@@ -48,6 +48,7 @@ Feature: Recupero degli eventi di pagamento pagoPA
     Given la campagna "Reminder" del "Comune_Multi" conclude il workflow al pagamento
     And il destinatario è raggiungibile su App IO ma non paga gli avvisi tramite App IO
     And il "Comune_Multi" ha inviato una comunicazione bonaria con avviso pagoPA e recapiti EMAIL e PEC nella campagna "Reminder"
+    And la comunicazione bonaria è stata inviata sul primo canale
     When pagoPA comunica il pagamento dell'avviso
     Then SEND registra il pagamento pagoPA nella timeline della notifica
     And la comunicazione bonaria risulta pagata
@@ -132,6 +133,7 @@ Feature: Recupero degli eventi di pagamento pagoPA
   Scenario Outline: [PAYMENT_EVENTS_RACE_02_1_<variante>] Lo stesso pagamento comunicato da App IO e da pagoPA genera un solo elemento PAYMENT e l'elemento PAYMENT_NOTICE_PAID (<primo> poi <secondo>)
     Given il destinatario paga gli avvisi anche tramite App IO
     And il "Comune_Multi" ha inviato una comunicazione bonaria con avviso pagoPA nella campagna "FattOrd"
+    And la comunicazione bonaria è stata inviata sul primo canale
     When il pagamento dell'avviso viene comunicato prima da "<primo>" e poi da "<secondo>"
     Then SEND registra il pagamento pagoPA nella timeline della notifica
     And App IO ha comunicato il pagamento dell'avviso
@@ -148,6 +150,7 @@ Feature: Recupero degli eventi di pagamento pagoPA
     Given la campagna "FattOrd" del "Comune_Multi" conclude il workflow al pagamento
     And il destinatario paga gli avvisi anche tramite App IO
     And il "Comune_Multi" ha inviato una comunicazione bonaria con avviso pagoPA nella campagna "FattOrd"
+    And la comunicazione bonaria è stata inviata sul primo canale
     When il pagamento dell'avviso viene comunicato prima da "<primo>" e poi da "<secondo>"
     Then SEND registra il pagamento pagoPA nella timeline della notifica
     And App IO ha comunicato il pagamento dell'avviso
