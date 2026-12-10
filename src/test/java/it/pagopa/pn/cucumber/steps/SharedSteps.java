@@ -41,6 +41,7 @@ import it.pagopa.pn.cucumber.steps.pa.utilityVersions.B2bUtils;
 import it.pagopa.pn.cucumber.utils.DataTest;
 import it.pagopa.pn.cucumber.utils.EventId;
 import it.pagopa.pn.cucumber.utils.GroupPosition;
+import it.pagopa.pn.cucumber.utils.notificationsearch.OldNotificationSearchService;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -160,6 +161,10 @@ public class SharedSteps {
     @Getter
     private final HashMap<String, String> mapAllegatiNotificaSha256 = new HashMap<>();
 
+    @Getter
+    @Setter
+    private final OldNotificationSearchService oldNotificationSearchService;
+
     private IPnWebUserAttributesClient iPnWebUserAttributesClient;
 
     private boolean groupToSet = true;
@@ -262,6 +267,7 @@ public class SharedSteps {
                        SenderInfoProvider senderInfoProvider,
                        @Qualifier("senderTaxIdCacheManager") CacheManager<String, String> senderTaxIdCacheManager,
                        DestinatarioRegistry destinatarioRegistry,
+                       OldNotificationSearchService oldNotificationSearchService,
                        SendSharedContext sendSharedContext
     ) {
         this.context = context;
@@ -286,6 +292,7 @@ public class SharedSteps {
         this.senderTaxIdCacheManager = senderTaxIdCacheManager;
         this.destinatarioRegistry = destinatarioRegistry;
         this.sendSharedContext = sendSharedContext;
+        this.oldNotificationSearchService = oldNotificationSearchService;
     }
 
     @BeforeAll
@@ -1484,75 +1491,34 @@ public class SharedSteps {
      */
     @And("{string} recupera lato web PA una notifica perfezionata inviata tra {int} e {int} giorni fa con destinatario {destinatario}")
     public void retrieveNotification120DaysOldByIunWebPaSide(String paName, int limitA, int limitB, Destinatario recipient) {
-        long upperLimit = Math.max(limitA, limitB);
-        long lowerLimit = Math.min(limitB, limitA);
-        setPA(paName);
-        String recipientTaxId = recipient.getTaxId();
-        OffsetDateTime todayDate = now().atZoneSameInstant(ZoneId.of("UTC")).toOffsetDateTime();
-        BffLegalNotificationsResponse bffNotificationsResponse = webPaClient.searchSentNotification(
-                todayDate.minusDays(upperLimit),
-                todayDate.minusDays(lowerLimit),
-                recipientTaxId,
-                it.pagopa.pn.client.b2b.generated.openapi.clients.external.generate.model.external.bff.pa.recipient.NotificationStatusV26.EFFECTIVE_DATE,
-                null,
-                null,
-                50,
-                null);
-        AssertionsForClassTypes.assertThat(bffNotificationsResponse).as("La bffNotificationResponse non dev'essere null").isNotNull();
-        AssertionsForInterfaceTypes.assertThat(bffNotificationsResponse.getResultsPage()).as("La lista di notifiche vecchie " + lowerLimit + " giorni non dev'essere null").isNotNull();
-        AssertionsForInterfaceTypes.assertThat(bffNotificationsResponse.getResultsPage()).as("La lista di notifiche vecchie " + lowerLimit + " giorni non dev'essere vuota").isNotEmpty();
-        BffLegalNotificationSearchRow result = bffNotificationsResponse.getResultsPage().stream().filter(n ->
-                        n.getRecipients().size() == 1 && n.getRecipients().contains(recipientTaxId))
-                .findFirst().orElse(null);
-        AssertionsForClassTypes.assertThat(result).as("Nessuna notifica trovato con il solo destinatario " + recipientTaxId).isNotNull();
-        FullSentNotificationV29 oldNotification = getSentNotificationLastVersionByIun(result.getIun());
-        notificationIun = oldNotification.getIun();
-        notificationIunList.add(oldNotification.getIun());
-        log.info("RECIPIENTS OLDER {} GG: {}", lowerLimit, oldNotification.getRecipients().stream().map(r -> r.getTaxId()).toList());
-        log.info("IUN OLDER {} GG: {}", lowerLimit, oldNotification.getIun());
+        retrieveOldNotification(new OldNotificationSearchService.SearchCriteria(
+                paName, "EFFECTIVE_DATE", limitA, limitB, recipient.getTaxId(), false, null, null));
     }
 
-    /**
-     * Step precedentemente adibito unicamente al recupero di una notifica vecchia 120 giorni, ora il range temporale è impostabile a piacimento
-     */
     @And("{string} recupera lato web PA una notifica {monodest} in stato {string} inviata tra {int} e {int} giorni fa con destinatario {destinatario} {with} allegati disponibili")
     public void retrieveNotificationWithFilters(String paName, boolean isMonoDest, String status, int limitA, int limitB, Destinatario recipient, boolean withAttachments) {
-        long upperLimit = Math.max(limitA, limitB);
-        long lowerLimit = Math.min(limitB, limitA);
-        setPA(paName);
-        String recipientTaxId = recipient.getTaxId();
-        OffsetDateTime todayDate = now().atZoneSameInstant(ZoneId.of("UTC")).toOffsetDateTime();
-        BffLegalNotificationsResponse bffNotificationsResponse = webPaClient.searchSentNotification(
-                todayDate.minusDays(upperLimit),
-                todayDate.minusDays(lowerLimit),
-                recipientTaxId,
-                it.pagopa.pn.client.b2b.generated.openapi.clients.external.generate.model.external.bff.pa.recipient.NotificationStatusV26.valueOf(status.trim().toUpperCase()),
-                null,
-                null,
-                50,
-                null);
-        assumeThat(bffNotificationsResponse).as("La bffNotificationResponse non dev'essere null").isNotNull();
-        assumeThat(bffNotificationsResponse.getResultsPage()).as("La lista di notifiche vecchie " + lowerLimit + " giorni non dev'essere null").isNotNull();
-        assumeThat(bffNotificationsResponse.getResultsPage()).as("La lista di notifiche vecchie " + lowerLimit + " giorni non dev'essere vuota").isNotEmpty();
+        retrieveOldNotification(new OldNotificationSearchService.SearchCriteria(
+                paName, status, limitA, limitB, recipient.getTaxId(), !isMonoDest, withAttachments, null));
+    }
 
-        List<BffLegalNotificationSearchRow> filteredResults = bffNotificationsResponse.getResultsPage().stream().filter(n ->
-                        n.getRecipients().contains(recipientTaxId) && (isMonoDest ? n.getRecipients().size() == 1 : n.getRecipients().size() > 1))
-                .collect(Collectors.toList());
+    @And("recupero lato web di una notifica con le seguenti caratteristiche:")
+    public void retrieveNotificationWithCriteria(Map<String, String> table) {
+        retrieveOldNotification(oldNotificationSearchService.parseCriteria(table));
+    }
 
-        FullSentNotificationV29 oldNotification = null;
-        for (BffLegalNotificationSearchRow row : filteredResults) {
-            FullSentNotificationV29 fsn = getSentNotificationLastVersionByIun(row.getIun());
-            boolean documentsAvailable = Boolean.TRUE.equals(fsn.getDocumentsAvailable());
-            if (documentsAvailable == withAttachments) {
-                oldNotification = fsn;
-                break;
-            }
-        }
-        assumeThat(oldNotification).as("Non è stata trovata nessuna notifica che soddisfi i criteri di ricerca").isNotNull();
+    private void retrieveOldNotification(OldNotificationSearchService.SearchCriteria criteria) {
+        setPA(criteria.paName());
+
+        Optional<FullSentNotificationV29> found = oldNotificationSearchService.findOldNotification(
+                criteria, this::getSentNotificationLastVersionByIun);
+
+        assertThat(found).as("Nessuna notifica trovata per [%s]", criteria).isPresent();
+
+        FullSentNotificationV29 oldNotification = found.get();
         notificationIun = oldNotification.getIun();
         notificationIunList.add(oldNotification.getIun());
-        log.info("RECIPIENTS OLDER {} GG: {}", lowerLimit, oldNotification.getRecipients().stream().map(r -> r.getTaxId()).toList());
-        log.info("IUN OLDER {} GG: {}", lowerLimit, oldNotification.getIun());
+        log.info("RECIPIENTS: {}", oldNotification.getRecipients().stream().map(r -> r.getTaxId()).toList());
+        log.info("IUN: {}", oldNotification.getIun());
     }
 
     @And("al destinatario {int} viene settato l'applyCost del pagamento PagoPa alla posizione {int} a false")
