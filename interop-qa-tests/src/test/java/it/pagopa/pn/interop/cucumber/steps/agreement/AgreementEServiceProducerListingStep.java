@@ -86,9 +86,11 @@ public class AgreementEServiceProducerListingStep {
 
         IHttpExecutor httpCallExecutor = sharedStepsContext.getHttpCallExecutor();
 
-        // Recupera il conteggio degli e-service da controllare basato sul filtro scelto
-        // offset avrà uno scarto di 10 e-service, tra max limit 50 e -40 al conteggio totale
-        // perché facendo più tentativo, se viene creato qualche nuovo e-service, non si perderà
+        // Recupera il conteggio degli e-service da controllare basato sul filtro scelto.
+        // Si considera che nel corso del test massimo 10 e-service potrebbero essere creati da altri test.
+        // I più recenti sono all'ultimo, quindi si prende il conteggio totale e si retrocede di 40,
+        // poi si imposta il limite massimo di 50 e potrebbe leggere dai 40 ai 50 e-service in base a
+        // quelli eventualmente nuovi arrivati. Facendo più tentativi dovrebbe catturare quello atteso.
         httpCallExecutor.performCall(
                 () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(0, 1, namePart, stateFilterList)
         );
