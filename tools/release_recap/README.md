@@ -182,7 +182,7 @@ il canale prima di riprovare, poiché non vengono effettuati retry automatici.
 
 ## Prova Slack da GitHub Actions
 
-Il workflow **Generate Recap** parte ogni giorno alle **17:20 Europe/Rome**,
+Il workflow **Generate Recap** è programmato ogni giorno alle **17:10 Europe/Rome**,
 con gestione automatica dell'ora legale. La run schedulata elabora tutte le
 release attive di entrambi i prodotti, legge il calendario e invia i thread
 nel canale configurato. La schedulazione usa il branch predefinito del repository;
