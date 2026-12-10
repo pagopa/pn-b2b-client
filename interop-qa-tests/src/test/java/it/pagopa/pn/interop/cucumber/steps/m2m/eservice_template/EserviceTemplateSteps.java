@@ -38,7 +38,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 public class EserviceTemplateSteps {
-    public enum EServiceTemplateVersionsSnapshotType { VECCHIO, NUOVO }
+    public enum EServiceTemplateVersionsSnapshotType {VECCHIO, NUOVO}
 
     @ParameterType("vecchio|nuovo")
     public EServiceTemplateVersionsSnapshotType eServiceTemplateVersionsSnapshotType(String type) {
@@ -62,15 +62,15 @@ public class EserviceTemplateSteps {
     private EServiceTemplateVersionCreationRequest lastVersionCreationRequest;
 
     public EserviceTemplateSteps(
-        SharedStepsContext sharedStepsContext,
-        M2MDataPreparationService dataPreparationService,
-        ClientTokenConfigurator clientTokenConfigurator,
-        DelayService delayService,
-        EServiceTemplatePatchOperationsAssistant patchAssistant,
-        EServiceTemplateVersionPatchOperationsAssistant versionPatchAssistant,
-        EServiceTemplateVersionQuotasPatchOperationsAssistant versionQuotasPatchAssistant,
-        EServiceTemplateMapper templateMapper,
-        EServiceTemplateSeedFactory eServiceTemplateSeedFactory
+            SharedStepsContext sharedStepsContext,
+            M2MDataPreparationService dataPreparationService,
+            ClientTokenConfigurator clientTokenConfigurator,
+            DelayService delayService,
+            EServiceTemplatePatchOperationsAssistant patchAssistant,
+            EServiceTemplateVersionPatchOperationsAssistant versionPatchAssistant,
+            EServiceTemplateVersionQuotasPatchOperationsAssistant versionQuotasPatchAssistant,
+            EServiceTemplateMapper templateMapper,
+            EServiceTemplateSeedFactory eServiceTemplateSeedFactory
     ) {
         this.sharedStepsContext = sharedStepsContext;
         this.dataPreparationService = dataPreparationService;
@@ -141,7 +141,9 @@ public class EserviceTemplateSteps {
         Map<String, String> data = dataTable.asMap(String.class, String.class);
         if (data.containsKey("description-length")) {
             int descriptionLength = Integer.parseInt(data.get("description-length"));
-            eServiceTemplateSeed.description((new StringRandomizer(descriptionLength, descriptionLength, System.currentTimeMillis())).getRandomValue());
+            if (descriptionLength >= 0) {
+                eServiceTemplateSeed.description((new StringRandomizer(descriptionLength, descriptionLength, System.currentTimeMillis())).getRandomValue());
+            }
         }
 
         httpCallExecutor.performCall(() -> dataPreparationService.createEServiceTemplate(eServiceTemplateSeed));
@@ -174,15 +176,16 @@ public class EserviceTemplateSteps {
                         .build();
                 httpCallExecutor.performCall(() -> m2mEServiceTemplateClient.patchEServiceTemplateDescription(eServiceTemplateId, request));
             }
-            default -> throw new IllegalArgumentException("L'e-service template deve essere in uno stato valido: DRAFT o PUBLISHED");
+            default ->
+                    throw new IllegalArgumentException("L'e-service template deve essere in uno stato valido: DRAFT o PUBLISHED");
         }
     }
 
     @When("l'utente modifica il personal data flag dell'e-service template con {bool}")
     public void modifyPersonalDataFlag(boolean personalDataFlag) {
         UUID eServiceTemplateId = sharedStepsContext.getEServiceTemplateStepContext()
-            .getLastTemplateManaged()
-            .getId();
+                .getLastTemplateManaged()
+                .getId();
 
         var request = EServiceTemplatePatchRequest.builder()
                 .personalData(personalDataFlag)
@@ -194,11 +197,11 @@ public class EserviceTemplateSteps {
     @When("l'utente tenta di recuperare i metadati dei documenti associati all'e-service template")
     public void getTemplateDocumentsMetadata() {
         UUID eServiceTemplateId = sharedStepsContext.getEServiceTemplateStepContext()
-            .getLastTemplateManaged()
-            .getId();
+                .getLastTemplateManaged()
+                .getId();
         UUID versionId = sharedStepsContext.getEServiceTemplateStepContext()
-            .getLastTemplateManaged()
-            .getLastVersionId();
+                .getLastTemplateManaged()
+                .getLastVersionId();
         getDocuments(eServiceTemplateId, versionId);
     }
 
@@ -206,16 +209,16 @@ public class EserviceTemplateSteps {
     public void getNonExistentTemplateDocumentsMetadata() {
         UUID randomUUID = UUID.randomUUID();
         UUID versionId = sharedStepsContext.getEServiceTemplateStepContext()
-            .getLastTemplateManaged()
-            .getLastVersionId();
+                .getLastTemplateManaged()
+                .getLastVersionId();
         getDocuments(randomUUID, versionId);
     }
 
     @When("l'utente tenta di recuperare i metadati dei documenti di una versione di un e-service template inesistente")
     public void getNonExistentTemplateVersionDocumentsMetadata() {
         UUID eServiceTemplateId = sharedStepsContext.getEServiceTemplateStepContext()
-            .getLastTemplateManaged()
-            .getId();
+                .getLastTemplateManaged()
+                .getId();
         UUID randomUUID = UUID.randomUUID();
         getDocuments(eServiceTemplateId, randomUUID);
     }
@@ -228,11 +231,11 @@ public class EserviceTemplateSteps {
     @When("l'utente tenta di effettuare la riattivazione dell'e-service template")
     public void unsuspendEServiceTemplate() {
         UUID eServiceTemplateId = sharedStepsContext.getEServiceTemplateStepContext()
-            .getLastTemplateManaged()
-            .getId();
+                .getLastTemplateManaged()
+                .getId();
         UUID versionId = sharedStepsContext.getEServiceTemplateStepContext()
-            .getLastTemplateManaged()
-            .getLastVersionId();
+                .getLastTemplateManaged()
+                .getLastVersionId();
         unsuspendEServiceTemplate(eServiceTemplateId, versionId);
     }
 
@@ -240,16 +243,16 @@ public class EserviceTemplateSteps {
     public void unsuspendNonExistentTemplate() {
         UUID randomUUID = UUID.randomUUID();
         UUID versionId = sharedStepsContext.getEServiceTemplateStepContext()
-            .getLastTemplateManaged()
-            .getLastVersionId();
+                .getLastTemplateManaged()
+                .getLastVersionId();
         unsuspendEServiceTemplate(randomUUID, versionId);
     }
 
     @When("l'utente tenta di effettuare la riattivazione della versione di un e-service template inesistente")
     public void unsuspendNonExistentTemplateVersion() {
         UUID eServiceTemplateId = sharedStepsContext.getEServiceTemplateStepContext()
-            .getLastTemplateManaged()
-            .getId();
+                .getLastTemplateManaged()
+                .getId();
         UUID randomUUID = UUID.randomUUID();
         unsuspendEServiceTemplate(eServiceTemplateId, randomUUID);
     }
@@ -262,16 +265,16 @@ public class EserviceTemplateSteps {
     @Then("la versione corrente dell'e-service template è in stato {m2mEServiceTemplateVersionState}")
     public void checkTemplateInState(EServiceTemplateVersionState desiredState) {
         UUID eServiceTemplateId = sharedStepsContext.getEServiceTemplateStepContext()
-            .getLastTemplateManaged()
-            .getId();
+                .getLastTemplateManaged()
+                .getId();
         UUID versionId = sharedStepsContext.getEServiceTemplateStepContext()
-            .getLastTemplateManaged()
-            .getLastVersionId();
+                .getLastTemplateManaged()
+                .getLastVersionId();
         pollingService.makePolling(
-            () -> m2mEServiceTemplateClient.getEserviceTemplateVersion(eServiceTemplateId, versionId),
-            eServiceTemplateVersion -> eServiceTemplateVersion.getState().equals(desiredState),
-            "Lo stato della versione dell'e-service template non è conforme all'atteso '%s'. Visionare logs per maggiori dettagli.".formatted(desiredState)
-            );
+                () -> m2mEServiceTemplateClient.getEserviceTemplateVersion(eServiceTemplateId, versionId),
+                eServiceTemplateVersion -> eServiceTemplateVersion.getState().equals(desiredState),
+                "Lo stato della versione dell'e-service template non è conforme all'atteso '%s'. Visionare logs per maggiori dettagli.".formatted(desiredState)
+        );
     }
 
     @When("l'utente tenta di effettuare la modifica parziale dell'e-service template")
@@ -290,10 +293,10 @@ public class EserviceTemplateSteps {
     public void patchEServiceTemplateSubset() {
         String id = RandomStringUtils.insecure().nextAlphanumeric(5);
         EServiceTemplatePatchRequest request = EServiceTemplatePatchRequest.builder()
-            .name("minimal patched name - " + id)
-            .description("minimal patched descr - " + id)
-            .technology(EServiceTechnology.REST)
-            .build();
+                .name("minimal patched name - " + id)
+                .description("minimal patched descr - " + id)
+                .technology(EServiceTechnology.REST)
+                .build();
         patchAssistant.patchResource(request);
     }
 
@@ -339,9 +342,9 @@ public class EserviceTemplateSteps {
     public void patchEServiceTemplateVersionSubset() {
         UUID uuid = UUID.randomUUID();
         EServiceTemplateVersionPatchRequest request = EServiceTemplateVersionPatchRequest.builder()
-            .voucherLifespan(new Random().nextInt(60, 10000))
-            .description("some minimal patched description - " + uuid)
-            .build();
+                .voucherLifespan(new Random().nextInt(60, 10000))
+                .description("some minimal patched description - " + uuid)
+                .build();
         versionPatchAssistant.patchResource(request);
     }
 
@@ -380,8 +383,8 @@ public class EserviceTemplateSteps {
     @When("l'utente tenta di effettuare la modifica parziale delle quote dell'ultima versione dell'e-service template specificando un sottoinsieme di informazioni")
     public void patchEServiceTemplateVersionQuotasSubset() {
         EServiceTemplateVersionQuotasPatchRequest request = EServiceTemplateVersionQuotasPatchRequest.builder()
-            .dailyCallsPerConsumer(13)
-            .build();
+                .dailyCallsPerConsumer(13)
+                .build();
         versionQuotasPatchAssistant.patchResource(request);
     }
 
@@ -428,11 +431,11 @@ public class EserviceTemplateSteps {
 
     private void checkEServiceTemplateExistence(UUID templateId, HttpStatus notFound) {
         pollingService.makePolling(
-            () -> httpCallExecutor.performCall(() -> m2mEServiceTemplateClient.getEserviceTemplate(
-                templateId)),
-            responseStatus -> responseStatus.equals(notFound),
-            "Risultato atteso '%s', ottenuto invece '%s'. Visualizzare logs per maggiori dettagli.".formatted(
-                notFound, httpCallExecutor.getResponseStatus())
+                () -> httpCallExecutor.performCall(() -> m2mEServiceTemplateClient.getEserviceTemplate(
+                        templateId)),
+                responseStatus -> responseStatus.equals(notFound),
+                "Risultato atteso '%s', ottenuto invece '%s'. Visualizzare logs per maggiori dettagli.".formatted(
+                        notFound, httpCallExecutor.getResponseStatus())
         );
     }
 
@@ -443,7 +446,7 @@ public class EserviceTemplateSteps {
         delayService.delay();
         UUID templateId = sharedStepsContext.getEServiceTemplateStepContext().getLastTemplateManaged().getId();
         EServiceTemplateVersions eserviceTemplateVersions = m2mEServiceTemplateClient.getEserviceTemplateVersions(
-            templateId);
+                templateId);
         switch (type) {
             case VECCHIO -> this.oldVersionsSnapshot = eserviceTemplateVersions;
             case NUOVO -> this.newVersionsSnapshot = eserviceTemplateVersions;
@@ -477,26 +480,26 @@ public class EserviceTemplateSteps {
         EServiceTemplateVersionCreationRequest request = buildVersionCreationRequest();
         UUID templateId = sharedStepsContext.getEServiceTemplateStepContext().getLastTemplateManaged().getId();
         httpCallExecutor.performCallSavingBodyResponse(() -> m2mEServiceTemplateClient.createEserviceTemplateVersion(templateId, request));
-        if(httpCallExecutor.getResponseStatus().is2xxSuccessful()) {
+        if (httpCallExecutor.getResponseStatus().is2xxSuccessful()) {
             this.lastVersionCreationRequest = request;
         }
     }
 
     private static EServiceTemplateVersionCreationRequest buildVersionCreationRequest() {
         return EServiceTemplateVersionCreationRequest.builder()
-            .dailyCallsTotal(10)
-            .agreementApprovalPolicy(AgreementApprovalPolicy.AUTOMATIC)
-            .dailyCallsPerConsumer(5)
-            .description("A description for this new version - " + UUID.randomUUID())
-            .voucherLifespan(100)
-            .build();
+                .dailyCallsTotal(10)
+                .agreementApprovalPolicy(AgreementApprovalPolicy.AUTOMATIC)
+                .dailyCallsPerConsumer(5)
+                .description("A description for this new version - " + UUID.randomUUID())
+                .voucherLifespan(100)
+                .build();
     }
 
     @When("l'utente m2m tenta la creazione di una ulteriore versione di un e-service template inesistente")
     public void createEServiceTemplateVersionInUnexistentTemplate() {
         EServiceTemplateVersionCreationRequest request = buildVersionCreationRequest();
         httpCallExecutor.performCallSavingBodyResponse(
-            () -> m2mEServiceTemplateClient.createEserviceTemplateVersion(UUID.randomUUID(), request));
+                () -> m2mEServiceTemplateClient.createEserviceTemplateVersion(UUID.randomUUID(), request));
     }
 
     @Then("la nuova versione dell'e-service template è stata restituita correttamente")
@@ -515,40 +518,40 @@ public class EserviceTemplateSteps {
     }
 
     private static EServiceTemplateVersion getLastVersion(
-        EServiceTemplateVersions oldVersionsSnapshot1) {
+            EServiceTemplateVersions oldVersionsSnapshot1) {
         List<EServiceTemplateVersion> versions = oldVersionsSnapshot1.getResults();
         return versions.stream()
-            .reduce((a, b) -> a.getVersion() > b.getVersion() ? a : b)
-            .orElseThrow(() -> new IllegalStateException("L'ultima versione creata non risulta presente tra quelle ottenute"));
+                .reduce((a, b) -> a.getVersion() > b.getVersion() ? a : b)
+                .orElseThrow(() -> new IllegalStateException("L'ultima versione creata non risulta presente tra quelle ottenute"));
     }
 
     private static Integer getLastVersionNumber(EServiceTemplateVersions oldVersionsSnapshot1) {
         EServiceTemplateVersion version = getLastVersion(
-            oldVersionsSnapshot1);
+                oldVersionsSnapshot1);
         return version.getVersion();
     }
 
     private void checkEServiceTemplateVersionConsistency(
-        EServiceTemplateVersion version,
-        EServiceTemplateVersionCreationRequest creationRequest,
-        Integer previousVersionNumber
+            EServiceTemplateVersion version,
+            EServiceTemplateVersionCreationRequest creationRequest,
+            Integer previousVersionNumber
     ) {
         EServiceTemplateVersionCreationRequest versionMapped = templateMapper.mapToRequest(
-            version);
+                version);
 
         assertSoftly(softly -> {
             softly.assertThat(versionMapped)
-                .as("Verifica che la versione dell'e-service template sia coerente con le specifiche")
-                .isEqualTo(creationRequest);
+                    .as("Verifica che la versione dell'e-service template sia coerente con le specifiche")
+                    .isEqualTo(creationRequest);
 
             EServiceTemplateVersionState expectedState = EServiceTemplateVersionState.DRAFT;
             softly.assertThat(version.getState())
-                .as("Verifica che lo stato della versione sia " + expectedState)
-                .isEqualTo(expectedState);
+                    .as("Verifica che lo stato della versione sia " + expectedState)
+                    .isEqualTo(expectedState);
 
             softly.assertThat(version.getVersion())
-                .as("Verifica che il numero di versione sia immediatamente successivo a quello della precedente")
-                .isEqualTo(previousVersionNumber + 1);
+                    .as("Verifica che il numero di versione sia immediatamente successivo a quello della precedente")
+                    .isEqualTo(previousVersionNumber + 1);
         });
     }
 
@@ -556,28 +559,28 @@ public class EserviceTemplateSteps {
     public void checkPreviousEServiceTemplateVersion(int versionNumber) {
         int oldSnapshotSize = oldVersionsSnapshot.getResults().size();
         int newSnapshotSize = newVersionsSnapshot.getResults().size();
-        if(oldSnapshotSize < versionNumber || newSnapshotSize < versionNumber) {
+        if (oldSnapshotSize < versionNumber || newSnapshotSize < versionNumber) {
             throw new IllegalArgumentException("L'indice di versione indicata eccede una delle "
-                + "snapshot a disposizione. Old snapshot size: %d. New snapshot size: %d"
-                .formatted(oldSnapshotSize, newSnapshotSize));
+                    + "snapshot a disposizione. Old snapshot size: %d. New snapshot size: %d"
+                    .formatted(oldSnapshotSize, newSnapshotSize));
         }
 
         assertThat(getTemplateVersionByVersionNumber(newVersionsSnapshot.getResults(), versionNumber))
-            .as("Verifica che la versione di indice %d dell'e-service template non abbia subito modifiche")
-            .isEqualTo(getTemplateVersionByVersionNumber(oldVersionsSnapshot.getResults(), versionNumber));
+                .as("Verifica che la versione di indice %d dell'e-service template non abbia subito modifiche")
+                .isEqualTo(getTemplateVersionByVersionNumber(oldVersionsSnapshot.getResults(), versionNumber));
     }
 
     private EServiceTemplateVersion getTemplateVersionByVersionNumber(List<EServiceTemplateVersion> versions, int versionNumber) {
         return versions.stream()
-            .filter(version -> version.getVersion().equals(versionNumber))
-            .findFirst()
-            .orElseThrow(() -> new IllegalStateException("La versione cercata non risulta presente tra quelle ottenute"));
+                .filter(version -> version.getVersion().equals(versionNumber))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("La versione cercata non risulta presente tra quelle ottenute"));
     }
 
     @Then("le versioni dell'e-service template sono un totale di {int}")
     public void checkEServiceTemplateVersionsQuantity(int versionsQuantity) {
         assertThat(newVersionsSnapshot.getResults())
-            .as("Verifica che il numero di versioni totali dell'e-service template sia %d".formatted(versionsQuantity))
-            .hasSize(versionsQuantity);
+                .as("Verifica che il numero di versioni totali dell'e-service template sia %d".formatted(versionsQuantity))
+                .hasSize(versionsQuantity);
     }
 }

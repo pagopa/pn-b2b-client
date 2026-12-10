@@ -926,13 +926,14 @@ Feature: Test API M2M of e-service template
     Then si ottiene status code 400
 
   @eservice_description_max_length
-  @happy-path
-  Scenario: [ESERVICE_TEMPLATE_CREATE_EMPTY_DESCRIPTION] La creazione di un e-service template va a buon fine inserendo una stringa vuota per la descrizione
+  Scenario Outline: [ESERVICE_TEMPLATE_CREATE_MANDATORY_DESCRIPTION] La creazione di un e-service template può andare a buon fine solo se è presente una descrizione della versione di 10 o più caratteri
     Given l'utente è un "admin" di "PA1" con ruolo M2M m2m-admin
     When l'utente tenta la creazione del template e-service con la seguente configurazione:
-      | description-length | 0 |
-    And si ottiene status code 200
-    Then l'utente è un "admin" di "PA1"
-    And l'e-service template creato ha una descrizione di 0 caratteri
-    And l'utente tenta la creazione di un nuovo e-service a partire dal template indicando solo le specifiche strettamente necessarie
-    Then si ottiene response status code 200
+      | description-length | <description-length> |
+    And si ottiene status code <status-code>
+    Examples:
+      | description-length | status-code |
+      | -1                 | 400         |
+      | 0                  | 400         |
+      | 9                  | 400         |
+      | 10                 | 200         |
