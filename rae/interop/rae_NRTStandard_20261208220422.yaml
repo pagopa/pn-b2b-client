@@ -429,7 +429,7 @@ ko_know:
     dimostrato che questo difetto abbia causato il mancato ritrovamento
     del documento nella specifica esecuzione.
   link_prod_bug: ''
-  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19753
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19662
   matching:
     status: auto_matched
     source_rae: rae_NRTStandard_20261201212050.yaml
@@ -1107,7 +1107,7 @@ ko:
     riprodotto. I dati disponibili non consentono di stabilire se
     l'evento sia stato archiviato in ritardo o non sia stato prodotto.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19662
 - id_test: '[AGREEMENT_DOC_ARCHIVE_2] Cambio stato richiesta di fruizione - archiviazione PDF firmato [Examples:
     (senza nome) | Example #2 | line: 48] [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
@@ -1129,7 +1129,7 @@ ko:
     riprodotto. I dati disponibili non consentono di stabilire se
     l'evento sia stato archiviato in ritardo o non sia stato prodotto.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19662
 - id_test: '[PURPOSE_DOC_ARCHIVE_1] Attivazione di una finalità - archiviazione PDF firmato [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
     java.lang.AssertionError: [Atteso file RISK_ANALYSIS_DOC dopo l'evento PURPOSE_ACTIVATED nel bucket WORM ma non è stato trovato] 
@@ -1149,7 +1149,7 @@ ko:
     \ di polling oppure non sia stato prodotto;\nè comunque escluso un fallimento precedente nell'attivazione della\
     \ finalità.\n"
   link_prod_bug: ''
-  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19909
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19662
   matching:
     status: pending_confirmation
     source_rae: rae_NRTStandard_20261203210159.yaml
@@ -1192,7 +1192,7 @@ ko:
     archiviato oltre la finestra di polling oppure non sia stato prodotto;\nè comunque escluso un fallimento precedente\
     \ nell'attivazione della finalità.\n"
   link_prod_bug: ''
-  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19909
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19662
   matching:
     status: pending_confirmation
     source_rae: rae_NRTStandard_20261203210159.yaml
@@ -1235,7 +1235,7 @@ ko:
     archiviato oltre la finestra di polling oppure non sia stato prodotto;\nè comunque escluso un fallimento precedente\
     \ nell'attivazione della finalità.\n"
   link_prod_bug: ''
-  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19909
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19662
   matching:
     status: pending_confirmation
     source_rae: rae_NRTStandard_20261203210159.yaml
@@ -1278,7 +1278,7 @@ ko:
     archiviato oltre la finestra di polling oppure non sia stato prodotto;\nè comunque escluso un fallimento precedente\
     \ nell'attivazione della finalità.\n"
   link_prod_bug: ''
-  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19909
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19662
   matching:
     status: pending_confirmation
     source_rae: rae_NRTStandard_20261203210159.yaml
@@ -1321,7 +1321,7 @@ ko:
     archiviato oltre la finestra di polling oppure non sia stato prodotto;\nè comunque escluso un fallimento precedente\
     \ nell'attivazione della finalità.\n"
   link_prod_bug: ''
-  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19909
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19662
   matching:
     status: pending_confirmation
     source_rae: rae_NRTStandard_20261203210159.yaml
@@ -1364,7 +1364,7 @@ ko:
     archiviato oltre la finestra di polling oppure non sia stato prodotto;\nè comunque escluso un fallimento precedente\
     \ nell'attivazione della finalità.\n"
   link_prod_bug: ''
-  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19909
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19662
   matching:
     status: pending_confirmation
     source_rae: rae_NRTStandard_20261203210159.yaml
@@ -1410,7 +1410,7 @@ ko:
     dai dati disponibili non è possibile stabilire
     se il file non sia stato prodotto o sia stato archiviato in ritardo.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19662
 - id_test: '[KEY_EVENT_ARCHIVE_2] Eliminazione chiave pubblica - archiviazione ZIP firmato [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
     java.lang.AssertionError: [Atteso file KEY_DELETED_EVENTS_LOG dopo l'evento CLIENT_KEY_DELETED nel bucket WORM ma non è stato trovato] 
@@ -1432,7 +1432,7 @@ ko:
     dai dati disponibili non è possibile stabilire
     se il file non sia stato prodotto o sia stato archiviato in ritardo.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19662
 - id_test: '[CLIENT_EVENT_ARCHIVE_1] Eliminazione client - archiviazione ZIP firmato [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
     java.lang.AssertionError: [Atteso file CLIENT_DELETED_EVENTS_LOG dopo l'evento CLIENT_DELETED nel bucket WORM ma non è stato trovato] 
@@ -1453,7 +1453,7 @@ ko:
     disponibili non consentono di stabilire se il file non sia stato
     prodotto o sia stato archiviato in ritardo.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19662
 - id_test: '[DISCRETE_ATTRIBUTE_CREATION_1b] La creazione di un attributo certificato discreto non va a buon fine
     [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
