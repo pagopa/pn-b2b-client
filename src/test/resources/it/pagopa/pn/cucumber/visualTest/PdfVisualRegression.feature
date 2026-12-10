@@ -9,10 +9,10 @@ Feature: Visual regression dei documenti PDF prodotti da SEND
 
   @visualTest @work-item:QA-18240
   Scenario: [VRT-01] L'attestazione di presa in carico corrisponde al golden master
-    Given viene generata la notifica di riferimento del documento "SENDER_ACK"
+    Given viene generata la notifica di riferimento del documento "NOTIFICATION_RECEIVED_LEGAL_FACT"
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "REQUEST_ACCEPTED"
-    And si recupera il documento "SENDER_ACK" della notifica
+    And si recupera il documento "NOTIFICATION_RECEIVED_LEGAL_FACT" della notifica
     Then il documento è conforme al golden master
     And per il destinatario 1 del documento si verificano i seguenti campi
       | campo                            | valore        |
@@ -20,36 +20,36 @@ Feature: Visual regression dei documenti PDF prodotti da SEND
 
   @visualTest @work-item:QA-18240
   Scenario: [VRT-02] L'attestazione di consegna digitale corrisponde al golden master
-    Given viene generata la notifica di riferimento del documento "PEC_DELIVERY"
+    Given viene generata la notifica di riferimento del documento "PEC_DELIVERY_WORKFLOW_LEGAL_FACT_SUCCESS"
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "DIGITAL_SUCCESS_WORKFLOW"
-    And si recupera il documento "PEC_DELIVERY" della notifica
+    And si recupera il documento "PEC_DELIVERY_WORKFLOW_LEGAL_FACT_SUCCESS" della notifica
     Then il documento è conforme al golden master
 
   @visualTest @work-item:QA-18240
   Scenario: [VRT-03] L'attestazione di avvenuto accesso corrisponde al golden master
-    Given viene generata la notifica di riferimento del documento "NOTIFICATION_VIEWED"
+    Given viene generata la notifica di riferimento del documento "NOTIFICATION_VIEWED_LEGAL_FACT"
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And "Mario Gherkin" legge la notifica ricevuta
     And vengono letti gli eventi fino all'elemento di timeline della notifica "NOTIFICATION_VIEWED"
-    And si recupera il documento "NOTIFICATION_VIEWED" della notifica
+    And si recupera il documento "NOTIFICATION_VIEWED_LEGAL_FACT" della notifica
     Then il documento è conforme al golden master
 
   @visualTest @work-item:QA-18240
   Scenario: [VRT-04] Il deposito dell'avviso per irreperibilità corrisponde al golden master
-    Given viene generata la notifica di riferimento del documento "ANALOG_FAILURE"
+    Given viene generata la notifica di riferimento del documento "ANALOG_DELIVERY_WORKFLOW_FAILURE_LEGAL_FACT"
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "COMPLETELY_UNREACHABLE"
-    And si recupera il documento "ANALOG_FAILURE" della notifica
+    And si recupera il documento "ANALOG_DELIVERY_WORKFLOW_FAILURE_LEGAL_FACT" della notifica
     Then il documento è conforme al golden master
 
   @visualTest @work-item:QA-18240
   Scenario: [VRT-05] La dichiarazione di annullamento corrisponde al golden master
-    Given viene generata la notifica di riferimento del documento "NOTIFICATION_CANCELLED"
+    Given viene generata la notifica di riferimento del documento "NOTIFICATION_CANCELLED_LEGAL_FACT"
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And la notifica "può" essere annullata dal sistema tramite codice IUN dal comune "Comune_Multi"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "NOTIFICATION_CANCELLED"
-    And si recupera il documento "NOTIFICATION_CANCELLED" della notifica
+    And si recupera il documento "NOTIFICATION_CANCELLED_LEGAL_FACT" della notifica
     Then il documento è conforme al golden master
 
   # [VRT-06] Apre e chiude un disservizio con l'API interna di pn-downtime-logs (KO poi OK, un minuto nel passato),
@@ -59,7 +59,7 @@ Feature: Visual regression dei documenti PDF prodotti da SEND
   @visualTest @visualTestDowntime @work-item:QA-18240
   Scenario: [VRT-06] L'attestazione di malfunzionamento corrisponde al golden master
     Given viene aperto e chiuso un disservizio della funzionalità "NOTIFICATION_CREATE"
-    When si recupera il documento "MALFUNCTION" del disservizio creato
+    When si recupera il documento "LEGAL_FACT_MALFUNCTION" del disservizio creato
     Then il documento è conforme al golden master
 
   # [VRT-07] Disattivato: l'AAR standard (AAR_NOTIFICATION) non viene più prodotto. In pn-delivery-push-workflow la
@@ -114,8 +114,8 @@ Feature: Visual regression dei documenti PDF prodotti da SEND
 
   @visualTest @work-item:QA-20028
   Scenario: [VRT-11] L'attestazione di mancato recapito digitale corrisponde al golden master
-    Given viene generata la notifica di riferimento del documento "PEC_DELIVERY_FAILURE"
+    Given viene generata la notifica di riferimento del documento "PEC_DELIVERY_WORKFLOW_LEGAL_FACT_FAILURE"
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "DIGITAL_FAILURE_WORKFLOW"
-    And si recupera il documento "PEC_DELIVERY_FAILURE" della notifica
+    And si recupera il documento "PEC_DELIVERY_WORKFLOW_LEGAL_FACT_FAILURE" della notifica
     Then il documento è conforme al golden master

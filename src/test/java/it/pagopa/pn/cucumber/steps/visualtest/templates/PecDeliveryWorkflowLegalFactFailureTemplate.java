@@ -5,12 +5,12 @@ import it.pagopa.common.pdf.visualtest.PdfDocumentTemplate;
 import it.pagopa.pn.cucumber.steps.visualtest.SendFieldLocators;
 import it.pagopa.pn.cucumber.steps.visualtest.SendFieldValidators;
 
-/** Dichiarazione di annullamento della notifica. */
-public final class NotificationCancelledTemplate {
+/** Attestazione opponibile a terzi: mancato recapito digitale. */
+public final class PecDeliveryWorkflowLegalFactFailureTemplate {
 
-    public static final String KEY = "NOTIFICATION_CANCELLED";
+    public static final String KEY = "PEC_DELIVERY_WORKFLOW_LEGAL_FACT_FAILURE";
 
-    private NotificationCancelledTemplate() {
+    private PecDeliveryWorkflowLegalFactFailureTemplate() {
     }
 
     public static PdfDocumentTemplate build() {
@@ -20,11 +20,11 @@ public final class NotificationCancelledTemplate {
                         SendFieldLocators.iun(),
                         SendFieldValidators.iun(),
                         MaskStrategy.INLINE_VALUE)
-                .field("Data annullamento",
+                .field("Data tentativo",
                         SendFieldLocators.date(),
                         SendFieldValidators.dataItaliana(),
                         MaskStrategy.INLINE_VALUE)
-                .field("Ora annullamento",
+                .field("Ora tentativo",
                         SendFieldLocators.time(),
                         SendFieldValidators.oraHHmm(),
                         MaskStrategy.INLINE_VALUE)

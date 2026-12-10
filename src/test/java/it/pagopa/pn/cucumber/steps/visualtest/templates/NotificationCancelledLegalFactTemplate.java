@@ -5,12 +5,12 @@ import it.pagopa.common.pdf.visualtest.PdfDocumentTemplate;
 import it.pagopa.pn.cucumber.steps.visualtest.SendFieldLocators;
 import it.pagopa.pn.cucumber.steps.visualtest.SendFieldValidators;
 
-/** Attestazione opponibile a terzi: notifica digitale. */
-public final class PecDeliveryTemplate {
+/** Dichiarazione di annullamento della notifica. */
+public final class NotificationCancelledLegalFactTemplate {
 
-    public static final String KEY = "PEC_DELIVERY";
+    public static final String KEY = "NOTIFICATION_CANCELLED_LEGAL_FACT";
 
-    private PecDeliveryTemplate() {
+    private NotificationCancelledLegalFactTemplate() {
     }
 
     public static PdfDocumentTemplate build() {
@@ -20,11 +20,11 @@ public final class PecDeliveryTemplate {
                         SendFieldLocators.iun(),
                         SendFieldValidators.iun(),
                         MaskStrategy.INLINE_VALUE)
-                .field("Data consegna",
+                .field("Data annullamento",
                         SendFieldLocators.date(),
                         SendFieldValidators.dataItaliana(),
                         MaskStrategy.INLINE_VALUE)
-                .field("Ora consegna",
+                .field("Ora annullamento",
                         SendFieldLocators.time(),
                         SendFieldValidators.oraHHmm(),
                         MaskStrategy.INLINE_VALUE)

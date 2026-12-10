@@ -5,12 +5,12 @@ import it.pagopa.common.pdf.visualtest.PdfDocumentTemplate;
 import it.pagopa.pn.cucumber.steps.visualtest.SendFieldLocators;
 import it.pagopa.pn.cucumber.steps.visualtest.SendFieldValidators;
 
-/** Deposito dell'avviso di avvenuta ricezione per irreperibilità. */
-public final class AnalogFailureTemplate {
+/** Attestazione opponibile a terzi: notifica digitale. */
+public final class PecDeliveryWorkflowLegalFactSuccessTemplate {
 
-    public static final String KEY = "ANALOG_FAILURE";
+    public static final String KEY = "PEC_DELIVERY_WORKFLOW_LEGAL_FACT_SUCCESS";
 
-    private AnalogFailureTemplate() {
+    private PecDeliveryWorkflowLegalFactSuccessTemplate() {
     }
 
     public static PdfDocumentTemplate build() {
@@ -20,17 +20,17 @@ public final class AnalogFailureTemplate {
                         SendFieldLocators.iun(),
                         SendFieldValidators.iun(),
                         MaskStrategy.INLINE_VALUE)
-                .field("Data deposito",
+                .field("Data consegna",
                         SendFieldLocators.date(),
                         SendFieldValidators.dataItaliana(),
                         MaskStrategy.INLINE_VALUE)
-                .field("Ora deposito",
+                .field("Ora consegna",
                         SendFieldLocators.time(),
                         SendFieldValidators.oraHHmm(),
                         MaskStrategy.INLINE_VALUE)
                 .field("Codice fiscale destinatario",
-                        SendFieldLocators.codiceFiscalePg(),
-                        SendFieldValidators.codiceFiscalePg(),
+                        SendFieldLocators.codiceFiscalePf(),
+                        SendFieldValidators.codiceFiscalePf(),
                         MaskStrategy.TIGHT_BOX)
                 .build();
     }
