@@ -925,14 +925,15 @@ Feature: Test API M2M of e-service template
     When l'utente tenta delle modifiche alla versione dell'e-service template con una descrizione di lunghezza 401
     Then si ottiene status code 400
 
+  @work-item:QA-20019
   @eservice_description_max_length
   Scenario Outline: [ESERVICE_TEMPLATE_CREATE_MANDATORY_DESCRIPTION] La creazione di un e-service template può andare a buon fine solo se è presente una descrizione della versione di 10 o più caratteri
     Given l'utente è un "admin" di "PA1" con ruolo M2M m2m-admin
     When l'utente tenta la creazione del template e-service con la seguente configurazione:
-      | description-length | <description-length> |
+      | version-description-length | <version-description-length> |
     And si ottiene status code <status-code>
     Examples:
-      | description-length | status-code |
+      | version-description-length | status-code |
       | -1                 | 400         |
       | 0                  | 400         |
       | 9                  | 400         |
