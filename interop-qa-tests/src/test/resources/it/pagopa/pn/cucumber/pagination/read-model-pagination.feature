@@ -138,6 +138,7 @@ Feature: Conteggio e paginazione del Read Model PostgreSQL
     Then la risposta contiene 0 risultati distinti e totalCount 1 con offset 1 e limit 1
 
   @capofila @happy-path
+  @delegation
   Scenario Outline: [DATA_PAGINATION_DELEGATION_01] Deleghe in erogazione - filtri combinati e pagina vuota con totale positivo
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
