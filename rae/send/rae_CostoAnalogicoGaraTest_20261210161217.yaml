@@ -1,0 +1,1729 @@
+rae:
+  release: ''
+  scope: NIGHTLY
+  issue_jira: ''
+  data_ora: '2026-12-10T15:27:42Z'
+  durata: 00:44:05
+  numero_ko: 85
+  run: https://eu-south-1.console.aws.amazon.com/codesuite/codebuild/151559006927/projects/pn-RunE2eTestsCodeBuildProject/build/pn-RunE2eTestsCodeBuildProject%3A69044969-252f-462a-a954-d9357d999e28/?region=eu-south-1
+  suite: CostoAnalogicoGaraTest
+  environment: test
+  executor: codebuild
+  source_branch: test
+ko_know: []
+ko:
+- id_test: '[CALCOLO-COSTO_890-20GR_1] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso <= 20gr [Examples: (senza nome) | Example #9 | line: 34] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1114> but was: <1086>{VERSION: V26, IUN: EWEV-LALA-MVDZ-202612-X-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1114" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammi890.feature:23)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_890-20GR_1] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso <= 20gr [Examples: (senza nome) | Example #41 | line: 71] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1062> but was: <1086>{VERSION: V26, IUN: WYDZ-JTAT-GYMN-202612-M-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1062" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammi890.feature:23)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_890-21GR_2] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 21gr [Examples: (senza nome) | Example #37 | line: 135] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1221> but was: <1188>{VERSION: V26, IUN: MXHP-UDQZ-EWML-202612-E-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1221" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammi890.feature:91)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_890-50GR_3] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 50gr [Examples: (senza nome) | Example #8 | line: 165] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1238> but was: <1205>{VERSION: V26, IUN: NRHE-DREU-HRPH-202612-Q-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1238" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammi890.feature:155)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_890-50GR_3] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 50gr [Examples: (senza nome) | Example #39 | line: 201] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1238> but was: <1205>{VERSION: V26, IUN: RXEX-MAQP-KUJL-202612-U-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1238" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammi890.feature:155)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_890-51GR_4] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 51gr [Examples: (senza nome) | Example #36 | line: 264] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1241> but was: <1209>{VERSION: V26, IUN: YQXU-YXAE-RTVA-202612-E-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1241" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammi890.feature:221)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_890-100GR_5] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 100gr [Examples: (senza nome) | Example #37 | line: 328] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1272> but was: <1239>{VERSION: V26, IUN: NLET-EAGQ-TLDJ-202612-Y-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1272" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammi890.feature:284)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_890-101GR_6] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 101gr [Examples: (senza nome) | Example #37 | line: 392] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1364> but was: <1329>{VERSION: V26, IUN: EVEP-NDUQ-YTPE-202612-R-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1364" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammi890.feature:348)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_890-250GR_7] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 250gr [Examples: (senza nome) | Example #8 | line: 422] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1462> but was: <1427>{VERSION: V26, IUN: YKMJ-PVZY-MULX-202612-P-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1462" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammi890.feature:412)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_890-250GR_7] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 250gr [Examples: (senza nome) | Example #37 | line: 456] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1462> but was: <1427>{VERSION: V26, IUN: HDQU-NLZU-PHLN-202612-U-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1462" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammi890.feature:412)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_890-251GR_8] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 251gr [Examples: (senza nome) | Example #37 | line: 520] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1466> but was: <1431>{VERSION: V26, IUN: ZXUR-GZQW-KHRA-202612-Y-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1466" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammi890.feature:476)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_890-350GR_9] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 350gr [Examples: (senza nome) | Example #37 | line: 584] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1530> but was: <1495>{VERSION: V26, IUN: GKGU-NXYT-DRJR-202612-Y-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1530" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammi890.feature:540)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_890-351GR_10] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 351gr [Examples: (senza nome) | Example #37 | line: 647] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1650> but was: <1612>{VERSION: V26, IUN: KQLP-MZKE-TQEY-202612-Y-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1650" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammi890.feature:604)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_890-1000GR_11] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata
+    con peso = 1000gr [Examples: (senza nome) | Example #37 | line: 710] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <2089> but was: <2050>{VERSION: V26, IUN: XVGY-HZJZ-XDNX-202612-N-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "2089" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammi890.feature:667)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_890-1001GR_12] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata
+    con peso = 1001gr [Examples: (senza nome) | Example #36 | line: 773] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <2092> but was: <2054>{VERSION: V26, IUN: JUEX-JNTD-HERH-202612-T-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "2092" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammi890.feature:730)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_890-2000GR_13] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata
+    con peso = 2000gr [Examples: (senza nome) | Example #37 | line: 837] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <2769> but was: <2730>{VERSION: V26, IUN: NQGL-JZLW-KNEW-202612-V-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "2769" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammi890.feature:793)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-20GR_1] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso <= 20gr [Examples: (senza nome) | Example #18 | line: 43] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <556> but was: <541>{VERSION: V26, IUN: DAUM-XPGY-RQUL-202612-A-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "556" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:23)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-20GR_1] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso <= 20gr [Examples: (senza nome) | Example #20 | line: 45] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <415> but was: <541>{VERSION: V26, IUN: TEQR-GAVL-EAQJ-202612-K-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "415" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:23)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-20GR_1] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso <= 20gr [Examples: (senza nome) | Example #22 | line: 48] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <556> but was: <541>{VERSION: V26, IUN: MKHV-LPDN-MNYM-202612-M-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "556" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:23)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-20GR_1] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso <= 20gr [Examples: (senza nome) | Example #39 | line: 68] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: Unexpected exception thrown: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null{VERSION: V26, IUN: UPZK-RQXW-VLXP-202612-Z-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:252)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at ✽.la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:21)
+    Caused by: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.lambda$sendNotification$1(NotificationStepsV26.java:218)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:49)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:36)
+    	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3136)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:210)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at jdk.internal.reflect.GeneratedMethodAccessor181.invoke(Unknown Source)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at io.cucumber.java.Invoker.doInvoke(Invoker.java:66)
+    	at io.cucumber.java.Invoker.invoke(Invoker.java:24)
+    	at io.cucumber.java.AbstractGlueDefinition.invokeMethod(AbstractGlueDefinition.java:47)
+    	at io.cucumber.java.JavaStepDefinition.execute(JavaStepDefinition.java:29)
+    	at io.cucumber.core.runner.CoreStepDefinition.execute(CoreStepDefinition.java:66)
+    	at io.cucumber.core.runner.PickleStepDefinitionMatch.runStep(PickleStepDefinitionMatch.java:63)
+    	at io.cucumber.core.runner.ExecutionMode$1.execute(ExecutionMode.java:10)
+    	at io.cucumber.core.runner.TestStep.executeStep(TestStep.java:85)
+    	at io.cucumber.core.runner.TestStep.run(TestStep.java:57)
+    	at io.cucumber.core.runner.PickleStepTestStep.run(PickleStepTestStep.java:51)
+    	at io.cucumber.core.runner.TestCase.run(TestCase.java:84)
+    	at io.cucumber.core.runner.Runner.runPickle(Runner.java:75)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.lambda$runTestCase$4(CucumberEngineExecutionContext.java:112)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.lambda$runTestCase$5(CucumberExecutionContext.java:129)
+    	at io.cucumber.core.runtime.RethrowingThrowableCollector.executeAndThrow(RethrowingThrowableCollector.java:23)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.runTestCase(CucumberExecutionContext.java:129)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.runTestCase(CucumberEngineExecutionContext.java:109)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:164)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:90)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+    	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+    	at org.junit.platform.engine.support.hierarchical.ForkJoinPoolHierarchicalTestExecutorService$ExclusiveTask.compute(ForkJoinPoolHierarchicalTestExecutorService.java:185)
+    	at java.base/java.util.concurrent.RecursiveAction.exec(RecursiveAction.java:194)
+    	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:373)
+    	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1182)
+    	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1655)
+    	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1622)
+    	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:165)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-20GR_1] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso <= 20gr [Examples: (senza nome) | Example #40 | line: 69] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <556> but was: <541>{VERSION: V26, IUN: JUPV-LVRK-LHGZ-202612-E-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "556" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:23)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-21GR_2] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 21gr [Examples: (senza nome) | Example #13 | line: 105] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <617> but was: <613>{VERSION: V26, IUN: MJAP-TVJV-YRXP-202612-T-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "617" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:89)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-21GR_2] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 21gr [Examples: (senza nome) | Example #15 | line: 107] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <458> but was: <613>{VERSION: V26, IUN: LHAR-DJTK-ELTM-202612-G-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "458" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:89)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-21GR_2] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 21gr [Examples: (senza nome) | Example #17 | line: 110] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <617> but was: <613>{VERSION: V26, IUN: TNPL-JGUR-HAEH-202612-M-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "617" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:89)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-21GR_2] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 21gr [Examples: (senza nome) | Example #34 | line: 130] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: Unexpected exception thrown: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null{VERSION: V26, IUN: EAEJ-DJQP-QJKG-202612-K-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:252)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at ✽.la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:87)
+    Caused by: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.lambda$sendNotification$1(NotificationStepsV26.java:218)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:49)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:36)
+    	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3136)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:210)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at jdk.internal.reflect.GeneratedMethodAccessor181.invoke(Unknown Source)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at io.cucumber.java.Invoker.doInvoke(Invoker.java:66)
+    	at io.cucumber.java.Invoker.invoke(Invoker.java:24)
+    	at io.cucumber.java.AbstractGlueDefinition.invokeMethod(AbstractGlueDefinition.java:47)
+    	at io.cucumber.java.JavaStepDefinition.execute(JavaStepDefinition.java:29)
+    	at io.cucumber.core.runner.CoreStepDefinition.execute(CoreStepDefinition.java:66)
+    	at io.cucumber.core.runner.PickleStepDefinitionMatch.runStep(PickleStepDefinitionMatch.java:63)
+    	at io.cucumber.core.runner.ExecutionMode$1.execute(ExecutionMode.java:10)
+    	at io.cucumber.core.runner.TestStep.executeStep(TestStep.java:85)
+    	at io.cucumber.core.runner.TestStep.run(TestStep.java:57)
+    	at io.cucumber.core.runner.PickleStepTestStep.run(PickleStepTestStep.java:51)
+    	at io.cucumber.core.runner.TestCase.run(TestCase.java:84)
+    	at io.cucumber.core.runner.Runner.runPickle(Runner.java:75)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.lambda$runTestCase$4(CucumberEngineExecutionContext.java:112)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.lambda$runTestCase$5(CucumberExecutionContext.java:129)
+    	at io.cucumber.core.runtime.RethrowingThrowableCollector.executeAndThrow(RethrowingThrowableCollector.java:23)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.runTestCase(CucumberExecutionContext.java:129)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.runTestCase(CucumberEngineExecutionContext.java:109)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:164)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:90)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+    	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+    	at org.junit.platform.engine.support.hierarchical.ForkJoinPoolHierarchicalTestExecutorService$ExclusiveTask.compute(ForkJoinPoolHierarchicalTestExecutorService.java:185)
+    	at java.base/java.util.concurrent.RecursiveAction.exec(RecursiveAction.java:194)
+    	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:373)
+    	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1182)
+    	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1655)
+    	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1622)
+    	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:165)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-21GR_2] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 21gr [Examples: (senza nome) | Example #35 | line: 131] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <617> but was: <613>{VERSION: V26, IUN: WENL-GREX-LPTU-202612-X-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "617" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:89)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-50GR_3] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 50gr [Examples: (senza nome) | Example #11 | line: 164] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <634> but was: <630>{VERSION: V26, IUN: RXPK-EJQZ-MRKL-202612-A-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "634" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:151)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-50GR_3] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 50gr [Examples: (senza nome) | Example #17 | line: 170] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <634> but was: <630>{VERSION: V26, IUN: LQWH-PLXG-HLQX-202612-Z-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "634" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:151)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-50GR_3] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 50gr [Examples: (senza nome) | Example #19 | line: 172] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <475> but was: <630>{VERSION: V26, IUN: HEMJ-RGZU-QMHK-202612-D-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "475" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:151)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-50GR_3] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 50gr [Examples: (senza nome) | Example #21 | line: 175] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <634> but was: <630>{VERSION: V26, IUN: RLXQ-HGWP-TJKG-202612-R-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "634" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:151)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-50GR_3] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 50gr [Examples: (senza nome) | Example #38 | line: 195] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: Unexpected exception thrown: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null{VERSION: V26, IUN: QTDZ-TLGW-DJZQ-202612-H-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:252)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at ✽.la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:149)
+    Caused by: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.lambda$sendNotification$1(NotificationStepsV26.java:218)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:49)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:36)
+    	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3136)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:210)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at jdk.internal.reflect.GeneratedMethodAccessor181.invoke(Unknown Source)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at io.cucumber.java.Invoker.doInvoke(Invoker.java:66)
+    	at io.cucumber.java.Invoker.invoke(Invoker.java:24)
+    	at io.cucumber.java.AbstractGlueDefinition.invokeMethod(AbstractGlueDefinition.java:47)
+    	at io.cucumber.java.JavaStepDefinition.execute(JavaStepDefinition.java:29)
+    	at io.cucumber.core.runner.CoreStepDefinition.execute(CoreStepDefinition.java:66)
+    	at io.cucumber.core.runner.PickleStepDefinitionMatch.runStep(PickleStepDefinitionMatch.java:63)
+    	at io.cucumber.core.runner.ExecutionMode$1.execute(ExecutionMode.java:10)
+    	at io.cucumber.core.runner.TestStep.executeStep(TestStep.java:85)
+    	at io.cucumber.core.runner.TestStep.run(TestStep.java:57)
+    	at io.cucumber.core.runner.PickleStepTestStep.run(PickleStepTestStep.java:51)
+    	at io.cucumber.core.runner.TestCase.run(TestCase.java:84)
+    	at io.cucumber.core.runner.Runner.runPickle(Runner.java:75)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.lambda$runTestCase$4(CucumberEngineExecutionContext.java:112)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.lambda$runTestCase$5(CucumberExecutionContext.java:129)
+    	at io.cucumber.core.runtime.RethrowingThrowableCollector.executeAndThrow(RethrowingThrowableCollector.java:23)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.runTestCase(CucumberExecutionContext.java:129)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.runTestCase(CucumberEngineExecutionContext.java:109)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:164)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:90)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+    	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+    	at org.junit.platform.engine.support.hierarchical.ForkJoinPoolHierarchicalTestExecutorService$ExclusiveTask.compute(ForkJoinPoolHierarchicalTestExecutorService.java:185)
+    	at java.base/java.util.concurrent.RecursiveAction.exec(RecursiveAction.java:194)
+    	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:373)
+    	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1182)
+    	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1655)
+    	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1622)
+    	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:165)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-50GR_3] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 50gr [Examples: (senza nome) | Example #39 | line: 196] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <634> but was: <630>{VERSION: V26, IUN: WJER-PQMQ-QLPM-202612-W-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "634" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:151)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-51GR_4] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 51gr [Examples: (senza nome) | Example #13 | line: 232] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <675> but was: <670>{VERSION: V26, IUN: UXZH-ZYUL-QYUP-202612-P-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "675" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:216)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-51GR_4] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 51gr [Examples: (senza nome) | Example #15 | line: 234] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <505> but was: <670>{VERSION: V26, IUN: UWVK-JURK-JAHD-202612-G-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "505" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:216)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-51GR_4] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 51gr [Examples: (senza nome) | Example #17 | line: 237] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <675> but was: <670>{VERSION: V26, IUN: YWRQ-GTXH-RGYT-202612-J-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "675" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:216)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-51GR_4] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 51gr [Examples: (senza nome) | Example #34 | line: 257] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: Unexpected exception thrown: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null{VERSION: V26, IUN: XPNP-ZJMT-RTKH-202612-Q-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:252)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at ✽.la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:214)
+    Caused by: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.lambda$sendNotification$1(NotificationStepsV26.java:218)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:49)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:36)
+    	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3136)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:210)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at jdk.internal.reflect.GeneratedMethodAccessor181.invoke(Unknown Source)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at io.cucumber.java.Invoker.doInvoke(Invoker.java:66)
+    	at io.cucumber.java.Invoker.invoke(Invoker.java:24)
+    	at io.cucumber.java.AbstractGlueDefinition.invokeMethod(AbstractGlueDefinition.java:47)
+    	at io.cucumber.java.JavaStepDefinition.execute(JavaStepDefinition.java:29)
+    	at io.cucumber.core.runner.CoreStepDefinition.execute(CoreStepDefinition.java:66)
+    	at io.cucumber.core.runner.PickleStepDefinitionMatch.runStep(PickleStepDefinitionMatch.java:63)
+    	at io.cucumber.core.runner.ExecutionMode$1.execute(ExecutionMode.java:10)
+    	at io.cucumber.core.runner.TestStep.executeStep(TestStep.java:85)
+    	at io.cucumber.core.runner.TestStep.run(TestStep.java:57)
+    	at io.cucumber.core.runner.PickleStepTestStep.run(PickleStepTestStep.java:51)
+    	at io.cucumber.core.runner.TestCase.run(TestCase.java:84)
+    	at io.cucumber.core.runner.Runner.runPickle(Runner.java:75)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.lambda$runTestCase$4(CucumberEngineExecutionContext.java:112)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.lambda$runTestCase$5(CucumberExecutionContext.java:129)
+    	at io.cucumber.core.runtime.RethrowingThrowableCollector.executeAndThrow(RethrowingThrowableCollector.java:23)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.runTestCase(CucumberExecutionContext.java:129)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.runTestCase(CucumberEngineExecutionContext.java:109)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:164)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:90)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+    	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+    	at org.junit.platform.engine.support.hierarchical.ForkJoinPoolHierarchicalTestExecutorService$ExclusiveTask.compute(ForkJoinPoolHierarchicalTestExecutorService.java:185)
+    	at java.base/java.util.concurrent.RecursiveAction.exec(RecursiveAction.java:194)
+    	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:373)
+    	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1182)
+    	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1655)
+    	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1622)
+    	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:165)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-51GR_4] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 51gr [Examples: (senza nome) | Example #35 | line: 258] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <675> but was: <670>{VERSION: V26, IUN: LQYM-HWTG-MTJU-202612-J-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "675" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:216)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-100GR_5] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 100gr [Examples: (senza nome) | Example #14 | line: 295] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <706> but was: <701>{VERSION: V26, IUN: EWTP-VXVN-JXDH-202612-N-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "706" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:278)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-100GR_5] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 100gr [Examples: (senza nome) | Example #16 | line: 297] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <535> but was: <701>{VERSION: V26, IUN: ZRAV-UXRX-WZUP-202612-P-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "535" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:278)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-100GR_5] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 100gr [Examples: (senza nome) | Example #18 | line: 300] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <706> but was: <701>{VERSION: V26, IUN: ZXER-KJYU-JEUK-202612-J-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "706" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:278)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-100GR_5] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 100gr [Examples: (senza nome) | Example #35 | line: 320] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: Unexpected exception thrown: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null{VERSION: V26, IUN: GNTQ-LNGR-VWKH-202612-T-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:252)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at ✽.la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:276)
+    Caused by: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.lambda$sendNotification$1(NotificationStepsV26.java:218)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:49)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:36)
+    	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3136)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:210)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at jdk.internal.reflect.GeneratedMethodAccessor181.invoke(Unknown Source)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at io.cucumber.java.Invoker.doInvoke(Invoker.java:66)
+    	at io.cucumber.java.Invoker.invoke(Invoker.java:24)
+    	at io.cucumber.java.AbstractGlueDefinition.invokeMethod(AbstractGlueDefinition.java:47)
+    	at io.cucumber.java.JavaStepDefinition.execute(JavaStepDefinition.java:29)
+    	at io.cucumber.core.runner.CoreStepDefinition.execute(CoreStepDefinition.java:66)
+    	at io.cucumber.core.runner.PickleStepDefinitionMatch.runStep(PickleStepDefinitionMatch.java:63)
+    	at io.cucumber.core.runner.ExecutionMode$1.execute(ExecutionMode.java:10)
+    	at io.cucumber.core.runner.TestStep.executeStep(TestStep.java:85)
+    	at io.cucumber.core.runner.TestStep.run(TestStep.java:57)
+    	at io.cucumber.core.runner.PickleStepTestStep.run(PickleStepTestStep.java:51)
+    	at io.cucumber.core.runner.TestCase.run(TestCase.java:84)
+    	at io.cucumber.core.runner.Runner.runPickle(Runner.java:75)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.lambda$runTestCase$4(CucumberEngineExecutionContext.java:112)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.lambda$runTestCase$5(CucumberExecutionContext.java:129)
+    	at io.cucumber.core.runtime.RethrowingThrowableCollector.executeAndThrow(RethrowingThrowableCollector.java:23)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.runTestCase(CucumberExecutionContext.java:129)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.runTestCase(CucumberEngineExecutionContext.java:109)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:164)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:90)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+    	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+    	at org.junit.platform.engine.support.hierarchical.ForkJoinPoolHierarchicalTestExecutorService$ExclusiveTask.compute(ForkJoinPoolHierarchicalTestExecutorService.java:185)
+    	at java.base/java.util.concurrent.RecursiveAction.exec(RecursiveAction.java:194)
+    	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:373)
+    	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1182)
+    	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1655)
+    	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1622)
+    	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:165)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-100GR_5] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 100gr [Examples: (senza nome) | Example #36 | line: 321] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <706> but was: <701>{VERSION: V26, IUN: VZNE-RGTR-XTYM-202612-K-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "706" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:278)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-101GR_6] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 101gr [Examples: (senza nome) | Example #15 | line: 358] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <751> but was: <744>{VERSION: V26, IUN: YMDT-WDYM-TRKZ-202612-Y-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "751" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:341)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-101GR_6] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 101gr [Examples: (senza nome) | Example #17 | line: 360] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <569> but was: <744>{VERSION: V26, IUN: WEZK-KAPZ-RZMW-202612-Y-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "569" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:341)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-101GR_6] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 101gr [Examples: (senza nome) | Example #19 | line: 363] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <751> but was: <744>{VERSION: V26, IUN: NRGH-PZLY-HZRH-202612-K-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "751" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:341)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-101GR_6] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 101gr [Examples: (senza nome) | Example #36 | line: 383] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: Unexpected exception thrown: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null{VERSION: V26, IUN: ZKUL-DXVY-YJZV-202612-Z-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:252)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at ✽.la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:339)
+    Caused by: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.lambda$sendNotification$1(NotificationStepsV26.java:218)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:49)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:36)
+    	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3136)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:210)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at jdk.internal.reflect.GeneratedMethodAccessor181.invoke(Unknown Source)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at io.cucumber.java.Invoker.doInvoke(Invoker.java:66)
+    	at io.cucumber.java.Invoker.invoke(Invoker.java:24)
+    	at io.cucumber.java.AbstractGlueDefinition.invokeMethod(AbstractGlueDefinition.java:47)
+    	at io.cucumber.java.JavaStepDefinition.execute(JavaStepDefinition.java:29)
+    	at io.cucumber.core.runner.CoreStepDefinition.execute(CoreStepDefinition.java:66)
+    	at io.cucumber.core.runner.PickleStepDefinitionMatch.runStep(PickleStepDefinitionMatch.java:63)
+    	at io.cucumber.core.runner.ExecutionMode$1.execute(ExecutionMode.java:10)
+    	at io.cucumber.core.runner.TestStep.executeStep(TestStep.java:85)
+    	at io.cucumber.core.runner.TestStep.run(TestStep.java:57)
+    	at io.cucumber.core.runner.PickleStepTestStep.run(PickleStepTestStep.java:51)
+    	at io.cucumber.core.runner.TestCase.run(TestCase.java:84)
+    	at io.cucumber.core.runner.Runner.runPickle(Runner.java:75)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.lambda$runTestCase$4(CucumberEngineExecutionContext.java:112)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.lambda$runTestCase$5(CucumberExecutionContext.java:129)
+    	at io.cucumber.core.runtime.RethrowingThrowableCollector.executeAndThrow(RethrowingThrowableCollector.java:23)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.runTestCase(CucumberExecutionContext.java:129)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.runTestCase(CucumberEngineExecutionContext.java:109)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:164)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:90)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+    	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+    	at org.junit.platform.engine.support.hierarchical.ForkJoinPoolHierarchicalTestExecutorService$ExclusiveTask.compute(ForkJoinPoolHierarchicalTestExecutorService.java:185)
+    	at java.base/java.util.concurrent.RecursiveAction.exec(RecursiveAction.java:194)
+    	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:373)
+    	at java.base/java.util.concurrent.ForkJoinTask.awaitDone(ForkJoinTask.java:436)
+    	at java.base/java.util.concurrent.ForkJoinTask.join(ForkJoinTask.java:670)
+    	at org.junit.platform.engine.support.hierarchical.ForkJoinPoolHierarchicalTestExecutorService.joinConcurrentTasksInReverseOrderToEnableWorkStealing(ForkJoinPoolHierarchicalTestExecutorService.java:162)
+    	at org.junit.platform.engine.support.hierarchical.ForkJoinPoolHierarchicalTestExecutorService.invokeAll(ForkJoinPoolHierarchicalTestExecutorService.java:136)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+    	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+    	at org.junit.platform.engine.support.hierarchical.ForkJoinPoolHierarchicalTestExecutorService$ExclusiveTask.compute(ForkJoinPoolHierarchicalTestExecutorService.java:185)
+    	at org.junit.platform.engine.support.hierarchical.ForkJoinPoolHierarchicalTestExecutorService.invokeAll(ForkJoinPoolHierarchicalTestExecutorService.java:129)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+    	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+    	at org.junit.platform.engine.support.hierarchical.ForkJoinPoolHierarchicalTestExecutorService$ExclusiveTask.compute(ForkJoinPoolHierarchicalTestExecutorService.java:185)
+    	at java.base/java.util.concurrent.RecursiveAction.exec(RecursiveAction.java:194)
+    	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:373)
+    	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1182)
+    	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1655)
+    	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1622)
+    	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:165)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-101GR_6] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 101gr [Examples: (senza nome) | Example #37 | line: 384] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <751> but was: <744>{VERSION: V26, IUN: DYWA-XLXW-ZVDE-202612-U-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "751" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:341)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-250GR_7] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 250gr [Examples: (senza nome) | Example #14 | line: 421] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <850> but was: <843>{VERSION: V26, IUN: JNKN-WVTY-JQXH-202612-T-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "850" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:404)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-250GR_7] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 250gr [Examples: (senza nome) | Example #16 | line: 423] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <668> but was: <843>{VERSION: V26, IUN: GQYM-VPRY-XLNZ-202612-R-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "668" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:404)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-250GR_7] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 250gr [Examples: (senza nome) | Example #18 | line: 426] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <850> but was: <843>{VERSION: V26, IUN: EGEZ-ZYVY-DVGK-202612-K-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "850" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:404)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-250GR_7] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 250gr [Examples: (senza nome) | Example #35 | line: 446] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: Unexpected exception thrown: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null{VERSION: V26, IUN: ADYN-YUJW-TDKE-202612-M-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:252)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at ✽.la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:402)
+    Caused by: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.lambda$sendNotification$1(NotificationStepsV26.java:218)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:49)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:36)
+    	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3136)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:210)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at jdk.internal.reflect.GeneratedMethodAccessor181.invoke(Unknown Source)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at io.cucumber.java.Invoker.doInvoke(Invoker.java:66)
+    	at io.cucumber.java.Invoker.invoke(Invoker.java:24)
+    	at io.cucumber.java.AbstractGlueDefinition.invokeMethod(AbstractGlueDefinition.java:47)
+    	at io.cucumber.java.JavaStepDefinition.execute(JavaStepDefinition.java:29)
+    	at io.cucumber.core.runner.CoreStepDefinition.execute(CoreStepDefinition.java:66)
+    	at io.cucumber.core.runner.PickleStepDefinitionMatch.runStep(PickleStepDefinitionMatch.java:63)
+    	at io.cucumber.core.runner.ExecutionMode$1.execute(ExecutionMode.java:10)
+    	at io.cucumber.core.runner.TestStep.executeStep(TestStep.java:85)
+    	at io.cucumber.core.runner.TestStep.run(TestStep.java:57)
+    	at io.cucumber.core.runner.PickleStepTestStep.run(PickleStepTestStep.java:51)
+    	at io.cucumber.core.runner.TestCase.run(TestCase.java:84)
+    	at io.cucumber.core.runner.Runner.runPickle(Runner.java:75)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.lambda$runTestCase$4(CucumberEngineExecutionContext.java:112)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.lambda$runTestCase$5(CucumberExecutionContext.java:129)
+    	at io.cucumber.core.runtime.RethrowingThrowableCollector.executeAndThrow(RethrowingThrowableCollector.java:23)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.runTestCase(CucumberExecutionContext.java:129)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.runTestCase(CucumberEngineExecutionContext.java:109)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:164)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:90)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+    	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+    	at org.junit.platform.engine.support.hierarchical.ForkJoinPoolHierarchicalTestExecutorService$ExclusiveTask.compute(ForkJoinPoolHierarchicalTestExecutorService.java:185)
+    	at java.base/java.util.concurrent.RecursiveAction.exec(RecursiveAction.java:194)
+    	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:373)
+    	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1182)
+    	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1655)
+    	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1622)
+    	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:165)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-250GR_7] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 250gr [Examples: (senza nome) | Example #36 | line: 447] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <850> but was: <843>{VERSION: V26, IUN: YHJW-RHMH-PDVN-202612-Q-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "850" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:404)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-251GR_8] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 251gr [Examples: (senza nome) | Example #15 | line: 484] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <887> but was: <879>{VERSION: V26, IUN: MYTD-YTWP-KNGA-202612-A-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "887" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:467)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-251GR_8] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 251gr [Examples: (senza nome) | Example #17 | line: 486] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <694> but was: <879>{VERSION: V26, IUN: GUDV-GYPU-VMLU-202612-L-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "694" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:467)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-251GR_8] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 251gr [Examples: (senza nome) | Example #19 | line: 489] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <887> but was: <879>{VERSION: V26, IUN: TVAW-TMNW-AGZJ-202612-E-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "887" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:467)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-251GR_8] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 251gr [Examples: (senza nome) | Example #36 | line: 509] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: Unexpected exception thrown: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null{VERSION: V26, IUN: KZLA-GYQL-GQRX-202612-Z-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:252)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at ✽.la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:465)
+    Caused by: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.lambda$sendNotification$1(NotificationStepsV26.java:218)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:49)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:36)
+    	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3136)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:210)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at jdk.internal.reflect.GeneratedMethodAccessor181.invoke(Unknown Source)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at io.cucumber.java.Invoker.doInvoke(Invoker.java:66)
+    	at io.cucumber.java.Invoker.invoke(Invoker.java:24)
+    	at io.cucumber.java.AbstractGlueDefinition.invokeMethod(AbstractGlueDefinition.java:47)
+    	at io.cucumber.java.JavaStepDefinition.execute(JavaStepDefinition.java:29)
+    	at io.cucumber.core.runner.CoreStepDefinition.execute(CoreStepDefinition.java:66)
+    	at io.cucumber.core.runner.PickleStepDefinitionMatch.runStep(PickleStepDefinitionMatch.java:63)
+    	at io.cucumber.core.runner.ExecutionMode$1.execute(ExecutionMode.java:10)
+    	at io.cucumber.core.runner.TestStep.executeStep(TestStep.java:85)
+    	at io.cucumber.core.runner.TestStep.run(TestStep.java:57)
+    	at io.cucumber.core.runner.PickleStepTestStep.run(PickleStepTestStep.java:51)
+    	at io.cucumber.core.runner.TestCase.run(TestCase.java:84)
+    	at io.cucumber.core.runner.Runner.runPickle(Runner.java:75)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.lambda$runTestCase$4(CucumberEngineExecutionContext.java:112)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.lambda$runTestCase$5(CucumberExecutionContext.java:129)
+    	at io.cucumber.core.runtime.RethrowingThrowableCollector.executeAndThrow(RethrowingThrowableCollector.java:23)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.runTestCase(CucumberExecutionContext.java:129)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.runTestCase(CucumberEngineExecutionContext.java:109)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:164)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:90)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+    	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+    	at org.junit.platform.engine.support.hierarchical.ForkJoinPoolHierarchicalTestExecutorService$ExclusiveTask.compute(ForkJoinPoolHierarchicalTestExecutorService.java:185)
+    	at java.base/java.util.concurrent.RecursiveAction.exec(RecursiveAction.java:194)
+    	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:373)
+    	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1182)
+    	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1655)
+    	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1622)
+    	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:165)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-251GR_8] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 251gr [Examples: (senza nome) | Example #37 | line: 510] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <887> but was: <879>{VERSION: V26, IUN: ENVJ-MPUP-UTRJ-202612-E-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "887" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:467)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-350GR_9] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 350gr [Examples: (senza nome) | Example #14 | line: 547] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <952> but was: <943>{VERSION: V26, IUN: UYXE-VHGP-JXWJ-202612-Q-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "952" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:530)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-350GR_9] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 350gr [Examples: (senza nome) | Example #16 | line: 549] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <759> but was: <943>{VERSION: V26, IUN: YREQ-VHXQ-KZYN-202612-L-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "759" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:530)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-350GR_9] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 350gr [Examples: (senza nome) | Example #18 | line: 552] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <952> but was: <943>{VERSION: V26, IUN: RPZK-UKHE-XEUP-202612-D-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "952" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:530)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-350GR_9] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 350gr [Examples: (senza nome) | Example #35 | line: 572] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: Unexpected exception thrown: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null{VERSION: V26, IUN: ANZK-LKTV-VZRZ-202612-J-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:252)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at ✽.la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:528)
+    Caused by: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.lambda$sendNotification$1(NotificationStepsV26.java:218)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:49)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:36)
+    	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3136)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:210)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at jdk.internal.reflect.GeneratedMethodAccessor181.invoke(Unknown Source)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at io.cucumber.java.Invoker.doInvoke(Invoker.java:66)
+    	at io.cucumber.java.Invoker.invoke(Invoker.java:24)
+    	at io.cucumber.java.AbstractGlueDefinition.invokeMethod(AbstractGlueDefinition.java:47)
+    	at io.cucumber.java.JavaStepDefinition.execute(JavaStepDefinition.java:29)
+    	at io.cucumber.core.runner.CoreStepDefinition.execute(CoreStepDefinition.java:66)
+    	at io.cucumber.core.runner.PickleStepDefinitionMatch.runStep(PickleStepDefinitionMatch.java:63)
+    	at io.cucumber.core.runner.ExecutionMode$1.execute(ExecutionMode.java:10)
+    	at io.cucumber.core.runner.TestStep.executeStep(TestStep.java:85)
+    	at io.cucumber.core.runner.TestStep.run(TestStep.java:57)
+    	at io.cucumber.core.runner.PickleStepTestStep.run(PickleStepTestStep.java:51)
+    	at io.cucumber.core.runner.TestCase.run(TestCase.java:84)
+    	at io.cucumber.core.runner.Runner.runPickle(Runner.java:75)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.lambda$runTestCase$4(CucumberEngineExecutionContext.java:112)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.lambda$runTestCase$5(CucumberExecutionContext.java:129)
+    	at io.cucumber.core.runtime.RethrowingThrowableCollector.executeAndThrow(RethrowingThrowableCollector.java:23)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.runTestCase(CucumberExecutionContext.java:129)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.runTestCase(CucumberEngineExecutionContext.java:109)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:164)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:90)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+    	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+    	at org.junit.platform.engine.support.hierarchical.ForkJoinPoolHierarchicalTestExecutorService$ExclusiveTask.compute(ForkJoinPoolHierarchicalTestExecutorService.java:185)
+    	at java.base/java.util.concurrent.RecursiveAction.exec(RecursiveAction.java:194)
+    	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:373)
+    	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1182)
+    	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1655)
+    	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1622)
+    	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:165)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-350GR_9] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 350gr [Examples: (senza nome) | Example #36 | line: 573] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <952> but was: <943>{VERSION: V26, IUN: DQNQ-UYMQ-YXJT-202612-D-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "952" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:530)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-351GR_10] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 351gr [Examples: (senza nome) | Example #12 | line: 607] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1031> but was: <1018>{VERSION: V26, IUN: HPAT-JYDJ-KJDK-202612-Z-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1031" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:593)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-351GR_10] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 351gr [Examples: (senza nome) | Example #14 | line: 609] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <815> but was: <1018>{VERSION: V26, IUN: ZEKJ-QRDE-GWGU-202612-Z-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "815" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:593)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-351GR_10] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 351gr [Examples: (senza nome) | Example #16 | line: 612] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1031> but was: <1018>{VERSION: V26, IUN: GAKL-WTRA-WTYJ-202612-U-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1031" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:593)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-351GR_10] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 351gr [Examples: (senza nome) | Example #33 | line: 632] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: Unexpected exception thrown: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null{VERSION: V26, IUN: EZDZ-XYVT-HMKM-202612-V-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:252)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at ✽.la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:591)
+    Caused by: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.lambda$sendNotification$1(NotificationStepsV26.java:218)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:49)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:36)
+    	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3136)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:210)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at jdk.internal.reflect.GeneratedMethodAccessor181.invoke(Unknown Source)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at io.cucumber.java.Invoker.doInvoke(Invoker.java:66)
+    	at io.cucumber.java.Invoker.invoke(Invoker.java:24)
+    	at io.cucumber.java.AbstractGlueDefinition.invokeMethod(AbstractGlueDefinition.java:47)
+    	at io.cucumber.java.JavaStepDefinition.execute(JavaStepDefinition.java:29)
+    	at io.cucumber.core.runner.CoreStepDefinition.execute(CoreStepDefinition.java:66)
+    	at io.cucumber.core.runner.PickleStepDefinitionMatch.runStep(PickleStepDefinitionMatch.java:63)
+    	at io.cucumber.core.runner.ExecutionMode$1.execute(ExecutionMode.java:10)
+    	at io.cucumber.core.runner.TestStep.executeStep(TestStep.java:85)
+    	at io.cucumber.core.runner.TestStep.run(TestStep.java:57)
+    	at io.cucumber.core.runner.PickleStepTestStep.run(PickleStepTestStep.java:51)
+    	at io.cucumber.core.runner.TestCase.run(TestCase.java:84)
+    	at io.cucumber.core.runner.Runner.runPickle(Runner.java:75)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.lambda$runTestCase$4(CucumberEngineExecutionContext.java:112)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.lambda$runTestCase$5(CucumberExecutionContext.java:129)
+    	at io.cucumber.core.runtime.RethrowingThrowableCollector.executeAndThrow(RethrowingThrowableCollector.java:23)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.runTestCase(CucumberExecutionContext.java:129)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.runTestCase(CucumberEngineExecutionContext.java:109)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:164)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:90)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+    	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+    	at org.junit.platform.engine.support.hierarchical.ForkJoinPoolHierarchicalTestExecutorService$ExclusiveTask.compute(ForkJoinPoolHierarchicalTestExecutorService.java:185)
+    	at java.base/java.util.concurrent.RecursiveAction.exec(RecursiveAction.java:194)
+    	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:373)
+    	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1182)
+    	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1655)
+    	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1622)
+    	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:165)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-351GR_10] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 351gr [Examples: (senza nome) | Example #34 | line: 633] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1031> but was: <1018>{VERSION: V26, IUN: JPYQ-TWJQ-HKPD-202612-V-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1031" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:593)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-1000GR_11] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 1000gr [Examples: (senza nome) | Example #13 | line: 669] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1470> but was: <1457>{VERSION: V26, IUN: NXNJ-GJGT-ATUR-202612-M-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1470" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:653)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-1000GR_11] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 1000gr [Examples: (senza nome) | Example #15 | line: 671] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1254> but was: <1457>{VERSION: V26, IUN: PRGQ-HLQP-QHKG-202612-X-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1254" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:653)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-1000GR_11] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 1000gr [Examples: (senza nome) | Example #17 | line: 674] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1470> but was: <1457>{VERSION: V26, IUN: KZNE-UATE-RPDM-202612-D-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1470" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:653)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-1000GR_11] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 1000gr [Examples: (senza nome) | Example #34 | line: 694] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: Unexpected exception thrown: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null{VERSION: V26, IUN: GZPQ-AYJX-WQUM-202612-X-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:252)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at ✽.la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:651)
+    Caused by: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.lambda$sendNotification$1(NotificationStepsV26.java:218)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:49)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:36)
+    	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3136)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:210)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at jdk.internal.reflect.GeneratedMethodAccessor181.invoke(Unknown Source)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at io.cucumber.java.Invoker.doInvoke(Invoker.java:66)
+    	at io.cucumber.java.Invoker.invoke(Invoker.java:24)
+    	at io.cucumber.java.AbstractGlueDefinition.invokeMethod(AbstractGlueDefinition.java:47)
+    	at io.cucumber.java.JavaStepDefinition.execute(JavaStepDefinition.java:29)
+    	at io.cucumber.core.runner.CoreStepDefinition.execute(CoreStepDefinition.java:66)
+    	at io.cucumber.core.runner.PickleStepDefinitionMatch.runStep(PickleStepDefinitionMatch.java:63)
+    	at io.cucumber.core.runner.ExecutionMode$1.execute(ExecutionMode.java:10)
+    	at io.cucumber.core.runner.TestStep.executeStep(TestStep.java:85)
+    	at io.cucumber.core.runner.TestStep.run(TestStep.java:57)
+    	at io.cucumber.core.runner.PickleStepTestStep.run(PickleStepTestStep.java:51)
+    	at io.cucumber.core.runner.TestCase.run(TestCase.java:84)
+    	at io.cucumber.core.runner.Runner.runPickle(Runner.java:75)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.lambda$runTestCase$4(CucumberEngineExecutionContext.java:112)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.lambda$runTestCase$5(CucumberExecutionContext.java:129)
+    	at io.cucumber.core.runtime.RethrowingThrowableCollector.executeAndThrow(RethrowingThrowableCollector.java:23)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.runTestCase(CucumberExecutionContext.java:129)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.runTestCase(CucumberEngineExecutionContext.java:109)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:164)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:90)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+    	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+    	at org.junit.platform.engine.support.hierarchical.ForkJoinPoolHierarchicalTestExecutorService$ExclusiveTask.compute(ForkJoinPoolHierarchicalTestExecutorService.java:185)
+    	at java.base/java.util.concurrent.RecursiveAction.exec(RecursiveAction.java:194)
+    	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:373)
+    	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1182)
+    	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1655)
+    	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1622)
+    	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:165)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-1000GR_11] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 1000gr [Examples: (senza nome) | Example #35 | line: 695] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1470> but was: <1457>{VERSION: V26, IUN: KEUK-VMLM-MVXJ-202612-W-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1470" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:653)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-1001GR_12] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 1001gr [Examples: (senza nome) | Example #12 | line: 729] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1562> but was: <1546>{VERSION: V26, IUN: DANW-QTND-QNYT-202612-W-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1562" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:715)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-1001GR_12] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 1001gr [Examples: (senza nome) | Example #14 | line: 731] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1320> but was: <1546>{VERSION: V26, IUN: EPQG-NAMX-ULWX-202612-Z-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1320" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:715)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-1001GR_12] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 1001gr [Examples: (senza nome) | Example #16 | line: 734] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1562> but was: <1546>{VERSION: V26, IUN: NPRN-TXEY-KNUG-202612-L-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1562" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:715)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-1001GR_12] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 1001gr [Examples: (senza nome) | Example #33 | line: 754] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: Unexpected exception thrown: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null{VERSION: V26, IUN: EMLV-TVTZ-VPUG-202612-Z-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:252)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at ✽.la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:713)
+    Caused by: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.lambda$sendNotification$1(NotificationStepsV26.java:218)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:49)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:36)
+    	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3136)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:210)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at jdk.internal.reflect.GeneratedMethodAccessor181.invoke(Unknown Source)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at io.cucumber.java.Invoker.doInvoke(Invoker.java:66)
+    	at io.cucumber.java.Invoker.invoke(Invoker.java:24)
+    	at io.cucumber.java.AbstractGlueDefinition.invokeMethod(AbstractGlueDefinition.java:47)
+    	at io.cucumber.java.JavaStepDefinition.execute(JavaStepDefinition.java:29)
+    	at io.cucumber.core.runner.CoreStepDefinition.execute(CoreStepDefinition.java:66)
+    	at io.cucumber.core.runner.PickleStepDefinitionMatch.runStep(PickleStepDefinitionMatch.java:63)
+    	at io.cucumber.core.runner.ExecutionMode$1.execute(ExecutionMode.java:10)
+    	at io.cucumber.core.runner.TestStep.executeStep(TestStep.java:85)
+    	at io.cucumber.core.runner.TestStep.run(TestStep.java:57)
+    	at io.cucumber.core.runner.PickleStepTestStep.run(PickleStepTestStep.java:51)
+    	at io.cucumber.core.runner.TestCase.run(TestCase.java:84)
+    	at io.cucumber.core.runner.Runner.runPickle(Runner.java:75)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.lambda$runTestCase$4(CucumberEngineExecutionContext.java:112)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.lambda$runTestCase$5(CucumberExecutionContext.java:129)
+    	at io.cucumber.core.runtime.RethrowingThrowableCollector.executeAndThrow(RethrowingThrowableCollector.java:23)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.runTestCase(CucumberExecutionContext.java:129)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.runTestCase(CucumberEngineExecutionContext.java:109)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:164)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:90)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+    	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+    	at org.junit.platform.engine.support.hierarchical.ForkJoinPoolHierarchicalTestExecutorService$ExclusiveTask.compute(ForkJoinPoolHierarchicalTestExecutorService.java:185)
+    	at java.base/java.util.concurrent.RecursiveAction.exec(RecursiveAction.java:194)
+    	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:373)
+    	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1182)
+    	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1655)
+    	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1622)
+    	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:165)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-1001GR_12] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 1001gr [Examples: (senza nome) | Example #34 | line: 755] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1562> but was: <1546>{VERSION: V26, IUN: VEKX-UHWU-XPLE-202612-N-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1562" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:715)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-2000GR_13] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 2000gr [Examples: (senza nome) | Example #12 | line: 789] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <2239> but was: <2222>{VERSION: V26, IUN: MAZR-JRLW-LWEK-202612-V-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "2239" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:775)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-2000GR_13] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 2000gr [Examples: (senza nome) | Example #14 | line: 791] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <1997> but was: <2222>{VERSION: V26, IUN: VLXQ-VJAP-YTXA-202612-T-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "1997" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:775)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-2000GR_13] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 2000gr [Examples: (senza nome) | Example #16 | line: 794] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <2239> but was: <2222>{VERSION: V26, IUN: VPZA-LKQV-ZTLU-202612-D-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "2239" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:775)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-2000GR_13] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 2000gr [Examples: (senza nome) | Example #33 | line: 814] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: Unexpected exception thrown: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null{VERSION: V26, IUN: LDNM-YEDT-ETNR-202612-A-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:252)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at ✽.la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:773)
+    Caused by: java.lang.AssertionError: [La fullSentNotification della notifica appena creata non dev'essere null] 
+    Expecting actual not to be null
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.lambda$sendNotification$1(NotificationStepsV26.java:218)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:49)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:36)
+    	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3136)
+    	at it.pagopa.pn.cucumber.steps.pa.notificationVersions.NotificationStepsV26.sendNotification(NotificationStepsV26.java:210)
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.sendNotification(SharedSteps.java:553)
+    	at jdk.internal.reflect.GeneratedMethodAccessor181.invoke(Unknown Source)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at io.cucumber.java.Invoker.doInvoke(Invoker.java:66)
+    	at io.cucumber.java.Invoker.invoke(Invoker.java:24)
+    	at io.cucumber.java.AbstractGlueDefinition.invokeMethod(AbstractGlueDefinition.java:47)
+    	at io.cucumber.java.JavaStepDefinition.execute(JavaStepDefinition.java:29)
+    	at io.cucumber.core.runner.CoreStepDefinition.execute(CoreStepDefinition.java:66)
+    	at io.cucumber.core.runner.PickleStepDefinitionMatch.runStep(PickleStepDefinitionMatch.java:63)
+    	at io.cucumber.core.runner.ExecutionMode$1.execute(ExecutionMode.java:10)
+    	at io.cucumber.core.runner.TestStep.executeStep(TestStep.java:85)
+    	at io.cucumber.core.runner.TestStep.run(TestStep.java:57)
+    	at io.cucumber.core.runner.PickleStepTestStep.run(PickleStepTestStep.java:51)
+    	at io.cucumber.core.runner.TestCase.run(TestCase.java:84)
+    	at io.cucumber.core.runner.Runner.runPickle(Runner.java:75)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.lambda$runTestCase$4(CucumberEngineExecutionContext.java:112)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.lambda$runTestCase$5(CucumberExecutionContext.java:129)
+    	at io.cucumber.core.runtime.RethrowingThrowableCollector.executeAndThrow(RethrowingThrowableCollector.java:23)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.runTestCase(CucumberExecutionContext.java:129)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.runTestCase(CucumberEngineExecutionContext.java:109)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:164)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:90)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+    	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+    	at org.junit.platform.engine.support.hierarchical.ForkJoinPoolHierarchicalTestExecutorService$ExclusiveTask.compute(ForkJoinPoolHierarchicalTestExecutorService.java:185)
+    	at java.base/java.util.concurrent.RecursiveAction.exec(RecursiveAction.java:194)
+    	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:373)
+    	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1182)
+    	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1655)
+    	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1622)
+    	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:165)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_AR-2000GR_13] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso = 2000gr [Examples: (senza nome) | Example #34 | line: 815] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <2239> but was: <2222>{VERSION: V26, IUN: YDLH-HRXZ-YTNG-202612-P-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "2239" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiAR.feature:775)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_RS-20GR_1] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso <= 20gr [Examples: (senza nome) | Example #15 | line: 40] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <426> but was: <397>{VERSION: V26, IUN: ZXUH-ZMQP-ATLD-202612-M-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "426" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiRS.feature:22)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_RS-20GR_1] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso <= 20gr [Examples: (senza nome) | Example #18 | line: 44] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <426> but was: <397>{VERSION: V26, IUN: XLNV-NTUQ-RTKG-202612-U-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "426" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiRS.feature:22)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[CALCOLO-COSTO_RS-20GR_1] (Gennaio) Invio notifica e verifica calcolo del costo su raccomandata con
+    peso <= 20gr [Examples: (senza nome) | Example #36 | line: 65] [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <410> but was: <397>{VERSION: V26, IUN: LMGK-RAWK-AGRQ-202612-N-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkPriceForRecipient(B2bStepsV26.java:312)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.priceVerification(AvanzamentoNotificheB2bSteps.java:722)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.notificationPriceVerification(AvanzamentoNotificheB2bSteps.java:693)
+    	at ✽.viene verificato il costo = "410" della notifica(classpath:it/pagopa/pn/cucumber/CostiGara/2027/costiGaraGennaio2027/CalcoloCostoGrammiRS.feature:22)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
