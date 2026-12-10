@@ -122,14 +122,49 @@ class RecapTest(unittest.TestCase):
         path.write_text(path.read_text().replace('branch: feature/QA-123',
                         'branch: feature/missing\n      size: 3\n      resources:\n'
                         '        - name: Alice Example\n          role: TA'))
-        recap = Recap(self.repo, github=True)
-        with patch.object(recap, 'pr_status', return_value='PR non presente'), patch.object(recap, 'workflow_status', return_value=[]):
-            text = recap.render()
+        activity_line = 'Push oggi · 1 commit di oggi · Gherkin oggi sì · +2 / −1 righe oggi'
+        real_run = subprocess.run
+
+        def run_without_github(args, **kwargs):
+            self.assertNotEqual(args[0], 'gh', 'Il rendering di test non deve invocare GitHub')
+            return real_run(args, **kwargs)
+
+        with (patch('recap.BranchActivity') as activity,
+              patch('recap.sdp_link', return_value=''),
+              patch('recap.subprocess.run', side_effect=run_without_github)):
+            activity.return_value.summarize.return_value = activity_line
+            recap = Recap(self.repo, github=True)
+            with (patch.object(recap, 'pr_status', return_value='PR non presente'),
+                  patch.object(recap, 'workflow_status', return_value=[])):
+                text = recap.render()
+            activity.return_value.summarize.assert_called_once_with('pn-b2b-client', 'feature/missing')
+            activity.return_value.close.assert_called_once_with()
         self.assertIn('**QA-123 · PIN-1 — Alice Example**', text)
         self.assertIn('Effort previsto: **3 gg/uomo**', text)
         self.assertIn('branch `feature/missing` non trovato in `pn-b2b-client`', text)
         self.assertIn('PR non presente', text)
+        self.assertIn(activity_line, text)
         self.assertNotIn('branch QA `', text)
+
+    def test_activity_is_limited_to_dedicated_branches_across_active_releases(self):
+        self.manifest(extra=(
+            '    - id: PIN-2\n      qa_epic: QA-124\n      branch: develop\n'
+            '    - id: PIN-3\n      qa_epic: QA-125\n      branch: custom-default\n'
+            '    - id: PIN-4\n      qa_epic: QA-126\n      branch: feature/custom-title\n'
+        ))
+        other = self.manifest(name='2.yaml')
+        other.write_text(other.read_text().replace('QA-123', 'QA-127', 1))
+        self.git('symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/custom-default')
+
+        with (patch('recap.BranchActivity') as activity,
+              patch('recap.sdp_link', return_value=''),
+              patch.object(Recap, 'pr_status', return_value='PR non presente'),
+              patch.object(Recap, 'workflow_status', return_value=[])):
+            activity.return_value.summarize.return_value = 'Nessun push oggi sul branch'
+            text = Recap(self.repo, github=True).render('interop', '1')
+
+        activity.return_value.summarize.assert_called_once_with('pn-b2b-client', 'feature/custom-title')
+        self.assertEqual(text.count('Nessun push oggi sul branch'), 1)
 
     def setUp(self):
         self.temp = TemporaryDirectory()
