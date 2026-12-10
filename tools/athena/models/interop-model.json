@@ -1,0 +1,899 @@
+{
+  "product": "INTEROP",
+  "version": "0.2.0",
+  "scope": "Dominio Interop esposto da Portale BFF, gateway M2M v3 e precedente, Authorization Server e feed eventi. Per release diverse dalla baseline verificare il contratto applicabile. Developer Portal e servizi esterni (per esempio probing e tracing) restano da integrare.",
+  "baseline": {
+    "repository": "pagopa/interop-be-monorepo",
+    "branch": "develop",
+    "commit": "76d274926ee6f0a5d33a41e6b888919d3b189e50"
+  },
+  "sources": {
+    "BFF": "packages/api-clients/open-api/bffApi.yml",
+    "M2M v3": "packages/api-clients/open-api/m2mGatewayApiV3.yml",
+    "M2M precedente": "packages/api-clients/open-api/m2mGatewayApi.yml",
+    "Authorization Server": "packages/api-clients/open-api/authorizationServerApi.yml",
+    "Eventi M2M": "packages/api-clients/open-api/m2mEventApi.yml"
+  },
+  "concepts": {
+    "E-service": "Risorsa che identifica il servizio. Il percorso API della versione contiene sia l'identificativo dell'e-service sia descriptorId.",
+    "Versione (descriptor)": "Risorsa identificata da descriptorId nel contesto dell'e-service. Le operazioni del pilota agiscono sulla singola versione.",
+    "Erogatore e fruitore": "Ruoli distinti rispetto all'e-service. Le autorizzazioni per le singole transizioni restano da verificare.",
+    "Delegante e delegato": "Attori del flusso di delega. Il BFF espone approvazione e rifiuto di una nuova versione delegata. La matrice dei permessi è da verificare.",
+    "Accordo": "Collega la fruizione di un e-service al fruitore e alla versione interessata. Lo stato dell’accordo è distinto dallo stato della versione.",
+    "Finalità e versione della finalità": "La finalità è collegabile a un client. La versione della finalità ha un proprio stato, distinto da quello dell’analisi del rischio.",
+    "Template di e-service e template di finalità": "Risorse di configurazione con operazioni e stati propri. Le transizioni del template non si trasferiscono automaticamente all’istanza.",
+    "Client, chiave e portachiavi erogatore": "Il client può essere collegato a una finalità. Client e portachiavi erogatore espongono operazioni distinte sulle rispettive chiavi.",
+    "Aderente e attributi": "Gli attributi sono associati all’aderente o configurati come requisiti delle versioni. Il contratto distingue certificati, certificati discreti, dichiarati e verificati.",
+    "Eventi e notifiche": "I feed M2M espongono eventi per tipo di risorsa. Il BFF espone notifiche in-app e preferenze di notifica.",
+    "Voucher": "L’Authorization Server espone operazioni distinte per l’emissione ordinaria e per gli scambi asincroni."
+  },
+  "states": [
+    "DRAFT",
+    "PUBLISHED",
+    "DEPRECATED",
+    "SUSPENDED",
+    "ARCHIVED",
+    "WAITING_FOR_APPROVAL",
+    "ARCHIVING",
+    "ARCHIVING_SUSPENDED"
+  ],
+  "rules": [
+    {
+      "id": "INTEROP-ESV-001",
+      "kind": "Vincolo OpenAPI",
+      "statement": "Entrambi i canali espongono l'enum di stati riportato sopra.",
+      "review": "Se il PST asserisce il valore tecnico del campo di stato basato su questo schema, confrontarlo con l'enum del canale.",
+      "evidence": {
+        "BFF": [
+          "#/components/schemas/EServiceDescriptorState/enum"
+        ],
+        "M2M v3": [
+          "#/components/schemas/EServiceDescriptorState/enum"
+        ]
+      },
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile",
+      "rule_status": "documentata"
+    },
+    {
+      "id": "INTEROP-ESV-002",
+      "kind": "Vincolo OpenAPI",
+      "statement": "Il successo di publishDescriptor è HTTP 204 nel BFF e HTTP 200 con EServiceDescriptor in M2M v3.",
+      "review": "Per uno scenario HTTP controllare status e struttura della risposta nel canale dichiarato. Se il PST BFF verifica anche lo stato risultante, individuarne l'osservabile.",
+      "evidence": {
+        "BFF": [
+          "#/paths/~1eservices~1{eServiceId}~1descriptors~1{descriptorId}~1publish/post/responses/204"
+        ],
+        "M2M v3": [
+          "#/paths/~1eservices~1{eserviceId}~1descriptors~1{descriptorId}~1publish/post/responses/200"
+        ]
+      },
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile",
+      "rule_status": "documentata"
+    },
+    {
+      "id": "INTEROP-ESV-003",
+      "kind": "Comportamento descritto in OpenAPI",
+      "statement": "La descrizione della pubblicazione M2M v3 indica DRAFT come stato di partenza.",
+      "review": "Per il caso nominale M2M v3 verificare che lo stato iniziale della versione sia DRAFT.",
+      "evidence": {
+        "M2M v3": [
+          "#/paths/~1eservices~1{eserviceId}~1descriptors~1{descriptorId}~1publish/post/description"
+        ]
+      },
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile",
+      "rule_status": "documentata"
+    },
+    {
+      "id": "INTEROP-ESV-004",
+      "kind": "Comportamento descritto in OpenAPI",
+      "statement": "La sospensione porta PUBLISHED o DEPRECATED a SUSPENDED e ARCHIVING a ARCHIVING_SUSPENDED.",
+      "transitions": [
+        {
+          "from": "PUBLISHED",
+          "to": "SUSPENDED"
+        },
+        {
+          "from": "DEPRECATED",
+          "to": "SUSPENDED"
+        },
+        {
+          "from": "ARCHIVING",
+          "to": "ARCHIVING_SUSPENDED"
+        }
+      ],
+      "review": "Controllare che il PST espliciti lo stato di partenza quando cambia l'esito. Una sospensione da ARCHIVING deve verificare ARCHIVING_SUSPENDED.",
+      "evidence": {
+        "BFF": [
+          "#/paths/~1eservices~1{eServiceId}~1descriptors~1{descriptorId}~1suspend/post/description"
+        ],
+        "M2M v3": [
+          "#/paths/~1eservices~1{eserviceId}~1descriptors~1{descriptorId}~1suspend/post/description"
+        ]
+      },
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile",
+      "rule_status": "documentata"
+    },
+    {
+      "id": "INTEROP-ESV-005",
+      "kind": "Comportamento descritto in OpenAPI",
+      "statement": "La pianificazione M2M v3 dell'archiviazione porta DEPRECATED ad ARCHIVING e SUSPENDED ad ARCHIVING_SUSPENDED.",
+      "transitions": [
+        {
+          "from": "DEPRECATED",
+          "to": "ARCHIVING"
+        },
+        {
+          "from": "SUSPENDED",
+          "to": "ARCHIVING_SUSPENDED"
+        }
+      ],
+      "review": "Verificare lo stato prima e dopo la pianificazione. L'effetto alla scadenza del periodo di grazia è trattato in INTEROP-ESV-Q04.",
+      "evidence": {
+        "M2M v3": [
+          "#/paths/~1eservices~1{eserviceId}~1descriptors~1{descriptorId}~1scheduleArchive/post/description"
+        ]
+      },
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile",
+      "rule_status": "documentata"
+    },
+    {
+      "id": "INTEROP-ESV-006",
+      "kind": "Vincolo OpenAPI",
+      "statement": "GracePeriodDays ammette 30, 60, 90 e 120 giorni in entrambi i canali. M2M v3 dichiara default 60 per la pianificazione.",
+      "review": "Per un valore esplicito controllare l'enum. Per un'omissione in M2M v3 verificare l'attesa di 60 giorni. Per il BFF chiedere evidenza dell'eventuale valore atteso in caso di omissione.",
+      "evidence": {
+        "BFF": [
+          "#/components/schemas/GracePeriodDays/enum"
+        ],
+        "M2M v3": [
+          "#/components/schemas/GracePeriodDays",
+          "#/paths/~1eservices~1{eserviceId}~1descriptors~1{descriptorId}~1scheduleArchive/post/description"
+        ]
+      },
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile",
+      "rule_status": "documentata"
+    },
+    {
+      "id": "INTEROP-ESV-007",
+      "kind": "Comportamento descritto in OpenAPI",
+      "statement": "In M2M v3 l'annullamento dell'archiviazione parte da ARCHIVING o ARCHIVING_SUSPENDED e riporta il descriptor a DEPRECATED o SUSPENDED.",
+      "review": "Controllare che il PST espliciti lo stato di partenza e motivi l'esito specifico previsto per il caso. Consultare INTEROP-ESV-Q05 per la corrispondenza tra i singoli stati.",
+      "evidence": {
+        "M2M v3": [
+          "#/paths/~1eservices~1{eserviceId}~1descriptors~1{descriptorId}~1scheduleArchive/delete/description"
+        ]
+      },
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile",
+      "rule_status": "documentata"
+    },
+    {
+      "id": "INTEROP-ESV-008",
+      "kind": "Comportamento descritto in OpenAPI",
+      "statement": "Il gateway M2M precedente documenta che la creazione di un descriptor richiede che l’e-service non ne abbia già uno in DRAFT.",
+      "review": "Distinguere la creazione nominale da quella con una bozza già presente.",
+      "evidence": {
+        "M2M precedente": [
+          "#/paths/~1eservices~1{eserviceId}~1descriptors/post/description"
+        ]
+      },
+      "rule_status": "documentata",
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile"
+    },
+    {
+      "id": "INTEROP-CAT-001",
+      "kind": "Comportamento descritto in OpenAPI",
+      "statement": "Il catalogo BFF featured restituisce al massimo 12 elementi, ordinati dal più recente, con gli attributi certificati richiesti e senza accordo attivo o sospeso del richiedente.",
+      "review": "Per il feed featured verificare ordine, limite e criteri di eleggibilità con dati iniziali espliciti.",
+      "evidence": {
+        "BFF": [
+          "#/paths/~1catalog~1featured/get/description"
+        ]
+      },
+      "rule_status": "documentata",
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile"
+    },
+    {
+      "id": "INTEROP-CAT-002",
+      "kind": "Inferenza da validare",
+      "statement": "La visibilità di un descriptor in archiviazione potrebbe dipendere dalla vista del catalogo e dall’aderente.",
+      "review": "Chiedere quale vista e quale rapporto con l’e-service determinano la visibilità attesa.",
+      "evidence": {
+        "BFF": [
+          "#/paths/~1catalog/get/description"
+        ],
+        "M2M v3": [
+          "#/paths/~1eservices~1{eserviceId}~1descriptors~1{descriptorId}~1scheduleArchive/post/description"
+        ]
+      },
+      "rule_status": "bozza",
+      "documentary_confidence": "insufficiente per una conclusione",
+      "confidence_rationale": "La fonte offre un indizio. Serve una conferma del comportamento.",
+      "human_validation": "da validare",
+      "review_use": "domanda da chiarire"
+    },
+    {
+      "id": "INTEROP-AGR-001",
+      "kind": "Comportamento descritto in OpenAPI",
+      "statement": "In M2M v3 l’invio di un accordo DRAFT può produrre ACTIVE se i requisiti sono soddisfatti, oppure PENDING altrimenti.",
+      "review": "Esplicitare quali requisiti sono verificati nello scenario prima di scegliere ACTIVE o PENDING.",
+      "evidence": {
+        "M2M v3": [
+          "#/paths/~1agreements~1{agreementId}~1submit/post/description"
+        ]
+      },
+      "rule_status": "documentata",
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile"
+    },
+    {
+      "id": "INTEROP-AGR-002",
+      "kind": "Comportamento descritto in OpenAPI",
+      "statement": "Il BFF documenta che approvazione e riattivazione possono lasciare l’accordo sospeso se un’altra parte lo ha sospeso.",
+      "review": "Esplicitare chi ha applicato la sospensione prima di asserire la riattivazione.",
+      "evidence": {
+        "BFF": [
+          "#/paths/~1agreements~1{agreementId}~1approve/post/responses/200/description",
+          "#/paths/~1agreements~1{agreementId}~1unsuspend/post/responses/200/description"
+        ]
+      },
+      "rule_status": "documentata",
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile"
+    },
+    {
+      "id": "INTEROP-AGR-003",
+      "kind": "Inferenza da validare",
+      "statement": "L’esito PENDING potrebbe dipendere dalla policy di approvazione e dagli attributi richiesti in combinazioni differenti.",
+      "review": "Chiedere la matrice dei requisiti e l’ordine di valutazione prima di associare una singola condizione a PENDING.",
+      "evidence": {
+        "M2M v3": [
+          "#/paths/~1agreements~1{agreementId}~1submit/post/description"
+        ],
+        "BFF": [
+          "#/components/schemas/AgreementState/enum"
+        ]
+      },
+      "rule_status": "bozza",
+      "documentary_confidence": "insufficiente per una conclusione",
+      "confidence_rationale": "La fonte offre un indizio. Serve una conferma del comportamento.",
+      "human_validation": "da validare",
+      "review_use": "domanda da chiarire"
+    },
+    {
+      "id": "INTEROP-PUR-001",
+      "kind": "Comportamento descritto in OpenAPI",
+      "statement": "In M2M v3 la sospensione della finalità parte da ACTIVE o SUSPENDED e produce SUSPENDED. La descrizione contempla sospensioni precedenti del fruitore o dell’erogatore.",
+      "review": "Indicare chi agisce e chi ha già sospeso la finalità quando il caso dipende dalla sospensione preesistente.",
+      "evidence": {
+        "M2M v3": [
+          "#/paths/~1purposes~1{purposeId}~1suspend/post/description"
+        ]
+      },
+      "rule_status": "documentata",
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile"
+    },
+    {
+      "id": "INTEROP-PUR-002",
+      "kind": "Vincolo OpenAPI",
+      "statement": "Il BFF espone enum distinti per la versione della finalità e per la firma dell’analisi del rischio.",
+      "review": "Confrontare lo stato atteso del PST con lo schema della risorsa effettivamente osservata.",
+      "evidence": {
+        "BFF": [
+          "#/components/schemas/PurposeVersionState/enum",
+          "#/components/schemas/RiskAnalysisSigningState/enum"
+        ]
+      },
+      "rule_status": "documentata",
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile"
+    },
+    {
+      "id": "INTEROP-RIS-001",
+      "kind": "Comportamento descritto in OpenAPI",
+      "statement": "Il BFF documenta il rifiuto dell’analisi del rischio da parte del reviewer per la sola modalità AdminWritesReviewerSigns.",
+      "review": "Per un rifiuto da parte del reviewer, esplicitare la modalità configurata.",
+      "evidence": {
+        "BFF": [
+          "#/paths/~1purposes~1{purposeId}~1riskAnalysis~1reject/post/description",
+          "#/components/schemas/RiskAnalysisReviewMode/enum"
+        ]
+      },
+      "rule_status": "documentata",
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile"
+    },
+    {
+      "id": "INTEROP-RIS-002",
+      "kind": "Inferenza da validare",
+      "statement": "La firma dell’analisi potrebbe essere una precondizione della pubblicazione solo per configurazioni specifiche.",
+      "review": "Chiedere modalità, firmatario e stato osservabile richiesti dalla pubblicazione.",
+      "evidence": {
+        "BFF": [
+          "#/paths/~1purposes~1{purposeId}~1riskAnalysis~1sign/post/description",
+          "#/components/schemas/RiskAnalysisReviewMode/enum"
+        ]
+      },
+      "rule_status": "bozza",
+      "documentary_confidence": "insufficiente per una conclusione",
+      "confidence_rationale": "La fonte offre un indizio. Serve una conferma del comportamento.",
+      "human_validation": "da validare",
+      "review_use": "domanda da chiarire"
+    },
+    {
+      "id": "INTEROP-TPL-001",
+      "kind": "Comportamento descritto in OpenAPI",
+      "statement": "La pubblicazione M2M v3 della versione del template di e-service porta DRAFT a PUBLISHED.",
+      "review": "Verificare che il PST osservi la versione del template e specifichi lo stato iniziale.",
+      "evidence": {
+        "M2M v3": [
+          "#/paths/~1eserviceTemplates~1{templateId}~1versions~1{versionId}~1publish/post/description"
+        ]
+      },
+      "rule_status": "documentata",
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile"
+    },
+    {
+      "id": "INTEROP-TPL-002",
+      "kind": "Comportamento descritto in OpenAPI",
+      "statement": "In M2M v3 un template di finalità passa da DRAFT a PUBLISHED con publish e da PUBLISHED a SUSPENDED con suspend.",
+      "review": "Specificare lo stato iniziale corrispondente all’operazione e osservare lo stato del template.",
+      "evidence": {
+        "M2M v3": [
+          "#/paths/~1purposeTemplates~1{purposeTemplateId}~1publish/post/description",
+          "#/paths/~1purposeTemplates~1{purposeTemplateId}~1suspend/post/description"
+        ]
+      },
+      "rule_status": "documentata",
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile"
+    },
+    {
+      "id": "INTEROP-TPL-003",
+      "kind": "Inferenza da validare",
+      "statement": "La pubblicazione di una nuova versione del template di e-service potrebbe avere effetti differenti sulle istanze esistenti.",
+      "review": "Chiedere se l’aggiornamento sia automatico, esplicito o condizionato e quale evidenza lo dimostri.",
+      "evidence": {
+        "M2M v3": [
+          "#/paths/~1eserviceTemplates~1{templateId}~1versions~1{versionId}~1publish/post/description"
+        ]
+      },
+      "rule_status": "bozza",
+      "documentary_confidence": "insufficiente per una conclusione",
+      "confidence_rationale": "La fonte offre un indizio. Serve una conferma del comportamento.",
+      "human_validation": "da validare",
+      "review_use": "domanda da chiarire"
+    },
+    {
+      "id": "INTEROP-DEL-001",
+      "kind": "Comportamento descritto in OpenAPI",
+      "statement": "La creazione M2M v3 di una delega di fruizione o erogazione è documentata in WAITING_FOR_APPROVAL.",
+      "review": "Distinguere creazione e approvazione. Nel caso nominale di creazione verificare attesa di approvazione.",
+      "evidence": {
+        "M2M v3": [
+          "#/paths/~1consumerDelegations/post/description",
+          "#/paths/~1producerDelegations/post/description"
+        ]
+      },
+      "rule_status": "documentata",
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile"
+    },
+    {
+      "id": "INTEROP-DEL-002",
+      "kind": "Vincolo OpenAPI",
+      "statement": "Nel BFF le operazioni di rifiuto delle deleghe usano un payload con motivazione obbligatoria di almeno un carattere.",
+      "review": "Per il rifiuto verificare che lo scenario specifichi la motivazione e distingua il caso nominale dal campo assente o vuoto.",
+      "evidence": {
+        "BFF": [
+          "#/paths/~1consumers~1delegations~1{delegationId}~1reject/post/requestBody",
+          "#/paths/~1producers~1delegations~1{delegationId}~1reject/post/requestBody",
+          "#/components/schemas/RejectDelegationPayload"
+        ]
+      },
+      "rule_status": "documentata",
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile"
+    },
+    {
+      "id": "INTEROP-DEL-003",
+      "kind": "Inferenza da validare",
+      "statement": "La revoca di una delega potrebbe incidere sulle risorse collegate in modo diverso per erogazione e fruizione.",
+      "review": "Chiedere quali risorse restano accessibili, a chi e dopo quale evento osservabile.",
+      "evidence": {
+        "BFF": [
+          "#/paths/~1producers~1delegations~1{delegationId}/delete/description",
+          "#/paths/~1consumers~1delegations~1{delegationId}/delete/description"
+        ]
+      },
+      "rule_status": "bozza",
+      "documentary_confidence": "insufficiente per una conclusione",
+      "confidence_rationale": "La fonte offre un indizio. Serve una conferma del comportamento.",
+      "human_validation": "da validare",
+      "review_use": "domanda da chiarire"
+    },
+    {
+      "id": "INTEROP-CLI-001",
+      "kind": "Comportamento descritto in OpenAPI",
+      "statement": "In M2M v3 il collegamento di una finalità a un client richiede che la finalità sia attiva o sospesa.",
+      "review": "Esplicitare lo stato della finalità. Un caso nominale con finalità sospesa è compatibile con la descrizione.",
+      "evidence": {
+        "M2M v3": [
+          "#/paths/~1clients~1{clientId}~1purposes/post/description"
+        ]
+      },
+      "rule_status": "documentata",
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile"
+    },
+    {
+      "id": "INTEROP-CLI-002",
+      "kind": "Vincolo OpenAPI",
+      "statement": "Il BFF espone i tipi di client API e CONSUMER.",
+      "review": "Se il PST asserisce il valore tecnico del tipo, confrontarlo con lo schema del client.",
+      "evidence": {
+        "BFF": [
+          "#/components/schemas/ClientKind/enum"
+        ]
+      },
+      "rule_status": "documentata",
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile"
+    },
+    {
+      "id": "INTEROP-KEY-001",
+      "kind": "Comportamento descritto in OpenAPI",
+      "statement": "Le operazioni M2M v3 di cancellazione chiave del client e chiave del portachiavi erogatore mirano alla chiave identificata nella risorsa padre indicata.",
+      "review": "Per distinguere le due operazioni, indicare il client o il portachiavi e osservare la chiave nella risorsa corretta.",
+      "evidence": {
+        "M2M v3": [
+          "#/paths/~1clients~1{clientId}~1keys~1{keyId}/delete/description",
+          "#/paths/~1producerKeychains~1{keychainId}~1keys~1{keyId}/delete/description"
+        ]
+      },
+      "rule_status": "documentata",
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile"
+    },
+    {
+      "id": "INTEROP-KEY-002",
+      "kind": "Inferenza da validare",
+      "statement": "La rimozione di una chiave potrebbe avere un effetto differito sui controlli di emissione del voucher.",
+      "review": "Chiedere quale controllo osservare, con quale finestra temporale e se i voucher già emessi sono interessati.",
+      "evidence": {
+        "M2M v3": [
+          "#/paths/~1clients~1{clientId}~1keys~1{keyId}/delete/description"
+        ],
+        "Authorization Server": [
+          "#/paths/~1token.oauth2/post/description"
+        ]
+      },
+      "rule_status": "bozza",
+      "documentary_confidence": "insufficiente per una conclusione",
+      "confidence_rationale": "La fonte offre un indizio. Serve una conferma del comportamento.",
+      "human_validation": "da validare",
+      "review_use": "domanda da chiarire"
+    },
+    {
+      "id": "INTEROP-ATT-001",
+      "kind": "Vincolo OpenAPI",
+      "statement": "Il BFF distingue CERTIFIED, DECLARED, VERIFIED e CERTIFIED_DISCRETE.",
+      "review": "Controllare il valore tecnico del tipo di attributo e la risorsa su cui è osservato.",
+      "evidence": {
+        "BFF": [
+          "#/components/schemas/AttributeKind/enum"
+        ]
+      },
+      "rule_status": "documentata",
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile"
+    },
+    {
+      "id": "INTEROP-ATT-002",
+      "kind": "Comportamento descritto in OpenAPI",
+      "statement": "M2M v3 espone assegnazioni all’aderente distinte per i quattro tipi di attributo.",
+      "review": "Per la verifica dell’assegnazione esplicitare tipo e tenant, oltre all’identità dell’attributo.",
+      "evidence": {
+        "M2M v3": [
+          "#/paths/~1tenants~1{tenantId}~1certifiedAttributes/post/description",
+          "#/paths/~1tenants~1{tenantId}~1certifiedDiscreteAttributes/post/description",
+          "#/paths/~1tenants~1{tenantId}~1declaredAttributes/post/description",
+          "#/paths/~1tenants~1{tenantId}~1verifiedAttributes/post/description"
+        ]
+      },
+      "rule_status": "documentata",
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile"
+    },
+    {
+      "id": "INTEROP-ATT-003",
+      "kind": "Inferenza da validare",
+      "statement": "La combinazione dei gruppi di attributi del descriptor potrebbe determinare il risultato dell’eleggibilità secondo regole proprie.",
+      "review": "Chiedere come valutare attributi dentro e tra gruppi e come trattare le soglie discrete.",
+      "evidence": {
+        "M2M v3": [
+          "#/paths/~1eservices~1{eserviceId}~1descriptors~1{descriptorId}~1certifiedAttributes~1groups~1{groupIndex}~1attributes/post/description",
+          "#/paths/~1eservices~1{eserviceId}~1descriptors~1{descriptorId}~1certifiedDiscreteAttributes~1groups~1{groupIndex}~1attributes/post/description"
+        ]
+      },
+      "rule_status": "bozza",
+      "documentary_confidence": "insufficiente per una conclusione",
+      "confidence_rationale": "La fonte offre un indizio. Serve una conferma del comportamento.",
+      "human_validation": "da validare",
+      "review_use": "domanda da chiarire"
+    },
+    {
+      "id": "INTEROP-AUTH-001",
+      "kind": "Vincolo OpenAPI",
+      "statement": "L’Authorization Server espone due operazioni di emissione separate, ordinaria e asincrona. Entrambe dichiarano una richiesta application/x-www-form-urlencoded.",
+      "review": "Indicare quale flusso è sotto test e confrontare percorso e media type con il contratto pertinente.",
+      "evidence": {
+        "Authorization Server": [
+          "#/paths/~1token.oauth2/post/requestBody",
+          "#/paths/~1token.oauth2.async/post/requestBody"
+        ]
+      },
+      "rule_status": "documentata",
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile"
+    },
+    {
+      "id": "INTEROP-AUTH-002",
+      "kind": "Comportamento descritto in OpenAPI",
+      "statement": "Il BFF espone una diagnostica della generazione del token che include la validazione opzionale della prova DPoP.",
+      "review": "Identificare l’osservabile diagnostico quando il PST riguarda i passaggi di validazione e distinguere la diagnostica dall’emissione.",
+      "evidence": {
+        "BFF": [
+          "#/paths/~1tools~1validateTokenGeneration/post/description",
+          "#/components/schemas/TokenGenerationValidationSteps"
+        ]
+      },
+      "rule_status": "documentata",
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile"
+    },
+    {
+      "id": "INTEROP-AUTH-003",
+      "kind": "Inferenza da validare",
+      "statement": "L’emissione del voucher potrebbe dipendere da più stati di piattaforma valutati con priorità diverse.",
+      "review": "Chiedere la matrice client, finalità, accordo e versione per l’errore atteso nel caso specifico.",
+      "evidence": {
+        "BFF": [
+          "#/components/schemas/TokenGenerationValidationSteps"
+        ],
+        "Authorization Server": [
+          "#/paths/~1token.oauth2/post/responses"
+        ]
+      },
+      "rule_status": "bozza",
+      "documentary_confidence": "insufficiente per una conclusione",
+      "confidence_rationale": "La fonte offre un indizio. Serve una conferma del comportamento.",
+      "human_validation": "da validare",
+      "review_use": "domanda da chiarire"
+    },
+    {
+      "id": "INTEROP-EVT-001",
+      "kind": "Comportamento descritto in OpenAPI",
+      "statement": "Nei feed del contratto Eventi M2M gli eventi sono successivi all’ID richiesto e ordinati dal più vecchio al più recente.",
+      "review": "Indicare feed e cursore e verificare esclusione dell’evento del cursore e ordine dei risultati.",
+      "evidence": {
+        "Eventi M2M": [
+          "#/paths/~1events~1eservices/get/description",
+          "#/paths/~1events~1agreements/get/description",
+          "#/paths/~1events~1purposes/get/description",
+          "#/paths/~1events~1tenants/get/description",
+          "#/paths/~1events~1attributes/get/description",
+          "#/paths/~1events~1consumerDelegations/get/description",
+          "#/paths/~1events~1producerDelegations/get/description",
+          "#/paths/~1events~1clients/get/description",
+          "#/paths/~1events~1producerKeychains/get/description",
+          "#/paths/~1events~1keys/get/description",
+          "#/paths/~1events~1producerKeys/get/description",
+          "#/paths/~1events~1eserviceTemplates/get/description",
+          "#/paths/~1events~1purposeTemplates/get/description"
+        ]
+      },
+      "rule_status": "documentata",
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile"
+    },
+    {
+      "id": "INTEROP-EVT-002",
+      "kind": "Inferenza da validare",
+      "statement": "La correlazione temporale tra azione di dominio e disponibilità del relativo evento potrebbe dipendere dal feed.",
+      "review": "Chiedere finestra di attesa, visibilità per attore e criterio di correlazione.",
+      "evidence": {
+        "Eventi M2M": [
+          "#/paths/~1events~1eservices/get/description",
+          "#/paths/~1events~1agreements/get/description"
+        ]
+      },
+      "rule_status": "bozza",
+      "documentary_confidence": "insufficiente per una conclusione",
+      "confidence_rationale": "La fonte offre un indizio. Serve una conferma del comportamento.",
+      "human_validation": "da validare",
+      "review_use": "domanda da chiarire"
+    },
+    {
+      "id": "INTEROP-NOT-001",
+      "kind": "Vincolo OpenAPI",
+      "statement": "Nel BFF markNotificationsAsRead risponde 200 in caso di successo. markNotificationAsRead e markNotificationsAsUnread rispondono 204.",
+      "review": "Se il PST verifica la risposta HTTP distinguere operazione singola, massiva e azione di lettura o ripristino.",
+      "evidence": {
+        "BFF": [
+          "#/paths/~1inAppNotifications~1bulk~1markAsRead/post/responses/200",
+          "#/paths/~1inAppNotifications~1{notificationId}~1markAsRead/post/responses/204",
+          "#/paths/~1inAppNotifications~1bulk~1markAsUnread/post/responses/204"
+        ]
+      },
+      "rule_status": "documentata",
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile"
+    },
+    {
+      "id": "INTEROP-NOT-002",
+      "kind": "Inferenza da validare",
+      "statement": "La consegna effettiva di una notifica potrebbe dipendere da preferenze del singolo utente, tenant e canale.",
+      "review": "Chiedere la combinazione applicabile e quale evidenza distingue consegna, visibilità e lettura.",
+      "evidence": {
+        "BFF": [
+          "#/components/schemas/UserNotificationConfig",
+          "#/components/schemas/TenantNotificationConfig"
+        ]
+      },
+      "rule_status": "bozza",
+      "documentary_confidence": "insufficiente per una conclusione",
+      "confidence_rationale": "La fonte offre un indizio. Serve una conferma del comportamento.",
+      "human_validation": "da validare",
+      "review_use": "domanda da chiarire"
+    },
+    {
+      "id": "INTEROP-PRI-001",
+      "kind": "Vincolo OpenAPI",
+      "statement": "Il BFF distingue il recupero del consenso dell’utente dall’accettazione dell’informativa. Il recupero dichiara 200 e l’accettazione 204.",
+      "review": "Per il PST usare la risposta dell’operazione pertinente e osservare separatamente il consenso salvato se è parte del requisito.",
+      "evidence": {
+        "BFF": [
+          "#/paths/~1user~1consent~1{consentType}/get/responses/200",
+          "#/paths/~1user~1consent~1{consentType}/post/responses/204"
+        ]
+      },
+      "rule_status": "documentata",
+      "documentary_confidence": "alta",
+      "confidence_rationale": "Evidenza esplicita nella baseline, entro il canale e il punto di contratto citati.",
+      "human_validation": "da validare",
+      "review_use": "rilievo se il caso contraddice il contratto applicabile"
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "INTEROP-ESV-Q01",
+      "kind": "Terminologia discordante",
+      "question": "Nella descrizione M2M v3 di unsuspendDescriptor, Active corrisponde a PUBLISHED? Quali condizioni portano a PUBLISHED, DEPRECATED o ARCHIVING?",
+      "evidence": {
+        "M2M v3": [
+          "#/paths/~1eservices~1{eserviceId}~1descriptors~1{descriptorId}~1unsuspend/post/description",
+          "#/components/schemas/EServiceDescriptorState/enum"
+        ]
+      },
+      "documentary_confidence": "insufficiente per una conclusione",
+      "confidence_rationale": "Le fonti citate lasciano aperta la domanda.",
+      "human_validation": "da validare",
+      "review_use": "domanda da chiarire"
+    },
+    {
+      "id": "INTEROP-ESV-Q02",
+      "kind": "Informazione mancante",
+      "question": "Quali prerequisiti servono per pubblicare? Cosa accade alla versione precedente e quando è osservabile?",
+      "evidence": {
+        "M2M v3": [
+          "#/paths/~1eservices~1{eserviceId}~1descriptors~1{descriptorId}~1publish/post/description"
+        ]
+      },
+      "documentary_confidence": "insufficiente per una conclusione",
+      "confidence_rationale": "Le fonti citate lasciano aperta la domanda.",
+      "human_validation": "da validare",
+      "review_use": "domanda da chiarire"
+    },
+    {
+      "id": "INTEROP-ESV-Q03",
+      "kind": "Informazione mancante",
+      "question": "Chi può richiedere, approvare e rifiutare la pubblicazione delegata? Quali stati iniziali e finali sono previsti per ogni azione?",
+      "evidence": {
+        "BFF": [
+          "#/paths/~1eservices~1{eServiceId}~1descriptors~1{descriptorId}~1approve/post/description",
+          "#/paths/~1eservices~1{eServiceId}~1descriptors~1{descriptorId}~1reject/post/description"
+        ]
+      },
+      "documentary_confidence": "insufficiente per una conclusione",
+      "confidence_rationale": "Le fonti citate lasciano aperta la domanda.",
+      "human_validation": "da validare",
+      "review_use": "domanda da chiarire"
+    },
+    {
+      "id": "INTEROP-ESV-Q04",
+      "kind": "Informazione mancante",
+      "question": "Alla scadenza del periodo di grazia, quali effetti sono osservabili a catalogo, sugli accordi esistenti e sulla fruizione?",
+      "evidence": {
+        "M2M v3": [
+          "#/paths/~1eservices~1{eserviceId}~1descriptors~1{descriptorId}~1scheduleArchive/post/description"
+        ]
+      },
+      "documentary_confidence": "insufficiente per una conclusione",
+      "confidence_rationale": "Le fonti citate lasciano aperta la domanda.",
+      "human_validation": "da validare",
+      "review_use": "domanda da chiarire"
+    },
+    {
+      "id": "INTEROP-ESV-Q05",
+      "kind": "Inferenza da validare",
+      "question": "L'annullamento associa sempre ARCHIVING a DEPRECATED e ARCHIVING_SUSPENDED a SUSPENDED? Esistono eccezioni?",
+      "evidence": {
+        "M2M v3": [
+          "#/paths/~1eservices~1{eserviceId}~1descriptors~1{descriptorId}~1scheduleArchive/delete/description"
+        ]
+      },
+      "documentary_confidence": "insufficiente per una conclusione",
+      "confidence_rationale": "Le fonti citate lasciano aperta la domanda.",
+      "human_validation": "da validare",
+      "review_use": "domanda da chiarire"
+    }
+  ],
+  "review_policy": "Cita l’ID e verifica il canale, l’operazione e la versione del contratto. Una regola documentata può sostenere un rilievo solo entro il suo ambito. Una regola in bozza o una questione aperta può sostenere una domanda da chiarire. La confidenza documentale e la validazione umana sono indipendenti.",
+  "contract_inventory": {
+    "BFF": {
+      "sha256": "39c46da4197d8ada58e204791d1aa48ce18d6258354f898ffb30b7d1667d19a4",
+      "operation_count": 275,
+      "tags": {
+        "agreements": 24,
+        "attributes": 7,
+        "authorization": 2,
+        "clients": 18,
+        "consumerDelegations": 7,
+        "delegations": 4,
+        "develop": 1,
+        "digestEmailDeepLink": 1,
+        "emailDeepLink": 1,
+        "eserviceTemplates": 27,
+        "eservices": 65,
+        "health": 1,
+        "inAppNotifications": 9,
+        "notificationConfigs": 4,
+        "privacyNotices": 3,
+        "producerDelegations": 4,
+        "producerKeychain": 15,
+        "purposeTemplates": 24,
+        "purposes": 30,
+        "selfcare": 4,
+        "support": 1,
+        "tenants": 22,
+        "tools": 1
+      },
+      "operations_with_direct_evidence": 20
+    },
+    "M2M v3": {
+      "sha256": "363548ce0b7af32c427161a87b90b55ddd954d184076a0f65e6d9f85574db851",
+      "operation_count": 252,
+      "tags": {
+        "agreements": 18,
+        "attributes": 12,
+        "clients": 14,
+        "delegations": 10,
+        "eserviceTemplates": 42,
+        "eservices": 64,
+        "events": 13,
+        "health": 1,
+        "keys": 2,
+        "producerKeychains": 14,
+        "purposeTemplates": 21,
+        "purposes": 22,
+        "tenants": 17,
+        "users": 2
+      },
+      "operations_with_direct_evidence": 21
+    },
+    "M2M precedente": {
+      "sha256": "100444e627b3aa3605216d53c4c058a23908230db13abf1b85989f5cbd09e110",
+      "operation_count": 195,
+      "tags": {
+        "agreements": 17,
+        "attributes": 9,
+        "clients": 6,
+        "delegations": 10,
+        "eserviceTemplates": 37,
+        "eservices": 45,
+        "events": 12,
+        "health": 1,
+        "keys": 2,
+        "producerKeychains": 6,
+        "purposeTemplates": 18,
+        "purposes": 19,
+        "tenants": 13
+      },
+      "operations_with_direct_evidence": 1
+    },
+    "Authorization Server": {
+      "sha256": "000d033b933160eafad52977c2ebd44b02ab33517fedae99bcedf5bec2e90fe1",
+      "operation_count": 3,
+      "tags": {
+        "asyncAuth": 1,
+        "auth": 1,
+        "health": 1
+      },
+      "operations_with_direct_evidence": 2
+    },
+    "Eventi M2M": {
+      "sha256": "0746939b8b172462e8fc985a4e968eb7450dc1eae33b6fa3f3ea210676b37a74",
+      "operation_count": 14,
+      "tags": {
+        "health": 1,
+        "m2mEvents": 13
+      },
+      "operations_with_direct_evidence": 13
+    }
+  }
+}

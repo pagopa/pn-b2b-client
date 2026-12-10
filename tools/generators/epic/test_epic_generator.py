@@ -21,7 +21,7 @@ class PreviewTest(unittest.TestCase):
             requests = preview(manifest)
         self.assertEqual(len(requests), 1)
         create, link, comment = requests[0]["calls"]
-        self.assertEqual(create["body"]["fields"]["issuetype"]["name"], "QA Epic")
+        self.assertEqual(create["body"]["fields"]["issuetype"]["id"], "17878")
         self.assertEqual(create["body"]["fields"]["summary"],
                          "QA validation for PIN-1 - Service update")
         self.assertEqual(create["body"]["fields"]["labels"],
@@ -90,15 +90,25 @@ class PreviewTest(unittest.TestCase):
             manifest.write_text(base + "      qa_epic:\n      branch:\n", encoding="utf-8")
             self.assertEqual(len(preview(manifest)), 1)
 
-    def test_size_must_be_positive_days(self):
-        for value in ("S", "0", "-1", "true"):
+    def test_size_must_be_non_negative_days(self):
+        for value in ("S", "-1", "true"):
             with self.subTest(value=value), tempfile.TemporaryDirectory() as directory:
                 manifest = self.manifest_path(directory)
                 manifest.write_text("release:\n  version: test\n  status: in-progress\n"
                                     "  work-items:\n    - id: PIN-1\n      repo: pn-b2b-client\n      sequence: 1\n"
                                     f"      size: {value}\n      qa_epic:\n      branch:\n", encoding="utf-8")
-                with self.assertRaisesRegex(ValueError, "positive number of days"):
+                with self.assertRaisesRegex(ValueError, "non-negative number of days"):
                     preview(manifest)
+
+    def test_zero_size_is_accepted_without_jira_estimate(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manifest = self.manifest_path(directory)
+            manifest.write_text("release:\n  version: test\n  status: in-progress\n"
+                                "  work-items:\n    - id: PIN-1\n      repo: pn-b2b-client\n      sequence: 1\n"
+                                "      size: 0\n      qa_epic:\n      branch:\n", encoding="utf-8")
+            item = preview(manifest)[0]
+            self.assertEqual(item['size'], 0)
+            self.assertNotIn('timetracking', item['calls'][0]['body']['fields'])
 
     def test_sequence_required_and_pair_unique_before_preview(self):
         for items, message in [
@@ -187,7 +197,8 @@ class PreviewTest(unittest.TestCase):
 
     def test_existing_label_reconciles_without_creation(self):
         class FakeClient:
-            def __init__(self):
+            def __init__(self, issue_type_id):
+                self.issue_type_id = issue_type_id
                 self.calls = []
 
             def call(self, method, path, body=None):
@@ -204,7 +215,7 @@ class PreviewTest(unittest.TestCase):
                         "customfield_10648": {"value": "INTEROP"}}}]}
                 if "?fields=project,issuetype,labels,issuelinks" in path:
                     return {"key": "QA-123", "fields": {
-                        "project": {"key": "QA"}, "issuetype": {"name": "QA Epic"},
+                        "project": {"key": "QA"}, "issuetype": {"id": self.issue_type_id},
                         "customfield_10648": {"value": "INTEROP"},
                         "labels": ["release-2.26.0-PIN-1-1"],
                         "issuelinks": [{"type": {"name": "Test"},
@@ -219,14 +230,16 @@ class PreviewTest(unittest.TestCase):
                 "release:\n  version: 2.26.0\n  status: in-progress\n  work-items:\n"
                 "    - id: PIN-1\n      repo: pn-b2b-client\n      sequence: 1\n      qa_epic:\n      branch:\n", encoding="utf-8")
             requests = preview(manifest)
-        client = FakeClient()
-        self.assertEqual(apply(requests, client),
-                         [{"work_item": "PIN-1", "sequence": 1, "qa_epic": "QA-123",
-                           "source": "existing"}])
-        self.assertFalse(any(path.endswith("/issue") and method == "POST"
-                             for method, path, _ in client.calls))
-        self.assertTrue(any(path.endswith("/QA-123/comment") and method == "POST"
-                            for method, path, _ in client.calls))
+        for issue_type_id in ("17878", "11446"):
+            with self.subTest(issue_type_id=issue_type_id):
+                client = FakeClient(issue_type_id)
+                self.assertEqual(apply(requests, client),
+                                 [{"work_item": "PIN-1", "sequence": 1, "qa_epic": "QA-123",
+                                   "source": "existing"}])
+                self.assertFalse(any(path.endswith("/issue") and method == "POST"
+                                     for method, path, _ in client.calls))
+                self.assertTrue(any(path.endswith("/QA-123/comment") and method == "POST"
+                                    for method, path, _ in client.calls))
 
     def test_same_label_from_another_product_is_not_reused(self):
         class FakeClient:
@@ -374,7 +387,7 @@ class PreviewTest(unittest.TestCase):
                         "customfield_10648": {"value": "INTEROP"}}}]}
                 if "?fields=project,issuetype,labels,issuelinks" in path:
                     return {"key": "QA-123", "fields": {
-                        "project": {"key": "QA"}, "issuetype": {"name": "QA Epic"},
+                        "project": {"key": "QA"}, "issuetype": {"id": "17878"},
                         "customfield_10648": {"value": "INTEROP"},
                         "labels": ["release-test-PIN-1-1"],
                         "issuelinks": [{"type": {"name": "Test"},

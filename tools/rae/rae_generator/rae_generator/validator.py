@@ -5,6 +5,7 @@ import os
 from urllib.parse import urlsplit
 from pathlib import Path
 import yaml
+from .generator import VALID_ENVIRONMENTS
 
 METADATA = ('release', 'scope', 'issue_jira', 'data_ora', 'durata', 'numero_ko', 'run', 'suite', 'environment', 'executor', 'source_branch')
 FIELDS = ('id_test', 'error_log', 'procedure', 'result', 'link_prod_bug', 'link_suite_bug')
@@ -22,8 +23,9 @@ _EVIDENCE_FIELDS = {'code', 'historical_value', 'current_value',
 def _valid_jira_url(value: str) -> bool:
     """Validate Jira-style URL syntax without network requests or tenant lock-in.
 
-    Allows canonical Atlassian /browse/KEY-123 and legacy Jira server /KEY-123
-    links used in historical tests. Does not imply a ticket actually exists.
+    Allows canonical Atlassian /browse/KEY-123, the new Atlassian Cloud
+    navigation /jira/browse/KEY-123, and legacy Jira server /KEY-123 links
+    used in historical tests. Does not imply a ticket actually exists.
     """
     if not isinstance(value, str) or not value or value != value.strip() or any(c.isspace() for c in value):
         return False
@@ -38,8 +40,11 @@ def _valid_jira_url(value: str) -> bool:
         allowed = {h.strip().casefold() for h in os.environ.get('RAE_JIRA_HOSTS', '').split(',') if h.strip()}
         if allowed and url.hostname.casefold() not in allowed:
             return False
-        suffix = url.path.removeprefix('/browse/').removeprefix('/')
-        return bool(_TICKET.fullmatch(suffix)) and (url.path.startswith('/browse/') or url.path == '/' + suffix)
+        for prefix in ('/jira/browse/', '/browse/'):
+            if url.path.startswith(prefix):
+                return bool(_TICKET.fullmatch(url.path[len(prefix):]))
+        suffix = url.path.removeprefix('/')
+        return bool(_TICKET.fullmatch(suffix)) and url.path == '/' + suffix
     except ValueError:
         return False
 
@@ -119,8 +124,8 @@ def validate(data: object, filename: str | None = None, *, draft: bool = False) 
         errors.append('rae.issue_jira: link Jira non valido')
     if meta.get('scope', 'NIGHTLY') not in ('NO-PROMO', 'NIGHTLY', 'PROMO'):
         errors.append('rae.scope: deve essere NO-PROMO, NIGHTLY o PROMO')
-    if meta.get('environment') not in ('qa', 'dev'):
-        errors.append('rae.environment: deve essere dev o qa')
+    if meta.get('environment') not in VALID_ENVIRONMENTS:
+        errors.append('rae.environment: deve essere uno tra ' + ', '.join(VALID_ENVIRONMENTS))
     if not re.fullmatch(r'\d{2}:\d{2}:\d{2}', str(meta.get('durata', ''))):
         errors.append('rae.durata: formato HH:MM:SS non valido')
     for section in ('ko', 'ko_know'):

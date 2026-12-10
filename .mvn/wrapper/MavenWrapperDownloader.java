@@ -17,8 +17,11 @@ import java.net.*;
 import java.io.*;
 import java.nio.channels.*;
 import java.util.Properties;
+import java.util.logging.Logger;
 
 public class MavenWrapperDownloader {
+
+    private static final Logger LOGGER = Logger.getLogger(MavenWrapperDownloader.class.getName());
 
     private static final String WRAPPER_VERSION = "0.5.6";
     /**
@@ -88,8 +91,7 @@ public class MavenWrapperDownloader {
             System.out.println("Done");
             System.exit(0);
         } catch (Throwable e) {
-            System.out.println("- Error downloading");
-            e.printStackTrace();
+            LOGGER.severe("- Error downloading: " + e.getClass().getSimpleName());
             System.exit(1);
         }
     }

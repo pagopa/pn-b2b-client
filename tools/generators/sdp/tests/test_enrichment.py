@@ -15,6 +15,7 @@ from enrichment import enrich, read_json
 from sdp_generator import load_manifest, render, main
 
 ROOT = Path(__file__).resolve().parents[4]
+STORAGE_ROOT = '<div xmlns:ac="http://atlassian.com/content">'
 
 
 class EnrichmentTests(unittest.TestCase):
@@ -28,6 +29,26 @@ class EnrichmentTests(unittest.TestCase):
             return {'type': 'file'}
         return {'fields': {'summary': '<Titolo> & Jira', 'status': {
             'name': 'In lavorazione', 'statusCategory': {'key': 'indeterminate'}}}}
+
+    def test_details_links_resolve_to_each_activity_with_details(self):
+        self.item.update(notes='Nota <1>', risks=None, dependencies=[])
+        second = dict(self.item, sequence=self.item['sequence'] + 1, notes=None,
+                      dependencies=['Prerequisito'])
+        third = dict(second, sequence=second['sequence'] + 1, dependencies=[])
+        self.release['work-items'] += [second, third]
+        storage = render(self.release, storage=True)
+        markdown = render(self.release)
+        for item in (self.item, second):
+            anchor = f"{item['id'].lower()}-{item['sequence']}"
+            self.assertEqual(storage.count(f'href="#{anchor}">Dettagli</a>'), 1)
+            self.assertEqual(storage.count(f'<h6>{anchor}</h6>'), 1)
+            self.assertIn(f'[Dettagli](#{anchor})', markdown)
+            self.assertIn(f'<a id="{anchor}"></a>', markdown)
+        self.assertEqual(storage.count('>Dettagli</a>'), 2)
+        self.assertNotIn('ac:structured-macro', storage)
+        self.assertEqual(storage.count('<hr />'), 1)
+        self.assertIn('<br /><strong>Note:</strong> Nota &lt;1&gt;</h6>', storage)
+        self.assertIn('<br /><strong>Dipendenze:</strong> Prerequisito</h6>', storage)
 
     @patch.dict(os.environ, {'JIRA_API_TOKEN': 'secret', 'JIRA_CLOUD_ID': 'f985e071-a2d6-442d-a5f4-a425cf8beb72'})
     def test_enrichment_render_and_no_manifest_mutation(self):
@@ -104,12 +125,11 @@ class EnrichmentTests(unittest.TestCase):
 
     def test_compact_tables_and_inline_jira_links(self):
         from xml.etree import ElementTree as ET
-        root = ET.fromstring('<div>' + render(self.release, storage=True) + '</div>')
+        root = ET.fromstring(STORAGE_ROOT + render(self.release, storage=True) + '</div>')
         self.assertIsNone(root.find('h1'))
         self.assertEqual(root.find('p/strong').text, 'Trimestre:')
         self.assertIsNotNone(root.find('h2'))
         self.assertIsNotNone(root.find('p'))
-        self.assertEqual(len(root.findall('h6')), 2)  # Compact legend lines
         for cell in root.findall('.//th') + root.findall('.//td'):
             self.assertEqual([child.tag for child in cell], ['h6'])
         plan = root.findall('table')[2]
@@ -129,14 +149,14 @@ class EnrichmentTests(unittest.TestCase):
                           (3, 'S'), (3.5, 'M'), (5, 'M'), (5.5, 'L'),
                           (7, 'L'), (7.5, 'XL'), (10, 'XL'), (10.5, 'XXL')]:
             with self.subTest(size=size):
-                self.assertEqual(effort_badge(size).label, f'{tag} · {size:g}')
+                self.assertEqual(effort_badge(size).label, tag)
         self.assertEqual(effort_badge(None).label, 'Da stimare')
 
-    def test_effort_badges_preserve_precision(self):
+    def test_effort_classification_uses_unrounded_estimate(self):
         from sdp_generator import effort_badge
-        for size, expected in [(1.0000001, 'S · 1.0000001'),
-                               (10.000001, 'XXL · 10.000001'),
-                               (3.0, 'S · 3'), (12.0, 'XXL · 12')]:
+        for size, expected in [(1.0000001, 'S'),
+                               (10.000001, 'XXL'),
+                               (3.0, 'S'), (12.0, 'XXL')]:
             with self.subTest(size=size):
                 self.assertEqual(effort_badge(size).label, expected)
 
@@ -144,10 +164,10 @@ class EnrichmentTests(unittest.TestCase):
         from xml.etree import ElementTree as ET
         self.item['resources'] = [{'name': '<script> & Mario', 'role': 'TA'}]
         output = render(self.release, storage=True)
-        root = ET.fromstring('<div>' + output + '</div>')
+        root = ET.fromstring(STORAGE_ROOT + output + '</div>')
         row = root.findall('table')[2].findall('./tbody/tr')[1]
         self.assertEqual(row[2].find('h6/span').text, 'TA VERTICALE')
-        self.assertEqual(row[3].find('h6/span').text, 'L · 7')
+        self.assertEqual(row[3].find('h6/span').text, 'L')
         self.assertEqual(row[4].find('h6/span').text, 'TA')
         self.assertNotIn('<script>', output)
         self.assertIn('&lt;script&gt; &amp; Mario', output)
@@ -156,14 +176,15 @@ class EnrichmentTests(unittest.TestCase):
     def test_legend_matches_original_labels_and_separates_badges(self):
         from xml.etree import ElementTree as ET
         output = render(self.release, storage=True)
-        root = ET.fromstring('<div>' + output + '</div>')
-        legend = root.findall('h6')[0]
+        root = ET.fromstring(STORAGE_ROOT + output + '</div>')
+        legend = root.find("h6[strong='EFFORT SIZE:']")
         badges = legend.findall('span')
         self.assertEqual([badge.text for badge in badges],
                          ['XSS (=0)', 'XS (<=1)', 'S (2-3)', 'M (4-5)',
                           'L (6-7)', 'XL (8-10)', 'TA', 'TM'])
         for badge in badges[:5]:
-            self.assertEqual(badge.tail, '\u00a0')
-        strategies = root.findall('h6')[1].findall('span')
+            self.assertEqual(badge.tail, '\u2003')
+        self.assertEqual(badges[6].tail, '\u2003')
+        strategies = root.find("h6[strong='STRATEGIA:']").findall('span')
         for badge in strategies[:-1]:
-            self.assertEqual(badge.tail, '\u00a0')
+            self.assertEqual(badge.tail, '\u2003')

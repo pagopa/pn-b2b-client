@@ -85,7 +85,7 @@ Feature: recupero notifiche tramite api AppIO b2b
     Examples:
       | PARAM_1          | PARAM_2                                                                                                                                  |
       |                  | UFlEQS1RR05LLURWUlUtMjAyNTA4LU4tMV9QRi00ZmM3NWRmMy0wOTEzLTQwN2UtYmRhYS1lNTAzMjk3MDhiN2RfM2Y2MWQ1N2QtMmJmOC00NGU4LWFhMmMtNjBlZmNmODY3YTVh |
-      | FRMTTR76M06B715E |                                                                                                                                          |
+      | CLMCST42R12D969Z |                                                                                                                                          |
 
   #[TC_6] [TC_7]
   @appIo

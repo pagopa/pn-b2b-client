@@ -7,7 +7,7 @@ from .review_evidence import render_warning  # RAE_REVIEW_PANEL_V1
 
 def _cell(value: object) -> str:
     # Escape Markdown pipe and HTML in metadata fields.
-    text = str(value or '').replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+    text = str('' if value is None else value).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
     return text.replace('|', '&#124;').replace('\n', '<br>')
 
 
@@ -36,7 +36,7 @@ def render(data: dict, *, original_data: dict | None = None, qa_reviewed: bool =
         '| Campo | Valore |', '| --- | --- |',
     ]
     labels = [('release', 'Release'), ('scope', 'Scope'), ('issue_jira', 'Issue Jira'), ('data_ora', 'Data e ora'),
-              ('durata', 'Durata'), ('numero_ko', 'Numero KO'), ('run', 'Run GitHub Actions'),
+              ('durata', 'Durata'), ('numero_ko', 'Numero KO'), ('run', 'Run GitHub Actions/CodeBuild'),
               ('suite', 'Suite'), ('environment', 'Ambiente'), ('executor', 'Executor'),
               ('source_branch', 'Source branch')]
     for key, label in labels:

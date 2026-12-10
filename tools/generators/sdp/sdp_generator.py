@@ -101,7 +101,7 @@ def validate(release):
         require(all(choice(s, STRATEGIES) for s in strategies), f'{where}.strategies: strategia non valida')
         require(choice(item.get('priority'), {'Critical', 'High', 'Medium', 'Low'}), f'{where}.priority non valida')
         size = item.get('size')
-        require(size is None or (type(size) in (int, float) and math.isfinite(size) and size > 0), f'{where}.size: numero positivo richiesto')
+        require(size is None or (type(size) in (int, float) and math.isfinite(size) and size >= 0), f'{where}.size: numero non negativo richiesto')
         for field in ('title', 'notes', 'risks'):
             require(item.get(field) is None or isinstance(item[field], str), f'{where}.{field}: testo richiesto')
         resources = item.get('resources', [])
@@ -178,11 +178,10 @@ class InlineGroup:
 def effort_badge(size):
     if size is None:
         return Badge('Da stimare', 'grey')
-    value = str(size).removesuffix('.0')
     for limit, label, color in EFFORT_BANDS:
         if size <= limit:
-            return Badge(f'{label} · {value}', color)
-    return Badge(f'XXL · {value}', 'purple')
+            return Badge(label, color)
+    return Badge('XXL', 'purple')
 
 
 def cell(value):
@@ -270,10 +269,34 @@ def render(release, storage=False, manifest_url=None, generated_at=None):
         paragraph('Conteggi per attività del manifest, anche quando condividono una QA Epic. Raggruppamento basato sulle categorie Jira; le attività senza Epic sono da avviare.'), '',
         heading('Piano di delivery QA'), '']
     rows = []
-    for item in release['work-items']:
+    details = []
+    for item in items:
+        work_item = issue(item['id'])
+        work_item_cell = work_item
+        entries = [('Note', item.get('notes')), ('Rischi', item.get('risks')),
+                   ('Dipendenze', '; '.join(item.get('dependencies') or []))]
+        entries = [(name, value) for name, value in entries if value and value.strip()]
+        if entries:
+            anchor = f"{item['id'].lower()}-{item['sequence']}"
+            work_item_cell = InlineGroup((work_item, Link('Dettagli', f'#{anchor}')), ' · ')
+            if details:
+                details += ['<hr />'] if storage else ['---', '']
+            if not storage:
+                details += [f'<a id="{anchor}"></a>', '']
+            details.append(heading(anchor, 6))
+            label = escape(Link(item['id'], work_item.url)) + ' - ' + escape(item.get('title') or 'Titolo da recuperare da Jira')
+            if item.get('qa_epic'):
+                epic = issue(item['qa_epic'])
+                label += ' (' + escape(Link(epic.label, epic.url)) + ')'
+            detail_lines = [label] + [field(name, value) for name, value in entries]
+            if storage:
+                details.append(heading('<br />'.join(detail_lines), 6))
+            else:
+                details.extend(heading(line, 6) for line in detail_lines)
+            details.append('')
         resources = InlineGroup(tuple(InlineGroup((person['name'], Badge(person['role'], ROLE_COLORS[person['role']])))
                                       for person in item.get('resources', [])), '\n')
-        rows.append([issue(item['id']),
+        rows.append([work_item_cell,
                      issue(item['qa_epic']) if item.get('qa_epic') else 'QA Epic da creare', InlineGroup(tuple(Badge(strategy, STRATEGY_COLORS[strategy]) for strategy in item['strategies']), '\n'),
                      effort_badge(item.get('size')), resources if resources.parts else 'Da assegnare', item['priority'],
                      Link('Apri PST', item['_pst_url']) if item.get('_pst_url') else ('Non disponibile' if release.get('_jira_synced') else 'Non verificato (anteprima offline)')])
@@ -282,28 +305,19 @@ def render(release, storage=False, manifest_url=None, generated_at=None):
                          'Risorse', 'Priorità', 'PST'], rows)]
     else:
         lines += [paragraph('Nessuna attività QA pianificata.')]
-    details = []
-    for item in items:
-        entries = [(label, item.get(field)) for field, label in [('notes', 'Note'), ('risks', 'Rischi')]]
-        entries.append(('Dipendenze', '; '.join(item.get('dependencies') or [])))
-        entries = [(label, value) for label, value in entries if value and value.strip()]
-        if entries:
-            label = escape(issue(item['id'])) + ' - ' + escape(item.get('title') or 'Titolo da recuperare da Jira')
-            if item.get('qa_epic'):
-                label += ' (' + escape(issue(item['qa_epic'])) + ')'
-            details += [heading(label, 3)]
-            details += [paragraph(field(name, value)) for name, value in entries]
     if details:
         lines += ['', heading('Note, rischi e dipendenze'), ''] + details
     lines += ['', heading('Work item esclusi dal perimetro QA'), '']
     exclusions = release.get('out_of_scope', [])
     lines += [make_table(['Work item Prodotto', "Motivo dell'esclusione"], [(issue(x['id']), x['reason']) for x in exclusions])
               if exclusions else paragraph('Nessun work item escluso.')]
+    # EM SPACE is visible text outside the colored spans, not collapsible HTML whitespace.
+    legend_gap = '\u2003'
     legend_effort = InlineGroup(tuple(Badge(label, color) for label, color in (
         ('XSS (=0)', 'grey'), ('XS (<=1)', 'grey'), ('S (2-3)', 'blue'),
-        ('M (4-5)', 'green'), ('L (6-7)', 'red'), ('XL (8-10)', 'purple'))))
-    legend_roles = InlineGroup((Badge('TA', 'blue'), Badge('TM', 'green')))
-    legend_strategies = InlineGroup(tuple(Badge(name, color) for name, color in STRATEGY_COLORS.items()))
+        ('M (4-5)', 'green'), ('L (6-7)', 'red'), ('XL (8-10)', 'purple'))), legend_gap)
+    legend_roles = InlineGroup((Badge('TA', 'blue'), Badge('TM', 'green')), legend_gap)
+    legend_strategies = InlineGroup(tuple(Badge(name, color) for name, color in STRATEGY_COLORS.items()), legend_gap)
     compact = lambda content: '<h6>' + content + '</h6>' if storage else content
     explanation = ('Effort size: effort totale attribuito al work item per analisi/progettazione '
                    'e implementazione, espresso in giorni uomo; non è una stima per ogni singola persona. '
