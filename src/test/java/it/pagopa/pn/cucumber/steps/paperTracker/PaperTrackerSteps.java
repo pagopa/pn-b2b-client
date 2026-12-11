@@ -43,10 +43,12 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -174,7 +176,7 @@ public class PaperTrackerSteps {
                                         }
                                         return 0;
                                     },
-                                    t -> t.getEvents().stream()
+                                    t -> withoutRepeatedEvents(t.getEvents()).stream()
                                             .map(pe -> new NotificationEvent(pe.getStatusCode(), createAttachmentUrls(pe.getAttachments(), Attachment::getUri), pe.getDeliveryFailureCause()))
                                             .collect(Collectors.toList()),
                                     (existing, newList) -> {
@@ -435,6 +437,24 @@ public class PaperTrackerSteps {
 
     private List<NotificationEvent> sanitizeList(List<NotificationEvent> list, List<String> deliveryDetailsList) {
         return list.stream().filter(item -> !deliveryDetailsList.contains(item.getDeliveryDetailCode())).collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    // Lo stesso evento può comparire più volte (ripetuto dal mock o rielaborato dal tracker): si confronta una sola copia
+    private static List<PaperEvent> withoutRepeatedEvents(List<PaperEvent> events) {
+        Map<List<Object>, PaperEvent> uniqueEvents = new LinkedHashMap<>();
+        events.forEach(event -> uniqueEvents.putIfAbsent(repeatedEventKey(event), event));
+        return new ArrayList<>(uniqueEvents.values());
+    }
+
+    // Lo statusTimestamp da solo non basta: gli eventi A/B/C di una tripletta lo condividono
+    private static List<Object> repeatedEventKey(PaperEvent event) {
+        List<String> documentTypes = Optional.ofNullable(event.getAttachments()).orElse(List.of()).stream()
+                .map(Attachment::getDocumentType)
+                .filter(Objects::nonNull)
+                .sorted()
+                .toList();
+        Instant statusTimestamp = event.getStatusTimestamp() != null ? toInstant(event.getStatusTimestamp()) : null;
+        return Arrays.asList(event.getStatusCode(), statusTimestamp, event.getDeliveryFailureCause(), documentTypes);
     }
 
     private <T> List<String> createAttachmentUrls(List<T> attachments, Function<T, String> extractor) {
