@@ -38,7 +38,6 @@ public class WebhookStepsV30 implements WebhookStepsInterface {
 
     private ResponseEntity<List<ProgressResponseElementV30>> consumeResponseWithHttpInfo;
     private ProgressResponseElementV30 progressResponseElement;
-    private String lastReadEventId;
     private List<ProgressResponseElementV30> progressResponseElementList;
     private List<StreamCreationRequestV30> streamCreationRequestList;
     private List<StreamMetadataResponseV30> eventStreamList;
@@ -369,15 +368,14 @@ public class WebhookStepsV30 implements WebhookStepsInterface {
         TimelineElementCategoryV28 timeLineOrStatus = ((TimelineElementCategoryV28) timelineForStream.getTimelineElementCategory());
         PnPollingWebhook pnPollingWebhook = getPnPollingWebhook(timeLineOrStatus);
         PnPollingServiceWebhookV30 webhook = (PnPollingServiceWebhookV30) sharedSteps.getPollingFactory().getPollingService(PnPollingStrategy.WEBHOOK_V30);
-        PnPollingParameter pnPollingParameter = PnPollingParameter.builder()
-                .value("WEBHOOK")
-                .pnPollingWebhook(pnPollingWebhook)
-                .deepCount(deepCount)
-                .lastEventId(lastEventId)
-                .streamId(eventStreamList.get(position).getStreamId())
-                .build();
-        PnPollingResponseV30 pnPollingResponse = webhook.waitForEvent(sharedSteps.getNotificationIun(), pnPollingParameter);
-        lastReadEventId = pnPollingParameter.getLastEventId();
+        PnPollingResponseV30 pnPollingResponse = webhook.waitForEvent(sharedSteps.getNotificationIun(),
+                PnPollingParameter.builder()
+                        .value("WEBHOOK")
+                        .pnPollingWebhook(pnPollingWebhook)
+                        .deepCount(deepCount)
+                        .lastEventId(lastEventId)
+                        .streamId(eventStreamList.get(position).getStreamId())
+                        .build());
 
         log.info("WEBHOOK_PROGRESS_RESPONSE_ELEMENT " + streamVersion + ": " + pnPollingResponse.getProgressResponseElement());
         if (pnPollingResponse.getProgressResponseElement() != null) {
@@ -392,15 +390,14 @@ public class WebhookStepsV30 implements WebhookStepsInterface {
         InformalTimelineElementCategoryV1 timeLineOrStatus = ((InformalTimelineElementCategoryV1) timelineForStream.getTimelineElementCategory());
         PnPollingWebhook pnPollingWebhook = getPnPollingWebhook(timeLineOrStatus);
         PnPollingServiceWebhookV30 webhook = (PnPollingServiceWebhookV30) sharedSteps.getPollingFactory().getPollingService(PnPollingStrategy.WEBHOOK_V30);
-        PnPollingParameter pnPollingParameter = PnPollingParameter.builder()
-                .value("WEBHOOK")
-                .pnPollingWebhook(pnPollingWebhook)
-                .deepCount(deepCount)
-                .lastEventId(lastEventId)
-                .streamId(eventStreamList.get(position).getStreamId())
-                .build();
-        PnPollingResponseV30 pnPollingResponse = webhook.waitForEvent(sharedSteps.getNotificationIun(), pnPollingParameter);
-        lastReadEventId = pnPollingParameter.getLastEventId();
+        PnPollingResponseV30 pnPollingResponse = webhook.waitForEvent(sharedSteps.getNotificationIun(),
+                PnPollingParameter.builder()
+                        .value("WEBHOOK")
+                        .pnPollingWebhook(pnPollingWebhook)
+                        .deepCount(deepCount)
+                        .lastEventId(lastEventId)
+                        .streamId(eventStreamList.get(position).getStreamId())
+                        .build());
 
         log.info("WEBHOOK_PROGRESS_RESPONSE_ELEMENT " + streamVersion + ": " + pnPollingResponse.getProgressResponseElement());
         if (pnPollingResponse.getProgressResponseElement() != null) {

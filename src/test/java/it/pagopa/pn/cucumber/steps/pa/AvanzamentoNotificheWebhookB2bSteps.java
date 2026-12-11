@@ -759,18 +759,8 @@ public class AvanzamentoNotificheWebhookB2bSteps {
         TimelineElementSearchResult<?> timelineForStream = getTimelineEventForStream(streamVersion, timelineEventCategory);
         boolean finish = webhookStepsInterface.checkTimeline(timelineForStream);
         Assertions.assertTrue(finish);
-        Object progressResponseElement = null;
-        String lastEventId = null;
-        for (int i = 0; i < 4; i++) {
-            // si riparte dall'ultimo evento letto, altrimenti ogni tentativo rilegge lo stream dall'inizio
-            progressResponseElement = webhookStepsInterface.searchTimelineElementInWebhook(lastEventId, 0, position, timelineForStream);
-            lastEventId = webhookStepsInterface.getLastReadEventId();
-            log.debug("PROGRESS-ELEMENT: " + progressResponseElement);
-            if (progressResponseElement != null) {
-                break;
-            }
-            sleepTest(Long.valueOf(sharedSteps.getWait()));
-        }
+        Object progressResponseElement = webhookStepsInterface.searchTimelineElementInWebhook(null, 0, position, timelineForStream);
+        log.debug("PROGRESS-ELEMENT: " + progressResponseElement);
         if (deliveryDetailCode == null) {
             webhookStepsInterface.verifyAssertionsTimeline(timelineForStream, progressResponseElement);
             webhookStepsInterface.setProgressResponseElement(progressResponseElement);
@@ -814,15 +804,8 @@ public class AvanzamentoNotificheWebhookB2bSteps {
         StatusElementSearchResult<?> statusEventForStream = getStatusEventForStream(streamVersion, status);
         boolean found = webhookStepsInterface.checkStatus(statusEventForStream);
         Assertions.assertTrue(found);
-        Object progressResponseElement = null;
-        for (int i = 0; i < 4; i++) {
-            progressResponseElement = webhookStepsInterface.searchStatusElementInWebhook(null, 0, position, statusEventForStream);
-            log.debug("PROGRESS-ELEMENT: " + progressResponseElement);
-            if (progressResponseElement != null) {
-                break;
-            }
-            sleepTest(Long.valueOf(sharedSteps.getWait()));
-        }
+        Object progressResponseElement = webhookStepsInterface.searchStatusElementInWebhook(null, 0, position, statusEventForStream);
+        log.debug("PROGRESS-ELEMENT: " + progressResponseElement);
         try {
             Assertions.assertNotNull(progressResponseElement);
             log.info("EventProgress: " + progressResponseElement);
