@@ -5,12 +5,12 @@ import it.pagopa.common.pdf.visualtest.PdfDocumentTemplate;
 import it.pagopa.pn.cucumber.steps.visualtest.SendFieldLocators;
 import it.pagopa.pn.cucumber.steps.visualtest.SendFieldValidators;
 
-/** Attestazione opponibile a terzi: notifica digitale. */
-public final class PecDeliveryTemplate {
+/** Attestazione opponibile a terzi: mancato recapito digitale. */
+public final class PecDeliveryWorkflowLegalFactFailureTemplate {
 
-    public static final String KEY = "PEC_DELIVERY";
+    public static final String KEY = "PEC_DELIVERY_WORKFLOW_LEGAL_FACT_FAILURE";
 
-    private PecDeliveryTemplate() {
+    private PecDeliveryWorkflowLegalFactFailureTemplate() {
     }
 
     public static PdfDocumentTemplate build() {
@@ -20,11 +20,11 @@ public final class PecDeliveryTemplate {
                         SendFieldLocators.iun(),
                         SendFieldValidators.iun(),
                         MaskStrategy.INLINE_VALUE)
-                .field("Data consegna",
+                .field("Data tentativo",
                         SendFieldLocators.date(),
                         SendFieldValidators.dataItaliana(),
                         MaskStrategy.INLINE_VALUE)
-                .field("Ora consegna",
+                .field("Ora tentativo",
                         SendFieldLocators.time(),
                         SendFieldValidators.oraHHmm(),
                         MaskStrategy.INLINE_VALUE)

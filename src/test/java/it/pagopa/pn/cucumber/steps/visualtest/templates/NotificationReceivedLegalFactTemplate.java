@@ -5,12 +5,12 @@ import it.pagopa.common.pdf.visualtest.PdfDocumentTemplate;
 import it.pagopa.pn.cucumber.steps.visualtest.SendFieldLocators;
 import it.pagopa.pn.cucumber.steps.visualtest.SendFieldValidators;
 
-/** Dichiarazione di annullamento della notifica. */
-public final class NotificationCancelledTemplate {
+/** Attestazione opponibile a terzi: notifica presa in carico. */
+public final class NotificationReceivedLegalFactTemplate {
 
-    public static final String KEY = "NOTIFICATION_CANCELLED";
+    public static final String KEY = "NOTIFICATION_RECEIVED_LEGAL_FACT";
 
-    private NotificationCancelledTemplate() {
+    private NotificationReceivedLegalFactTemplate() {
     }
 
     public static PdfDocumentTemplate build() {
@@ -20,11 +20,11 @@ public final class NotificationCancelledTemplate {
                         SendFieldLocators.iun(),
                         SendFieldValidators.iun(),
                         MaskStrategy.INLINE_VALUE)
-                .field("Data annullamento",
+                .field("Data presa in carico",
                         SendFieldLocators.date(),
                         SendFieldValidators.dataItaliana(),
                         MaskStrategy.INLINE_VALUE)
-                .field("Ora annullamento",
+                .field("Ora presa in carico",
                         SendFieldLocators.time(),
                         SendFieldValidators.oraHHmm(),
                         MaskStrategy.INLINE_VALUE)
