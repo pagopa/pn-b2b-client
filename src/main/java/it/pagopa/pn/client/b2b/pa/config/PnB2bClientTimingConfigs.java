@@ -36,6 +36,10 @@ public class PnB2bClientTimingConfigs {
 
     private Map<String, OverrideConfig> overrides = new HashMap<>();
 
+    // Buffer aggiuntivo di poll (numCheck) applicato a TUTTI gli elementi, per assorbire
+    // rallentamenti infrastrutturali nel flusso di notifica senza doverli configurare elemento per elemento.
+    private Integer additionalNumCheck = 0;
+
     @Data
     private static class OverrideConfig {
         private Integer numCheck;
@@ -163,10 +167,13 @@ public class PnB2bClientTimingConfigs {
     public int calculateNumCheckValue(String el) {
         var override = overrides.get(el);
         DefaultElementTimeValue defaultTimingValue = DefaultElementTimeValue.valueOf(el);
+        int numCheck;
         if (override != null && override.getNumCheck() != null) {
-            return override.getNumCheck();
+            numCheck = override.getNumCheck();
+        } else {
+            numCheck = defaultTimingValue.defaultNumCheck;
         }
-        return defaultTimingValue.defaultNumCheck;
+        return numCheck + (additionalNumCheck != null ? additionalNumCheck : 0);
     }
 
     public int calculateWaitingMultiplierValue(String el) {
