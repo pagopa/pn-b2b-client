@@ -46,8 +46,9 @@ class EnrichmentTests(unittest.TestCase):
             self.assertIn(f'<a id="{anchor}"></a>', markdown)
         self.assertEqual(storage.count('>Dettagli</a>'), 2)
         self.assertNotIn('ac:structured-macro', storage)
-        self.assertEqual(storage.count('<hr />'), 2)
-        self.assertIn('<h2>Note, rischi e dipendenze</h2>\n\n<hr />', storage)
+        self.assertEqual(storage.count('<hr />'), 1)
+        next_heading = f"<h6>{second['id'].lower()}-{second['sequence']}</h6>"
+        self.assertIn(f'Nota &lt;1&gt;</h6>\n\n<hr />\n{next_heading}', storage)
         self.assertIn('<br /><strong>Note:</strong> Nota &lt;1&gt;</h6>', storage)
         self.assertIn('<br /><strong>Dipendenze:</strong> Prerequisito</h6>', storage)
 
