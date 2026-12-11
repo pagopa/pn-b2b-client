@@ -1793,7 +1793,7 @@ release:
       qa_epic: QA-20019
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch: feature/QA-20019
+      branch: hotfix/QA-20019_ValidationPin_8976
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
