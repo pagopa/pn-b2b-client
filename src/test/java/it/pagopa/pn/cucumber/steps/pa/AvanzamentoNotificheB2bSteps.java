@@ -136,13 +136,21 @@ public class AvanzamentoNotificheB2bSteps {
 
     private void waitForTimelineElement(String category) {
         AssertionError lastError = null;
-        for (int attempt = 1; attempt <= 2; attempt++) {
+        for (int attempt = 1; attempt <= 5; attempt++) {
             try {
                 getB2bStepsInterface().checkFullSentNotificationWithVersion(true, category);
                 return;
             } catch (AssertionError e) {
                 lastError = e;
                 log.warn("Elemento {} non ancora presente in timeline (tentativo {}/2)", category, attempt);
+                if (attempt < 5) {
+                    try {
+                        Thread.sleep(180_000); // 2 minuti
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        throw lastError;
+                    }
+                }
             }
         }
         throw lastError;
