@@ -64,6 +64,21 @@ class SlackTest(unittest.TestCase):
             self.assertIn('Generato: oggi.', thread['replies'][-1])
             self.assertIn('Generate PST: riuscita.', thread['replies'][-1])
 
+    def test_sdp_link_and_standup_guidance_are_in_release_header(self):
+        url = 'https://pagopa.atlassian.net/wiki/pages/viewpage.action?pageId=123'
+        report = self.report().replace(
+            'Stato: in-progress.\n\n',
+            f'Stato: in-progress.\n\nSDP: [Apri l’SDP in Confluence]({url})\n\n',
+        ).replace('Stato: planned.\n\n', 'Stato: planned.\n\nSDP: link non disponibile.\n\n')
+        interop, send_thread = release_threads(report)
+        root = payload(interop['root'], 'C0CNVGFFP8T')['text']
+        self.assertIn(f'<{url}|Apri l’SDP in Confluence>', root)
+        self.assertIn('Prima dello stand-up, verifica', root)
+        self.assertIn('*Per lo stand-up*', root)
+        self.assertNotIn(url, '\n'.join(interop['replies']))
+        self.assertIn('SDP: link non disponibile.', send_thread['root'])
+        self.assertNotIn(url, send_thread['root'])
+
     def test_replies_use_correct_release_root_without_broadcast(self):
         with patch('slack_payload.send', side_effect=['1.001', '1.002', '2.001', '2.002']) as post, patch('slack_payload.time.sleep') as sleep:
             roots = send_release_threads(self.report(), 'C0CNVGFFP8T', 'test-token')

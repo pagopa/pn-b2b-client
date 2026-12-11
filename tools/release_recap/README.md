@@ -37,13 +37,22 @@ interne verso `develop`, non quelle da fork. La lettura è limitata a 1.000 PR
 per repository: se il limite è raggiunto, un branch non trovato viene indicato
 come dato non disponibile, senza dichiarare che la PR non esista.
 
-I manifest sono letti dal workspace corrente. Branch e PST sono letti dai
-riferimenti Git locali; il recap non esegue fetch. Per aggiornarli prima:
+I manifest sono letti dal workspace corrente. Il controllo della presenza
+dei branch e dei PST usa i riferimenti Git locali. Per aggiornarli prima:
 
 ```bash
 git fetch origin
 git -C ../qe_suit fetch origin
 ```
+
+Con `--github`, il recap legge anche l’attività dei branch nella giornata
+del recap (ora italiana). Le statistiche usano gli oggetti Git locali.
+Se mancano gli estremi di un push, il recap scarica il riferimento del branch in un
+repository temporaneo, riutilizzato per i branch dello stesso repository
+e rimosso al termine del report. Il checkout originale
+rimane in sola lettura. Il calcolo usa gli SHA originali del push. Se gli oggetti
+non sono raggiungibili dal riferimento scaricato, per esempio dopo un force push, il recap
+riporta il push con il dettaglio dei commit non verificabile.
 
 I PST sono letti da uno snapshot di `origin/pst-output`, senza checkout.
 Si verifica il contenuto rispetto all'hash salvato in `.state`; i warning
@@ -173,7 +182,7 @@ il canale prima di riprovare, poiché non vengono effettuati retry automatici.
 
 ## Prova Slack da GitHub Actions
 
-Il workflow **Generate Recap** parte ogni giorno alle **17:20 Europe/Rome**,
+Il workflow **Generate Recap** è programmato ogni giorno alle **17:10 Europe/Rome**,
 con gestione automatica dell'ora legale. La run schedulata elabora tutte le
 release attive di entrambi i prodotti, legge il calendario e invia i thread
 nel canale configurato. La schedulazione usa il branch predefinito del repository;
