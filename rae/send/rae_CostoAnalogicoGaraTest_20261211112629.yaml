@@ -1,0 +1,14 @@
+rae:
+  release: 'CONF-SEND-26.29'
+  scope: NIGHTLY
+  issue_jira: 'https://pagopa.atlassian.net/jira/browse/QA-20088'
+  data_ora: '2026-12-11T10:48:37Z'
+  durata: 00:37:25
+  numero_ko: 0
+  run: https://eu-south-1.console.aws.amazon.com/codesuite/codebuild/151559006927/projects/pn-RunE2eTestsCodeBuildProject/build/pn-RunE2eTestsCodeBuildProject%3A04d605ca-046e-4ab9-965a-724710388683/?region=eu-south-1
+  suite: CostoAnalogicoGaraTest
+  environment: test
+  executor: codebuild
+  source_branch: test
+ko_know: []
+ko: []
