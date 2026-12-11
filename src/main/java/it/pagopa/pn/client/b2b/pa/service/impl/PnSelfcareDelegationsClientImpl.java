@@ -53,7 +53,7 @@ public class PnSelfcareDelegationsClientImpl implements IPnSelfcareDelegationsCl
 
     @Override
     public DelegationResponse createDelegation(DelegationRequest delegationRequest) throws RestClientException {
-        return null;//todo t temporaneo
+        return delegationsTestApi.createDelegationUsingPOST(delegationRequest);
     }
 
     @Override
