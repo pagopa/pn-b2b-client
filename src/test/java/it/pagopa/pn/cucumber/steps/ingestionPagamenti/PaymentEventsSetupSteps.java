@@ -64,6 +64,7 @@ public class PaymentEventsSetupSteps {
     private static final String COMMUNICATION_TYPE = "communicationType";
     private static final String NOTIFICATION_STATUS_CANCELLED = "CANCELLED";
     private static final String LEGAL_WORKFLOW_COMPLETED_CATEGORY = "REFINEMENT";
+    private static final String INFORMAL_DIGITAL_SEND_CATEGORY = "SEND_DIGITAL_MESSAGE";
     private static final String INFORMAL_STATUS_COMPLETED = "COMPLETED_REACHED";
     private static final Duration POLL_INTERVAL = Duration.ofSeconds(5);
     private static final Duration LEGAL_WORKFLOW_POLL_INTERVAL = Duration.ofSeconds(15);
@@ -329,6 +330,15 @@ public class PaymentEventsSetupSteps {
                 .map(channel -> channel.get(CAMPAIGN_CHANNEL_TIMEOUT))
                 .map(timeout -> Duration.parse(timeout.s()))
                 .orElse(null);
+    }
+
+    /**
+     * Un pagamento che arriva prima di ogni invio chiude il workflow senza contatti col destinatario: gli scenari che
+     * verificano il pagamento durante il workflow lo pubblicano dopo il primo invio.
+     */
+    @Given("la comunicazione bonaria è stata inviata sul primo canale")
+    public void informalFirstChannelSent() {
+        informalNotificationSteps.verifyTimelineElementArrive(INFORMAL_DIGITAL_SEND_CATEGORY);
     }
 
     @Given("la comunicazione bonaria ha concluso il proprio workflow")

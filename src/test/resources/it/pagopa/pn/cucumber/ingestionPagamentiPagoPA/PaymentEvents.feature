@@ -10,10 +10,13 @@ Feature: Recupero degli eventi di pagamento pagoPA
   # - DUPLICATE: stesso avviso pagato da più canali o usato da più notifiche
   # - DATA: eventi malformati scartati senza bloccare i successivi
   # - ENDED_FLOW: pagamento su legale annullata o bonaria conclusa
+  # - FORMAT: formati della data di pagamento e dell'importo accettati da SEND
   #
   # Limiti non coperti:
   # - notifiche con più destinatari o più avvisi
   # - eventi non JSON o con campi diversi da avviso, ente, data e importo
+  # - enti creditori con codice fiscale che inizia con 0
+  # - date di pagamento senza decimali o con fuso orario: il mock di pagoPA non le pubblica
   # - creazione delle campagne: gli scenari verificano solo che la campagna nominata abbia la configurazione attesa
   #
   # Runner dedicati, da attivare su richiesta:
@@ -27,7 +30,7 @@ Feature: Recupero degli eventi di pagamento pagoPA
 
   # BASIC_01 - Pagamenti su notifiche legali e comunicazioni bonarie
 
-  @ingestionPagamentiPagoPA @cleanWebhook @work-item:QA-18499
+  @ingestionPagamentiPagoPA @cleanWebhook @webhook3 @work-item:QA-18499
   Scenario: [PAYMENT_EVENTS_BASIC_01_1_A] Il pagamento pagoPA di una notifica legale viene registrato in timeline
     Given si predispone 1 nuovo stream denominato "stream-payment-events" con eventType "TIMELINE" con versione "V30"
     And si crea il nuovo stream per il "Comune_Multi" con versione "V30"
@@ -45,6 +48,7 @@ Feature: Recupero degli eventi di pagamento pagoPA
     Given la campagna "Reminder" del "Comune_Multi" conclude il workflow al pagamento
     And il destinatario è raggiungibile su App IO ma non paga gli avvisi tramite App IO
     And il "Comune_Multi" ha inviato una comunicazione bonaria con avviso pagoPA e recapiti EMAIL e PEC nella campagna "Reminder"
+    And la comunicazione bonaria è stata inviata sul primo canale
     When pagoPA comunica il pagamento dell'avviso
     Then SEND registra il pagamento pagoPA nella timeline della notifica
     And la comunicazione bonaria risulta pagata
@@ -62,7 +66,7 @@ Feature: Recupero degli eventi di pagamento pagoPA
     And il pagamento pagoPA non è esposto nella timeline della notifica
     And il workflow della comunicazione bonaria prosegue sugli altri canali dopo il pagamento
 
-  @ingestionPagamentiPagoPA @ignore @cleanWebhook @work-item:QA-18499
+  @ingestionPagamentiPagoPA @ignore @cleanWebhook @webhook3 @work-item:QA-18499
   Scenario: [PAYMENT_EVENTS_BASIC_01_2_C] Il pagamento pagoPA non conclude il workflow di una bonaria di una campagna senza stopOnPaid
     Given la campagna "BonarieAllChannels" del "Comune_Multi" non specifica se concludere il workflow al pagamento
     And si predispone 1 nuovo stream denominato "stream-payment-events" con eventType "TIMELINE" con versione "V30"
@@ -94,7 +98,7 @@ Feature: Recupero degli eventi di pagamento pagoPA
     When il "Comune_Multi" ha notificato a Mario Gherkin una notifica legale con avviso pagoPA
     Then la posizione debitoria dell'avviso è censita come "LEGAL"
 
-  @ingestionPagamentiPagoPA @cleanWebhook @work-item:QA-18499
+  @ingestionPagamentiPagoPA @cleanWebhook @webhook3 @work-item:QA-18499
   Scenario: [PAYMENT_EVENTS_BASIC_01_5_B] L'avviso di una comunicazione bonaria è censito come posizione debitoria bonaria
     Given si predispone 1 nuovo stream denominato "stream-payment-events" con eventType "TIMELINE" con versione "V30"
     And allo stream versione "V30" si setta il campo communicationType a "INFORMAL"
@@ -129,6 +133,7 @@ Feature: Recupero degli eventi di pagamento pagoPA
   Scenario Outline: [PAYMENT_EVENTS_RACE_02_1_<variante>] Lo stesso pagamento comunicato da App IO e da pagoPA genera un solo elemento PAYMENT e l'elemento PAYMENT_NOTICE_PAID (<primo> poi <secondo>)
     Given il destinatario paga gli avvisi anche tramite App IO
     And il "Comune_Multi" ha inviato una comunicazione bonaria con avviso pagoPA nella campagna "FattOrd"
+    And la comunicazione bonaria è stata inviata sul primo canale
     When il pagamento dell'avviso viene comunicato prima da "<primo>" e poi da "<secondo>"
     Then SEND registra il pagamento pagoPA nella timeline della notifica
     And App IO ha comunicato il pagamento dell'avviso
@@ -145,6 +150,7 @@ Feature: Recupero degli eventi di pagamento pagoPA
     Given la campagna "FattOrd" del "Comune_Multi" conclude il workflow al pagamento
     And il destinatario paga gli avvisi anche tramite App IO
     And il "Comune_Multi" ha inviato una comunicazione bonaria con avviso pagoPA nella campagna "FattOrd"
+    And la comunicazione bonaria è stata inviata sul primo canale
     When il pagamento dell'avviso viene comunicato prima da "<primo>" e poi da "<secondo>"
     Then SEND registra il pagamento pagoPA nella timeline della notifica
     And App IO ha comunicato il pagamento dell'avviso
@@ -223,6 +229,8 @@ Feature: Recupero degli eventi di pagamento pagoPA
       | numero avviso mancante                      |
       | codice fiscale dell'ente creditore mancante |
       | data di pagamento mancante                  |
+      | importo con più di due decimali             |
+      | importo oltre il massimo rappresentabile    |
 
   @paymentEventsDlq @work-item:QA-18499
   Scenario: [PAYMENT_EVENTS_DATA_03_2_A] Un evento malformato non blocca l'elaborazione dei pagamenti successivi
@@ -250,3 +258,47 @@ Feature: Recupero degli eventi di pagamento pagoPA
     When pagoPA comunica il pagamento dell'avviso
     Then SEND registra il pagamento pagoPA nella timeline della notifica
     And la comunicazione bonaria resta nello stato "COMPLETED_REACHED"
+
+  # FORMAT_06 - Formati dell'evento di pagamento
+
+  @ingestionPagamentiPagoPA @work-item:QA-18499
+  Scenario Outline: [PAYMENT_EVENTS_FORMAT_06_1_<variante>] Il pagamento pagoPA con la data di pagamento a <decimali> decimali viene registrato con la data comunicata
+    Given il "Comune_Multi" ha inviato una comunicazione bonaria con avviso pagoPA nella campagna "FattOrd"
+    When pagoPA comunica il pagamento dell'avviso con la data di pagamento a <decimali> decimali
+    Then SEND registra il pagamento pagoPA nella timeline della notifica
+    And la comunicazione bonaria risulta pagata
+    And la comunicazione bonaria riporta la data di pagamento comunicata da pagoPA
+
+    Examples:
+      | variante | decimali |
+      | A        | 1        |
+      | B        | 3        |
+      | C        | 5        |
+      | D        | 6        |
+      | E        | 9        |
+
+  @ingestionPagamentiPagoPA @work-item:QA-18499
+  Scenario Outline: [PAYMENT_EVENTS_FORMAT_06_2_<variante>] La data di pagamento pagoPA <formato> senza fuso orario viene interpretata come ora italiana
+    Given il "Comune_Multi" ha inviato una comunicazione bonaria con avviso pagoPA nella campagna "FattOrd"
+    When pagoPA comunica il pagamento dell'avviso con la data di pagamento "<formato>"
+    Then SEND registra il pagamento pagoPA nella timeline della notifica
+    And la comunicazione bonaria risulta pagata
+    And la comunicazione bonaria riporta la data di pagamento comunicata da pagoPA
+
+    Examples:
+      | variante | formato       |
+      | A        | in ora solare |
+      | B        | in ora legale |
+
+  @ingestionPagamentiPagoPA @work-item:QA-18499
+  Scenario Outline: [PAYMENT_EVENTS_FORMAT_06_3_<variante>] Il pagamento pagoPA con l'importo "<importo>" viene registrato
+    Given il "Comune_Multi" ha inviato una comunicazione bonaria con avviso pagoPA nella campagna "FattOrd"
+    When pagoPA comunica il pagamento dell'avviso con l'importo "<importo>"
+    Then SEND registra il pagamento pagoPA nella timeline della notifica
+    And la comunicazione bonaria risulta pagata
+
+    Examples:
+      | variante | importo |
+      | A        | 100     |
+      | B        | 100.5   |
+      | C        | 100.50  |
