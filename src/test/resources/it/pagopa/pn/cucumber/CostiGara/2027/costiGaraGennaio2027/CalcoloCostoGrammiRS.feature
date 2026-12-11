@@ -37,11 +37,11 @@ Feature: calcolo costo notifica in base ai grammi con notifiche RS
       | 92044 | 426   | PALMA DI MONTECHIARO    | AG       | notifica analogica RECAPITISTA |
 
       | 14027 | 450   | TONENGO                 | AT       | notifica analogica RECAPITISTA |
-      | 90010 | 426   | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
+      | 90010 | 397   | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
       | 88020 | 453   | CORTALE                 | CZ       | notifica analogica RECAPITISTA |
 
       | 84022 | 410   | CAMPAGNA                | SA       | notifica analogica RECAPITISTA |
-      | 90052 | 426   | CERDA                   | PA       | notifica analogica RECAPITISTA |
+      | 90052 | 397   | CERDA                   | PA       | notifica analogica RECAPITISTA |
       | 95059 | 426   | LICODIA EUBEA           | CT       | notifica analogica RECAPITISTA |
 
       | 27063 | 443   | MONTALTO PAVESE         | PV       | notifica analogica RECAPITISTA |
@@ -62,7 +62,7 @@ Feature: calcolo costo notifica in base ai grammi con notifiche RS
       | 08051 | 443   | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 85020 | 453   | ATELLA                  | PZ       | notifica analogica RECAPITISTA |
-      | 83041 | 410   | AQUILONIA               | AV       | notifica analogica RECAPITISTA |
+      | 83041 | 397   | AQUILONIA               | AV       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27

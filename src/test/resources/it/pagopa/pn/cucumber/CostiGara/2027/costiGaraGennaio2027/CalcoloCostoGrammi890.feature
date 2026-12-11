@@ -31,7 +31,7 @@ Feature: calcolo costo notifica in base ai grammi con notifiche 890
       | 10010 | 1177  | ANDRATE                 | TO       | notifica analogica RECAPITISTA |
       | 60012 | 1198  | MONTERADO               | AN       | notifica analogica RECAPITISTA |
       | 35049 | 1198  | SANTA CATERINA D'ESTE   | PD       | notifica analogica RECAPITISTA |
-      | 90052 | 1114  | CERDA                   | PA       | notifica analogica RECAPITISTA |
+      | 90052 | 1086  | CERDA                   | PA       | notifica analogica RECAPITISTA |
       | 06012 | 1133  | CERBARA                 | PG       | notifica analogica RECAPITISTA |
       | 17011 | 1139  | ALBISOLA CAPO           | SV       | notifica analogica RECAPITISTA |
       | 87020 | 1198  | ACQUAPPESA              | CS       | notifica analogica RECAPITISTA |
@@ -68,7 +68,7 @@ Feature: calcolo costo notifica in base ai grammi con notifiche 890
       | 08051 | 1139  | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 39045 | 1198  | FORTEZZA                | BZ       | notifica analogica RECAPITISTA |
-      | 83020 | 1062  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
+      | 83020 | 1086  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -132,7 +132,7 @@ Feature: calcolo costo notifica in base ai grammi con notifiche 890
       | 08051 | 1249  | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 39045 | 1313  | FORTEZZA                | BZ       | notifica analogica RECAPITISTA |
-      | 83020 | 1221  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
+      | 83020 | 1188  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -162,7 +162,7 @@ Feature: calcolo costo notifica in base ai grammi con notifiche 890
       | 70010 | 917   | ADELFIA                 | BA       | notifica analogica RECAPITISTA |
       | 10010 | 1307  | ANDRATE                 | TO       | notifica analogica RECAPITISTA |
       | 60012 | 1330  | MONTERADO               | AN       | notifica analogica RECAPITISTA |
-      | 90054 | 1238  | GERACI SICULO           | PA       | notifica analogica RECAPITISTA |
+      | 90054 | 1205  | GERACI SICULO           | PA       | notifica analogica RECAPITISTA |
       | 88071 | 1330  | STALETTI                | CZ       | notifica analogica RECAPITISTA |
       | 06012 | 1133  | CERBARA                 | PG       | notifica analogica RECAPITISTA |
 
@@ -198,7 +198,7 @@ Feature: calcolo costo notifica in base ai grammi con notifiche 890
       | 08051 | 1266  | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 39045 | 1330  | FORTEZZA                | BZ       | notifica analogica RECAPITISTA |
-      | 83020 | 1238  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
+      | 83020 | 1205  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -261,7 +261,7 @@ Feature: calcolo costo notifica in base ai grammi con notifiche 890
       | 08051 | 1270  | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 39045 | 1334  | FORTEZZA                | BZ       | notifica analogica RECAPITISTA |
-      | 83020 | 1241  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
+      | 83020 | 1209  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -325,7 +325,7 @@ Feature: calcolo costo notifica in base ai grammi con notifiche 890
       | 08051 | 1300  | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 39045 | 1364  | FORTEZZA                | BZ       | notifica analogica RECAPITISTA |
-      | 83020 | 1272  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
+      | 83020 | 1239  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -389,7 +389,7 @@ Feature: calcolo costo notifica in base ai grammi con notifiche 890
       | 08051 | 1394  | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 39045 | 1465  | FORTEZZA                | BZ       | notifica analogica RECAPITISTA |
-      | 83020 | 1364  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
+      | 83020 | 1329  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -419,7 +419,7 @@ Feature: calcolo costo notifica in base ai grammi con notifiche 890
       | 70010 | 1115  | ADELFIA                 | BA       | notifica analogica RECAPITISTA |
       | 10010 | 1537  | ANDRATE                 | TO       | notifica analogica RECAPITISTA |
       | 60012 | 1563  | MONTERADO               | AN       | notifica analogica RECAPITISTA |
-      | 90082 | 1462  | SANTA CRISTINA GELA     | PA       | notifica analogica RECAPITISTA |
+      | 90082 | 1427  | SANTA CRISTINA GELA     | PA       | notifica analogica RECAPITISTA |
 
       | 06012 | 1133  | CERBARA                 | PG       | notifica analogica RECAPITISTA |
       | 87020 | 1563  | ACQUAPPESA              | CS       | notifica analogica RECAPITISTA |
@@ -453,7 +453,7 @@ Feature: calcolo costo notifica in base ai grammi con notifiche 890
       | 08051 | 1493  | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 39045 | 1563  | FORTEZZA                | BZ       | notifica analogica RECAPITISTA |
-      | 83020 | 1462  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
+      | 83020 | 1427  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -517,7 +517,7 @@ Feature: calcolo costo notifica in base ai grammi con notifiche 890
       | 08051 | 1496  | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 39045 | 1567  | FORTEZZA                | BZ       | notifica analogica RECAPITISTA |
-      | 83020 | 1466  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
+      | 83020 | 1431  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -581,7 +581,7 @@ Feature: calcolo costo notifica in base ai grammi con notifiche 890
       | 08051 | 1561  | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 39045 | 1631  | FORTEZZA                | BZ       | notifica analogica RECAPITISTA |
-      | 83020 | 1530  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
+      | 83020 | 1495  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -644,7 +644,7 @@ Feature: calcolo costo notifica in base ai grammi con notifiche 890
       | 08051 | 1685  | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 39045 | 1762  | FORTEZZA                | BZ       | notifica analogica RECAPITISTA |
-      | 83020 | 1650  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
+      | 83020 | 1612  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -707,7 +707,7 @@ Feature: calcolo costo notifica in base ai grammi con notifiche 890
       | 08051 | 2124  | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 39045 | 2201  | FORTEZZA                | BZ       | notifica analogica RECAPITISTA |
-      | 83020 | 2089  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
+      | 83020 | 2050  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -770,7 +770,7 @@ Feature: calcolo costo notifica in base ai grammi con notifiche 890
       | 08051 | 2127  | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 39045 | 2204  | FORTEZZA                | BZ       | notifica analogica RECAPITISTA |
-      | 83020 | 2092  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
+      | 83020 | 2054  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -834,7 +834,7 @@ Feature: calcolo costo notifica in base ai grammi con notifiche 890
       | 08051 | 2804  | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 39045 | 2881  | FORTEZZA                | BZ       | notifica analogica RECAPITISTA |
-      | 83020 | 2769  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
+      | 83020 | 2730  | AIELLO DEL SABATO       | AV       | notifica analogica RECAPITISTA |
 
 
 

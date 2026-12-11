@@ -40,12 +40,12 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
       | 64011 | 571   | ALBA ADRIATICA          | TE       | notifica analogica RECAPITISTA |
       | 86170 | 513   | ISERNIA                 | IS       | notifica analogica RECAPITISTA |
       | 95056 | 556   | SANT'AGATA LI BATTIATI  | CT       | notifica analogica RECAPITISTA |
-      | 90010 | 556   | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
+      | 90010 | 541   | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
       | 88020 | 592   | CORTALE                 | CZ       | notifica analogica RECAPITISTA |
-      | 71010 | 415   | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
+      | 71010 | 541   | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
 
       | 84022 | 527   | CAMPAGNA                | SA       | notifica analogica RECAPITISTA |
-      | 90052 | 556   | CERDA                   | PA       | notifica analogica RECAPITISTA |
+      | 90052 | 541   | CERDA                   | PA       | notifica analogica RECAPITISTA |
       | 95059 | 556   | LICODIA EUBEA           | CT       | notifica analogica RECAPITISTA |
 
       | 27063 | 578   | MONTALTO PAVESE         | PV       | notifica analogica RECAPITISTA |
@@ -66,7 +66,7 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
       | 08051 | 578   | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 89040 | 592   | BIANCO                  | RC       | notifica analogica RECAPITISTA |
-      | 98069 | 556   | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
+      | 98069 | 541   | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -102,12 +102,12 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
 
       | 74021 | 458   | CAROSINO                | TA       | notifica analogica RECAPITISTA |
       | 95056 | 617   | SANT'AGATA LI BATTIATI  | CT       | notifica analogica RECAPITISTA |
-      | 90010 | 617   | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
+      | 90010 | 613   | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
       | 88020 | 658   | CORTALE                 | CZ       | notifica analogica RECAPITISTA |
-      | 71010 | 458   | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
+      | 71010 | 613   | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
 
       | 84022 | 527   | CAMPAGNA                | SA       | notifica analogica RECAPITISTA |
-      | 90052 | 617   | CERDA                   | PA       | notifica analogica RECAPITISTA |
+      | 90052 | 613   | CERDA                   | PA       | notifica analogica RECAPITISTA |
       | 95059 | 617   | LICODIA EUBEA           | CT       | notifica analogica RECAPITISTA |
 
       | 27063 | 642   | MONTALTO PAVESE         | PV       | notifica analogica RECAPITISTA |
@@ -128,7 +128,7 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
       | 08051 | 642   | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 89040 | 658   | BIANCO                  | RC       | notifica analogica RECAPITISTA |
-      | 98069 | 617   | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
+      | 98069 | 613   | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -161,18 +161,18 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
       | 00012 | 571   | ALBUCCIONE              | RM       | notifica analogica RECAPITISTA |
       | 00118 | 471   | ROMA                    | RM       | notifica analogica RECAPITISTA |
       | 04100 | 502   | FOGLIANO                | LT       | notifica analogica RECAPITISTA |
-      | 91030 | 634   | SAN VITO LO CAPO        | TP       | notifica analogica RECAPITISTA |
+      | 91030 | 630   | SAN VITO LO CAPO        | TP       | notifica analogica RECAPITISTA |
       | 36049 | 675   | SOVIZZO                 | VI       | notifica analogica RECAPITISTA |
       | 63094 | 675   | BISIGNANO               | AP       | notifica analogica RECAPITISTA |
       | 64011 | 571   | ALBA ADRIATICA          | TE       | notifica analogica RECAPITISTA |
       | 86170 | 513   | ISERNIA                 | IS       | notifica analogica RECAPITISTA |
       | 95056 | 634   | SANT'AGATA LI BATTIATI  | CT       | notifica analogica RECAPITISTA |
-      | 90010 | 634   | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
+      | 90010 | 630   | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
       | 88020 | 675   | CORTALE                 | CZ       | notifica analogica RECAPITISTA |
-      | 71010 | 475   | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
+      | 71010 | 630   | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
 
       | 84022 | 527   | CAMPAGNA                | SA       | notifica analogica RECAPITISTA |
-      | 90052 | 634   | CERDA                   | PA       | notifica analogica RECAPITISTA |
+      | 90052 | 630   | CERDA                   | PA       | notifica analogica RECAPITISTA |
       | 95059 | 634   | LICODIA EUBEA           | CT       | notifica analogica RECAPITISTA |
 
       | 27063 | 659   | MONTALTO PAVESE         | PV       | notifica analogica RECAPITISTA |
@@ -193,7 +193,7 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
       | 08051 | 659   | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 89040 | 675   | BIANCO                  | RC       | notifica analogica RECAPITISTA |
-      | 98069 | 634   | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
+      | 98069 | 630   | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -229,12 +229,12 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
 
       | 28028 | 713   | PETTENASCO              | NO       | notifica analogica RECAPITISTA |
       | 95056 | 675   | SANT'AGATA LI BATTIATI  | CT       | notifica analogica RECAPITISTA |
-      | 90010 | 675   | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
+      | 90010 | 670   | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
       | 88020 | 720   | CORTALE                 | CZ       | notifica analogica RECAPITISTA |
-      | 71010 | 505   | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
+      | 71010 | 670   | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
 
       | 84022 | 527   | CAMPAGNA                | SA       | notifica analogica RECAPITISTA |
-      | 90052 | 675   | CERDA                   | PA       | notifica analogica RECAPITISTA |
+      | 90052 | 670   | CERDA                   | PA       | notifica analogica RECAPITISTA |
       | 95059 | 675   | LICODIA EUBEA           | CT       | notifica analogica RECAPITISTA |
 
       | 27063 | 703   | MONTALTO PAVESE         | PV       | notifica analogica RECAPITISTA |
@@ -255,7 +255,7 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
       | 08051 | 703   | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 89040 | 720   | BIANCO                  | RC       | notifica analogica RECAPITISTA |
-      | 98069 | 675   | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
+      | 98069 | 670   | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -292,12 +292,12 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
 
       | 80146 | 437   | NAPOLI                  | NA       | notifica analogica RECAPITISTA |
       | 95056 | 706   | SANT'AGATA LI BATTIATI  | CT       | notifica analogica RECAPITISTA |
-      | 90010 | 706   | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
+      | 90010 | 701   | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
       | 88020 | 750   | CORTALE                 | CZ       | notifica analogica RECAPITISTA |
-      | 71010 | 535   | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
+      | 71010 | 701   | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
 
       | 84022 | 527   | CAMPAGNA                | SA       | notifica analogica RECAPITISTA |
-      | 90052 | 706   | CERDA                   | PA       | notifica analogica RECAPITISTA |
+      | 90052 | 701   | CERDA                   | PA       | notifica analogica RECAPITISTA |
       | 95059 | 706   | LICODIA EUBEA           | CT       | notifica analogica RECAPITISTA |
 
       | 27063 | 733   | MONTALTO PAVESE         | PV       | notifica analogica RECAPITISTA |
@@ -318,7 +318,7 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
       | 08051 | 733   | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 89040 | 750   | BIANCO                  | RC       | notifica analogica RECAPITISTA |
-      | 98069 | 706   | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
+      | 98069 | 701   | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -355,12 +355,12 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
       | 64100 | 502   | TERAMO                  | TE       | notifica analogica RECAPITISTA |
       | 86081 | 800   | AGNONE                  | IS       | notifica analogica RECAPITISTA |
       | 95056 | 751   | SANT'AGATA LI BATTIATI  | CT       | notifica analogica RECAPITISTA |
-      | 90010 | 751   | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
+      | 90010 | 744   | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
       | 88020 | 800   | CORTALE                 | CZ       | notifica analogica RECAPITISTA |
-      | 71010 | 569   | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
+      | 71010 | 744   | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
 
       | 84022 | 527   | CAMPAGNA                | SA       | notifica analogica RECAPITISTA |
-      | 90052 | 751   | CERDA                   | PA       | notifica analogica RECAPITISTA |
+      | 90052 | 744   | CERDA                   | PA       | notifica analogica RECAPITISTA |
       | 95059 | 751   | LICODIA EUBEA           | CT       | notifica analogica RECAPITISTA |
 
       | 27063 | 782   | MONTALTO PAVESE         | PV       | notifica analogica RECAPITISTA |
@@ -381,7 +381,7 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
       | 08051 | 782   | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 89040 | 800   | BIANCO                  | RC       | notifica analogica RECAPITISTA |
-      | 98069 | 751   | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
+      | 98069 | 744   | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -418,12 +418,12 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
 
       | 87030 | 898   | SAN VINCENZO LA COSTA   | CS       | notifica analogica RECAPITISTA |
       | 95056 | 850   | SANT'AGATA LI BATTIATI  | CT       | notifica analogica RECAPITISTA |
-      | 90010 | 850   | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
+      | 90010 | 843   | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
       | 88020 | 898   | CORTALE                 | CZ       | notifica analogica RECAPITISTA |
-      | 71010 | 668   | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
+      | 71010 | 843   | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
 
       | 84022 | 527   | CAMPAGNA                | SA       | notifica analogica RECAPITISTA |
-      | 90052 | 850   | CERDA                   | PA       | notifica analogica RECAPITISTA |
+      | 90052 | 843   | CERDA                   | PA       | notifica analogica RECAPITISTA |
       | 95059 | 850   | LICODIA EUBEA           | CT       | notifica analogica RECAPITISTA |
 
       | 27063 | 881   | MONTALTO PAVESE         | PV       | notifica analogica RECAPITISTA |
@@ -444,7 +444,7 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
       | 08051 | 881   | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 89040 | 898   | BIANCO                  | RC       | notifica analogica RECAPITISTA |
-      | 98069 | 850   | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
+      | 98069 | 843   | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -481,12 +481,12 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
       | 64100 | 502   | TERAMO                  | TE       | notifica analogica RECAPITISTA |
       | 86081 | 938   | AGNONE                  | IS       | notifica analogica RECAPITISTA |
       | 95056 | 887   | SANT'AGATA LI BATTIATI  | CT       | notifica analogica RECAPITISTA |
-      | 90010 | 887   | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
+      | 90010 | 879   | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
       | 88020 | 938   | CORTALE                 | CZ       | notifica analogica RECAPITISTA |
-      | 71010 | 694   | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
+      | 71010 | 879   | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
 
       | 84022 | 527   | CAMPAGNA                | SA       | notifica analogica RECAPITISTA |
-      | 90052 | 887   | CERDA                   | PA       | notifica analogica RECAPITISTA |
+      | 90052 | 879   | CERDA                   | PA       | notifica analogica RECAPITISTA |
       | 95059 | 887   | LICODIA EUBEA           | CT       | notifica analogica RECAPITISTA |
 
       | 27063 | 919   | MONTALTO PAVESE         | PV       | notifica analogica RECAPITISTA |
@@ -507,7 +507,7 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
       | 08051 | 919   | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 89040 | 938   | BIANCO                  | RC       | notifica analogica RECAPITISTA |
-      | 98069 | 887   | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
+      | 98069 | 879   | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -544,12 +544,12 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
       | 95058 | 952   | CAMPOROTONDO ETNEO      | CT       | notifica analogica RECAPITISTA |
       | 44026 | 585   | MESOLA                  | FE       | notifica analogica RECAPITISTA |
       | 95056 | 952   | SANT'AGATA LI BATTIATI  | CT       | notifica analogica RECAPITISTA |
-      | 90010 | 952   | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
+      | 90010 | 943   | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
       | 88020 | 1002  | CORTALE                 | CZ       | notifica analogica RECAPITISTA |
-      | 71010 | 759   | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
+      | 71010 | 943   | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
 
       | 84022 | 527   | CAMPAGNA                | SA       | notifica analogica RECAPITISTA |
-      | 90052 | 952   | CERDA                   | PA       | notifica analogica RECAPITISTA |
+      | 90052 | 943   | CERDA                   | PA       | notifica analogica RECAPITISTA |
       | 95059 | 952   | LICODIA EUBEA           | CT       | notifica analogica RECAPITISTA |
 
       | 27063 | 983   | MONTALTO PAVESE         | PV       | notifica analogica RECAPITISTA |
@@ -570,7 +570,7 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
       | 08051 | 983   | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 89040 | 1002  | BIANCO                  | RC       | notifica analogica RECAPITISTA |
-      | 98069 | 952   | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
+      | 98069 | 943   | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -604,12 +604,12 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
       | 00118 | 471   | ROMA                    | RM       | notifica analogica RECAPITISTA |
       | 04100 | 502   | FOGLIANO                | LT       | notifica analogica RECAPITISTA |
       | 95056 | 1031  | SANT'AGATA LI BATTIATI  | CT       | notifica analogica RECAPITISTA |
-      | 90010 | 1031  | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
+      | 90010 | 1018  | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
       | 88020 | 1089  | CORTALE                 | CZ       | notifica analogica RECAPITISTA |
-      | 71010 | 815   | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
+      | 71010 | 1018  | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
 
       | 84022 | 527   | CAMPAGNA                | SA       | notifica analogica RECAPITISTA |
-      | 90052 | 1031  | CERDA                   | PA       | notifica analogica RECAPITISTA |
+      | 90052 | 1018  | CERDA                   | PA       | notifica analogica RECAPITISTA |
       | 95059 | 1031  | LICODIA EUBEA           | CT       | notifica analogica RECAPITISTA |
 
       | 27063 | 1067  | MONTALTO PAVESE         | PV       | notifica analogica RECAPITISTA |
@@ -630,7 +630,7 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
       | 08051 | 1067  | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 89040 | 1089  | BIANCO                  | RC       | notifica analogica RECAPITISTA |
-      | 98069 | 1031  | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
+      | 98069 | 1018  | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -666,12 +666,12 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
 
       | 96026 | 1470  | PORTOPALO DI CAPO PASSERO | SR       | notifica analogica RECAPITISTA |
       | 95056 | 1470  | SANT'AGATA LI BATTIATI    | CT       | notifica analogica RECAPITISTA |
-      | 90010 | 1470  | ALTAVILLA MILICIA         | PA       | notifica analogica RECAPITISTA |
+      | 90010 | 1457  | ALTAVILLA MILICIA         | PA       | notifica analogica RECAPITISTA |
       | 88020 | 1527  | CORTALE                   | CZ       | notifica analogica RECAPITISTA |
-      | 71010 | 1254  | CAGNANO VARANO            | FG       | notifica analogica RECAPITISTA |
+      | 71010 | 1457  | CAGNANO VARANO            | FG       | notifica analogica RECAPITISTA |
 
       | 84022 | 527   | CAMPAGNA                  | SA       | notifica analogica RECAPITISTA |
-      | 90052 | 1470  | CERDA                     | PA       | notifica analogica RECAPITISTA |
+      | 90052 | 1457  | CERDA                     | PA       | notifica analogica RECAPITISTA |
       | 95059 | 1470  | LICODIA EUBEA             | CT       | notifica analogica RECAPITISTA |
 
       | 27063 | 1505  | MONTALTO PAVESE           | PV       | notifica analogica RECAPITISTA |
@@ -692,7 +692,7 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
       | 08051 | 1505  | SEUI                      | OG       | notifica analogica RECAPITISTA |
 
       | 89040 | 1527  | BIANCO                    | RC       | notifica analogica RECAPITISTA |
-      | 98069 | 1470  | SINAGRA                   | ME       | notifica analogica RECAPITISTA |
+      | 98069 | 1457  | SINAGRA                   | ME       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -726,12 +726,12 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
       | 00118 | 471   | ROMA                    | RM       | notifica analogica RECAPITISTA |
       | 04100 | 502   | FOGLIANO                | LT       | notifica analogica RECAPITISTA |
       | 95056 | 1562  | SANT'AGATA LI BATTIATI  | CT       | notifica analogica RECAPITISTA |
-      | 90010 | 1562  | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
+      | 90010 | 1546  | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
       | 88020 | 1629  | CORTALE                 | CZ       | notifica analogica RECAPITISTA |
-      | 71010 | 1320  | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
+      | 71010 | 1546  | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
 
       | 84022 | 527   | CAMPAGNA                | SA       | notifica analogica RECAPITISTA |
-      | 90052 | 1562  | CERDA                   | PA       | notifica analogica RECAPITISTA |
+      | 90052 | 1546  | CERDA                   | PA       | notifica analogica RECAPITISTA |
       | 95059 | 1562  | LICODIA EUBEA           | CT       | notifica analogica RECAPITISTA |
 
       | 27063 | 1603  | MONTALTO PAVESE         | PV       | notifica analogica RECAPITISTA |
@@ -752,7 +752,7 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
       | 08051 | 1603  | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 89040 | 1629  | BIANCO                  | RC       | notifica analogica RECAPITISTA |
-      | 98069 | 1562  | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
+      | 98069 | 1546  | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
@@ -786,12 +786,12 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
       | 00118 | 471   | ROMA                    | RM       | notifica analogica RECAPITISTA |
       | 04100 | 502   | FOGLIANO                | LT       | notifica analogica RECAPITISTA |
       | 95056 | 2239  | SANT'AGATA LI BATTIATI  | CT       | notifica analogica RECAPITISTA |
-      | 90010 | 2239  | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
+      | 90010 | 2222  | ALTAVILLA MILICIA       | PA       | notifica analogica RECAPITISTA |
       | 88020 | 2305  | CORTALE                 | CZ       | notifica analogica RECAPITISTA |
-      | 71010 | 1997  | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
+      | 71010 | 2222  | CAGNANO VARANO          | FG       | notifica analogica RECAPITISTA |
 
       | 84022 | 527   | CAMPAGNA                | SA       | notifica analogica RECAPITISTA |
-      | 90052 | 2239  | CERDA                   | PA       | notifica analogica RECAPITISTA |
+      | 90052 | 2222  | CERDA                   | PA       | notifica analogica RECAPITISTA |
       | 95059 | 2239  | LICODIA EUBEA           | CT       | notifica analogica RECAPITISTA |
 
       | 27063 | 2280  | MONTALTO PAVESE         | PV       | notifica analogica RECAPITISTA |
@@ -812,7 +812,7 @@ Feature: calcolo costo notifica in base ai grammi con notfiche AR
       | 08051 | 2280  | SEUI                    | OG       | notifica analogica RECAPITISTA |
 
       | 89040 | 2305  | BIANCO                  | RC       | notifica analogica RECAPITISTA |
-      | 98069 | 2239  | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
+      | 98069 | 2222  | SINAGRA                 | ME       | notifica analogica RECAPITISTA |
 
 
   @costoAnalogicoGennaio27
