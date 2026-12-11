@@ -270,6 +270,7 @@ def render(release, storage=False, manifest_url=None, generated_at=None):
         heading('Piano di delivery QA'), '']
     rows = []
     details = []
+    separator = ['<hr />'] if storage else ['---', '']
     for item in items:
         work_item = issue(item['id'])
         work_item_cell = work_item
@@ -280,7 +281,7 @@ def render(release, storage=False, manifest_url=None, generated_at=None):
             anchor = f"{item['id'].lower()}-{item['sequence']}"
             work_item_cell = InlineGroup((work_item, Link('Dettagli', f'#{anchor}')), ' · ')
             if details:
-                details += ['<hr />'] if storage else ['---', '']
+                details += separator
             if not storage:
                 details += [f'<a id="{anchor}"></a>', '']
             details.append(heading(anchor, 6))
@@ -306,7 +307,7 @@ def render(release, storage=False, manifest_url=None, generated_at=None):
     else:
         lines += [paragraph('Nessuna attività QA pianificata.')]
     if details:
-        lines += ['', heading('Note, rischi e dipendenze'), ''] + details
+        lines += ['', heading('Note, rischi e dipendenze'), ''] + separator + details
     lines += ['', heading('Work item esclusi dal perimetro QA'), '']
     exclusions = release.get('out_of_scope', [])
     lines += [make_table(['Work item Prodotto', "Motivo dell'esclusione"], [(issue(x['id']), x['reason']) for x in exclusions])
