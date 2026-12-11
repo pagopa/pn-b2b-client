@@ -25,6 +25,15 @@ public class CatalogResolver extends AbstractResolver {
         );
     }
 
+    /**
+     * Risolve una stringa contenente uno o più identificativi di e-service separati da virgola.
+     * Ogni valore viene interpretato come UUID, oppure come token: {@code %actual} restituisce
+     * gli ID degli e-service creati (o, se non disponibili, l'ID del singolo e-service nel
+     * contesto); {@code %random} genera un UUID casuale e {@code %blank} non restituisce ID.
+     *
+     * @param eServiceIds UUID o token separati da virgola
+     * @return gli UUID risolti
+     */
     public List<UUID> resolveEServiceIds(String eServiceIds) {
         return Arrays.stream(eServiceIds.split(","))
                 .map(String::trim)

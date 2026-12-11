@@ -201,7 +201,7 @@ public class EServiceCatalogListingSteps {
                 null, null, null, Boolean.valueOf(isConsumerDelegable), null);
     }
 
-    @When("l'utente richiede una operazione di listing sul catalogo compatto filtrando per personalData {string}")
+    @When("l'utente recupera una lista di e-service sul catalogo compatto filtrando per flag dati personali {string}")
     public void requireCompactEServiceCatalogListByPersonalData(String personalData) {
         requireCompactEServiceCatalog(0, 200, String.valueOf(sharedStepsContext.getTestSeed()),
                 null, null, null, null, PersonalDataFilter.fromValue(personalData));

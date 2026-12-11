@@ -133,7 +133,7 @@ Feature: Listing catalogo compatto e-services
     Given l'utente è un "admin" di "PA1"
     And "PA2" ha già creato e pubblicato 2 e-services con personalData true
     And "PA2" ha già creato e pubblicato 1 e-service con personalData false
-    When l'utente richiede una operazione di listing sul catalogo compatto filtrando per personalData "<personalData>"
+    When l'utente recupera una lista di e-service sul catalogo compatto filtrando per flag dati personali "<personalData>"
     Then si ottiene status code 200 e la lista di <risultati> e-services dal catalogo compatto
 
     Examples:
@@ -151,7 +151,7 @@ Feature: Listing catalogo compatto e-services
     Given l'utente è un "admin" di "PA2"
     And "PA2" ha già creato un e-service in modalità "<mode>" con un descrittore in stato "DRAFT" e flag dati personali a "undefined"
     And verifica che il flagPersonalData presente nell'eService con il descrittore appena creato sia "undefined"
-    When l'utente richiede una operazione di listing sul catalogo compatto filtrando per personalData "<personalDataFilter>"
+    When l'utente recupera una lista di e-service sul catalogo compatto filtrando per flag dati personali "<personalDataFilter>"
     Then si ottiene status code 200
     And il risultato del catalogo compatto non include l'ultimo e-service creato
 
@@ -191,7 +191,7 @@ Feature: Listing catalogo compatto e-services
     Given l'utente è un "admin" di "PA1"
     And "PA1" ha già creato 2 e-service in modalità "<mode>" con un descrittore in stato "PUBLISHED" e flag dati personali a "<personalDataFlag>"
     And verifica che il flagPersonalData presente nell'eService con il descrittore appena creato sia "<personalDataFlag>"
-    When l'utente richiede una operazione di listing sul catalogo compatto filtrando per personalData "<personalDataFilter>"
+    When l'utente recupera una lista di e-service sul catalogo compatto filtrando per flag dati personali "<personalDataFilter>"
     Then si ottiene status code 200
     And il risultato del catalogo compatto <esito> gli e-service con id "%actual"
 
