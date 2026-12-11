@@ -1793,7 +1793,7 @@ release:
       qa_epic: QA-20019
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch: feature/QA-20019
+      branch: hotfix/QA-20019_ValidationPin_8976
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -1890,6 +1890,69 @@ release:
       # e complessità della fase di esecuzione. Usare > per testi su più righe.
       # FACOLTATIVO.
       notes:
+      # Testo libero sui rischi noti oppure vuoto.
+      # FACOLTATIVO.
+      risks:
+      # Lista di descrizioni testuali dei prerequisiti; usare [] se assenti.
+      # FACOLTATIVO.
+      dependencies:
+    - id: PIN-11664
+      # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
+      # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
+      # OBBLIGATORIO.
+      sequence: 37
+      # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
+      # FACOLTATIVO.
+      title:
+
+      # Valori: pn-b2b-client | qe_suit (repository degli scenari QA).
+      # OBBLIGATORIO.
+      repo: qe_suit
+      # Compilati dalla PR di epic_generator, oppure con riferimenti esistenti.
+      # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
+      # La coppia (id, qa_epic) valorizzata deve essere unica.
+      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
+      qa_epic:
+      # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
+      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
+      branch: develop
+      # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
+      # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
+
+      # Lista con uno o più dei seguenti valori:
+      # NRT TA STANDARD | TA VERTICALE | NRT TA AD-HOC | NRT TM STANDARD |
+      # TM VERTICALE | TM ESPLORATIVO | NRT TM AD-HOC | DESIGN ONLY |
+      # TEST DI CARICO | TA FE VERTICALE.
+      # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
+      # OBBLIGATORIO.
+      strategies:
+        - NRT TA STANDARD
+
+      # Giorni uomo di analisi/progettazione e implementazione.
+      # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
+      # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
+      # FACOLTATIVO.
+      size:
+
+      # Lista di persone; usare [] se non ancora assegnate.
+      # FACOLTATIVO.
+      resources:
+        # name: nome della persona; role: TA (automatici) | TM (manuali).
+        # OBBLIGATORIO.
+        - name: Giuseppe Veldorale
+          # OBBLIGATORIO.
+          role: TA
+
+      # Valori: Critical | High | Medium | Low. Priorità della pianificazione QA.
+      # OBBLIGATORIO.
+      priority: High
+
+      # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
+      # e complessità della fase di esecuzione. Usare > per testi su più righe.
+      # FACOLTATIVO.
+      notes: >
+        Come concordato con prodotto, per la release corrente sarà garantita la copertura
+        as-is data dal fuzzing sugli endpoint di M2Mv3 e BFF. (ref. https://pagopaspa.slack.com/archives/C069AP16WG7/p1796988873769719)
       # Testo libero sui rischi noti oppure vuoto.
       # FACOLTATIVO.
       risks:
