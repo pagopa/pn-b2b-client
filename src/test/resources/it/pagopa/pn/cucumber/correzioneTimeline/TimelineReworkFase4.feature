@@ -462,6 +462,7 @@ Feature: Test relativi al SRS di correzione timeline fase 4
 
   @timelineReworkF4 @visualizzazioneNotifica
   Scenario: [VISUALIZZAZIONE_POST_120_GG_DECEDUTO] In caso di notifica visualizzata dopo più di 120 giorni, la visualizzazione non deve produrre gli elementi di timeline di visualizzazione, nè la relativa attestazione opponibile
+    #Given Il comune di Palermo recupera una notifica destinata a Mario Gherkin vechio tra i 120 e i 200 giorni perfezionata come deceduto
     Given recupero lato web di una notifica con le seguenti caratteristiche:
       | PA mittente                  | Comune_Multi       |
       | multidestinatario            | NO                 |
