@@ -1,0 +1,3 @@
+gherkin-official==29.0.0
+PyYAML==6.0.3
+certifi>=2024.8.30

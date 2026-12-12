@@ -1,0 +1,90 @@
+"""Collect manual Xray previews from the same release sources as the PST."""
+
+from pathlib import Path
+import sys
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pst"))
+from pst_generator.collection import (CollectionError, ScenarioCollector,
+                                      active_source_specs, collect_from_sources,
+                                      validate_qa_epic)
+from pst_generator.state import source_path
+
+from preview import preview
+
+
+def collect_release(repo: Path, qa_epic: str | None = None,
+                    repo_paths: dict[str, Path] | None = None, *,
+                    source_specs: dict[str, list[tuple[str, str]]] | None = None,
+                    commits: dict[tuple[str, str], str] | None = None) -> dict:
+    """Return one complete Test Set preview per active QA Epic."""
+    repo = repo.resolve()
+    specs_by_epic = active_source_specs(repo) if source_specs is None else source_specs
+    if qa_epic is not None:
+        validate_qa_epic(qa_epic)
+        if qa_epic not in specs_by_epic:
+            raise CollectionError(f"No active QA Epic {qa_epic!r} was found")
+        specs_by_epic = {qa_epic: specs_by_epic[qa_epic]}
+
+    config = yaml.safe_load((repo / "tools/generators/pst/config.yaml").read_text(encoding="utf-8")) or {}
+    pattern = config.get("input", {}).get("id_pattern", r"\[([^\]]+)\]")
+    collectors = {}
+    parsed_files = {}
+    test_sets = []
+    for epic, specs in specs_by_epic.items():
+        # Validate manual cases at every source head before the PST index can
+        # omit a case without an ID, work-item tag, or supported location.
+        for name, branch in specs:
+            source_repo = source_path(repo, name, repo_paths)
+            collector = collectors.setdefault(source_repo, ScenarioCollector(source_repo, pattern))
+            commit = commits[name, branch] if commits is not None else collector.resolve(branch)
+            found = collector.git("grep", "-l", "-z", "-F", "@manual", commit,
+                                  "--", "*.feature", allowed=(0, 1)).stdout
+            for entry in found.split("\0"):
+                if not entry:
+                    continue
+                # With a tree argument, Git prefixes each pathname with that tree.
+                tree, separator, path = entry.partition(":")
+                if not separator or tree != commit or not path:
+                    raise CollectionError(f"Unexpected git grep pathname for {commit}: {entry!r}")
+                key = (source_repo, commit, path)
+                if key not in parsed_files:
+                    content = collector.git("show", f"{commit}:{path}").stdout
+                    try:
+                        parsed_files[key] = preview(content)
+                    except ValueError as exc:
+                        raise CollectionError(f"Invalid manual feature {name or repo.name} "
+                                              f"{branch}:{path}: {exc}") from exc
+        cases = collect_from_sources(repo, epic, specs, pattern, repo_paths, commits=commits)
+        tests = []
+        for case in cases:
+            if "@manual" not in {tag["name"] for tag in case.semantic_content["scenario"].get("tags", [])}:
+                continue
+            source = case.sources[0]
+            name = source["repo"]
+            source_repo = source_path(repo, "" if name == repo.name else name, repo_paths)
+            collector = collectors.setdefault(source_repo, ScenarioCollector(source_repo, pattern))
+            key = (source_repo, source["commit"], source["path"])
+            if key not in parsed_files:
+                content = collector.git("show", f"{source['commit']}:{source['path']}").stdout
+                parsed_files[key] = preview(content)
+            document = parsed_files[key]
+            selected = [test for group in (document or {}).get("test_sets", [])
+                        if group["qa_epic"] == epic
+                        for test in group["tests"] if test["scenario_id"] == case.test_id]
+            if len(selected) != 1:
+                raise CollectionError(f"Expected one manual scenario {epic} · {case.test_id} "
+                                      f"in {source['commit']}:{source['path']}; found {len(selected)}")
+            test = dict(selected[0])
+            test["sources"] = [
+                {"repository": entry["repo"], "branch": entry["branch"],
+                 "path": entry["path"], "commit": entry["commit"]}
+                for entry in case.sources
+            ]
+            test["source"] = test["sources"][0]
+            tests.append(test)
+        test_sets.append({"type": "Test Set", "qa_epic": epic,
+                          "summary": f"Test manuali {epic}", "labels": [epic],
+                          "tests": sorted(tests, key=lambda test: test["scenario_id"])})
+    return {"test_sets": test_sets}
