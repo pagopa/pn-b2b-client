@@ -10,7 +10,7 @@ import sys
 import yaml
 
 from release_collection import collect_release, validate_qa_epic
-from pst_generator.collection import source_repo_name
+from pst_generator.collection import active_source_specs, source_repo_name
 from pst_generator.pr_sources import pr_source
 from publish_local import graphql, post
 
@@ -197,6 +197,8 @@ def main():
     def xray(query, variables):
         return graphql(token, query, variables)
 
+    configured_sources = active_source_specs(repo)
+    resolved_sources = {}
     failed = False
     for epic, matches in items.items():
         try:
@@ -212,19 +214,27 @@ def main():
             configured = {(source_repo_name(item.get("repo")), item.get("branch") or f"feature/{epic}")
                           for _, _, item in matches}
             versions = {}
+            draft_sources = set()
             draft = False
-            for name, branch in sorted(configured):
-                selected, commit, is_draft = pr_source(repo, name, branch)
+            for spec in configured_sources[epic]:
+                name, branch = spec
+                if spec not in resolved_sources:
+                    resolved_sources[spec] = pr_source(repo, name, branch)
+                selected, commit, is_draft = resolved_sources[spec]
                 versions[name, selected] = commit
-                draft |= is_draft
+                if is_draft:
+                    draft_sources.add((name, selected))
+                    draft |= spec in configured
             specs = list(versions)
             document = collect_release(repo, epic, source_specs={epic: specs})
             group = document["test_sets"][0]
             for test in group["tests"]:
                 source = test["source"]
                 name = "" if source["repository"] == repo.name else source["repository"]
-                if versions.get((name, source["branch"])) != source["commit"]:
+                source_spec = (name, source["branch"])
+                if versions.get(source_spec) != source["commit"]:
                     raise ValueError("Collected scenarios differ from the selected source commits")
+                draft |= source_spec in draft_sources
             synchronize(jira, xray, group, product, draft)
             sources = ", ".join(f"{name or repo.name}:{branch}@{commit}" for (name, branch), commit in versions.items())
             print(f"{epic}: synchronized {sources}", flush=True)

@@ -1,8 +1,10 @@
+import io
+import json
 from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from pst_generator.pr_sources import resolve_pr_sources
+from pst_generator.pr_sources import pr_source, resolve_pr_sources
 
 
 class PullRequestSourcesTests(unittest.TestCase):
@@ -25,3 +27,21 @@ class PullRequestSourcesTests(unittest.TestCase):
             "QA-2": [("", "develop"), ("qe_suit", "feature/QA-2")],
         })
         self.assertEqual(resolve.call_count, 2)
+
+    def test_matching_pr_can_be_on_the_second_page(self):
+        branch = "feature/QA-1"
+        first = io.BytesIO(json.dumps([{"head": {"repo": None, "ref": branch}}]).encode())
+        first.headers = {"Link": '<https://api.github.com/example?page=2>; rel="next"'}
+        second = io.BytesIO(json.dumps([{"head": {
+            "repo": {"full_name": "pagopa/pn-b2b-client"}, "ref": branch, "sha": "current",
+        }}]).encode())
+        second.headers = {}
+        with (
+            patch.dict("os.environ", {"GITHUB_TOKEN": "mock"}),
+            patch("pst_generator.pr_sources.urlopen", side_effect=[first, second]) as request,
+            patch("pst_generator.pr_sources.subprocess.check_output", return_value="current\n"),
+        ):
+            self.assertEqual(pr_source(Path("/checkout/pn-b2b-client"), "", branch),
+                             (branch, "current", True))
+        self.assertEqual(request.call_count, 2)
+        self.assertIn("page=2", request.call_args.args[0].full_url)
