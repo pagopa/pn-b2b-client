@@ -70,6 +70,18 @@ class ReleaseCollectionTests(unittest.TestCase):
         self.assertIn("Source: qe_suit · remote.feature ·", report)
         self.assertIn("**Expected Result**", report)
 
+    def test_retains_both_sources_for_an_identical_scenario(self):
+        self.git(self.qe, "checkout", "feature/remote")
+        content = self.git(self.repo, "show", "feature/local:local.feature")
+        (self.qe / "duplicate.feature").write_text(content + "\n", encoding="utf-8")
+        self.commit(self.qe, "duplicate the manual case")
+
+        result = collect_release(self.repo, "QA-123", {"qe_suit": self.qe})
+        tests = result["test_sets"][0]["tests"]
+        self.assertEqual([test["scenario_id"] for test in tests], ["LOCAL_1", "REMOTE_1"])
+        self.assertEqual({(source["repository"], source["branch"]) for source in tests[0]["sources"]},
+                         {("pn-b2b-client", "feature/local"), ("qe_suit", "feature/remote")})
+
     def test_cross_repository_conflict_stops_complete_set(self):
         self.git(self.qe, "checkout", "feature/remote")
         self.add_feature_content_with_id("LOCAL_1")

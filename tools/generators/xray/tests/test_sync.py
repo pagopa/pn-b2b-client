@@ -48,11 +48,10 @@ class SynchronizationTests(unittest.TestCase):
             (manifest, release, {"repo": "pn-b2b-client", "branch": "feature/one"}),
             (manifest, release, {"repo": "qe_suit", "branch": "feature/two"}),
         ]}
-        group = {"tests": [
-            {"source": {"repository": repo.name, "branch": "develop", "commit": "one"}},
-            {"source": {"repository": "qe_suit", "branch": "feature/other-epic", "commit": "three"}},
-        ]}
-        integrated_only = {"tests": group["tests"][:1]}
+        integrated = {"repository": repo.name, "branch": "develop", "commit": "one"}
+        open_pr = {"repository": "qe_suit", "branch": "feature/other-epic", "commit": "three"}
+        group = {"tests": [{"source": integrated, "sources": [integrated, open_pr]}]}
+        integrated_only = {"tests": [{"source": integrated, "sources": [integrated]}]}
         source_versions = [("develop", "one", False), ("develop", "two", False),
                            ("feature/other-epic", "three", True)]
         with (

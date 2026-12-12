@@ -231,12 +231,12 @@ def main():
             document = collect_release(repo, epic, source_specs={epic: specs})
             group = document["test_sets"][0]
             for test in group["tests"]:
-                source = test["source"]
-                name = "" if source["repository"] == repo.name else source["repository"]
-                source_spec = (name, source["branch"])
-                if versions.get(source_spec) != source["commit"]:
-                    raise ValueError("Collected scenarios differ from the selected source commits")
-                draft |= source_spec in draft_sources
+                for source in test["sources"]:
+                    name = "" if source["repository"] == repo.name else source["repository"]
+                    source_spec = (name, source["branch"])
+                    if versions.get(source_spec) != source["commit"]:
+                        raise ValueError("Collected scenarios differ from the selected source commits")
+                    draft |= source_spec in draft_sources
             synchronize(jira, xray, group, product, draft)
             sources = ", ".join(f"{name or repo.name}:{branch}@{commit}" for (name, branch), commit in versions.items())
             print(f"{epic}: synchronized {sources}", flush=True)
