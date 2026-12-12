@@ -11,6 +11,7 @@ import yaml
 from .core import parse_test_cases
 from .collection import ScenarioCollector, CollectionError, active_source_specs, collect_from_sources, validate_qa_epic
 from .markdown import render_document
+from .pr_sources import resolve_pr_sources
 from .jira import issue_metadata
 from .state import digest, document_fingerprint, input_fingerprint, is_current, matches_state, save_state, version_history
 
@@ -161,6 +162,7 @@ def main() -> int:
         parser.add_argument("--output-dir", type=Path, help="Output directory (default: <repo>/pst)")
         parser.add_argument("--config", type=Path, default=Path("config.yaml"))
         parser.add_argument("--use-state", action="store_true", help="Reuse intact PSTs with matching inputs")
+        parser.add_argument("--resolve-pr-sources", action="store_true")
         parser.add_argument("--source-repo", action="append", default=[], metavar="NAME=PATH",
                             help="Override the local path of a named source repository")
         args = parser.parse_args()
@@ -170,7 +172,10 @@ def main() -> int:
             if not separator or not name or not path:
                 parser.error("--source-repo requires NAME=PATH")
             paths[name] = Path(path)
-        return generate_active(args.repo, args.config, args.output_dir, paths, args.use_state)
+        sources = (resolve_pr_sources(args.repo, active_source_specs(args.repo), paths)
+                   if args.resolve_pr_sources else None)
+        return generate_active(args.repo, args.config, args.output_dir, paths, args.use_state,
+                               selected_sources=sources)
 
     if len(sys.argv) > 1 and sys.argv[1] == "discover":
         parser = argparse.ArgumentParser(description="Inspect active releases and QA Epics")

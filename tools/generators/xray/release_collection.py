@@ -15,10 +15,11 @@ from preview import preview
 
 
 def collect_release(repo: Path, qa_epic: str | None = None,
-                    repo_paths: dict[str, Path] | None = None) -> dict:
+                    repo_paths: dict[str, Path] | None = None, *,
+                    source_specs: dict[str, list[tuple[str, str]]] | None = None) -> dict:
     """Return one complete Test Set preview per active QA Epic."""
     repo = repo.resolve()
-    specs_by_epic = active_source_specs(repo)
+    specs_by_epic = active_source_specs(repo) if source_specs is None else source_specs
     if qa_epic is not None:
         validate_qa_epic(qa_epic)
         if qa_epic not in specs_by_epic:

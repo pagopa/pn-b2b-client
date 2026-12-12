@@ -46,3 +46,25 @@ For this first version, manual cases must be plain `Scenario` blocks directly un
 A `Given/When/Then` sequence becomes an Xray-style step like the existing Jira example: `When` is Action, preceding `Given` clauses are Data, and `Then` clauses are Expected Result. A following `And` extends the current field; another `When` begins another step. Tables and DocStrings are retained in Data. This mapping is a draft for team review, not an Xray API payload.
 
 This is a preview, not yet a Jira/Xray API payload. Before integration, confirm whether the Jira instance uses Xray Cloud or Server/Data Center, the target project and required fields, and where to retain the source Gherkin on the Test.
+
+## Generate Xray
+
+Generate PST calls the Xray workflow for PR changes and closures. To sync one Epic from the
+GitHub UI, open **Actions → Generate Xray → Run workflow**, select `develop`
+and enter the QE Epic key, for example `QA-123`.
+
+The generator reads each in-progress release manifest. If the Epic's branch
+has an open PR targeting `develop`, it reads that branch and prefixes the Test
+Set and Test summaries with `[DRAFT]`. Once the PR closes, the next run reads
+`develop` and removes the prefix from the same issues. Each successful run logs
+the source branch and commit. Releases in `execution` are frozen.
+
+The Test Set is found by Jira project, issue type and Epic label. Generated
+Tests are matched by Epic label and a label derived from the stable scenario ID.
+Removed scenarios are detached from the generated Test Set. Their Jira issues
+and history are retained, and manually added Test Set members are preserved.
+
+Configure `XRAY_CLIENT_ID` and `XRAY_CLIENT_SECRET`, the existing
+`JIRA_CLOUD_ID` variable and `JIRA_API_TOKEN` secret, and `QE_SUIT_TOKEN` with
+read access to the contents and pull requests of `pagopa/qe_suit`. The Jira
+identity needs permission to find and edit QA issues.

@@ -9,10 +9,11 @@ import sys
 from release_collection import (CollectionError, ScenarioCollector,
                                 active_source_specs, collect_release, source_path)
 from preview import review_report
+from pst_generator.pr_sources import resolve_pr_sources
 
 
 def publish(repo: Path, output: Path, source_repo: str = "", branch: str = "",
-            sha: str = "") -> int:
+            sha: str = "", *, use_pr_sources: bool = False) -> int:
     repo = repo.resolve()
     output.mkdir(parents=True, exist_ok=True)
     sources = active_source_specs(repo)
@@ -25,6 +26,8 @@ def publish(repo: Path, output: Path, source_repo: str = "", branch: str = "",
         if actual != sha:
             trigger_error = (f"Source branch {source_repo}:{branch} moved: "
                              f"triggered at {sha}, now at {actual}")
+    if use_pr_sources and not trigger_error:
+        sources = resolve_pr_sources(repo, sources)
     trigger = (f"{source_repo}:{branch} at `{sha}`" if sha else "manual run from develop")
     failures = []
     summary = ["## Xray review", ""]
@@ -33,7 +36,7 @@ def publish(repo: Path, output: Path, source_repo: str = "", branch: str = "",
         try:
             if trigger_error:
                 raise CollectionError(trigger_error)
-            result = collect_release(repo, epic)
+            result = collect_release(repo, epic, source_specs=sources)
             report, _ = review_report(result)
             content = (f"# Xray review for {epic}\n\nTriggered by {trigger}.\n\n"
                        "The source commit of each Test is shown below. This is a preview; "
@@ -63,9 +66,11 @@ def main() -> int:
     parser.add_argument("--source-repo", default="")
     parser.add_argument("--branch", default="")
     parser.add_argument("--sha", default="")
+    parser.add_argument("--resolve-pr-sources", action="store_true")
     args = parser.parse_args()
     try:
-        return publish(args.repo, args.output_dir, args.source_repo, args.branch, args.sha)
+        return publish(args.repo, args.output_dir, args.source_repo, args.branch, args.sha,
+                       use_pr_sources=args.resolve_pr_sources)
     except CollectionError as exc:
         print(exc, file=sys.stderr)
         return 1
