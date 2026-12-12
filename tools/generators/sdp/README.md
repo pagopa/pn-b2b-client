@@ -71,7 +71,8 @@ La tabella contiene link alle issue Jira e ai PST verificati nel repository
 `pagopa/pn-b2b-client`, branch `pst-output`, file `pst_<QA-Epic>.md`.
 Il workflow usa `GITHUB_TOKEN` in sola lettura; un file non trovato è indicato
 come non disponibile. Altri errori GitHub interrompono la pubblicazione.
-Note, rischi e dipendenze sono riportati sotto la tabella, solo quando compilati.
+Note, rischi e dipendenze sono riportati in H6 sotto la tabella, solo quando compilati.
+Il link **Dettagli** accanto al work item porta al blocco della relativa attività nella stessa pagina.
 
 Il riepilogo conta le attività del manifest (non le Epic distinte): categorie
 Jira `new`, `indeterminate`, `done` corrispondono a Da avviare, In corso,
@@ -101,7 +102,7 @@ escapati in Markdown per l'anteprima e XHTML per Confluence.
 
 Le regole seguenti sono riportate in [config.yaml](config.yaml).
 La CLI legge la configurazione per pubblicare. Il workflow include una pianificazione
-giornaliera alle 18:00 `Europe/Rome`, oltre all’avvio manuale.
+giornaliera alle 17:00 `Europe/Rome`, oltre all’avvio manuale.
 
 | Aspetto | Regola |
 | --- | --- |
@@ -112,10 +113,14 @@ giornaliera alle 18:00 `Europe/Rome`, oltre all’avvio manuale.
 | Prima esecuzione | Creazione della pagina se manca |
 | Esecuzioni successive | Aggiornamento della stessa pagina, senza duplicati |
 | Contenuto generato | Sostituito a ogni aggiornamento; usare aggiornamenti versionati per conservare la cronologia |
-| Pianificazione | Ogni giorno alle 18:00, fuso `Europe/Rome`, rispettando ora solare e legale |
+| Pianificazione | Ogni giorno alle 17:00, fuso `Europe/Rome`, rispettando ora solare e legale |
 | Stati pubblicabili | `planned`, `in-progress`, `execution` |
 | Release escluse | `draft` (anteprima disponibile) |
 | Release `closed` | Una pubblicazione finale riuscita, poi esclusione dagli aggiornamenti automatici |
+
+I manifest legacy chiusi, privi sia di `product` sia di `quarter`, sono esclusi
+prima della validazione e della pubblicazione, anche se selezionati manualmente.
+Possono così essere conservati come prove storiche senza migrazione al nuovo formato.
 
 La ricerca usa il filtro API per titolo esatto nello spazio della cartella QA,
 senza scaricare i contenuti di tutte le pagine. Il titolo identifica l'SDP:
@@ -141,7 +146,7 @@ i conflitti di versione non vengono ritentati automaticamente.
 
 ## Workflow giornaliero e manuale
 
-Il trigger `schedule` in `.github/workflows/sdp-generator.yml` usa `0 18 * * *`
+Il trigger `schedule` in `.github/workflows/sdp-generator.yml` usa `0 17 * * *`
 con timezone `Europe/Rome`, gestendo automaticamente ora solare e legale.
 Si attiva quando il workflow è sul branch predefinito e usa i manifest di quel branch.
 GitHub può ritardare l’avvio rispetto all’orario previsto.
@@ -155,8 +160,13 @@ quelle già finalizzate vengono saltate prima delle letture Jira/GitHub.
 Un errore su un manifest non blocca gli altri, ma rende fallita la run complessiva.
 
 
-Da **Actions → sdp_generator → Run workflow**, selezionare il branch,
-il prodotto (`send` o `interop`) e il nome del manifest senza `.yaml`.
+Da **Actions → Generate SDP → Run workflow**, selezionare il branch e `scope`:
+
+- `single`: specificare prodotto (`send` o `interop`) e nome del manifest senza
+  `.yaml`; entrambi sono necessari in questa modalità.
+- `all-active`: elabora le stesse release della schedulazione, incluse le
+  chiusure finali previste. Prodotto e nome del manifest vengono ignorati.
+
 Lasciare `dry_run` disattivato per pubblicare, attivarlo per l'anteprima.
 Il workflow usa `vars.JIRA_CLOUD_ID`, `secrets.CONFLUENCE_API_TOKEN`,
 `secrets.JIRA_API_TOKEN` e il token GitHub in sola lettura.

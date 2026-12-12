@@ -1,0 +1,77 @@
+name: Athena - Review PST
+
+on:
+  workflow_dispatch:
+    inputs:
+      qa_epic:
+        description: QA Epic da revisionare (QA-123)
+        required: true
+        type: string
+      model:
+        description: Modello Copilot
+        default: claude-sonnet-4.6
+        required: true
+        type: string
+      model_dir:
+        description: Cartella nel repository con send-model.md e interop-model.md
+        default: tools/athena/models
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  copilot-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        # Both QA repositories are fetched so manifest-selected branches are available.
+        with:
+          python-version: '3.13'
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: pagopa/qe_suit
+          path: source-repos/qe_suit
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python -m pip install -r tools/athena/requirements.txt
+      - name: Install Copilot CLI
+        run: npm install -g @github/copilot@1.0.114
+      - name: Review PST
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          JIRA_CLOUD_ID: ${{ vars.JIRA_CLOUD_ID }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          CONFLUENCE_API_TOKEN: ${{ secrets.CONFLUENCE_API_TOKEN }}
+          ATHENA_EPIC: ${{ inputs.qa_epic }}
+          ATHENA_MODEL: ${{ inputs.model }}
+          ATHENA_MODEL_DIR: ${{ inputs.model_dir }}
+        run: |
+          python tools/athena/review.py "$ATHENA_EPIC" \
+            --model-dir "$ATHENA_MODEL_DIR" \
+            --output-dir "$RUNNER_TEMP/athena"
+      - name: Publish review summary
+        run: cat "$RUNNER_TEMP/athena/review.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload review and provenance
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: athena-review
+          path: ${{ runner.temp }}/athena/
+          if-no-files-found: error
+      - name: Notify Slack of review result
+        if: ${{ always() }}
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          ATHENA_SLACK_CHANNEL_ID: ${{ vars.ATHENA_SLACK_CHANNEL_ID }}
+          ATHENA_EPIC: ${{ inputs.qa_epic }}
+          ATHENA_JOB_STATUS: ${{ job.status }}
+          ATHENA_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ATHENA_OUTPUT_DIR: ${{ runner.temp }}/athena
+        run: python tools/athena/notify_slack.py

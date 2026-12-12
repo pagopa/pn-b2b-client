@@ -1,6 +1,7 @@
 package it.pagopa.pn.client.b2b.audit;
 
-import it.pagopa.pn.client.b2b.pa.service.utils.InteropTokenSingleton;
+import it.pagopa.pn.client.b2b.pa.service.utils.InteropTokenBinding;
+import it.pagopa.pn.client.b2b.pa.service.utils.InteropTokenInjector;
 import it.pagopa.pn.client.b2b.web.generated.openapi.clients.privateDelivery.api.InternalOnlyApi;
 import it.pagopa.pn.client.b2b.web.generated.openapi.clients.privateDelivery.model.LegalNotificationSearchResponse;
 import it.pagopa.pn.client.b2b.web.generated.openapi.clients.privateDelivery.model.NotificationAttachmentDownloadMetadataResponse;
@@ -20,8 +21,6 @@ import org.springframework.web.client.RestTemplate;
 import java.time.OffsetDateTime;
 import java.util.List;
 
-import static it.pagopa.pn.client.b2b.pa.service.utils.InteropTokenSingleton.INTEROP_ENABLED;
-
 /**
  * Client ad-hoc, usato esclusivamente dagli step di verifica degli audit log di QA-19752, per le 7 API private di
  * pn-delivery e pn-delivery-push che accettano gli header opzionali {@code x-pagopa-pn-uid}/{@code x-pagopa-pn-cx-id}/
@@ -35,18 +34,20 @@ public class AuditLogPrivateApiClient {
     private final InternalOnlyApi internalOnlyApi;
     private final LegalFactsPrivateApi legalFactsPrivateApi;
     private final EventComunicationApi eventComunicationApi;
+    private final InteropTokenBinding interopTokenBinding;
 
     public AuditLogPrivateApiClient(RestTemplate restTemplate,
-                                    InteropTokenSingleton interopTokenSingleton,
+                                    InteropTokenInjector interopTokenInjector,
                                     @Value("${pn.delivery.base-url}") String deliveryBaseUrl,
                                     @Value("${pn.internal.delivery-push-base-url}") String deliveryPushBaseUrl,
-                                    @Value("${pn.external.api-key}") String apiKey,
-                                    @Value("${pn.interop.enable}") String enableInterop) {
+                                    @Value("${pn.external.api-key}") String apiKey) {
         this.internalOnlyApi = new InternalOnlyApi(newDeliveryApiClient(restTemplate, deliveryBaseUrl));
-        String bearerTokenInterop = INTEROP_ENABLED.equalsIgnoreCase(enableInterop) ? interopTokenSingleton.getTokenInterop() : null;
-        var deliveryPushApiClient = newDeliveryPushApiClient(restTemplate, deliveryPushBaseUrl, apiKey, bearerTokenInterop, enableInterop);
+        this.interopTokenBinding = interopTokenInjector.newBinding("auditLogPrivateClient");
+        var deliveryPushApiClient = newDeliveryPushApiClient(restTemplate, deliveryPushBaseUrl, apiKey);
         this.legalFactsPrivateApi = new LegalFactsPrivateApi(deliveryPushApiClient);
         this.eventComunicationApi = new EventComunicationApi(deliveryPushApiClient);
+        // the two delivery-push Apis share the same ApiClient: one registration keeps both up to date
+        this.interopTokenBinding.register(() -> this.legalFactsPrivateApi.getApiClient()::addDefaultHeader);
     }
 
     private static it.pagopa.pn.client.b2b.web.generated.openapi.clients.privateDelivery.ApiClient newDeliveryApiClient(RestTemplate restTemplate, String basePath) {
@@ -55,14 +56,12 @@ public class AuditLogPrivateApiClient {
         return apiClient;
     }
 
-    private static it.pagopa.pn.client.b2b.web.generated.openapi.clients.privateDeliveryPush.ApiClient newDeliveryPushApiClient(
-            RestTemplate restTemplate, String basePath, String apiKey, String bearerTokenInterop, String enableInterop) {
+    private it.pagopa.pn.client.b2b.web.generated.openapi.clients.privateDeliveryPush.ApiClient newDeliveryPushApiClient(
+            RestTemplate restTemplate, String basePath, String apiKey) {
         var apiClient = new it.pagopa.pn.client.b2b.web.generated.openapi.clients.privateDeliveryPush.ApiClient(restTemplate);
         apiClient.setBasePath(basePath);
         apiClient.addDefaultHeader("x-api-key", apiKey);
-        if (INTEROP_ENABLED.equalsIgnoreCase(enableInterop)) {
-            apiClient.addDefaultHeader("Authorization", "Bearer " + bearerTokenInterop);
-        }
+        interopTokenBinding.applyTo(apiClient::addDefaultHeader);
         return apiClient;
     }
 
@@ -93,11 +92,13 @@ public class AuditLogPrivateApiClient {
 
     public LegalFactDownloadMetadataWithContentTypeResponse getLegalFactByIdPrivate(String recipientInternalId, String iun, String legalFactId,
                                                                                     String uid, String cxId, String cxType) {
+        interopTokenBinding.refreshIfChanged();
         return legalFactsPrivateApi.getLegalFactByIdPrivate(recipientInternalId, iun, legalFactId, null, cxTypeAuthFleetPush(cxType), null, uid, cxId);
     }
 
     public List<LegalFactListElementV20> getNotificationLegalFactsPrivate(String recipientInternalId, String iun,
                                                                            String uid, String cxId, String cxType) {
+        interopTokenBinding.refreshIfChanged();
         return legalFactsPrivateApi.getNotificationLegalFactsPrivate(recipientInternalId, iun, null, cxTypeAuthFleetPush(cxType), null, uid, cxId);
     }
 
@@ -110,6 +111,7 @@ public class AuditLogPrivateApiClient {
                 .raddType(raddType)
                 .raddBusinessTransactionId(raddBusinessTransactionId)
                 .raddBusinessTransactionDate(raddBusinessTransactionDate);
+        interopTokenBinding.refreshIfChanged();
         return eventComunicationApi.notifyNotificationRaddRetrieved(iun, body, uid, cxId, cxTypeAuthFleetPush(cxType));
     }
 

@@ -1,20 +1,26 @@
-name: sdp_generator
+name: Generate SDP
 
 on:
   schedule:
-    - cron: "0 18 * * *"
+    - cron: "0 17 * * *"
       timezone: Europe/Rome
   workflow_dispatch:
     inputs:
+      scope:
+        description: Release da elaborare
+        type: choice
+        options: [single, all-active]
+        default: single
+        required: true
       product:
         description: Prodotto
         type: choice
         options: [send, interop]
-        required: true
+        required: false
       release:
         description: Nome del manifest senza .yaml (es. 2.26.0)
         type: string
-        required: true
+        required: false
       dry_run:
         description: Solo anteprima, senza modificare Confluence
         type: boolean
@@ -47,6 +53,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           CONFLUENCE_API_TOKEN: ${{ secrets.CONFLUENCE_API_TOKEN }}
           SDP_PRODUCT: ${{ inputs.product }}
+          SDP_SCOPE: ${{ inputs.scope }}
           SDP_RELEASE: ${{ inputs.release }}
           SDP_DRY_RUN: ${{ inputs.dry_run }}
         run: python tools/generators/sdp/run_workflow.py

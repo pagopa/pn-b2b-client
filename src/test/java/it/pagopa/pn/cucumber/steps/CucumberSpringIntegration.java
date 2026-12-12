@@ -35,6 +35,7 @@ import it.pagopa.pn.client.b2b.pa.service.SqsService;
 import it.pagopa.pn.client.b2b.pa.service.IBffMandateServiceApi;
 import it.pagopa.pn.client.b2b.pa.service.IMandateReverseServiceClient;
 import it.pagopa.pn.client.b2b.pa.service.impl.*;
+import it.pagopa.pn.client.b2b.pa.service.utils.InteropTokenInjector;
 import it.pagopa.pn.client.b2b.pa.service.utils.InteropTokenSingleton;
 import it.pagopa.pn.client.b2b.pa.service.utils.SettableAuthTokenRaddCognito;
 import it.pagopa.pn.client.b2b.pa.utils.DataPreparationRaddVpceService;
@@ -58,6 +59,7 @@ import it.pagopa.pn.cucumber.steps.delayer.validator.DelayerValidator;
 import it.pagopa.pn.cucumber.steps.informalNotification.adapter.InformalCommunicationAdapterResolver;
 import it.pagopa.pn.cucumber.steps.informalNotification.adapter.v1.InformalCommunicationV1Adapter;
 import it.pagopa.pn.cucumber.steps.externalChannel.builders.PaperEngageRequestBuilder;
+import it.pagopa.pn.cucumber.steps.pa.builders.DowntimeEventBuilder;
 import it.pagopa.pn.cucumber.steps.informalNotification.builders.InformalRecipientBuilder;
 import it.pagopa.pn.cucumber.steps.informalNotification.mapper.InformalNotificationRequestMapper;
 import it.pagopa.pn.cucumber.steps.informalNotification.provider.InformalMessageProvider;
@@ -82,6 +84,7 @@ import it.pagopa.pn.cucumber.steps.ingestionPagamenti.config.PaymentEventsSettin
 import it.pagopa.pn.cucumber.steps.ingestionPagamenti.context.PaymentEventsScenarioContext;
 import it.pagopa.pn.cucumber.steps.ingestionPagamenti.service.PagoPaPaymentEventService;
 import it.pagopa.pn.cucumber.steps.ingestionPagamenti.service.PaymentErrorQueueService;
+import it.pagopa.pn.cucumber.steps.messaggiCortesiaEmail.service.TestEmailInboxService;
 import it.pagopa.pn.cucumber.utils.LambdaInvoker;
 import it.pagopa.pn.cucumber.utils.notificationsearch.NotificationSearchCriteriaMapper;
 import it.pagopa.pn.cucumber.utils.validator.SchemaValidator;
@@ -116,6 +119,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         PnBffPaClientImpl.class,
         PnPrivateDeliveryPushExternalClient.class,
         InteropTokenSingleton.class,
+        InteropTokenInjector.class,
         PnServiceDeskClientImpl.class,
         PnGPDClientImpl.class,
         PnPaymentInfoClientImpl.class,
@@ -131,6 +135,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         PnPollingServicePaymentInfo.class,
         CieGeneratorTool.class,
         TaxIdConfiguration.class,
+        TestEmailConfig.class,
 
         PnPollingServiceTimelineRapidV1.class,
         PnPollingServiceStatusRapidV1.class,
@@ -297,6 +302,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         DelayerPlanner.class,
         PnExternalChannelsInternalClientImpl.class,
         PaperEngageRequestBuilder.class,
+        DowntimeEventBuilder.class,
         PnEcInternalClientImpl.class,
         DynamoDbService.class,
         SqsService.class,
@@ -342,6 +348,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         PaymentEventsScenarioContext.class,
         PagoPaPaymentEventService.class,
         PaymentErrorQueueService.class,
+        TestEmailInboxService.class,
         PaymentEventsSettings.class,
         NationalRegistryBatchService.class,
         NationalRegistryRequestService.class
