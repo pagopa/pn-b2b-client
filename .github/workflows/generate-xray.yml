@@ -21,8 +21,12 @@ on:
   workflow_dispatch:
     inputs:
       qa_epic:
-        description: 'QE Epic key (for example QA-123)'
-        required: true
+        description: 'QE Epic key for synchronization (for example QA-123)'
+        required: false
+        type: string
+      verify_test_set:
+        description: 'Existing Test Set key for a read-only credential check'
+        required: false
         type: string
 
 permissions:
@@ -37,7 +41,8 @@ jobs:
   synchronize:
     if: >-
       inputs.automatic_sync ||
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop')
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop' &&
+       inputs.verify_test_set == '')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -90,3 +95,53 @@ jobs:
             args+=(--qa-epic "$QA_EPIC")
           fi
           python tools/generators/xray/sync.py "${args[@]}"
+
+  verify-credentials:
+    if: github.event_name == 'workflow_dispatch' && inputs.verify_test_set != '' && !inputs.automatic_sync
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: develop
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r tools/generators/xray/requirements.txt
+      - name: Read the existing Xray Test Set
+        working-directory: tools/generators/xray
+        env:
+          TEST_SET: ${{ inputs.verify_test_set }}
+          XRAY_CLIENT_ID: ${{ secrets.XRAY_CLIENT_ID }}
+          XRAY_CLIENT_SECRET: ${{ secrets.XRAY_CLIENT_SECRET }}
+        run: |
+          python - <<'PYTHON'
+          import os
+          import re
+
+          from publish_local import graphql, post
+
+          key = os.environ["TEST_SET"]
+          if not re.fullmatch(r"QA-[0-9]+", key):
+              raise SystemExit("Enter an existing QA Test Set key.")
+          client_id = os.environ["XRAY_CLIENT_ID"]
+          secret = os.environ["XRAY_CLIENT_SECRET"]
+          if not client_id or not secret:
+              raise SystemExit("Both Xray secrets must be available to the runner.")
+          try:
+              token = post("/authenticate", {"client_id": client_id, "client_secret": secret})
+              if not isinstance(token, str) or not token:
+                  raise ValueError("Invalid Xray authentication response")
+              print("Xray authentication succeeded.", flush=True)
+              result = graphql(token, """
+                query($jql: String!) {
+                  getTestSets(jql: $jql, limit: 1) { results { jira(fields: ["key"]) } }
+                }
+              """, {"jql": f"key = {key}"})
+              if not any(item["jira"]["key"] == key for item in result["getTestSets"]["results"]):
+                  raise ValueError(f"Test Set {key} was not found or is not visible.")
+          except (ValueError, KeyError, TypeError) as exc:
+              raise SystemExit(f"Xray credential check failed: {exc}") from None
+          print(f"Read Test Set {key} successfully.")
+          PYTHON
