@@ -2,7 +2,7 @@
 Feature: Test API M2M of e-service template
 
   @m2m-parte2-settembre
-  @e-service-template-m2m-unsuspend
+    @e-service-template-m2m-unsuspend
   Scenario Outline: [INTEROP-EST-M2M-UNSUSPEND_01] Un utente con ruolo m2m-admin può effettuare la riattivazione di un e-service template
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità <mode> in stato di SUSPENDED
@@ -20,7 +20,7 @@ Feature: Test API M2M of e-service template
       | ricezione |
 
   @m2m-parte2-settembre
-  @e-service-template-m2m-unsuspend
+    @e-service-template-m2m-unsuspend
   Scenario Outline: [INTEROP-EST-M2M-UNSUSPEND_02] Un utente con ruolo m2m NON può effettuare la riattivazione di un e-service template
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità <mode> in stato di SUSPENDED
@@ -38,7 +38,7 @@ Feature: Test API M2M of e-service template
       | ricezione |
 
   @m2m-parte2-settembre
-  @e-service-template-m2m-unsuspend
+    @e-service-template-m2m-unsuspend
   Scenario Outline: [INTEROP-EST-M2M-UNSUSPEND_03] Un utente NON può effettuare la riattivazione di un e-service template indicando degli identificativi inesistenti
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità <mode> in stato di SUSPENDED
@@ -61,7 +61,7 @@ Feature: Test API M2M of e-service template
       | ricezione |
 
   @m2m-parte2-settembre
-  @e-service-template-m2m-unsuspend
+    @e-service-template-m2m-unsuspend
   Scenario Outline: [INTEROP-EST-M2M-UNSUSPEND_04] Un utente NON può effettuare la riattivazione di un e-service template indicando un auth token non valido
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità <mode> in stato di SUSPENDED
@@ -83,7 +83,7 @@ Feature: Test API M2M of e-service template
       | ricezione |
 
   @m2m-parte2-settembre
-  @e-service-template-m2m-unsuspend
+    @e-service-template-m2m-unsuspend
   Scenario Outline: [INTEROP-EST-M2M-UNSUSPEND_05] Un utente con ruolo m2m-admin NON può effettuare la riattivazione di un e-service template in stato diverso da SUSPENDED
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità <mode> in stato di <state>
@@ -105,7 +105,7 @@ Feature: Test API M2M of e-service template
       | ricezione | DEPRECATED | 409  |
 
   @m2m-parte2-settembre
-  @e-service-template-m2m-unsuspend
+    @e-service-template-m2m-unsuspend
   Scenario Outline: [INTEROP-EST-M2M-UNSUSPEND_06] Un utente con ruolo m2m-admin NON può effettuare la riattivazione di un e-service template se non appartiene all'ente creatore
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità <mode> in stato di SUSPENDED
@@ -124,8 +124,8 @@ Feature: Test API M2M of e-service template
       | ricezione |
 
   @m2m-patch
-  @m2m-parte2-settembre
-  @e-service-template-m2m-patch
+    @m2m-parte2-settembre
+    @e-service-template-m2m-patch
   Scenario Outline: [INTEROP-EST-M2M-PATCH_01] Un utente con ruolo M2M-ADMIN può effettuare una modifica parziale di un e-service template in stato DRAFT (Parte2#Scenario intorno a 145)
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità <mode> in stato di DRAFT
@@ -148,8 +148,8 @@ Feature: Test API M2M of e-service template
       | ricezione |
 
   @m2m-patch
-  @m2m-parte2-settembre
-  @e-service-template-m2m-patch
+    @m2m-parte2-settembre
+    @e-service-template-m2m-patch
   Scenario Outline: [INTEROP-EST-M2M-PATCH_02] Un utente con ruolo M2M NON può effettuare una modifica parziale di un e-service template (Parte2#Scenario intorno a 147)
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità <mode> in stato di DRAFT
@@ -174,8 +174,8 @@ Feature: Test API M2M of e-service template
     Then si ottiene lo status code 404
 
   @m2m-patch
-  @m2m-parte2-settembre
-  @e-service-template-m2m-patch
+    @m2m-parte2-settembre
+    @e-service-template-m2m-patch
   Scenario Outline: [INTEROP-EST-M2M-PATCH_04] Un utente NON può effettuare una modifica parziale di un e-service template indicando un token non valido (Parte2#Scenario intorno a 149)
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità <mode> in stato di DRAFT
@@ -194,8 +194,8 @@ Feature: Test API M2M of e-service template
       | ricezione |
 
   @m2m-patch
-  @m2m-parte2-settembre
-  @e-service-template-m2m-patch
+    @m2m-parte2-settembre
+    @e-service-template-m2m-patch
   Scenario Outline: [INTEROP-EST-M2M-PATCH_05] Un utente con ruolo M2M-ADMIN NON può effettuare una modifica parziale di un e-service template in stato diverso da DRAFT (Parte2#Scenario intorno a 150)
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità <mode> in stato di <stato>
@@ -217,8 +217,8 @@ Feature: Test API M2M of e-service template
       | SUSPENDED  | ricezione |
 
   @m2m-patch
-  @m2m-parte2-settembre
-  @e-service-template-m2m-patch
+    @m2m-parte2-settembre
+    @e-service-template-m2m-patch
   Scenario Outline: [INTEROP-EST-M2M-PATCH_06] Un utente con ruolo M2M-ADMIN NON può effettuare una modifica parziale di un e-service template che non gli appartiene (Parte2#Scenario intorno a 151)
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità <mode> in stato di DRAFT
@@ -237,8 +237,8 @@ Feature: Test API M2M of e-service template
       | ricezione |
 
   @m2m-patch
-  @m2m-parte2-settembre
-  @e-service-template-version-m2m-patch
+    @m2m-parte2-settembre
+    @e-service-template-version-m2m-patch
   Scenario Outline: [INTEROP-EST-VERSION-M2M-PATCH_01] Un utente con ruolo M2M-ADMIN può effettuare una modifica parziale di una versione di un e-service template in stato DRAFT (Parte2#Scenario intorno a 152)
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità <mode> in stato di DRAFT
@@ -261,8 +261,8 @@ Feature: Test API M2M of e-service template
       | ricezione |
 
   @m2m-patch
-  @m2m-parte2-settembre
-  @e-service-template-version-m2m-patch
+    @m2m-parte2-settembre
+    @e-service-template-version-m2m-patch
   Scenario Outline: [INTEROP-EST-VERSION-M2M-PATCH_02] Un utente con ruolo M2M NON può effettuare una modifica parziale di una versione di un e-service template (Parte2#Scenario intorno a 154)
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità <mode> in stato di DRAFT
@@ -287,8 +287,8 @@ Feature: Test API M2M of e-service template
     Then si ottiene lo status code 404
 
   @m2m-patch
-  @m2m-parte2-settembre
-  @e-service-template-version-m2m-patch
+    @m2m-parte2-settembre
+    @e-service-template-version-m2m-patch
   Scenario Outline: [INTEROP-EST-VERSION-M2M-PATCH_04] Un utente NON può effettuare una modifica parziale di una versione di un e-service template indicando un token non valido (Parte2#Scenario intorno a 156)
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità <mode> in stato di DRAFT
@@ -307,8 +307,8 @@ Feature: Test API M2M of e-service template
       | ricezione |
 
   @m2m-patch
-  @m2m-parte2-settembre
-  @e-service-template-version-m2m-patch
+    @m2m-parte2-settembre
+    @e-service-template-version-m2m-patch
   Scenario Outline: [INTEROP-EST-VERSION-M2M-PATCH_05] Un utente con ruolo M2M-ADMIN NON può effettuare una modifica parziale di una versione di un e-service template in stato diverso da DRAFT (Parte2#Scenario intorno a 157)
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità <mode> in stato di <stato>
@@ -342,8 +342,8 @@ Feature: Test API M2M of e-service template
     Then l'ultima versione dell'e-service template non ha subito modifiche
 
   @m2m-patch
-  @m2m-parte2-settembre
-  @e-service-template-version-quota-m2m-patch
+    @m2m-parte2-settembre
+    @e-service-template-version-quota-m2m-patch
   Scenario Outline: [INTEROP-EST-VERSION-QUOTAS-M2M-PATCH_01] Un utente con ruolo M2M-ADMIN può effettuare una modifica parziale delle quote una versione di un e-service template in stato DRAFT (Parte2#Scenario intorno a 180)
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità <mode> in stato di <state>
@@ -368,8 +368,8 @@ Feature: Test API M2M of e-service template
       | ricezione | SUSPENDED |
 
   @m2m-patch
-  @m2m-parte2-settembre
-  @e-service-template-version-quota-m2m-patch
+    @m2m-parte2-settembre
+    @e-service-template-version-quota-m2m-patch
   Scenario Outline: [INTEROP-EST-VERSION-QUOTAS-M2M-PATCH_02] Un utente con ruolo M2M NON può effettuare una modifica parziale delle quote una versione di un e-service template (Parte2#Scenario intorno a 182)
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità <mode> in stato di <state>
@@ -396,8 +396,8 @@ Feature: Test API M2M of e-service template
     Then si ottiene lo status code 404
 
   @m2m-patch
-  @m2m-parte2-settembre
-  @e-service-template-version-quota-m2m-patch
+    @m2m-parte2-settembre
+    @e-service-template-version-quota-m2m-patch
   Scenario Outline: [INTEROP-EST-VERSION-QUOTAS-M2M-PATCH_04] Un utente NON può effettuare una modifica parziale delle quote una versione di un e-service template indicando un token non valido (Parte2#Scenario intorno a 184)
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità <mode> in stato di <state>
@@ -418,8 +418,8 @@ Feature: Test API M2M of e-service template
       | ricezione | SUSPENDED |
 
   @m2m-patch
-  @m2m-parte2-settembre
-  @e-service-template-version-quota-m2m-patch
+    @m2m-parte2-settembre
+    @e-service-template-version-quota-m2m-patch
   Scenario Outline: [INTEROP-EST-VERSION-QUOTAS-M2M-PATCH_05] Un utente con ruolo M2M-ADMIN NON può effettuare una modifica parziale delle quote una versione di un e-service template in stato diverso da PUBLISHED o SUSPENDED (Parte2#Scenario intorno a 185)
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità <mode> in stato di <stato>
@@ -451,8 +451,8 @@ Feature: Test API M2M of e-service template
     Then l'ultima versione dell'e-service template non ha subito modifiche
 
   @m2m-v3-204-to-200
-  @m2m-parte2-ottobre
-  @e-service-template-m2m-delete
+    @m2m-parte2-ottobre
+    @e-service-template-m2m-delete
   Scenario Outline: [INTEROP-EST-M2M-DELETE_01] Un utente con ruolo M2M-ADMIN può effettuare la cancellazione di un e-service template
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità <mode> in stato di DRAFT
@@ -475,7 +475,7 @@ Feature: Test API M2M of e-service template
       | ricezione |
 
   @m2m-parte2-ottobre
-  @e-service-template-m2m-delete
+    @e-service-template-m2m-delete
   Scenario Outline: [INTEROP-EST-M2M-DELETE_02] Un utente con ruolo M2M NON può effettuare la cancellazione di un e-service template
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità <mode> in stato di DRAFT
@@ -520,7 +520,7 @@ Feature: Test API M2M of e-service template
     And l'e-service template esiste ancora
 
   @m2m-parte2-ottobre
-  @e-service-template-m2m-delete
+    @e-service-template-m2m-delete
   Scenario Outline: [INTEROP-EST-M2M-DELETE_05_B] Un utente con ruolo M2M-ADMIN NON può effettuare la cancellazione di un e-service template in stato non-DRAFT che non gli appartiene
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità <mode> in stato di <state>
@@ -536,7 +536,7 @@ Feature: Test API M2M of e-service template
       | erogazione | DEPRECATED |
 
   @m2m-parte2-ottobre
-  @e-service-template-m2m-delete
+    @e-service-template-m2m-delete
   Scenario Outline: [INTEROP-EST-M2M-DELETE_06] Un utente con ruolo M2M-ADMIN NON può effettuare la cancellazione di un e-service template in stato non-DRAFT
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità <mode> in stato di <state>
@@ -558,7 +558,7 @@ Feature: Test API M2M of e-service template
       | ricezione | DEPRECATED |
 
   @m2m-parte2-ottobre
-  @e-service-template-m2m-version-create
+    @e-service-template-m2m-version-create
   Scenario Outline: [INTEROP-EST-M2M-VERSION-CREATE_01_A] Un utente con ruolo M2M-ADMIN può effettuare la creazione di una versione di un e-service template la cui precedente versione è in un qualsiasi stato diverso da DRAFT
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di <stato>
@@ -594,7 +594,7 @@ Feature: Test API M2M of e-service template
       # 3 perché l'avere una versione in stato DEPRECATED ha implicato la pubblicazione di una seconda versione già all'inizio
 
   @m2m-parte2-ottobre
-  @e-service-template-m2m-version-create
+    @e-service-template-m2m-version-create
   Scenario Outline: [INTEROP-EST-M2M-VERSION-CREATE_02] Un utente con ruolo M2M NON può effettuare la creazione di una versione di un e-service template
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di <stato>
@@ -620,7 +620,7 @@ Feature: Test API M2M of e-service template
     Then si ottiene response status code 409
 
   @m2m-parte2-ottobre
-  @e-service-template-m2m-version-create
+    @e-service-template-m2m-version-create
   Scenario Outline: [INTEROP-EST-M2M-VERSION-CREATE_04] Un utente NON può effettuare la creazione di una versione di un e-service template che non gli appartiene
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di <stato>
@@ -648,7 +648,7 @@ Feature: Test API M2M of e-service template
     Then si ottiene response status code 401
 
   @happy-path
-  @e-service-template-m2m-version-get
+    @e-service-template-m2m-version-get
   Scenario Outline: [M2MG_ESERVICETEMPLATES_1] Recupero corretto delle versioni di un template e-service con utente autorizzato (Scenario 17)
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità erogazione in stato di PUBLISHED
@@ -683,8 +683,8 @@ Feature: Test API M2M of e-service template
     Then si ottiene lo status code 401
 
   @eservice_published_delegation
-  @eservice_published_delegation_m2m_v3
-  @happy-path
+    @eservice_published_delegation_m2m_v3
+    @happy-path
   Scenario Outline: [M2M_ESERVICE_TEMPLATE_INSTANCE_PUBLISHED_UPDATE_DELEGATION_1] Un utente con ruolo M2M-ADMIN può effettuare una modifica parziale della delega di un e-service template instance precedentemente creato in uno degli stati permessi
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità ricezione in stato di PUBLISHED
@@ -724,8 +724,8 @@ Feature: Test API M2M of e-service template
       | DEPRECATED              | %null               | false                   |
 
   @eservice_published_delegation
-  @eservice_published_delegation_m2m_v3
-  @sad-path
+    @eservice_published_delegation_m2m_v3
+    @sad-path
   Scenario Outline: [M2M_ESERVICE_TEMPLATE_INSTANCE_PUBLISHED_UPDATE_DELEGATION_2] Un utente con ruolo M2M-ADMIN NON può modificare le flag di delega tecnica di un e-service template instance precedentemente creato ottenendo uno stato non permesso
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità ricezione in stato di PUBLISHED
@@ -745,8 +745,8 @@ Feature: Test API M2M of e-service template
       | DEPRECATED              | %null               | true                    |
 
   @eservice_published_delegation
-  @eservice_published_delegation_m2m_v3
-  @sad-path
+    @eservice_published_delegation_m2m_v3
+    @sad-path
   Scenario Outline: [M2M_ESERVICE_TEMPLATE_INSTANCE_PUBLISHED_UPDATE_DELEGATION_3] Un utente con ruolo M2M-ADMIN NON può modificare le flag di delega amministrativa di un e-service template instance precedentemente creato ottenendo uno stato non permesso
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità ricezione in stato di PUBLISHED
@@ -763,8 +763,8 @@ Feature: Test API M2M of e-service template
       | DEPRECATED              |
 
   @eservice_published_delegation
-  @eservice_published_delegation_m2m_v3
-  @sad-path
+    @eservice_published_delegation_m2m_v3
+    @sad-path
   Scenario Outline: [M2M_ESERVICE_TEMPLATE_INSTANCE_PUBLISHED_UPDATE_DELEGATION_4] Un utente con ruolo M2M-ADMIN NON può modificare le flag di delega di un e-service template instance precedentemente creato avendo un token non valido
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità ricezione in stato di PUBLISHED
@@ -781,8 +781,8 @@ Feature: Test API M2M of e-service template
       | DEPRECATED              |
 
   @eservice_published_delegation
-  @eservice_published_delegation_m2m_v3
-  @sad-path
+    @eservice_published_delegation_m2m_v3
+    @sad-path
   Scenario Outline: [M2M_ESERVICE_TEMPLATE_INSTANCE_PUBLISHED_UPDATE_DELEGATION_5] Un utente con ruolo M2M NON può modificare le flag di delega di un e-service template instance precedentemente creato
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità ricezione in stato di PUBLISHED
@@ -798,8 +798,8 @@ Feature: Test API M2M of e-service template
       | DEPRECATED              |
 
   @eservice_published_delegation
-  @eservice_published_delegation_m2m_v3
-  @sad-path
+    @eservice_published_delegation_m2m_v3
+    @sad-path
   Scenario Outline: [M2M_ESERVICE_TEMPLATE_INSTANCE_PUBLISHED_UPDATE_DELEGATION_6] Un utente con ruolo M2M-ADMIN NON può effettuare una modifica parziale della delega di un e-service template instance precedentemente creato se non gli appartiene e per cui non possiede la delega in erogazione
     Given l'utente è un "admin" di "PA1"
     And l'utente effettua la creazione di un e-service template in modalità ricezione in stato di PUBLISHED
@@ -827,7 +827,7 @@ Feature: Test API M2M of e-service template
     And l'e-service non ha subito modifiche
 
   @e-service-template-m2m-version-create
-  @m2m-eservice-template-version-description
+    @m2m-eservice-template-version-description
   Scenario Outline: [ESERVICE_TEMPLATE_CREATE_VERSION_DESCRIPTION_1] La creazione di un e-service template non va a buon fine se la descrizione della sua versione contiene meno di 10 caratteri
     Given l'utente è un "admin" di "PA1" con ruolo M2M m2m-admin
     When l'utente tenta la creazione dell'e-service template con la configurazione predefinita e con la descrizione della versione impostata a "<descrizione>"
@@ -924,3 +924,17 @@ Feature: Test API M2M of e-service template
     And l'utente effettua la creazione di un e-service template in modalità ricezione in stato di DRAFT
     When l'utente tenta delle modifiche alla versione dell'e-service template con una descrizione di lunghezza 401
     Then si ottiene status code 400
+
+  @work-item:QA-20019
+  @eservice_description_max_length
+  Scenario Outline: [ESERVICE_TEMPLATE_CREATE_MANDATORY_DESCRIPTION] La creazione di un e-service template può andare a buon fine solo se è presente una descrizione della versione di 10 o più caratteri
+    Given l'utente è un "admin" di "PA1" con ruolo M2M m2m-admin
+    When l'utente tenta la creazione del template e-service con la seguente configurazione:
+      | version-description-length | <version-description-length> |
+    And si ottiene status code <status-code>
+    Examples:
+      | version-description-length | status-code |
+      | -1                 | 400         |
+      | 0                  | 400         |
+      | 9                  | 400         |
+      | 10                 | 200         |
