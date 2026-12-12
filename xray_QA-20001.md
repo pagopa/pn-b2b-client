@@ -1,6 +1,6 @@
 # Xray review for QA-20001
 
-Triggered by manual run from develop.
+Triggered by pn-b2b-client:feature/xray_generator at `ed7f47ae01f36693bac550a2fffa548fee3a469f`.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
