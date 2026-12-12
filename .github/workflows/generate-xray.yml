@@ -6,6 +6,9 @@ on:
       automatic_sync:
         required: true
         type: boolean
+      validated_snapshot:
+        required: true
+        type: string
     secrets:
       QE_SUIT_TOKEN:
         required: true
@@ -66,6 +69,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           QA_EPIC: ${{ inputs.qa_epic }}
           AUTOMATIC_SYNC: ${{ inputs.automatic_sync }}
+          VALIDATED_SNAPSHOT: ${{ inputs.validated_snapshot }}
           GITHUB_TOKEN: ${{ github.token }}
           QE_SUIT_TOKEN: ${{ secrets.QE_SUIT_TOKEN }}
           JIRA_CLOUD_ID: ${{ vars.JIRA_CLOUD_ID }}
@@ -74,7 +78,9 @@ jobs:
           XRAY_CLIENT_SECRET: ${{ secrets.XRAY_CLIENT_SECRET }}
         run: |
           args=()
-          if [[ "$AUTOMATIC_SYNC" != true && "$EVENT_NAME" == 'workflow_dispatch' ]]; then
+          if [[ "$AUTOMATIC_SYNC" == true ]]; then
+            args+=(--validated-snapshot "$VALIDATED_SNAPSHOT")
+          elif [[ "$EVENT_NAME" == 'workflow_dispatch' ]]; then
             if [[ ! "$QA_EPIC" =~ ^QA-[0-9]+$ ]]; then
               echo 'Enter a QE Epic key such as QA-123.'
               exit 1

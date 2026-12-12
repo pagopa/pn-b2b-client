@@ -1,5 +1,6 @@
 """Resolve configured QA branches to their open PR or integrated source."""
 
+from hashlib import sha256
 import json
 import os
 import subprocess
@@ -40,11 +41,21 @@ def pr_source(repo, name, branch, repo_paths=None):
 
 
 def resolve_pr_sources(repo, configured, repo_paths=None):
-    resolved = {}
-    for specs in configured.values():
-        for name, branch in specs:
-            if (name, branch) not in resolved:
-                selected, _, _ = pr_source(repo, name, branch, repo_paths)
-                resolved[name, branch] = (name, selected)
-    return {epic: sorted({resolved[spec] for spec in specs})
+    resolved = resolve_pr_revisions(repo, configured, repo_paths)
+    return branches_for_sources(configured, resolved)
+
+
+def branches_for_sources(configured, resolved):
+    return {epic: sorted({(name, resolved[name, branch][0]) for name, branch in specs})
             for epic, specs in configured.items()}
+
+
+def resolve_pr_revisions(repo, configured, repo_paths=None):
+    specs = sorted({spec for sources in configured.values() for spec in sources})
+    return {spec: pr_source(repo, *spec, repo_paths) for spec in specs}
+
+
+def revision_fingerprint(repo, resolved):
+    head = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+    payload = json.dumps([head, sorted(resolved.items())], separators=(",", ":"))
+    return sha256(payload.encode()).hexdigest()

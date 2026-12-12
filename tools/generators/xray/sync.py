@@ -11,7 +11,7 @@ import yaml
 
 from release_collection import collect_release, validate_qa_epic
 from pst_generator.collection import active_source_specs, source_repo_name
-from pst_generator.pr_sources import pr_source
+from pst_generator.pr_sources import pr_source, resolve_pr_revisions, revision_fingerprint
 from publish_local import graphql, post
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "epic"))
@@ -176,6 +176,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     parser.add_argument("--qa-epic")
+    parser.add_argument("--validated-snapshot")
     args = parser.parse_args()
     repo = args.repo.resolve()
     items = active_items(repo)
@@ -188,6 +189,12 @@ def main():
                for matches in items.values() for _, release, _ in matches):
         print("No matching QE Epics in in-progress releases.")
         return 0
+    configured_sources = active_source_specs(repo)
+    resolved_sources = {}
+    if args.validated_snapshot is not None:
+        resolved_sources = resolve_pr_revisions(repo, configured_sources)
+        if revision_fingerprint(repo, resolved_sources) != args.validated_snapshot:
+            raise ValueError("Source revisions changed since the Xray preview; rerun Generate PST")
     jira = JiraClient(os.environ["JIRA_CLOUD_ID"], os.environ["JIRA_API_TOKEN"])
     token = post("/authenticate", {"client_id": os.environ["XRAY_CLIENT_ID"],
                                    "client_secret": os.environ["XRAY_CLIENT_SECRET"]})
@@ -197,8 +204,6 @@ def main():
     def xray(query, variables):
         return graphql(token, query, variables)
 
-    configured_sources = active_source_specs(repo)
-    resolved_sources = {}
     failed = False
     for epic, matches in items.items():
         try:

@@ -79,3 +79,19 @@ class SynchronizationTests(unittest.TestCase):
             (jira.return_value, ANY, group, "INTEROP", True),
             (jira.return_value, ANY, integrated_only, "INTEROP", False),
         ])
+
+    def test_changed_snapshot_stops_before_authentication_or_writes(self):
+        items = {"QA-123": [(Path("releases/send/1.yaml"), {"status": "in-progress"}, {})]}
+        with (
+            patch("sys.argv", ["sync", "--validated-snapshot", "preview"]),
+            patch("sync.active_items", return_value=items),
+            patch("sync.active_source_specs", return_value={"QA-123": [("", "feature/QA-123")]}),
+            patch("sync.resolve_pr_revisions", return_value={("", "feature/QA-123"): ("develop", "new", False)}),
+            patch("sync.revision_fingerprint", return_value="changed"),
+            patch("sync.JiraClient") as jira,
+            patch("sync.post") as post,
+        ):
+            with self.assertRaisesRegex(ValueError, "Source revisions changed"):
+                main()
+        jira.assert_not_called()
+        post.assert_not_called()

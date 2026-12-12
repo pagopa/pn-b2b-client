@@ -9,7 +9,7 @@ import sys
 from release_collection import (CollectionError, ScenarioCollector,
                                 active_source_specs, collect_release, source_path)
 from preview import review_report
-from pst_generator.pr_sources import resolve_pr_sources
+from pst_generator.pr_sources import branches_for_sources, resolve_pr_revisions, revision_fingerprint
 
 
 def publish(repo: Path, output: Path, source_repo: str = "", branch: str = "",
@@ -27,7 +27,8 @@ def publish(repo: Path, output: Path, source_repo: str = "", branch: str = "",
             trigger_error = (f"Source branch {source_repo}:{branch} moved: "
                              f"triggered at {sha}, now at {actual}")
     if use_pr_sources and not trigger_error:
-        sources = resolve_pr_sources(repo, sources)
+        resolved = resolve_pr_revisions(repo, sources)
+        sources = branches_for_sources(sources, resolved)
     trigger = (f"{source_repo}:{branch} at `{sha}`" if sha else "manual run from develop")
     failures = []
     summary = ["## Xray review", ""]
@@ -56,6 +57,10 @@ def publish(repo: Path, output: Path, source_repo: str = "", branch: str = "",
     if path := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(path, "a", encoding="utf-8") as stream:
             stream.write(message)
+    if use_pr_sources and not trigger_error and not failures:
+        if path := os.environ.get("GITHUB_OUTPUT"):
+            with open(path, "a", encoding="utf-8") as stream:
+                stream.write(f"validated_snapshot={revision_fingerprint(repo, resolved)}\n")
     return int(bool(failures))
 
 
