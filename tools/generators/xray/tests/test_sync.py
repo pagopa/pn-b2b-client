@@ -40,7 +40,7 @@ class SynchronizationTests(unittest.TestCase):
             ("PUT", "/rest/api/3/issue/QA-101", {"fields": {"summary": "Test manuali QA-123"}}),
         ])
 
-    def test_sync_uses_shared_release_sources_including_other_epic_branches(self):
+    def test_shared_open_pr_marks_draft_only_when_it_contributes_a_manual_test(self):
         repo = Path.cwd().resolve()
         manifest = Path("releases/interop/legacy.yaml")
         release = {"status": "in-progress"}
@@ -52,6 +52,9 @@ class SynchronizationTests(unittest.TestCase):
             {"source": {"repository": repo.name, "branch": "develop", "commit": "one"}},
             {"source": {"repository": "qe_suit", "branch": "feature/other-epic", "commit": "three"}},
         ]}
+        integrated_only = {"tests": group["tests"][:1]}
+        source_versions = [("develop", "one", False), ("develop", "two", False),
+                           ("feature/other-epic", "three", True)]
         with (
             patch("sys.argv", ["sync", "--qa-epic", "QA-123"]),
             patch.dict(os.environ, {key: "mock" for key in
@@ -62,13 +65,18 @@ class SynchronizationTests(unittest.TestCase):
             }),
             patch("sync.JiraClient") as jira,
             patch("sync.post", return_value="token"),
-            patch("sync.pr_source", side_effect=[("develop", "one", False), ("develop", "two", False),
-                                                ("feature/other-epic", "three", True)]),
-            patch("sync.collect_release", return_value={"test_sets": [group]}) as collect,
+            patch("sync.pr_source", side_effect=source_versions * 2),
+            patch("sync.collect_release", side_effect=[{"test_sets": [group]},
+                                                       {"test_sets": [integrated_only]}]) as collect,
             patch("sync.synchronize") as publish,
         ):
             self.assertEqual(main(), 0)
-        collect.assert_called_once_with(repo, "QA-123",
-                                       source_specs={"QA-123": [("", "develop"), ("qe_suit", "develop"),
-                                                                 ("qe_suit", "feature/other-epic")]})
-        publish.assert_called_once_with(jira.return_value, ANY, group, "INTEROP", True)
+            self.assertEqual(main(), 0)
+        self.assertEqual(collect.call_count, 2)
+        collect.assert_called_with(repo, "QA-123", source_specs={
+            "QA-123": [("", "develop"), ("qe_suit", "develop"), ("qe_suit", "feature/other-epic")],
+        })
+        self.assertEqual([call.args for call in publish.call_args_list], [
+            (jira.return_value, ANY, group, "INTEROP", True),
+            (jira.return_value, ANY, integrated_only, "INTEROP", False),
+        ])

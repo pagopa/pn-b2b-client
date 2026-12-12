@@ -211,8 +211,10 @@ def main():
             product = release.get("product", manifest.parent.name.upper())
             if product not in {"SEND", "INTEROP"}:
                 raise ValueError(f"Unsupported product {product!r}")
-            configured = {(source_repo_name(item.get("repo")), item.get("branch") or f"feature/{epic}")
-                          for _, _, item in matches}
+            own_specs = {
+                (source_repo_name(item.get("repo")), item.get("branch") or f"feature/{epic}")
+                for _, _, item in matches
+            }
             versions = {}
             draft_sources = set()
             draft = False
@@ -224,7 +226,7 @@ def main():
                 versions[name, selected] = commit
                 if is_draft:
                     draft_sources.add((name, selected))
-                    draft |= spec in configured
+                    draft |= spec in own_specs
             specs = list(versions)
             document = collect_release(repo, epic, source_specs={epic: specs})
             group = document["test_sets"][0]
