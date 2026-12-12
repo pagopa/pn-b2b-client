@@ -40,6 +40,22 @@ class CollectionTest(unittest.TestCase):
         self.assertIn('Fix Version: release-updated', pst.read_text())
         self.assertEqual(len(version_history(output, 'QA-123')), 3)
 
+    def test_epic_without_scenarios_does_not_block_the_batch(self):
+        config = self.repo / 'config.yaml'
+        config.write_text('{}')
+        output = self.repo / 'pst'
+        sources = {'QA-456': [('', 'base')], 'QA-123': [('', 'base')]}
+        commit = subprocess.check_output(['git', '-C', str(self.repo), 'rev-parse', 'base'],
+                                         text=True).strip()
+
+        with contextlib.redirect_stdout(io.StringIO()) as log:
+            self.assertEqual(generate_active(self.repo, config, output, selected_sources=sources,
+                                             commits={('', 'base'): commit}), 0)
+
+        self.assertIn('QA-456: PST non ancora disponibile', log.getvalue())
+        self.assertFalse((output / 'pst_QA-456.md').exists())
+        self.assertTrue((output / 'pst_QA-123.md').exists())
+
     def test_missing_other_branch_warns_and_recovery_updates_pst(self):
         release = self.repo / 'releases/product/1.yaml'
         release.parent.mkdir(parents=True)

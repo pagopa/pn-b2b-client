@@ -163,6 +163,10 @@ def generate_active(repo: Path, config: Path,
                 outcome = 'PST esistente conservato' if existing else 'PST non generato'
                 results.append(f'- {epic}: {outcome}, nessuno scenario nelle fonti disponibili{warning}')
                 continue
+            if (not cases and commits is not None and not missing_branch_is_error
+                    and not (destination / f'pst_{epic}.md').is_file()):
+                results.append(f'- {epic}: PST non ancora disponibile, nessuno scenario')
+                continue
             scenarios = digest(json.dumps(
                 [(case.test_id, case.semantic_content) for case in cases],
                 sort_keys=True, ensure_ascii=False).encode('utf-8'))
