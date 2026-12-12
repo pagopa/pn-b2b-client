@@ -59,7 +59,8 @@ Once these workflows are merged into `pn-b2b-client/develop` and the credentials
 below are configured, **Generate Xray** syncs manual Tests in Xray Cloud and
 updates their Jira issues in project `QA`. It can be started from **Actions →
 Generate Xray → Run workflow** on `develop` with one QE Epic key, for example
-`QA-123`. **Generate PST** also calls it on supported same-repository PR events.
+`QA-123`. **Generate PST** also calls it on supported same-repository PR events. The automatic
+sync starts after the PST job and its Xray preview succeed.
 
 Automatic Xray synchronization from `qe_suit` requires the companion update
 to its dispatch workflow on `qe_suit/develop`. The dispatch must identify

@@ -137,11 +137,13 @@ jobs:
         run: exit 1
 
   synchronize-xray:
+    needs: generate
     if: >-
-      (github.event_name == 'pull_request_target' &&
+      needs.generate.result == 'success' &&
+      ((github.event_name == 'pull_request_target' &&
        github.event.pull_request.head.repo.full_name == github.repository) ||
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop' &&
-       inputs.source_repo == 'qe_suit')
+       inputs.source_repo == 'qe_suit'))
     permissions:
       contents: read
       pull-requests: read
