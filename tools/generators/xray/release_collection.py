@@ -73,7 +73,7 @@ def collect_release(repo: Path, qa_epic: str | None = None,
                 raise CollectionError(f"Expected one manual scenario {epic} · {case.test_id} "
                                       f"in {source['commit']}:{source['path']}; found {len(selected)}")
             test = dict(selected[0])
-            test["source"] = {"repository": name, "path": source["path"],
+            test["source"] = {"repository": name, "branch": source["branch"], "path": source["path"],
                               "commit": source["commit"]}
             tests.append(test)
         test_sets.append({"type": "Test Set", "qa_epic": epic,

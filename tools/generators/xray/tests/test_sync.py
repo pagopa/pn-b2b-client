@@ -1,8 +1,10 @@
 from hashlib import sha256
+import os
+from pathlib import Path
 import unittest
-from unittest.mock import Mock
+from unittest.mock import ANY, Mock, patch
 
-from sync import OWNER_LABEL, synchronize
+from sync import OWNER_LABEL, main, synchronize
 
 
 class SynchronizationTests(unittest.TestCase):
@@ -37,3 +39,31 @@ class SynchronizationTests(unittest.TestCase):
             ("PUT", "/rest/api/3/issue/QA-102", {"fields": {"summary": "[MANUAL_1] Manual test"}}),
             ("PUT", "/rest/api/3/issue/QA-101", {"fields": {"summary": "Test manuali QA-123"}}),
         ])
+
+    def test_sync_aggregates_work_items_from_the_same_manifest(self):
+        repo = Path.cwd().resolve()
+        manifest = Path("releases/interop/legacy.yaml")
+        release = {"status": "in-progress"}
+        items = {"QA-123": [
+            (manifest, release, {"repo": "pn-b2b-client", "branch": "feature/one"}),
+            (manifest, release, {"repo": "qe_suit", "branch": "feature/two"}),
+        ]}
+        group = {"tests": [
+            {"source": {"repository": repo.name, "branch": "develop", "commit": "one"}},
+            {"source": {"repository": "qe_suit", "branch": "feature/two", "commit": "two"}},
+        ]}
+        with (
+            patch("sys.argv", ["sync", "--qa-epic", "QA-123"]),
+            patch.dict(os.environ, {key: "mock" for key in
+                                    ("JIRA_CLOUD_ID", "JIRA_API_TOKEN", "XRAY_CLIENT_ID", "XRAY_CLIENT_SECRET")}),
+            patch("sync.active_items", return_value=items),
+            patch("sync.JiraClient") as jira,
+            patch("sync.post", return_value="token"),
+            patch("sync.pr_source", side_effect=[("develop", "one", False), ("feature/two", "two", True)]),
+            patch("sync.collect_release", return_value={"test_sets": [group]}) as collect,
+            patch("sync.synchronize") as publish,
+        ):
+            self.assertEqual(main(), 0)
+        collect.assert_called_once_with(repo, "QA-123",
+                                       source_specs={"QA-123": [("", "develop"), ("qe_suit", "feature/two")]})
+        publish.assert_called_once_with(jira.return_value, ANY, group, "INTEROP", True)

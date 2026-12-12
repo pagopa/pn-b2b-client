@@ -34,9 +34,8 @@ def active_items(repo):
             epic = item.get("qa_epic")
             if epic:
                 validate_qa_epic(epic)
-                items.setdefault(epic, []).append((release, item))
+                items.setdefault(epic, []).append((path, release, item))
     return items
-
 
 
 def search(jira, jql):
@@ -186,7 +185,7 @@ def main():
             raise ValueError(f"No active release contains {args.qa_epic}")
         items = {args.qa_epic: items[args.qa_epic]}
     if not any(release["status"] == "in-progress"
-               for matches in items.values() for release, _ in matches):
+               for matches in items.values() for _, release, _ in matches):
         print("No matching QE Epics in in-progress releases.")
         return 0
     jira = JiraClient(os.environ["JIRA_CLOUD_ID"], os.environ["JIRA_API_TOKEN"])
@@ -201,23 +200,34 @@ def main():
     failed = False
     for epic, matches in items.items():
         try:
-            if len(matches) != 1:
-                raise ValueError("Epic occurs more than once in active releases")
-            release, item = matches[0]
+            if len({path for path, _, _ in matches}) != 1:
+                raise ValueError("Epic occurs in multiple active release manifests")
+            manifest, release, _ = matches[0]
             if release["status"] == "execution":
                 print(f"{epic}: frozen during execution", flush=True)
                 continue
-            product = release["product"]
+            product = release.get("product", manifest.parent.name.upper())
             if product not in {"SEND", "INTEROP"}:
                 raise ValueError(f"Unsupported product {product!r}")
-            name = source_repo_name(item.get("repo"))
-            branch, commit, draft = pr_source(repo, name, item.get("branch") or f"feature/{epic}")
-            document = collect_release(repo, epic, source_specs={epic: [(name, branch)]})
+            configured = {(source_repo_name(item.get("repo")), item.get("branch") or f"feature/{epic}")
+                          for _, _, item in matches}
+            versions = {}
+            draft = False
+            for name, branch in sorted(configured):
+                selected, commit, is_draft = pr_source(repo, name, branch)
+                versions[name, selected] = commit
+                draft |= is_draft
+            specs = list(versions)
+            document = collect_release(repo, epic, source_specs={epic: specs})
             group = document["test_sets"][0]
-            if any(test["source"]["commit"] != commit for test in group["tests"]):
-                raise ValueError("Collected scenarios differ from the selected source commit")
+            for test in group["tests"]:
+                source = test["source"]
+                name = "" if source["repository"] == repo.name else source["repository"]
+                if versions.get((name, source["branch"])) != source["commit"]:
+                    raise ValueError("Collected scenarios differ from the selected source commits")
             synchronize(jira, xray, group, product, draft)
-            print(f"{epic}: synchronized {branch}@{commit}", flush=True)
+            sources = ", ".join(f"{name or repo.name}:{branch}@{commit}" for (name, branch), commit in versions.items())
+            print(f"{epic}: synchronized {sources}", flush=True)
         except (ValueError, OSError, RuntimeError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
             print(f"{epic}: {exc}", file=sys.stderr, flush=True)
             failed = True
