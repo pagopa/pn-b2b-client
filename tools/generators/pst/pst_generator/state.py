@@ -21,7 +21,8 @@ def source_path(repo: Path, name: str, overrides: dict[str, Path] | None) -> Pat
 
 def input_fingerprint(repo: Path, config: Path, epic: str, specs: list[tuple[str, str]],
                       overrides: dict[str, Path] | None,
-                      missing: list[tuple[str, str]] | None = None) -> str:
+                      missing: list[tuple[str, str]] | None = None, *,
+                      commits: dict[tuple[str, str], str] | None = None) -> str:
     generator_dir = Path(__file__).resolve().parent
     tool_dir = generator_dir.parent
     code = {path.name: digest(path.read_bytes()) for path in sorted(generator_dir.glob('*.py'))}
@@ -32,7 +33,7 @@ def input_fingerprint(repo: Path, config: Path, epic: str, specs: list[tuple[str
         if not checkout.is_dir():
             raise CollectionError(f"Repository '{name}' not found at {checkout}")
         collector = ScenarioCollector(checkout, '')
-        revision = collector.resolve(branch)
+        revision = commits[name, branch] if commits is not None else collector.resolve(branch)
         result = collector.git('ls-tree', '-r', '-z', revision)
         feature_blobs = sorted(record for record in result.stdout.split('\0')
                                if record and record.partition('\t')[2].endswith('.feature'))

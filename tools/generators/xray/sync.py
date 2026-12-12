@@ -233,7 +233,7 @@ def main():
                     draft_sources.add((name, selected))
                     draft |= spec in own_specs
             specs = list(versions)
-            document = collect_release(repo, epic, source_specs={epic: specs})
+            document = collect_release(repo, epic, source_specs={epic: specs}, commits=versions)
             group = document["test_sets"][0]
             for test in group["tests"]:
                 for source in test["sources"]:

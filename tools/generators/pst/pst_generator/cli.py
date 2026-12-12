@@ -11,7 +11,7 @@ import yaml
 from .core import parse_test_cases
 from .collection import ScenarioCollector, CollectionError, active_source_specs, collect_from_sources, validate_qa_epic
 from .markdown import render_document
-from .pr_sources import resolve_pr_sources
+from .pr_sources import branches_for_sources, pinned_commits, resolve_pr_revisions
 from .jira import issue_metadata
 from .state import digest, document_fingerprint, input_fingerprint, is_current, matches_state, save_state, source_path, version_history
 
@@ -118,7 +118,8 @@ def generate_active(repo: Path, config: Path,
                     repo_paths: dict[str, Path] | None = None,
                     use_state: bool = False,
                     selected_sources: dict[str, list[tuple[str, str]]] | None = None,
-                    missing_branch_is_error: bool = False) -> int:
+                    missing_branch_is_error: bool = False, *,
+                    commits: dict[tuple[str, str], str] | None = None) -> int:
     """Generate independent PSTs, preserving the existing output on conflicts."""
     settings = yaml.safe_load(config.read_text(encoding="utf-8")) or {}
     collector = ScenarioCollector(repo, settings.get("input", {}).get("id_pattern", r"\[([^\]]+)\]"))
@@ -135,7 +136,8 @@ def generate_active(repo: Path, config: Path,
                 if not checkout.is_dir():
                     raise CollectionError(f"Repository '{name}' not found at {checkout}")
                 try:
-                    ScenarioCollector(checkout, '').resolve(branch)
+                    if commits is None:
+                        ScenarioCollector(checkout, '').resolve(branch)
                     available.append((name, branch))
                 except CollectionError as exc:
                     if 'not found (local or origin)' not in str(exc):
@@ -151,11 +153,11 @@ def generate_active(repo: Path, config: Path,
                 continue
             warning = ('; warning: branch mancanti: ' + ', '.join(
                 f'{name or "pn-b2b-client"}/{branch}' for name, branch in missing)) if missing else ''
-            fingerprint = input_fingerprint(repo, config, epic, available, repo_paths, missing)
+            fingerprint = input_fingerprint(repo, config, epic, available, repo_paths, missing, commits=commits)
             if use_state and is_current(destination, epic, fingerprint):
                 results.append(f"- {epic}: invariato{warning}")
                 continue
-            cases = collect_from_sources(repo, epic, available, collector.pattern, repo_paths)
+            cases = collect_from_sources(repo, epic, available, collector.pattern, repo_paths, commits=commits)
             if not cases and missing:
                 existing = (destination / f'pst_{epic}.md').is_file()
                 outcome = 'PST esistente conservato' if existing else 'PST non generato'
@@ -220,10 +222,14 @@ def main() -> int:
             if not separator or not name or not path:
                 parser.error("--source-repo requires NAME=PATH")
             paths[name] = Path(path)
-        sources = (resolve_pr_sources(args.repo, active_source_specs(args.repo), paths)
-                   if args.resolve_pr_sources else None)
+        sources = commits = None
+        if args.resolve_pr_sources:
+            configured = active_source_specs(args.repo)
+            resolved = resolve_pr_revisions(args.repo, configured, paths)
+            sources = branches_for_sources(configured, resolved)
+            commits = pinned_commits(resolved)
         return generate_active(args.repo, args.config, args.output_dir, paths, args.use_state,
-                               selected_sources=sources)
+                               selected_sources=sources, commits=commits)
 
     if len(sys.argv) > 1 and sys.argv[1] == "discover":
         parser = argparse.ArgumentParser(description="Inspect active releases and QA Epics")

@@ -57,7 +57,8 @@ def active_source_specs(repo: Path) -> dict[str, list[tuple[str, str]]]:
 
 
 def collect_from_sources(repo: Path, epic: str, specs: list[tuple[str, str]],
-                         pattern: str, repo_paths: dict[str, Path] | None = None) -> list:
+                         pattern: str, repo_paths: dict[str, Path] | None = None, *,
+                         commits: dict[tuple[str, str], str] | None = None) -> list:
     validate_qa_epic(epic)
     grouped: dict[str, list[str]] = {}
     for name, branch in specs:
@@ -73,6 +74,8 @@ def collect_from_sources(repo: Path, epic: str, specs: list[tuple[str, str]],
         if not source_repo.is_dir():
             raise CollectionError(f"Repository '{name}' not found at {source_repo}")
         collector = ScenarioCollector(source_repo, pattern)
+        if commits is not None:
+            collector.refs.update({branch: commits[name, branch] for branch in branches})
         cases = collector.with_last_change_authors(collector.collect(epic, branches))
         for case in cases:
             for source in case.sources:

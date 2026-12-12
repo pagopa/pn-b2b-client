@@ -74,7 +74,8 @@ class SynchronizationTests(unittest.TestCase):
         self.assertEqual(collect.call_count, 2)
         collect.assert_called_with(repo, "QA-123", source_specs={
             "QA-123": [("", "develop"), ("qe_suit", "develop"), ("qe_suit", "feature/other-epic")],
-        })
+        }, commits={("", "develop"): "one", ("qe_suit", "develop"): "two",
+                    ("qe_suit", "feature/other-epic"): "three"})
         self.assertEqual([call.args for call in publish.call_args_list], [
             (jira.return_value, ANY, group, "INTEROP", True),
             (jira.return_value, ANY, integrated_only, "INTEROP", False),

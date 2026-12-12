@@ -55,6 +55,10 @@ def resolve_pr_revisions(repo, configured, repo_paths=None):
     return {spec: pr_source(repo, *spec, repo_paths) for spec in specs}
 
 
+def pinned_commits(resolved):
+    return {(name, selected): commit for (name, _), (selected, commit, _) in resolved.items()}
+
+
 def revision_fingerprint(repo, resolved):
     head = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
     payload = json.dumps([head, sorted(resolved.items())], separators=(",", ":"))

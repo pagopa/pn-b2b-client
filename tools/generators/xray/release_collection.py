@@ -16,7 +16,8 @@ from preview import preview
 
 def collect_release(repo: Path, qa_epic: str | None = None,
                     repo_paths: dict[str, Path] | None = None, *,
-                    source_specs: dict[str, list[tuple[str, str]]] | None = None) -> dict:
+                    source_specs: dict[str, list[tuple[str, str]]] | None = None,
+                    commits: dict[tuple[str, str], str] | None = None) -> dict:
     """Return one complete Test Set preview per active QA Epic."""
     repo = repo.resolve()
     specs_by_epic = active_source_specs(repo) if source_specs is None else source_specs
@@ -37,7 +38,7 @@ def collect_release(repo: Path, qa_epic: str | None = None,
         for name, branch in specs:
             source_repo = source_path(repo, name, repo_paths)
             collector = collectors.setdefault(source_repo, ScenarioCollector(source_repo, pattern))
-            commit = collector.resolve(branch)
+            commit = commits[name, branch] if commits is not None else collector.resolve(branch)
             found = collector.git("grep", "-l", "-z", "-F", "@manual", commit,
                                   "--", "*.feature", allowed=(0, 1)).stdout
             for entry in found.split("\0"):
@@ -52,7 +53,7 @@ def collect_release(repo: Path, qa_epic: str | None = None,
                     except ValueError as exc:
                         raise CollectionError(f"Invalid manual feature {name or repo.name} "
                                               f"{branch}:{path}: {exc}") from exc
-        cases = collect_from_sources(repo, epic, specs, pattern, repo_paths)
+        cases = collect_from_sources(repo, epic, specs, pattern, repo_paths, commits=commits)
         tests = []
         for case in cases:
             if "@manual" not in {tag["name"] for tag in case.semantic_content["scenario"].get("tags", [])}:

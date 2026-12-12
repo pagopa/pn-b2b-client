@@ -9,7 +9,7 @@ import sys
 from release_collection import (CollectionError, ScenarioCollector,
                                 active_source_specs, collect_release, source_path)
 from preview import review_report
-from pst_generator.pr_sources import branches_for_sources, resolve_pr_revisions, revision_fingerprint
+from pst_generator.pr_sources import branches_for_sources, pinned_commits, resolve_pr_revisions, revision_fingerprint
 
 
 def publish(repo: Path, output: Path, source_repo: str = "", branch: str = "",
@@ -26,9 +26,11 @@ def publish(repo: Path, output: Path, source_repo: str = "", branch: str = "",
         if actual != sha:
             trigger_error = (f"Source branch {source_repo}:{branch} moved: "
                              f"triggered at {sha}, now at {actual}")
+    commits = None
     if use_pr_sources and not trigger_error:
         resolved = resolve_pr_revisions(repo, sources)
         sources = branches_for_sources(sources, resolved)
+        commits = pinned_commits(resolved)
     trigger = (f"{source_repo}:{branch} at `{sha}`" if sha else "manual run from develop")
     failures = []
     summary = ["## Xray review", ""]
@@ -37,7 +39,7 @@ def publish(repo: Path, output: Path, source_repo: str = "", branch: str = "",
         try:
             if trigger_error:
                 raise CollectionError(trigger_error)
-            result = collect_release(repo, epic, source_specs=sources)
+            result = collect_release(repo, epic, source_specs=sources, commits=commits)
             report, _ = review_report(result)
             content = (f"# Xray review for {epic}\n\nTriggered by {trigger}.\n\n"
                        "The source commit of each Test is shown below. This is a preview; "

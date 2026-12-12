@@ -70,6 +70,21 @@ class ReleaseCollectionTests(unittest.TestCase):
         self.assertIn("Source: qe_suit · remote.feature ·", report)
         self.assertIn("**Expected Result**", report)
 
+    def test_collects_pinned_commit_even_after_branch_moves(self):
+        branch = "feature/local"
+        commit = self.git(self.repo, "rev-parse", branch)
+        self.git(self.repo, "checkout", branch)
+        feature = self.repo / "local.feature"
+        feature.write_text(feature.read_text().replace("LOCAL_1", "LOCAL_2"), encoding="utf-8")
+        self.commit(self.repo, "replace manual scenario")
+
+        result = collect_release(self.repo, "QA-123", source_specs={"QA-123": [("", branch)]},
+                                 commits={("", branch): commit})
+        test, = result["test_sets"][0]["tests"]
+        self.assertEqual(test["scenario_id"], "LOCAL_1")
+        self.assertEqual(test["source"]["commit"], commit)
+        self.assertEqual(test["source"]["branch"], branch)
+
     def test_retains_both_sources_for_an_identical_scenario(self):
         self.git(self.qe, "checkout", "feature/remote")
         content = self.git(self.repo, "show", "feature/local:local.feature")
