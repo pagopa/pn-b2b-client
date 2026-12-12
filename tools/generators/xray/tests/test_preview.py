@@ -81,10 +81,10 @@ Feature: Esempio
         source = """Feature: Esempio
   @manual @work-item:QA-123 @work-item:QA-456
   Scenario: [SHARED_1] Condiviso
-    Given una condizione
+    When eseguo un’azione
   @manual @work-item:QA-456
   Scenario: [ONLY_456] Solo QA-456
-    Given una condizione
+    When eseguo un’azione
   @work-item:QA-123
   Scenario: [AUTOMATED_1] Automatico
     Given una condizione
@@ -182,6 +182,16 @@ Feature: Esempio
         })
         self.assertEqual(steps[1]["action"], "ricarico la pagina")
         self.assertEqual(steps[1]["expected_result"], "il nuovo stato rimane visibile")
+
+    def test_rejects_manual_scenario_with_only_preconditions(self):
+        source = """Feature: Esempio
+  @manual @work-item:QA-123
+  Scenario: [SETUP_ONLY] Solo precondizioni
+    Given un utente attivo
+    And un account valido
+"""
+        with self.assertRaisesRegex(ValueError, "contains only preconditions.*SETUP_ONLY"):
+            preview(source)
 
     def test_rejects_given_after_action_instead_of_dropping_it(self):
         source = """Feature: Esempio

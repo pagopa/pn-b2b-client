@@ -51,7 +51,7 @@ def manual_steps(scenario: dict) -> list[dict]:
             if details:
                 current["expected_result"] += "\n" + "\n".join(details)
     if not result and setup:
-        result.append({"action": setup[0], "data": setup[1:], "expected_result": ""})
+        raise ValueError(f"Manual scenario contains only preconditions: {scenario['name']}")
     if not result:
         raise ValueError(f"Manual scenario has no convertible steps: {scenario['name']}")
     return result

@@ -35,7 +35,9 @@ concurrency:
 
 jobs:
   synchronize:
-    if: github.event_name == 'pull_request_target' || github.ref == 'refs/heads/develop'
+    if: >-
+      inputs.automatic_sync ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

@@ -50,7 +50,8 @@ For this first version, manual cases must be plain `Scenario` blocks directly un
 
 A `Given/When/Then` sequence maps preceding `Given` clauses to **Data**,
 `When` to **Action** and `Then` to **Expected Result**. A following `And` or
-`But` extends the current field. Another `When` begins another step. Tables and
+`But` extends the current field. Another `When` begins another step. A scenario with only preconditions fails
+validation. Tables and
 DocStrings follow their step's conversion rules.
 
 ## Generate Xray

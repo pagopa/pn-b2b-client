@@ -44,7 +44,10 @@ def collect_release(repo: Path, qa_epic: str | None = None,
             for entry in found.split("\0"):
                 if not entry:
                     continue
-                path = entry.split(":", 1)[1]
+                # With a tree argument, Git prefixes each pathname with that tree.
+                tree, separator, path = entry.partition(":")
+                if not separator or tree != commit or not path:
+                    raise CollectionError(f"Unexpected git grep pathname for {commit}: {entry!r}")
                 key = (source_repo, commit, path)
                 if key not in parsed_files:
                     content = collector.git("show", f"{commit}:{path}").stdout
