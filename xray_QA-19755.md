@@ -1,6 +1,6 @@
 # Xray review for QA-19755
 
-Triggered by manual run from develop.
+Triggered by qe_suit:feature/QA-19916 at `bc3bfd074a42397ba0683e80b1c065cf18e0d759`.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
