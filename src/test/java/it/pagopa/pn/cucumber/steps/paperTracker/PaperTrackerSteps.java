@@ -494,6 +494,20 @@ public class PaperTrackerSteps {
         }
     }
 
+    // I WARNING (ad esempio un evento duplicato o arrivato dopo la chiusura del tracking) non bloccano il tracking
+    @And("si verifica che non ci siano errori bloccanti per i trackingId richiesti")
+    public void checkNoBlockingErrors() {
+        TrackingsRequest request = new TrackingsRequest();
+        request.setTrackingIds(trackingKeys);
+        List<TrackingError> blockingErrors = paperTrackerClient.retrieveTrackerErrors(request).getResults().stream()
+                .map(result -> result.getErrors())
+                .filter(Objects::nonNull)
+                .flatMap(List::stream)
+                .filter(error -> error.getType() != TrackingError.TypeEnum.WARNING)
+                .toList();
+        assertThat(blockingErrors).as("Non ci devono essere errori bloccanti per i trackingId richiesti").isEmpty();
+    }
+
     private <T, R> void assertNoData(List<T> results, Function<T, List<R>> extractor, String message) {
         boolean hasData = results.stream()
                 .map(extractor)

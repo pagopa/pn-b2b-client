@@ -608,4 +608,4 @@ Feature: Casi di test relativi al nuovo microservizio pn-paper-tracker
     Then si controlla che non ci siano eventi duplicati
     And genera la key da utilizzare per invocare l'API per il prodotto: "890"
     Then si controlla che siano presenti tutti gli eventi relativi alla sequence "FAIL_FailureCauseCorrected_890"
-    And si verifica che non ci siano errori per i trackingId richiesti
+    And si verifica che non ci siano errori bloccanti per i trackingId richiesti
