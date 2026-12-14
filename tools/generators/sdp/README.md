@@ -71,7 +71,8 @@ La tabella contiene link alle issue Jira e ai PST verificati nel repository
 `pagopa/pn-b2b-client`, branch `pst-output`, file `pst_<QA-Epic>.md`.
 Il workflow usa `GITHUB_TOKEN` in sola lettura; un file non trovato è indicato
 come non disponibile. Altri errori GitHub interrompono la pubblicazione.
-Note, rischi e dipendenze sono riportati sotto la tabella, solo quando compilati.
+Note, rischi e dipendenze sono riportati in H6 sotto la tabella, solo quando compilati.
+Il link **Dettagli** accanto al work item porta al blocco della relativa attività nella stessa pagina.
 
 Il riepilogo conta le attività del manifest (non le Epic distinte): categorie
 Jira `new`, `indeterminate`, `done` corrispondono a Da avviare, In corso,
@@ -101,7 +102,7 @@ escapati in Markdown per l'anteprima e XHTML per Confluence.
 
 Le regole seguenti sono riportate in [config.yaml](config.yaml).
 La CLI legge la configurazione per pubblicare. Il workflow include una pianificazione
-giornaliera alle 18:00 `Europe/Rome`, oltre all’avvio manuale.
+giornaliera alle 17:00 `Europe/Rome`, oltre all’avvio manuale.
 
 | Aspetto | Regola |
 | --- | --- |
@@ -112,7 +113,7 @@ giornaliera alle 18:00 `Europe/Rome`, oltre all’avvio manuale.
 | Prima esecuzione | Creazione della pagina se manca |
 | Esecuzioni successive | Aggiornamento della stessa pagina, senza duplicati |
 | Contenuto generato | Sostituito a ogni aggiornamento; usare aggiornamenti versionati per conservare la cronologia |
-| Pianificazione | Ogni giorno alle 18:00, fuso `Europe/Rome`, rispettando ora solare e legale |
+| Pianificazione | Ogni giorno alle 17:00, fuso `Europe/Rome`, rispettando ora solare e legale |
 | Stati pubblicabili | `planned`, `in-progress`, `execution` |
 | Release escluse | `draft` (anteprima disponibile) |
 | Release `closed` | Una pubblicazione finale riuscita, poi esclusione dagli aggiornamenti automatici |
@@ -145,7 +146,7 @@ i conflitti di versione non vengono ritentati automaticamente.
 
 ## Workflow giornaliero e manuale
 
-Il trigger `schedule` in `.github/workflows/sdp-generator.yml` usa `0 18 * * *`
+Il trigger `schedule` in `.github/workflows/sdp-generator.yml` usa `0 17 * * *`
 con timezone `Europe/Rome`, gestendo automaticamente ora solare e legale.
 Si attiva quando il workflow è sul branch predefinito e usa i manifest di quel branch.
 GitHub può ritardare l’avvio rispetto all’orario previsto.

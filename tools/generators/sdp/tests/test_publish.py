@@ -9,7 +9,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from confluence import Client, publish
+from confluence import Client, find_sdp_page_id, publish
 from sdp_generator import load_manifest, main, render
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -39,6 +39,21 @@ class FakeClient:
         # API response wraps the written body under storage.
         self.stored[0]['body'] = {'storage': {'value': payload['body']['value']}}
         return {'id': '20'}
+
+
+
+class FindSdpTest(unittest.TestCase):
+    def test_resolves_only_current_page_in_configured_container_without_writing(self):
+        client = FakeClient()
+        page = {'id': '123', 'title': '2.26.0 INTEROP - Service Delivery Plan',
+                'status': 'current', 'parentId': '3459022926'}
+        client.stored = [page, dict(page, id='124', status='archived'),
+                         dict(page, id='125', parentId='999')]
+        self.assertEqual(find_sdp_page_id('INTEROP', '2.26.0', client), '123')
+        self.assertIsNone(find_sdp_page_id('SEND', '2.26.0', client))
+        client.stored.append(dict(page, id='126'))
+        self.assertIsNone(find_sdp_page_id('INTEROP', '2.26.0', client))
+        self.assertEqual(client.writes, [])
 
 
 class PublishTests(unittest.TestCase):

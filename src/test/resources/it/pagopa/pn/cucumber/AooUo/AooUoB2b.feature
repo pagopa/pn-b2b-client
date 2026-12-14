@@ -81,11 +81,11 @@ Feature: verifica feature aoo/uo
       | details_digitalAddressSource | PLATFORM                                                              |
       | details_sentAttemptMade      | 0                                                                     |
 
-  @AOO_UO @addressBook2
+  @AOO_UO @addressBook2 @work-item:QA-19901
   Scenario: [B2B-AOO-UO_4] Invio ad indirizzo di piattaforma fallimento al primo tentativo, successo al ritentativo e fallimento al secondo tentativo
     Given si predispone addressbook per l'utente "Lucio Anneo Seneca"
     And vengono rimossi eventuali recapiti presenti per l'utente
-    And viene inserito un recapito legale "example@OK-pecFirstFailSecondSuccess.it" per il comune "Comune_Root"
+    And viene inserito un recapito legale "example@sequence.5s-C000.5s-C001.5s-C004attempt5s-C000.5s-C001.5s-C005.5s-C003" per il comune "Comune_Root"
     And viene generata una nuova notifica
       | subject            | invio notifica con cucumber |
       | senderDenomination | Comune di Sappada           |
@@ -96,20 +96,20 @@ Feature: verifica feature aoo/uo
       | digitalDomicile | NULL               |
     When la notifica viene inviata tramite api b2b dal "Comune_Son" e si attende che lo stato diventi "ACCEPTED"
     Then viene verificato che l'elemento di timeline "SEND_DIGITAL_FEEDBACK" esista
-      | loadTimeline                 | true                                                                  |
-      | details                      | NOT_NULL                                                              |
-      | details_responseStatus       | KO                                                                    |
-      | details_sendingReceipts      | [{"id": null, "system": null}]                                        |
-      | details_digitalAddress       | {"address": "example@OK-pecFirstFailSecondSuccess.it", "type": "PEC"} |
-      | details_recIndex             | 0                                                                     |
-      | details_digitalAddressSource | PLATFORM                                                              |
-      | details_sentAttemptMade      | 0                                                                     |
+      | loadTimeline                 | true                                                                                                         |
+      | details                      | NOT_NULL                                                                                                     |
+      | details_responseStatus       | KO                                                                                                           |
+      | details_sendingReceipts      | [{"id": null, "system": null}]                                                                               |
+      | details_digitalAddress       | {"address": "example@sequence.5s-C000.5s-C001.5s-C004attempt5s-C000.5s-C001.5s-C005.5s-C003", "type": "PEC"} |
+      | details_recIndex             | 0                                                                                                            |
+      | details_digitalAddressSource | PLATFORM                                                                                                     |
+      | details_sentAttemptMade      | 0                                                                                                            |
     And viene verificato che l'elemento di timeline "SEND_DIGITAL_DOMICILE" esista
-      | details                      | NOT_NULL                                                              |
-      | details_digitalAddress       | {"address": "example@OK-pecFirstFailSecondSuccess.it", "type": "PEC"} |
-      | details_recIndex             | 0                                                                     |
-      | details_digitalAddressSource | PLATFORM                                                              |
-      | details_sentAttemptMade      | 0                                                                     |
+      | details                      | NOT_NULL                                                                                                     |
+      | details_digitalAddress       | {"address": "example@sequence.5s-C000.5s-C001.5s-C004attempt5s-C000.5s-C001.5s-C005.5s-C003", "type": "PEC"} |
+      | details_recIndex             | 0                                                                                                            |
+      | details_digitalAddressSource | PLATFORM                                                                                                     |
+      | details_sentAttemptMade      | 0                                                                                                            |
 
   @AOO_UO @addressBook1 @ignoreHotfixTemp #temp
   Scenario: [B2B-AOO-UO_5] Invio ad indirizzo di piattaforma fallimento al primo tentativo, successo al ritentativo e fallimento al secondo tentativo
@@ -139,11 +139,11 @@ Feature: verifica feature aoo/uo
       | details_digitalAddressSource | PLATFORM                                                              |
       | details_sentAttemptMade      | 0                                                                     |
 
-  @AOO_UO @addressBook2
+  @AOO_UO @addressBook2 @work-item:QA-19901
   Scenario: [B2B-AOO-UO_6] Invio ad indirizzo di piattaforma fallimento al primo tentativo, successo al ritentativo e fallimento al secondo tentativo
     Given si predispone addressbook per l'utente "Lucio Anneo Seneca"
     And vengono rimossi eventuali recapiti presenti per l'utente
-    And viene inserito un recapito legale "example@OK-pecFirstFailSecondSuccess.it" per il comune "Comune_Root"
+    And viene inserito un recapito legale "example@sequence.5s-C000.5s-C001.5s-C004attempt5s-C000.5s-C001.5s-C005.5s-C003" per il comune "Comune_Root"
     And viene generata una nuova notifica
       | subject | invio notifica con cucumber |
     And destinatario
@@ -153,20 +153,20 @@ Feature: verifica feature aoo/uo
       | digitalDomicile | NULL               |
     When la notifica viene inviata tramite api b2b dal "Comune_Root" e si attende che lo stato diventi "ACCEPTED"
     Then viene verificato che l'elemento di timeline "SEND_DIGITAL_FEEDBACK" esista
-      | loadTimeline                 | true                                                                  |
-      | details                      | NOT_NULL                                                              |
-      | details_responseStatus       | KO                                                                    |
-      | details_sendingReceipts      | [{"id": null, "system": null}]                                        |
-      | details_digitalAddress       | {"address": "example@OK-pecFirstFailSecondSuccess.it", "type": "PEC"} |
-      | details_recIndex             | 0                                                                     |
-      | details_digitalAddressSource | PLATFORM                                                              |
-      | details_sentAttemptMade      | 0                                                                     |
+      | loadTimeline                 | true                                                                                                         |
+      | details                      | NOT_NULL                                                                                                     |
+      | details_responseStatus       | KO                                                                                                           |
+      | details_sendingReceipts      | [{"id": null, "system": null}]                                                                               |
+      | details_digitalAddress       | {"address": "example@sequence.5s-C000.5s-C001.5s-C004attempt5s-C000.5s-C001.5s-C005.5s-C003", "type": "PEC"} |
+      | details_recIndex             | 0                                                                                                            |
+      | details_digitalAddressSource | PLATFORM                                                                                                     |
+      | details_sentAttemptMade      | 0                                                                                                            |
     And viene verificato che l'elemento di timeline "SEND_DIGITAL_DOMICILE" esista
-      | details                      | NOT_NULL                                                              |
-      | details_digitalAddress       | {"address": "example@OK-pecFirstFailSecondSuccess.it", "type": "PEC"} |
-      | details_recIndex             | 0                                                                     |
-      | details_digitalAddressSource | PLATFORM                                                              |
-      | details_sentAttemptMade      | 0                                                                     |
+      | details                      | NOT_NULL                                                                                                     |
+      | details_digitalAddress       | {"address": "example@sequence.5s-C000.5s-C001.5s-C004attempt5s-C000.5s-C001.5s-C005.5s-C003", "type": "PEC"} |
+      | details_recIndex             | 0                                                                                                            |
+      | details_digitalAddressSource | PLATFORM                                                                                                     |
+      | details_sentAttemptMade      | 0                                                                                                            |
 
 
   @AOO_UO @addressBook2

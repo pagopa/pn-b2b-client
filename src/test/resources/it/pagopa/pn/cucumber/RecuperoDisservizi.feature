@@ -30,9 +30,10 @@ Feature: Recupero Disservizi
     Given si chiama l'api di recupero elenco disservizi nell'anno 2023 e mese 13
     Then si controlla che l'api restituisce un codice di errore 400
 
-  @recuperoDisservizi
+  @recuperoDisservizi @work-item:QA-19907
   Scenario: [RECUPERO_DISSERVIZI_6] Richiamare l’API per il download dell'atto opponibile ai terzi di malfunzionamento e ripristino
-    Given viene chiamata l’API per il download dell'atto opponibile ai terzi con id "CORRETTO"
+    Given esiste un disservizio concluso nel mese corrente
+    When viene chiamata l’API per il download dell'atto opponibile ai terzi con id "CORRETTO"
     Then viene scaricato l'atto opponibile ai terzi di malfunzionamento e ripristino
 
   @recuperoDisservizi

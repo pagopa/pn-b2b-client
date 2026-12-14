@@ -1,0 +1,142 @@
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+import unittest
+
+from release_collection import collect_release
+from publish_review import publish
+from preview import review_report
+from pst_generator.collection import CollectionError
+
+
+class ReleaseCollectionTests(unittest.TestCase):
+    def setUp(self):
+        temporary = TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        self.repo = root / "pn-b2b-client"
+        self.qe = root / "qe_suit"
+        for repo in (self.repo, self.qe):
+            repo.mkdir()
+            self.git(repo, "init", "-b", "develop")
+            self.git(repo, "config", "user.name", "Xray test")
+            self.git(repo, "config", "user.email", "xray@example.invalid")
+        config = self.repo / "tools/generators/pst/config.yaml"
+        config.parent.mkdir(parents=True)
+        config.write_text("input:\n  id_pattern: '\\[([^\\]]+)\\]'\n", encoding="utf-8")
+        release = self.repo / "releases/product/1.yaml"
+        release.parent.mkdir(parents=True)
+        release.write_text("release:\n  status: in-progress\n  work-items:\n"
+                           "    - qa_epic: QA-123\n      branch: feature/local\n"
+                           "    - qa_epic: QA-123\n      repo: qe_suit\n"
+                           "      branch: feature/remote\n", encoding="utf-8")
+        self.commit(self.repo, "release")
+        (self.qe / "README.md").write_text("source repository\n", encoding="utf-8")
+        self.commit(self.qe, "initial")
+        self.add_feature(self.repo, "feature/local", "local.feature", "LOCAL_1", "locale")
+        self.add_feature(self.qe, "feature/remote", "remote.feature", "REMOTE_1", "remoto")
+
+    def git(self, repo, *args):
+        return subprocess.run(["git", "-C", str(repo), *args], check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    def commit(self, repo, message):
+        self.git(repo, "add", ".")
+        self.git(repo, "commit", "-m", message)
+
+    def add_feature(self, repo, branch, path, scenario_id, text):
+        self.git(repo, "checkout", "-b", branch)
+        (repo / path).write_text(
+            f"Feature: {text}\n  @manual @work-item:QA-123\n"
+            f"  Scenario: [{scenario_id}] Verificare {text}\n"
+            f"    Given un dato {text}\n    When eseguo {text}\n"
+            f"    Then ottengo {text}\n", encoding="utf-8")
+        self.commit(repo, f"add {text}")
+        self.git(repo, "checkout", "develop")
+
+    def test_collects_one_epic_set_from_two_repositories(self):
+        result = collect_release(self.repo, "QA-123", {"qe_suit": self.qe})
+        self.assertEqual(len(result["test_sets"]), 1)
+        test_set = result["test_sets"][0]
+        self.assertEqual(test_set["labels"], ["QA-123"])
+        self.assertEqual([test["scenario_id"] for test in test_set["tests"]],
+                         ["LOCAL_1", "REMOTE_1"])
+        self.assertEqual({test["source"]["repository"] for test in test_set["tests"]},
+                         {"pn-b2b-client", "qe_suit"})
+        self.assertEqual({test["source"]["path"] for test in test_set["tests"]},
+                         {"local.feature", "remote.feature"})
+        report, matches = review_report(result)
+        self.assertTrue(matches)
+        self.assertIn("Source: qe_suit · remote.feature ·", report)
+        self.assertIn("**Expected Result**", report)
+
+    def test_collects_pinned_commit_even_after_branch_moves(self):
+        branch = "feature/local"
+        commit = self.git(self.repo, "rev-parse", branch)
+        self.git(self.repo, "checkout", branch)
+        feature = self.repo / "local.feature"
+        feature.write_text(feature.read_text().replace("LOCAL_1", "LOCAL_2"), encoding="utf-8")
+        self.commit(self.repo, "replace manual scenario")
+
+        result = collect_release(self.repo, "QA-123", source_specs={"QA-123": [("", branch)]},
+                                 commits={("", branch): commit})
+        test, = result["test_sets"][0]["tests"]
+        self.assertEqual(test["scenario_id"], "LOCAL_1")
+        self.assertEqual(test["source"]["commit"], commit)
+        self.assertEqual(test["source"]["branch"], branch)
+
+    def test_retains_both_sources_for_an_identical_scenario(self):
+        self.git(self.qe, "checkout", "feature/remote")
+        content = self.git(self.repo, "show", "feature/local:local.feature")
+        (self.qe / "duplicate.feature").write_text(content + "\n", encoding="utf-8")
+        self.commit(self.qe, "duplicate the manual case")
+
+        result = collect_release(self.repo, "QA-123", {"qe_suit": self.qe})
+        tests = result["test_sets"][0]["tests"]
+        self.assertEqual([test["scenario_id"] for test in tests], ["LOCAL_1", "REMOTE_1"])
+        self.assertEqual({(source["repository"], source["branch"]) for source in tests[0]["sources"]},
+                         {("pn-b2b-client", "feature/local"), ("qe_suit", "feature/remote")})
+
+    def test_cross_repository_conflict_stops_complete_set(self):
+        self.git(self.qe, "checkout", "feature/remote")
+        self.add_feature_content_with_id("LOCAL_1")
+        with self.assertRaisesRegex(CollectionError, "divergent scenario versions"):
+            collect_release(self.repo, "QA-123", {"qe_suit": self.qe})
+
+    def test_rejects_manual_without_id_before_pst_omits_it(self):
+        self.git(self.qe, "checkout", "feature/remote")
+        path = self.qe / "remote.feature"
+        path.write_text(path.read_text(encoding="utf-8").replace("[REMOTE_1] ", ""),
+                        encoding="utf-8")
+        self.commit(self.qe, "remove manual ID")
+        with self.assertRaisesRegex(CollectionError, "ID in brackets"):
+            collect_release(self.repo, "QA-123", {"qe_suit": self.qe})
+
+    def test_rejects_manual_without_work_item_before_pst_omits_it(self):
+        self.git(self.qe, "checkout", "feature/remote")
+        path = self.qe / "remote.feature"
+        path.write_text(path.read_text(encoding="utf-8").replace(" @work-item:QA-123", ""),
+                        encoding="utf-8")
+        self.commit(self.qe, "remove manual Epic")
+        with self.assertRaisesRegex(CollectionError, "needs @work-item"):
+            collect_release(self.repo, "QA-123", {"qe_suit": self.qe})
+
+    def test_publishes_review_for_trigger_commit_and_rejects_stale_run(self):
+        output = self.repo.parent / "reports"
+        sha = self.git(self.qe, "rev-parse", "refs/heads/feature/remote")
+        self.assertEqual(publish(self.repo, output, "qe_suit", "feature/remote", sha), 0)
+        report = (output / "xray_QA-123.md").read_text(encoding="utf-8")
+        self.assertIn(f"qe_suit:feature/remote at `{sha}`", report)
+        self.assertIn("Source: qe_suit · remote.feature ·", report)
+        self.assertEqual(publish(self.repo, output, "qe_suit", "feature/remote", "0" * 40), 1)
+        self.assertIn("Generation failed", (output / "xray_QA-123.md").read_text(encoding="utf-8"))
+
+    def add_feature_content_with_id(self, scenario_id):
+        path = self.qe / "remote.feature"
+        path.write_text(path.read_text(encoding="utf-8").replace("REMOTE_1", scenario_id),
+                        encoding="utf-8")
+        self.commit(self.qe, "conflicting ID")
+
+
+if __name__ == "__main__":
+    unittest.main()
