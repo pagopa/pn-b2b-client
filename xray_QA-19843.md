@@ -1,6 +1,6 @@
 # Xray review for QA-19843
 
-Triggered by qe_suit:feature/QA-18872-aggiornamento-breadcrumbs at `73abc71f87e12c29ef6a7de94bf15cc3e8b8ca93`.
+Triggered by qe_suit:feature/QA-19843 at `7598a4cc4e612e0d96f6e6a380c97461f4db292e`.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
