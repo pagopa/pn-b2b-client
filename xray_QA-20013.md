@@ -1,6 +1,6 @@
 # Xray review for QA-20013
 
-Triggered by qe_suit:feature/QA-19144 at `2fbc92598391d173624e99b7b69baeb6b5ecb99e`.
+Triggered by qe_suit:feature/QA-19924 at `c134722a0eaf33a68d1a6be09a4bc610e379aa49`.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
