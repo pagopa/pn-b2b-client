@@ -1,6 +1,6 @@
 # Xray review for QA-17502
 
-Triggered by pn-b2b-client:feature/QA-19839-DPIA at `84b10a25af4fb02f69be8032737fb796d0e5c474`.
+Triggered by qe_suit:feature/QA-18872-aggiornamento-breadcrumbs at `98a788b58e4e45d46f3f32602031706cd5abbdf8`.
 
 Generation failed; no conversion is available for this run.
 
