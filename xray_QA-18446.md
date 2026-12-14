@@ -1,6 +1,6 @@
 # Xray review for QA-18446
 
-Triggered by qe_suit:rae/interop/rae_PersonalDataSuiteTest_20261214160435 at `d67a980409791426067af9773c749222e6157326`.
+Triggered by pn-b2b-client:rae/interop/rae_NRTStandard_20261211204508 at `ac446b37a12b5b5bd6fe8c19ca5c0ee6cae459b3`.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
