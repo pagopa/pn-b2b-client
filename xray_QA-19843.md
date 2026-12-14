@@ -1,6 +1,6 @@
 # Xray review for QA-19843
 
-Triggered by qe_suit:feature/QA-19843 at `3fa98e9207ca137942857fd7df05659849b65015`.
+Triggered by pn-b2b-client:feature/QA-19839-DPIA at `545543fe25c3786abed9f4bd866be718ba96781a`.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
