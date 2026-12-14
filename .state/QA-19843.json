@@ -1,10 +1,10 @@
 {
   "document": "42c7267a39ffa462243ba88e316b667ec7379af54b6afb9d87c2aef177793a14",
-  "input": "4336e86f0ce4a9d4257478cd4551188315db8b191df4d021e69f44df3bbcb02a",
+  "input": "a4236097c54ca0c7f61af3ca4c8bae5d420228c382f0c504c9d1fb2b59448b0b",
   "outputs": {
-    "pst_QA-19843.md": "ae4a23f7d95ba3859fa95b78a8a514f17248277c2b236ccaa8782b94385bee26"
+    "pst_QA-19843.md": "297e2b46933b1128cf7832d93e9848467cabe1969ed640f2e5391dab43440491"
   },
-  "scenarios": "7f1d55ad9491da59e967787c321a99257b6d3c296fb99c9f56aaf6c6d21be7e0",
+  "scenarios": "7972bc13ee621b6eed05d6d30c7188115fe60386219fa7578ba88a7569c7253f",
   "schema": 1,
   "versions": [
     {
@@ -71,6 +71,11 @@
       "date": "14/12/2026",
       "description": "Aggiornamento del PST",
       "version": 13
+    },
+    {
+      "date": "14/12/2026",
+      "description": "Aggiornamento del PST",
+      "version": 14
     }
   ]
 }
