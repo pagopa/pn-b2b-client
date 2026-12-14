@@ -1,9 +1,12 @@
 # Xray review for QA-20013
 
-Triggered by qe_suit:rae/interop/rae_NrtStandardSuiteTest_20261211221511 at `a2fadfaa8bd4e57056a53bdeec58814f9f5e7d9e`.
+Triggered by qe_suit:feature/QA-19755 at `50a7ed54ffaa5adac0d5cdf0c9ccfcd866712569`.
 
-Generation failed; no conversion is available for this run.
+The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
-```text
-Source branch qe_suit:rae/interop/rae_NrtStandardSuiteTest_20261211221511 moved: triggered at a2fadfaa8bd4e57056a53bdeec58814f9f5e7d9e, now at 1d8377125da98d02197711f375e19dd3ebd75008
-```
+# Xray conversion review
+
+Test Sets: 1 · Tests: 0 · Steps: 0
+
+## Test Set: Test manuali QA-20013 (QA-20013)
+

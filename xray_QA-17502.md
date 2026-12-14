@@ -1,9 +1,11 @@
 # Xray review for QA-17502
 
-Triggered by qe_suit:rae/interop/rae_NrtStandardSuiteTest_20261211221511 at `a2fadfaa8bd4e57056a53bdeec58814f9f5e7d9e`.
+Triggered by qe_suit:feature/QA-19755 at `50a7ed54ffaa5adac0d5cdf0c9ccfcd866712569`.
 
 Generation failed; no conversion is available for this run.
 
 ```text
-Source branch qe_suit:rae/interop/rae_NrtStandardSuiteTest_20261211221511 moved: triggered at a2fadfaa8bd4e57056a53bdeec58814f9f5e7d9e, now at 1d8377125da98d02197711f375e19dd3ebd75008
+Cannot parse b75ce71db8998c5b43a23c6c64f17785b1218d29:interop-qa-tests/src/test/resources/it/pagopa/pn/cucumber/agreement/agreement-e-service-producer-listing.feature: Scenario title must contain a test ID: Recupera la lista di e-service in erogazione per i quali l'erogatore ha almeno una richiesta di fruizione attiva e un filtro può escludere quelle in bozza
+Cannot parse b75ce71db8998c5b43a23c6c64f17785b1218d29:interop-qa-tests/src/test/resources/it/pagopa/pn/cucumber/agreement/agreement-e-service-producer-listing.feature: Scenario title must contain a test ID: Recupera la lista di e-service in erogazione per i quali l'erogatore ha almeno una richiesta di fruizione attiva e un filtro può escludere quelle in bozza
+Cannot parse b75ce71db8998c5b43a23c6c64f17785b1218d29:interop-qa-tests/src/test/resources/it/pagopa/pn/cucumber/agreement/agreement-e-service-producer-listing.feature: Scenario title must contain a test ID: Recupera la lista di e-service in erogazione per i quali l'erogatore ha almeno una richiesta di fruizione attiva e un filtro può escludere quelle in bozza
 ```
