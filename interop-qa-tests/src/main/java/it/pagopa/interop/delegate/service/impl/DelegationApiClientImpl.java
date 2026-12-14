@@ -64,7 +64,7 @@ public class DelegationApiClientImpl implements IDelegationApiClient {
     @Override
     public File getDelegationContract(UUID delegationId, UUID contractId) {
         try {
-            Resource resourceResponse = delegationsApi.getDelegationContract(delegationId, contractId);
+            Resource resourceResponse = delegationsApi.getDelegationSignedContract(delegationId, contractId);
             return createTempFile("delegation-contract-",resourceResponse.getInputStream());
         } catch (IOException e) {
             throw new UncheckedIOException(e);
