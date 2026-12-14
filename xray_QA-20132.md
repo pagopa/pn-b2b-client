@@ -1,6 +1,6 @@
 # Xray review for QA-20132
 
-Triggered by qe_suit:feature/QA-19755 at `450a64124e28c690620c60d0fb9f9e5da6bc6e8f`.
+Triggered by pn-b2b-client:rae/interop/rae_M2MTenantEventsTest_20261214153944 at `eacdff82921d5b24758acee7a59753b8d543ba03`.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
