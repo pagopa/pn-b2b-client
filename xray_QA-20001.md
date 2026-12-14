@@ -1,6 +1,6 @@
 # Xray review for QA-20001
 
-Triggered by qe_suit:feature/exec-PIN-7793 at `5f915032d1ac01ff0b530c9f9ec388ad94dbcba2`.
+Triggered by qe_suit:feature/QA-18872-aggiornamento-breadcrumbs at `459495063766b1c3033466d4ce1b00fc6d40103c`.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
