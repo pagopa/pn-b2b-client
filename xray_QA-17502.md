@@ -1,6 +1,6 @@
 # Xray review for QA-17502
 
-Triggered by qe_suit:feature/QA-18134 at `d0fb56f3678210bf6429538267eb10cd12a342f5`.
+Triggered by pn-b2b-client:fix/pst-cross-branch-scenario-collection at `6de778eeac3d0b3725732831c125adebe7613bed`.
 
 Generation failed; no conversion is available for this run.
 
