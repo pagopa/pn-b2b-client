@@ -1,6 +1,6 @@
 # Xray review for QA-17502
 
-Triggered by pn-b2b-client:fix/pst-cross-branch-scenario-collection at `6de778eeac3d0b3725732831c125adebe7613bed`.
+Triggered by manual run from develop.
 
 Generation failed; no conversion is available for this run.
 
