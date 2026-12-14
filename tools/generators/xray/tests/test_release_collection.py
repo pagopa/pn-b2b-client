@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from release_collection import collect_release
-from validate_release import validate
+from validate_release import main, validate
 from preview import review_report
 from pst_generator.collection import CollectionError
 
@@ -161,6 +161,22 @@ class ReleaseCollectionTests(unittest.TestCase):
             with self.assertRaisesRegex(CollectionError, "moved"):
                 validate(self.repo, "qe_suit", "feature/remote", "0" * 40)
         self.assertEqual(set(self.repo.parent.rglob("*.md")), before)
+
+    def test_pr_head_change_reports_failure_without_validated_snapshot(self):
+        summary = self.repo.parent / "summary"
+        output = self.repo.parent / "outputs"
+        error = "pn-b2b-client/feature/local: PR head changed during checkout; retry"
+        with (
+            patch("sys.argv", ["validate_release.py", "--repo", str(self.repo), "--resolve-pr-sources"]),
+            patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary), "GITHUB_OUTPUT": str(output)}),
+            patch("validate_release.resolve_pr_revisions", side_effect=ValueError(error)),
+        ):
+            self.assertEqual(main(), 1)
+        report = summary.read_text(encoding="utf-8")
+        self.assertIn("## Validazione Xray", report)
+        self.assertIn("Validazione interrotta", report)
+        self.assertIn(error, report)
+        self.assertFalse(output.exists())
 
     def test_validated_snapshot_only_on_success_and_errors_in_summary(self):
         summary = self.repo.parent / "summary"

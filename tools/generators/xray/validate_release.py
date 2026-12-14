@@ -71,7 +71,7 @@ def main() -> int:
     try:
         return validate(args.repo, args.source_repo, args.branch, args.sha,
                         use_pr_sources=args.resolve_pr_sources)
-    except CollectionError as exc:
+    except (CollectionError, ValueError) as exc:
         write_summary(["Validazione interrotta", "", *("    " + line for line in str(exc).splitlines())])
         return 1
 
