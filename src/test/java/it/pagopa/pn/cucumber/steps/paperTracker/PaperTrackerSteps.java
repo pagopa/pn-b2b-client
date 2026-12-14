@@ -6,6 +6,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
+import it.pagopa.common.polling.Poller;
+import it.pagopa.common.polling.PollingConfig;
 import it.pagopa.pn.client.b2b.generated.openapi.clients.papertracker.model.Attachment;
 import it.pagopa.pn.client.b2b.generated.openapi.clients.papertracker.model.OcrRequest;
 import it.pagopa.pn.client.b2b.generated.openapi.clients.papertracker.model.PaperEvent;
@@ -55,6 +57,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
@@ -65,6 +68,7 @@ import java.util.stream.Stream;
 import static it.pagopa.pn.client.b2b.pa.domain.Costanti.PREPARE_ANALOG_DOMICILE;
 import static it.pagopa.pn.client.b2b.pa.domain.Costanti.PREPARE_SIMPLE_REGISTERED_LETTER;
 import static it.pagopa.pn.client.b2b.pa.domain.Costanti.REFINEMENT;
+import static it.pagopa.pn.client.b2b.pa.domain.Costanti.REQUEST_ACCEPTED;
 import static it.pagopa.pn.client.b2b.pa.domain.Costanti.SEND_ANALOG_FEEDBACK;
 import static it.pagopa.pn.client.b2b.pa.domain.Costanti.SEND_ANALOG_PROGRESS;
 import static it.pagopa.pn.client.b2b.pa.domain.Costanti.SEND_SIMPLE_REGISTERED_LETTER_PROGRESS;
@@ -78,6 +82,7 @@ public class PaperTrackerSteps {
     private static final String TRACKINGS_ELEMENT_NOT_FOUND = "La risposta di /trackings non contiene tutti gli elementi presenti in timeline!";
     private static final String RECAG012 = "RECAG012";
     private static final Duration TRACKINGS_WAIT_PER_ATTEMPT = Duration.ofMinutes(5);
+    private static final PollingConfig TIMELINE_SEQUENCE_POLLING = PollingConfig.of(Duration.ofMinutes(10), Duration.ofSeconds(30));
     private static final String OUTPUTS_RESPONSE_ELEMENT_NOT_FOUND = "La risposta di /outputs non contiene tutti gli elementi previsti che sono presenti in timeline!";
     private static final Map<String, AdditionalDetailsValidator> VALIDATORS = Map.of(
             "ocrDataResultPayload", new OcrDataResultPayloadValidator(),
@@ -680,15 +685,23 @@ public class PaperTrackerSteps {
         log.info("Creata notifica con " + sequenceName + "e IUN: " + sharedSteps.getNotificationIun());
         TimelineSequence timelineSequence = TimelineSequence.getByName(sequenceName);
         assertThat(timelineSequence).as("Sequence inesistente: " + sequenceName).isNotNull();
-        for (String eventString : timelineSequence.getEvents()) {
-            Map<String, String> data = buildDataMap(eventString);
-            Matcher m = Pattern.compile("_COUNT_(\\d+)").matcher(eventString);
-            if (m.find()) {
-                b2bSteps.checkNumberOfTimelineElementsWithCategoryFromMap(data.get("eventCategory"), Integer.parseInt(m.group(1)), data);
-            } else {
-                b2bSteps.checkIfTimelineElementExists(data.get("eventCategory"), true, data);
+        // Gli esiti cartacei possono arrivare dopo l'elemento di timeline atteso dallo scenario (per RS anche dopo il REFINEMENT)
+        Consumer<TimelineSequence> allEventsPresent = sequence -> {
+            for (String eventString : sequence.getEvents()) {
+                Map<String, String> data = buildDataMap(eventString);
+                Matcher m = Pattern.compile("_COUNT_(\\d+)").matcher(eventString);
+                if (m.find()) {
+                    b2bSteps.checkNumberOfTimelineElementsWithCategoryFromMap(data.get("eventCategory"), Integer.parseInt(m.group(1)), data);
+                } else {
+                    b2bSteps.checkIfTimelineElementExists(data.get("eventCategory"), true, data);
+                }
             }
-        }
+        };
+        Poller.pollUntil(() -> {
+            // REQUEST_ACCEPTED è già in timeline: la lettura torna subito e aggiorna la timeline usata dai controlli
+            b2bSteps.readEventUpToTimelineElement(REQUEST_ACCEPTED);
+            return timelineSequence;
+        }, allEventsPresent, TIMELINE_SEQUENCE_POLLING);
     }
 
     private Map<String, String> buildDataMap(String eventString) {
