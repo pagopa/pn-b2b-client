@@ -1,6 +1,6 @@
 # Xray review for QA-19755
 
-Triggered by pn-b2b-client:rae/interop/rae_NRTStandard_20261211204508 at `0252bc1d6ec7316d8de2d0235e1d7d3b0715f422`.
+Triggered by pn-b2b-client:rae/send/rae_NrtTest_test_20261214151404 at `0fa033a065f40f32d63fb22891876e36e746eb88`.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
