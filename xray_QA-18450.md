@@ -1,6 +1,6 @@
 # Xray review for QA-18450
 
-Triggered by qe_suit:feature/QA-19839 at `a881d2466ac5593c1be9792694564de70051aedb`.
+Triggered by pn-b2b-client:rae/interop/rae_M2MTenantEventsTest_20261214153944 at `369ca3931302948643e2d029bb5d0e83ecc7700d`.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
