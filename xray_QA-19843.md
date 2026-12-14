@@ -1,6 +1,6 @@
 # Xray review for QA-19843
 
-Triggered by qe_suit:feature/exec-PIN-7793 at `20a268ccce7429f583712d294134174e7e1b4698`.
+Triggered by qe_suit:feature/QA-19755 at `f07560328be8b4d5b83eefe547ce4380690dc9fd`.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
