@@ -39,6 +39,10 @@ public class ArchivingSteps {
     private final AuditTokenContext auditTokenContext;
     private final ArchivingClient client;
     private final FileInfoRegistry fileInfoRegistry;
+    private final long eventPollingTimeoutMs;
+    private final long eventPollingIntervalMs;
+    private final long auditPollingTimeoutMs;
+    private final long auditPollingIntervalMs;
 
     public ArchivingSteps(@Value("${s3.unsigned-document-base-path}") String documentBucketBase,
                           @Value("${s3.signed-document-base-path}") String documentWormBucketBase,
@@ -48,9 +52,17 @@ public class ArchivingSteps {
                           @Value("${s3.signed-jwt-details-path}") String jwtDetailsSignedBucketBase,
                           @Value("${s3.unsigned-m2m-jwt-details-path}") String m2mJwtDetailsBucketBase,
                           @Value("${s3.signed-m2m-jwt-details-path}") String m2mJwtDetailsSignedBucketBase,
+                          @Value("${archiving.polling.timeout-ms:1800000}") long eventPollingTimeoutMs,
+                          @Value("${archiving.polling.interval-ms:10000}") long eventPollingIntervalMs,
+                          @Value("${archiving.polling.audit.timeout-ms:600000}") long auditPollingTimeoutMs,
+                          @Value("${archiving.polling.audit.interval-ms:5000}") long auditPollingIntervalMs,
                           SharedStepsContext sharedStepsContext) {
         TokenResolver tokenResolver = new TokenResolver(sharedStepsContext);
 
+        this.eventPollingTimeoutMs = eventPollingTimeoutMs;
+        this.eventPollingIntervalMs = eventPollingIntervalMs;
+        this.auditPollingTimeoutMs = auditPollingTimeoutMs;
+        this.auditPollingIntervalMs = auditPollingIntervalMs;
         this.context = new ArchivingContext();
         this.auditTokenContext = sharedStepsContext.getAuditTokenContext();
         this.client = new ArchivingClient();
@@ -67,9 +79,9 @@ public class ArchivingSteps {
         ArchivingClient.PollingSpecification pollingSpecification =
                 ArchivingClient.PollingSpecification.builder()
                         .centerTimestamp(context.getCenterTimestamp())
-                        .timeoutMs(600_000)
-                        .pollIntervalMs(30_000)
-                        .deltaSeconds(300)
+                        .timeoutMs(eventPollingTimeoutMs)
+                        .pollIntervalMs(eventPollingIntervalMs)
+                        .deltaSeconds(windowDeltaSeconds(eventPollingTimeoutMs, eventPollingIntervalMs))
                         .fileInfo(fileInfo)
                         .bucketRole(bucketRole)
                         .build();
@@ -150,9 +162,9 @@ public class ArchivingSteps {
         ArchivingClient.PollingSpecification pollingSpecification =
                 ArchivingClient.PollingSpecification.builder()
                         .centerTimestamp(context.getCenterTimestamp())
-                        .timeoutMs(600_000)
-                        .pollIntervalMs(5_000)
-                        .deltaSeconds(300)
+                        .timeoutMs(auditPollingTimeoutMs)
+                        .pollIntervalMs(auditPollingIntervalMs)
+                        .deltaSeconds(windowDeltaSeconds(auditPollingTimeoutMs, auditPollingIntervalMs))
                         .fileInfo(fileInfo)
                         .bucketRole(bucketRole)
                         .build();
@@ -165,6 +177,15 @@ public class ArchivingSteps {
         context.setMatch(archivedFile);
 
         checkArchivedFile(archivedFile, rows, bucketRole);
+    }
+
+    /**
+     * Semi-ampiezza (in secondi) della finestra temporale di ricerca su S3, centrata sul centerTimestamp.
+     * Deve coprire l'intera durata del polling (timeout) più un intervallo di margine,
+     * così un file scritto in qualunque momento durante l'attesa ricade già nella finestra iniziale.
+     */
+    private static int windowDeltaSeconds(long timeoutMs, long pollIntervalMs) {
+        return Math.toIntExact((timeoutMs + pollIntervalMs + 999) / 1000);
     }
 
     private void checkArchivedFile(ArchivedFileMatched archivedFile, List<Map<String, String>> rows, BucketRole bucketRole) throws IOException {
