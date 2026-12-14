@@ -39,12 +39,13 @@ Omit `--qa-epic` to preview every active QA Epic. The command reads the in-progr
 
 The release preview and synchronization use the same [scenario selection rules](../pst/README.md#raccolta-trasversale-per-scenario) as PST. The preview validates manual scenarios for the requested Epic on its primary sources and only additions or changes relative to the merge base with `develop` on secondary branches. It stops on missing IDs or QA Epic tags, unsupported manual Gherkin, and steps that cannot be mapped without losing information. The review format shows source Gherkin beside each proposed Xray field; it is intended for human validation before Jira integration.
 
-The preview step in **Generate PST** publishes `xray_QA-123.md` to
-`pst-output` and includes it in the workflow artifact. The report shows the
-source commit of each Test and, when supplied, the triggering PR commit.
-If the triggering PR commit no longer matches the branch head, the preview
-writes an error report. The synchronization job described below runs separately
-and writes to Jira and Xray.
+**Generate PST** runs `validate_release.py` without writing conversion files.
+The Job Summary lists the number of Epics examined, Epics with manual tests,
+manual tests, steps and failures. Only failures include per-Epic details.
+If the triggering commit is stale or conversion fails, synchronization is blocked.
+The workflow removes legacy `xray_QA-<number>.md` reports from the root of
+`pst-output` and uploads only PST documents as artifacts. The local
+`preview.py` commands remain available for diagnosis.
 
 For this first version, manual cases must be plain `Scenario` blocks directly under the `Feature`. Put their setup in `Given` steps inside each scenario. A feature containing a manual scenario cannot have a `Background`; `Scenario Outline`, `Examples`, and manual scenarios inside `Rule` are rejected with an error. Automatic scenarios may still use those Gherkin constructs in features without manual cases. The parser does not silently omit unsupported manual content.
 
@@ -62,7 +63,7 @@ updates their Jira issues in project `QA`. It can be started from **Actions →
 Generate Xray → Run workflow** on `develop` with one QE Epic key, for example
 `QA-123`. **Generate PST** also calls it when a same-repository PR opens, reopens,
 updates or merges into `develop`. The automatic
-sync starts after the PST job and its Xray preview succeed. It aborts before
+sync starts after PST generation and Xray validation succeed. It aborts before
 writing if the checkout or source revisions differ from the validated snapshot.
 
 Automatic Xray synchronization from `qe_suit` requires the companion update
@@ -79,7 +80,11 @@ get the `[DRAFT]` prefix. When those conditions no longer apply, the next
 successful run removes the prefix from the same issues. The run logs its source
 branches and commits.
 
-There is one Test Set per Epic, identified by Jira project, issue type and
+If an Epic has no manual tests and no existing Test Set, synchronization skips
+the Test search and creates nothing. An existing Test Set is still reconciled
+when the last manual test is removed.
+
+There is at most one Test Set per Epic, identified by Jira project, issue type and
 Epic label. The workflow can reuse an existing Test Set with that identity.
 Generated Tests are matched by the Epic label, the generator label and a label
 derived from the stable scenario ID. The workflow creates missing issues,

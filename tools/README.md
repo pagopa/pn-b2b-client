@@ -41,7 +41,7 @@ lavoro ordinario. Chi ha introdotto la modifica interviene subito per
 correggerla. L'assegnatario della QE Epic coordina la risoluzione e verifica
 con il team che la pipeline sia tornata operativa.
 
-**Blocco globale confermato.** Se la generazione dei PST o delle anteprime
+**Blocco globale confermato.** Se la generazione dei PST o la validazione della conversione
 Xray fallisce anche per una sola QE Epic, il workflow **Generate PST**
 conserva gli artefatti prodotti con successo e termina in errore. La
 sincronizzazione automatica Xray resta bloccata per tutte le release attive

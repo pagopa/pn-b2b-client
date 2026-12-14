@@ -190,7 +190,9 @@ storica aggiuntiva: il costo dipende dalla storia dei file coinvolti.
 
 ### Raccolta trasversale per scenario
 
-PST, anteprima e sincronizzazione Xray applicano le stesse regole.
+PST, validazione e sincronizzazione Xray applicano le stesse regole.
+Il workflow pubblica solo i PST e il relativo stato su `pst-output`.
+Il riepilogo della validazione Xray e gli eventuali errori sono nel Job Summary.
 Nel workflow con risoluzione delle PR, una sorgente può essere primaria per
 un'epica e secondaria per un'altra. Se più work item indicano branch diversi
 per la stessa epica, tutte le sue sorgenti esplicite sono primarie.
