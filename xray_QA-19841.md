@@ -1,6 +1,6 @@
 # Xray review for QA-19841
 
-Triggered by pn-b2b-client:feature/QA-18450-spaces-in-eservice-name at `4445fc95d408228c58883c55df655245cbc254fc`.
+Triggered by manual run from develop.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
