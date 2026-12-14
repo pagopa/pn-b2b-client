@@ -70,7 +70,7 @@ jobs:
       - name: Verify generator
         run: env -u GITHUB_STEP_SUMMARY python -m unittest discover -s tests -v
 
-      - name: Verify Xray preview
+      - name: Run Xray tests
         working-directory: tools/generators/xray
         run: python -m unittest discover -s tests -v
 
@@ -99,7 +99,7 @@ jobs:
           python -m pst_generator.cli generate-all --repo "$GITHUB_WORKSPACE" \
             --config config.yaml --output-dir "$PST_OUTPUT_DIR" --use-state --resolve-pr-sources
 
-      - name: Generate Xray review for active releases
+      - name: Validate Xray conversion for active releases
         id: xray
         continue-on-error: true
         env:
@@ -109,17 +109,23 @@ jobs:
           SOURCE_BRANCH: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.ref || inputs.source_branch }}
           SOURCE_SHA: ${{ github.event_name == 'pull_request_target' && github.event.action != 'closed' && github.event.pull_request.head.sha || inputs.source_sha }}
         run: |
-          args=(--repo "$GITHUB_WORKSPACE" --output-dir "$PST_OUTPUT_DIR" --resolve-pr-sources)
+          args=(--repo "$GITHUB_WORKSPACE" --resolve-pr-sources)
           if [[ -n "$SOURCE_SHA" ]]; then
             args+=(--source-repo "$SOURCE_REPO" --branch "$SOURCE_BRANCH" --sha "$SOURCE_SHA")
           fi
-          python ../xray/publish_review.py "${args[@]}"
+          python ../xray/validate_release.py "${args[@]}"
 
       - name: Commit and push changed PSTs
         if: ${{ steps.generate.outcome == 'success' || steps.generate.outcome == 'failure' }}
         run: |
           git -C "$PST_OUTPUT_DIR" config user.name 'github-actions[bot]'
           git -C "$PST_OUTPUT_DIR" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # Retire only legacy, generator-owned Xray reports from the output worktree.
+          for report in "$PST_OUTPUT_DIR"/xray_QA-*.md; do
+            if [[ -f "$report" && "${report##*/}" =~ ^xray_QA-[0-9]+[.]md$ ]]; then
+              rm -- "$report"
+            fi
+          done
           git -C "$PST_OUTPUT_DIR" add -A
           if ! git -C "$PST_OUTPUT_DIR" diff --cached --quiet; then
             git -C "$PST_OUTPUT_DIR" commit -m 'chore: update generated PSTs'
@@ -131,9 +137,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: pst-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/pst-output/pst_*.md
-            ${{ runner.temp }}/pst-output/xray_*.md
+          path: ${{ runner.temp }}/pst-output/pst_*.md
           if-no-files-found: warn
           retention-days: 30
 

@@ -1,10 +1,12 @@
+import os
 from pathlib import Path
+from unittest.mock import patch
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 
 from release_collection import collect_release
-from publish_review import publish
+from validate_release import validate
 from preview import review_report
 from pst_generator.collection import CollectionError
 
@@ -149,15 +151,48 @@ class ReleaseCollectionTests(unittest.TestCase):
         with self.assertRaisesRegex(CollectionError, "needs @work-item"):
             collect_release(self.repo, "QA-123", {"qe_suit": self.qe})
 
-    def test_publishes_review_for_trigger_commit_and_rejects_stale_run(self):
-        output = self.repo.parent / "reports"
+    def test_validates_trigger_without_writing_markdown_and_rejects_stale_run(self):
         sha = self.git(self.qe, "rev-parse", "refs/heads/feature/remote")
-        self.assertEqual(publish(self.repo, output, "qe_suit", "feature/remote", sha), 0)
-        report = (output / "xray_QA-123.md").read_text(encoding="utf-8")
-        self.assertIn(f"qe_suit:feature/remote at `{sha}`", report)
-        self.assertIn("Source: qe_suit · remote.feature ·", report)
-        self.assertEqual(publish(self.repo, output, "qe_suit", "feature/remote", "0" * 40), 1)
-        self.assertIn("Generation failed", (output / "xray_QA-123.md").read_text(encoding="utf-8"))
+        summary = self.repo.parent / "summary"
+        before = set(self.repo.parent.rglob("*.md"))
+        with patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}):
+            self.assertEqual(validate(self.repo, "qe_suit", "feature/remote", sha), 0)
+            self.assertIn("Test manuali: 2", summary.read_text())
+            with self.assertRaisesRegex(CollectionError, "moved"):
+                validate(self.repo, "qe_suit", "feature/remote", "0" * 40)
+        self.assertEqual(set(self.repo.parent.rglob("*.md")), before)
+
+    def test_validated_snapshot_only_on_success_and_errors_in_summary(self):
+        summary = self.repo.parent / "summary"
+        output = self.repo.parent / "outputs"
+        resolved = {(name, branch): (branch, self.git(repo, "rev-parse", branch), True)
+                    for name, branch, repo in [("", "feature/local", self.repo),
+                                               ("qe_suit", "feature/remote", self.qe)]}
+        with (
+            patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary), "GITHUB_OUTPUT": str(output)}),
+            patch("validate_release.resolve_pr_revisions", return_value=resolved),
+            patch("validate_release.revision_fingerprint", return_value="verified"),
+        ):
+            self.assertEqual(validate(self.repo, use_pr_sources=True), 0)
+            self.assertEqual(output.read_text(), "validated_snapshot=verified\n")
+            output.unlink()
+            self.git(self.qe, "checkout", "feature/remote")
+            self.add_feature_content_with_id("LOCAL_1")
+            resolved["qe_suit", "feature/remote"] = ("feature/remote", self.git(self.qe, "rev-parse", "HEAD"), True)
+            self.assertEqual(validate(self.repo, use_pr_sources=True), 1)
+            self.assertFalse(output.exists())
+            self.assertIn("QA-123:", summary.read_text())
+            self.assertIn("divergent scenario versions", summary.read_text())
+
+    def test_zero_manual_tests_produce_only_aggregate_counts(self):
+        summary = self.repo.parent / "summary"
+        with (
+            patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}),
+            patch("validate_release.collect_release", return_value={"test_sets": [{"tests": []}]}),
+        ):
+            self.assertEqual(validate(self.repo), 0)
+        self.assertIn("Test manuali: 0", summary.read_text())
+        self.assertNotIn("QA-123", summary.read_text())
 
     def add_feature_content_with_id(self, scenario_id):
         path = self.qe / "remote.feature"
