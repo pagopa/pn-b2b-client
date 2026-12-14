@@ -1,6 +1,6 @@
 # Xray review for QA-19855
 
-Triggered by manual run from develop.
+Triggered by qe_suit:rae/interop/rae_BffAttributeEmptyAndBlankStringContractSuiteTest_20261214161033 at `012e10ae377e075d7fd1819a58e5efca3663be15`.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
