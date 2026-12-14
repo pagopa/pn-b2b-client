@@ -1,6 +1,6 @@
 # Xray review for QA-19846
 
-Triggered by qe_suit:rae/interop/rae_PersonalDataSuiteTest_20261214154734 at `9ce28ab73be879aa7f2ae2506ad427ecb7ee83b6`.
+Triggered by qe_suit:feature/QA-19839 at `1c7bcf4624bea98169ccd21714faf84bdc0fbea8`.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
