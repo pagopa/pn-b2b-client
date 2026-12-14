@@ -1,6 +1,6 @@
 # Xray review for QA-17502
 
-Triggered by qe_suit:rae/interop/rae_BffAttributeEmptyAndBlankStringContractSuiteTest_20261214161033 at `1526890a0d099d82195a45e023beb7b4dfb00733`.
+Triggered by manual run from develop.
 
 Generation failed; no conversion is available for this run.
 
