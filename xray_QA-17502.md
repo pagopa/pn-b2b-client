@@ -1,6 +1,6 @@
 # Xray review for QA-17502
 
-Triggered by qe_suit:fix/QA-20110-test-flaky-nrt-2026-12-11 at `942768350a7409c6af3d0a87bd46d62adb74f6ee`.
+Triggered by pn-b2b-client:rae/interop/rae_NRTStandard_20261211204508 at `b395e897a19028368b6bf9b4a0194ec5cb112518`.
 
 Generation failed; no conversion is available for this run.
 
