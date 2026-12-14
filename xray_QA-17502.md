@@ -1,6 +1,6 @@
 # Xray review for QA-17502
 
-Triggered by qe_suit:feature/QA-18872-aggiornamento-breadcrumbs at `98a788b58e4e45d46f3f32602031706cd5abbdf8`.
+Triggered by qe_suit:feature/QA-18872-aggiornamento-breadcrumbs at `73abc71f87e12c29ef6a7de94bf15cc3e8b8ca93`.
 
 Generation failed; no conversion is available for this run.
 
