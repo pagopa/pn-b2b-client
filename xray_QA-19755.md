@@ -1,6 +1,6 @@
 # Xray review for QA-19755
 
-Triggered by pn-b2b-client:fix/pst-cross-branch-scenario-collection at `c74aa82c824bea30413c7a229b76e65bb1294bd8`.
+Triggered by manual run from develop.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
