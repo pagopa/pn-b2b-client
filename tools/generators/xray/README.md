@@ -37,7 +37,7 @@ python3 tools/generators/xray/preview.py --release-repo . --qa-epic QA-123 \
 
 Omit `--qa-epic` to preview every active QA Epic. The command reads the in-progress release YAML and the configured source branches using the PST collector's version and conflict rules. It reads the exact selected Git commit for each feature, combines manual scenarios across files and repositories into one preview Set per Epic, and prints repository, path and commit for each Test. The release preview uses a provisional `Test manuali QA-123` title. It performs no Jira lookup or write. A duplicate scenario ID with divergent content stops collection.
 
-Before collecting, the release preview validates every feature containing `@manual` in the selected branch heads. It stops on missing IDs or QA Epic tags, unsupported manual Gherkin, and steps that cannot be mapped without losing information. The review format shows source Gherkin beside each proposed Xray field; it is intended for human validation before Jira integration.
+The release preview and synchronization use the same [scenario selection rules](../pst/README.md#raccolta-trasversale-per-scenario) as PST. The preview validates manual scenarios for the requested Epic on its primary sources and only additions or changes relative to the merge base with `develop` on secondary branches. It stops on missing IDs or QA Epic tags, unsupported manual Gherkin, and steps that cannot be mapped without losing information. The review format shows source Gherkin beside each proposed Xray field; it is intended for human validation before Jira integration.
 
 The preview step in **Generate PST** publishes `xray_QA-123.md` to
 `pst-output` and includes it in the workflow artifact. The report shows the

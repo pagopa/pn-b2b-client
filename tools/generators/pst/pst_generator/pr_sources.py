@@ -61,5 +61,12 @@ def pinned_commits(resolved):
 
 def revision_fingerprint(repo, resolved):
     head = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
-    payload = json.dumps([head, sorted(resolved.items())], separators=(",", ":"))
+    # The merge-base of a secondary PR can change even when its head does not.
+    develop = {}
+    for name in sorted({name for name, _ in resolved}):
+        checkout = source_path(repo, name, None)
+        develop[name] = subprocess.check_output(
+            ["git", "-C", str(checkout), "rev-parse", "--verify", "refs/remotes/origin/develop^{commit}"],
+            text=True).strip()
+    payload = json.dumps([head, develop, sorted(resolved.items())], separators=(",", ":"))
     return sha256(payload.encode()).hexdigest()

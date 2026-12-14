@@ -247,6 +247,7 @@ class CollectionTest(unittest.TestCase):
         self.git('config', 'user.name', 'PST test')
         self.write_scenario('case.feature', 'CASE_1', 'base')
         self.commit('initial')
+        self.git('branch', 'develop')
 
     def git(self, *args):
         return subprocess.run(['git', '-C', str(self.repo), *args], check=True,
@@ -270,6 +271,72 @@ class CollectionTest(unittest.TestCase):
         path.write_text('release:\n  status: in-progress\n  work-items:\n'
                         '    - qa_epic: QA-123\n      branch: feature/anna\n'
                         '    - qa_epic: QA-456\n      branch: feature/luca\n', encoding='utf-8')
+
+    def test_cross_branch_correction_and_new_contribution_in_same_file(self):
+        path = self.repo / 'case.feature'
+        self.git('checkout', 'develop')
+        original = path.read_text().replace('[CASE_1] ', '')
+        path.write_text(original)
+        self.commit('legacy missing ID')
+        self.git('checkout', '-b', 'feature/anna')
+        self.write_scenario('case.feature', 'CASE_1', 'base')
+        self.commit('restore ID')
+        self.git('checkout', '-b', 'feature/luca', 'develop')
+        extra = '  @work-item:QA-123\n  Scenario: [CASE_2] New\n    Then ok\n'
+        path.write_text(original + extra)
+        self.commit('add a contribution while retaining the legacy scenario')
+        self.release()
+        specs = active_source_specs(self.repo)['QA-123']
+
+        def collect():
+            return collect_from_sources(self.repo, 'QA-123', specs, r'\[([^\]]+)\]')
+
+        cases = collect()
+        self.assertEqual([(case.test_id, case.sources[0]['branch']) for case in cases],
+                         [('CASE_1', 'feature/anna'), ('CASE_2', 'feature/luca')])
+        self.assertEqual(cases[0].last_change_authors, ['PST test'])
+        path.write_text(original + extra.replace('[CASE_2] ', ''))
+        self.commit('remove ID from new contribution')
+        with self.assertRaisesRegex(CollectionError, 'test ID: New'):
+            collect()
+        path.write_text(original.replace('Then base', 'Then changed'))
+        self.commit('change legacy scenario without fixing ID')
+        with self.assertRaisesRegex(CollectionError, 'test ID: Example'):
+            collect()
+
+    def test_secondary_update_then_merge_and_branch_deletion(self):
+        self.release()
+        self.git('branch', 'feature/anna')
+        self.git('checkout', '-b', 'feature/luca')
+        self.write_scenario('case.feature', 'CASE_1', 'updated')
+        self.commit('contribute from secondary PR')
+        specs = active_source_specs(self.repo)['QA-123']
+        cases = collect_from_sources(self.repo, 'QA-123', specs, r'\[([^\]]+)\]')
+        self.assertEqual(cases[0].steps[-1].text, 'updated')
+        self.assertEqual(cases[0].sources[0]['branch'], 'feature/luca')
+        self.git('checkout', 'develop')
+        self.git('merge', '--ff-only', 'feature/luca')
+        self.git('branch', '-d', 'feature/luca', 'feature/anna')
+        commits = {('', 'develop'): self.git('rev-parse', 'develop')}
+        cases = collect_from_sources(self.repo, 'QA-123', list(commits), r'\[([^\]]+)\]', commits=commits)
+        self.assertEqual(cases[0].steps[-1].text, 'updated')
+        self.assertEqual(cases[0].sources[0]['branch'], 'develop')
+
+    def test_secondary_inherited_copy_has_no_provenance_and_new_conflicts_still_fail(self):
+        self.release()
+        self.git('branch', 'feature/anna')
+        self.git('checkout', '-b', 'feature/luca')
+        self.write_scenario('other.feature', 'OTHER', 'another epic', 'QA-456')
+        self.commit('unrelated change')
+        specs = active_source_specs(self.repo)['QA-123']
+        cases = collect_from_sources(self.repo, 'QA-123', specs, r'\[([^\]]+)\]')
+        self.assertEqual([s['branch'] for s in cases[0].sources], ['feature/anna'])
+        for branch in ['feature/luca', 'feature/anna']:
+            self.git('checkout', branch)
+            self.write_scenario('case.feature', 'CASE_1', branch)
+            self.commit('change same scenario')
+        with self.assertRaisesRegex(CollectionError, 'divergent scenario versions'):
+            collect_from_sources(self.repo, 'QA-123', specs, r'\[([^\]]+)\]')
 
     def test_cross_epic_branch_pool_and_identical_deduplication(self):
         self.git('checkout', '-b', 'feature/anna')

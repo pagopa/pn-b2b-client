@@ -33,6 +33,33 @@ La tabella descrive gli strumenti esistenti, inclusa la pubblicazione manuale SD
    piano QA ed esclusioni. La lettura degli stati Jira e la pianificazione
    giornaliera saranno introdotte successivamente.
 
+## Stop the Line
+
+**Decisione del 14 dicembre 2026 per il processo QE 2027.** Se una non
+conformità blocca la pipeline condivisa, il ripristino ha precedenza sul
+lavoro ordinario. Chi ha introdotto la modifica interviene subito per
+correggerla. L'assegnatario della QE Epic coordina la risoluzione e verifica
+con il team che la pipeline sia tornata operativa.
+
+**Blocco globale confermato.** Se la generazione dei PST o delle anteprime
+Xray fallisce anche per una sola QE Epic, il workflow **Generate PST**
+conserva gli artefatti prodotti con successo e termina in errore. La
+sincronizzazione automatica Xray resta bloccata per tutte le release attive
+di quella esecuzione. Dopo la correzione, il team verifica che la nuova
+esecuzione superi la validazione e completi la sincronizzazione prevista.
+
+### Migliorie da implementare
+
+- **Job Summary** — Riportare la fase fallita, la release, la QE Epic,
+  il repository, il file, le righe interessate e la causa. Indicare
+  l'impatto globale e collegare il file, l'epica e l'esecuzione.
+- **Avviso Slack immediato** — Informare il canale del team senza attendere
+  il recap. Menzionare l'assegnatario come referente e indicare separatamente
+  l'autore della modifica solo quando è identificabile con certezza.
+- **Avviso Slack di ripristino** — Alla prima esecuzione che conferma il
+  ripristino, comunicare nello stesso canale quali anomalie sono state
+  risolte e l'esito della sincronizzazione Xray.
+
 ## Responsabilità dei dati
 
 | Fonte o artefatto | Responsabilità |
