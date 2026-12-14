@@ -77,6 +77,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class PaperTrackerSteps {
     private static final String TRACKINGS_ELEMENT_NOT_FOUND = "La risposta di /trackings non contiene tutti gli elementi presenti in timeline!";
     private static final String RECAG012 = "RECAG012";
+    private static final Duration TRACKINGS_WAIT_PER_ATTEMPT = Duration.ofMinutes(5);
     private static final String OUTPUTS_RESPONSE_ELEMENT_NOT_FOUND = "La risposta di /outputs non contiene tutti gli elementi previsti che sono presenti in timeline!";
     private static final Map<String, AdditionalDetailsValidator> VALIDATORS = Map.of(
             "ocrDataResultPayload", new OcrDataResultPayloadValidator(),
@@ -157,7 +158,7 @@ public class PaperTrackerSteps {
         TrackingsRequest request = new TrackingsRequest().trackingIds(trackingKeys);
         Map<Integer, List<NotificationEvent>> expectedEvents = eventTimelineParser.parse(PaperTrackerTrackingSequence.getByName(sequenceName).getEvents());
 
-        await().atMost(Duration.ofMinutes(5))
+        await().atMost(trackingsWaitFor(expectedEvents))
                 .pollInterval(Duration.ofSeconds(30))
                 .untilAsserted(() -> {
                     responseTracking = paperTrackerClient.retrieveTrackerEvents(request);
@@ -437,6 +438,15 @@ public class PaperTrackerSteps {
 
     private List<NotificationEvent> sanitizeList(List<NotificationEvent> list, List<String> deliveryDetailsList) {
         return list.stream().filter(item -> !deliveryDetailsList.contains(item.getDeliveryDetailCode())).collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    // Ogni P000 atteso è un tentativo verso il consolidatore e i nuovi tentativi PCRETRY partono a distanza di alcuni minuti
+    private static Duration trackingsWaitFor(Map<Integer, List<NotificationEvent>> expectedEvents) {
+        long attempts = expectedEvents.values().stream()
+                .flatMap(List::stream)
+                .filter(event -> "P000".equals(event.getDeliveryDetailCode()))
+                .count();
+        return TRACKINGS_WAIT_PER_ATTEMPT.multipliedBy(Math.max(1, attempts));
     }
 
     // Lo stesso evento può comparire più volte (ripetuto dal mock o rielaborato dal tracker): si confronta una sola copia
