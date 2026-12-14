@@ -1,6 +1,6 @@
 # Xray review for QA-17502
 
-Triggered by qe_suit:feature/QA-19843 at `2034d4015de83d577ef89504a851574ee33bf3f7`.
+Triggered by qe_suit:feature/QA-19839 at `e53816d8f34e1dc40b02bbcf5222629bfdf51d0c`.
 
 Generation failed; no conversion is available for this run.
 
