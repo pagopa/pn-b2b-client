@@ -1,6 +1,6 @@
 # Xray review for QA-18450
 
-Triggered by pn-b2b-client:feature/QA-19909-document-archiving at `61be310a608b35c7ee3820047b75e771d1c37589`.
+Triggered by qe_suit:feature/exec-PIN-7793 at `20a268ccce7429f583712d294134174e7e1b4698`.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
