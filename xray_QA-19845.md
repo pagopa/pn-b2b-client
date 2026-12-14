@@ -1,6 +1,6 @@
 # Xray review for QA-19845
 
-Triggered by qe_suit:rae/interop/rae_NrtStandardSuiteTest_20261211221511 at `438c900471ce48d597302e6fbfb476d2cbfc7186`.
+Triggered by qe_suit:feature/QA-18134 at `8fee2e6075d4c32fdd90776b5ef6be0412c14386`.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
