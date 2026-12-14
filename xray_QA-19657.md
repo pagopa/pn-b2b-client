@@ -1,6 +1,6 @@
 # Xray review for QA-19657
 
-Triggered by pn-b2b-client:renovate/fast-xml-parser-to-4.5.5 at `d99901f9f8c908e753989382a5c3b48c74f298cd`.
+Triggered by manual run from develop.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 

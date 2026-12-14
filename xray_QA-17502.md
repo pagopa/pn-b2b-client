@@ -1,12 +1,11 @@
 # Xray review for QA-17502
 
-Triggered by pn-b2b-client:renovate/fast-xml-parser-to-4.5.5 at `d99901f9f8c908e753989382a5c3b48c74f298cd`.
+Triggered by manual run from develop.
 
-The source commit of each Test is shown below. This is a preview; no Jira item was created.
+Generation failed; no conversion is available for this run.
 
-# Xray conversion review
-
-Test Sets: 1 · Tests: 0 · Steps: 0
-
-## Test Set: Test manuali QA-17502 (QA-17502)
-
+```text
+Cannot parse b75ce71db8998c5b43a23c6c64f17785b1218d29:interop-qa-tests/src/test/resources/it/pagopa/pn/cucumber/agreement/agreement-e-service-producer-listing.feature: Scenario title must contain a test ID: Recupera la lista di e-service in erogazione per i quali l'erogatore ha almeno una richiesta di fruizione attiva e un filtro può escludere quelle in bozza
+Cannot parse b75ce71db8998c5b43a23c6c64f17785b1218d29:interop-qa-tests/src/test/resources/it/pagopa/pn/cucumber/agreement/agreement-e-service-producer-listing.feature: Scenario title must contain a test ID: Recupera la lista di e-service in erogazione per i quali l'erogatore ha almeno una richiesta di fruizione attiva e un filtro può escludere quelle in bozza
+Cannot parse b75ce71db8998c5b43a23c6c64f17785b1218d29:interop-qa-tests/src/test/resources/it/pagopa/pn/cucumber/agreement/agreement-e-service-producer-listing.feature: Scenario title must contain a test ID: Recupera la lista di e-service in erogazione per i quali l'erogatore ha almeno una richiesta di fruizione attiva e un filtro può escludere quelle in bozza
+```
