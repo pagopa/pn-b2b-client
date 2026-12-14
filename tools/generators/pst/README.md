@@ -188,6 +188,32 @@ stesso repository.
 Per i casi senza conflitti, ricavare gli autori richiede comunque una ricerca
 storica aggiuntiva: il costo dipende dalla storia dei file coinvolti.
 
+### Raccolta trasversale per scenario
+
+PST, anteprima e sincronizzazione Xray applicano le stesse regole.
+Nel workflow con risoluzione delle PR, una sorgente può essere primaria per
+un'epica e secondaria per un'altra. Se più work item indicano branch diversi
+per la stessa epica, tutte le sue sorgenti esplicite sono primarie.
+
+- Per ogni epica, acquisire tutti gli scenari associati alla sua sorgente
+  primaria (branch indicato nel manifest con PR aperta, altrimenti `develop`).
+- Per ciascun altro branch della release, confrontare i singoli scenari con
+  quelli del commit comune al branch e a `develop` (`git merge-base`) nello
+  stesso repository. Includere solo gli scenari aggiunti o modificati per
+  l'epica, anche quando il file contiene altri scenari invariati.
+- Escludere le copie ereditate e invariate prima di validare gli ID.
+  La ricerca degli autori nella storia Git deve tollerare gli ID mancanti
+  nelle versioni precedenti di uno scenario corretto.
+- Applicare lo [Stop the Line](../../README.md#stop-the-line) se uno scenario
+  selezionato non è conforme o se due modifiche concorrenti divergono.
+
+**Caso di regressione QA-17502.** La PR #1427 corregge tre ID mancanti.
+La PR #1409 di QA-20019 eredita le tre copie senza ID. Il risultato atteso
+include i tre scenari corretti una sola volta. Se QA-20019 aggiunge nello
+stesso file un quarto scenario valido per QA-17502, anche questo deve
+comparire nel risultato. Se il nuovo scenario è privo di ID, la pipeline
+deve bloccarsi.
+
 ### Approccio di ricerca e aggregazione
 
 Il generatore costruisce indici per ogni coppia QA Epic/repository. Branch
@@ -200,11 +226,13 @@ ripetuti per una QA Epic vengono deduplicati prima della raccolta.
 2. **Risoluzione dei branch.** Ogni branch viene risolto a un commit, cercando
    prima il riferimento locale e poi quello di `origin`. Quel commit resta la
    fonte per tutta l'esecuzione, anche se il riferimento cambia successivamente.
-3. **Una scansione per snapshot.** Per ogni commit distinto, `git grep` individua
+3. **Indice per snapshot e base di confronto.** Per ogni commit distinto, `git grep` individua
    i file `.feature` contenenti `@work-item:`. I file vengono letti in blocco e
    analizzati per costruire un indice `QA Epic → scenari e percorsi`. I tag sono
    confrontati per intero: `QA-123` non corrisponde a `QA-1234`. Branch diversi
-   sullo stesso commit condividono l'indice, mantenendo i propri nomi nelle fonti.
+   sullo stesso commit condividono l'indice solo a parità di base di confronto.
+   Per le sorgenti secondarie, il generatore apre solo i file modificati e
+   confronta i singoli scenari con quelli nello stesso percorso alla base.
 4. **Riuso dei contenuti.** I file sono identificati dal loro oggetto Git (blob).
    Se un contenuto compare in più branch, percorsi o commit, il parsing Gherkin
    viene eseguito una sola volta. Anche le firme usate per confrontare gli scenari
@@ -219,8 +247,8 @@ ripetuti per una QA Epic vengono deduplicati prima della raccolta.
 
 Per esempio, una release può associare `QA-123` a `feature/anna` e `QA-456` a
 `feature/luca`. Uno scenario con
-tag `@work-item:QA-123` trovato su `feature/luca` contribuisce al PST di `QA-123`;
-la raccolta di `QA-456` resta indipendente.
+tag `@work-item:QA-123` contribuisce al PST di `QA-123` se `feature/luca`
+lo aggiunge o lo modifica. La raccolta di `QA-456` resta indipendente.
 
 ### Ricostruzione della storia ed efficienza
 

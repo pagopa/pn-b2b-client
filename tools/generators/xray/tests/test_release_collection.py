@@ -54,6 +54,34 @@ class ReleaseCollectionTests(unittest.TestCase):
         self.commit(repo, f"add {text}")
         self.git(repo, "checkout", "develop")
 
+    def test_manual_secondary_contribution_skips_only_unchanged_legacy_case(self):
+        manifest = self.repo / "releases/product/1.yaml"
+        manifest.write_text(manifest.read_text() +
+                            "    - qa_epic: QA-456\n      branch: feature/other\n")
+        path = self.repo / "shared.feature"
+        legacy = ("Feature: Shared\n  @manual @work-item:QA-123\n"
+                  "  Scenario: Legacy\n    Then ok\n")
+        path.write_text(legacy)
+        self.commit(self.repo, "legacy without ID")
+        self.git(self.repo, "checkout", "feature/local")
+        self.git(self.repo, "merge", "--no-edit", "develop")
+        path.write_text(legacy.replace("Legacy", "[FIXED] Legacy"))
+        self.commit(self.repo, "fix manual case")
+        self.git(self.repo, "checkout", "-b", "feature/other", "develop")
+        extra = "  @manual @work-item:QA-123\n  Scenario: [NEW] Additional\n    Then ok\n"
+        path.write_text(legacy + extra)
+        self.commit(self.repo, "new manual contribution")
+        result = collect_release(self.repo)
+        tests = result["test_sets"][0]["tests"]
+        self.assertEqual([(test["scenario_id"], test["source"]["branch"]) for test in tests],
+                         [("FIXED", "feature/local"), ("LOCAL_1", "feature/local"),
+                          ("NEW", "feature/other"), ("REMOTE_1", "feature/remote")])
+        self.assertEqual(result["test_sets"][1]["tests"], [])
+        path.write_text(legacy + extra.replace("[NEW] ", ""))
+        self.commit(self.repo, "invalid new manual case")
+        with self.assertRaisesRegex(CollectionError, "ID in brackets: Additional"):
+            collect_release(self.repo, "QA-123")
+
     def test_collects_one_epic_set_from_two_repositories(self):
         result = collect_release(self.repo, "QA-123", {"qe_suit": self.qe})
         self.assertEqual(len(result["test_sets"]), 1)

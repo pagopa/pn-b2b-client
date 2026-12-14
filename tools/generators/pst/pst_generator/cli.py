@@ -9,7 +9,7 @@ from pathlib import Path
 import yaml
 
 from .core import parse_test_cases
-from .collection import ScenarioCollector, CollectionError, active_source_specs, collect_from_sources, validate_qa_epic
+from .collection import ScenarioCollector, CollectionError, active_source_specs, collect_from_sources, secondary_bases, validate_qa_epic
 from .markdown import render_document
 from .pr_sources import branches_for_sources, pinned_commits, resolve_pr_revisions
 from .jira import issue_metadata
@@ -128,6 +128,7 @@ def generate_active(repo: Path, config: Path,
     destination = output_dir if output_dir is not None else repo / 'pst'
     for legacy_html in destination.glob('pst_*.html'):
         legacy_html.unlink()
+    primaries = active_source_specs(repo, primary_only=True)
     for epic, specs in (selected_sources if selected_sources is not None else active_source_specs(repo)).items():
         try:
             available, missing = [], []
@@ -153,11 +154,16 @@ def generate_active(repo: Path, config: Path,
                 continue
             warning = ('; warning: branch mancanti: ' + ', '.join(
                 f'{name or "pn-b2b-client"}/{branch}' for name, branch in missing)) if missing else ''
-            fingerprint = input_fingerprint(repo, config, epic, available, repo_paths, missing, commits=commits)
+            primary = primaries.get(epic, specs)
+            if selected_sources and commits is None and len(specs) == 1:
+                primary = specs  # explicit single-branch CLI override
+            bases = secondary_bases(repo, available, primary, repo_paths, commits)
+            fingerprint = input_fingerprint(repo, config, epic, available, repo_paths, missing,
+                                            commits=commits, bases=bases)
             if use_state and is_current(destination, epic, fingerprint):
                 results.append(f"- {epic}: invariato{warning}")
                 continue
-            cases = collect_from_sources(repo, epic, available, collector.pattern, repo_paths, commits=commits)
+            cases = collect_from_sources(repo, epic, available, collector.pattern, repo_paths, commits=commits, bases=bases)
             if not cases and missing:
                 existing = (destination / f'pst_{epic}.md').is_file()
                 outcome = 'PST esistente conservato' if existing else 'PST non generato'
