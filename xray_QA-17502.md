@@ -1,6 +1,6 @@
 # Xray review for QA-17502
 
-Triggered by qe_suit:feature/QA-19921 at `6f3c733d72c8c4260e08d7384e832cc75a22a6da`.
+Triggered by pn-b2b-client:feature/QA-18450-spaces-in-eservice-name at `4445fc95d408228c58883c55df655245cbc254fc`.
 
 Generation failed; no conversion is available for this run.
 
