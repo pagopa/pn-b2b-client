@@ -272,6 +272,51 @@ class CollectionTest(unittest.TestCase):
                         '    - qa_epic: QA-123\n      branch: feature/anna\n'
                         '    - qa_epic: QA-456\n      branch: feature/luca\n', encoding='utf-8')
 
+    def test_recap_matches_generated_state_then_detects_secondary_change(self):
+        import json
+        with patch.object(sys, 'path', [str(Path(__file__).resolve().parents[3] / 'release_recap'), *sys.path]):
+            from recap import Recap
+
+        self.release()
+        self.git('branch', 'feature/anna')
+        self.git('checkout', '-b', 'feature/luca')
+        self.write_scenario('second.feature', 'CASE_2', 'new')
+        self.commit('secondary contribution')
+        config = self.repo / 'tools/generators/pst/config.yaml'
+        config.parent.mkdir(parents=True)
+        config.write_text('{}')
+        output = self.repo / 'pst'
+        specs = active_source_specs(self.repo)['QA-123']
+
+        def generate(sources, commits=None):
+            with patch('pst_generator.cli.issue_metadata', return_value=('', {}, None)):
+                self.assertEqual(generate_active(self.repo, config, output, use_state=True,
+                                                 selected_sources={'QA-123': sources}, commits=commits), 0)
+            return json.loads((output / '.state/QA-123.json').read_text())
+
+        offline = Recap(self.repo, check_inputs=True)
+        state = generate(specs)
+        self.assertIn('input allineati', offline.input_status('QA-123', state))
+        self.write_scenario('second.feature', 'CASE_2', 'updated')
+        self.commit('change secondary contribution')
+        self.assertIn('input cambiati', offline.input_status('QA-123', state))
+
+        # Closed primary PR, open secondary PR. The deleted local primary
+        # must not be reported as missing when the workflow used develop.
+        self.git('branch', '-d', 'feature/anna')
+        commits = {('', branch): self.git('rev-parse', branch) for branch in ('develop', 'feature/luca')}
+        for (_, branch), sha in commits.items():
+            self.git('update-ref', 'refs/remotes/origin/' + branch, sha)
+        state = generate(sorted(commits), commits)
+        online = Recap(self.repo, github=True, check_inputs=True)
+        head = {'headRefOid': commits['', 'feature/luca']}
+        online.pr_indexes['pn-b2b-client'] = ({'feature/luca': [head]}, False, None)
+        self.assertIn('input allineati', online.input_status('QA-123', state))
+        head['headRefOid'] = '0' * 40
+        self.assertIn('NON DISPONIBILE', online.input_status('QA-123', state))
+        online.pr_indexes['pn-b2b-client'] = ({}, True, None)
+        self.assertIn('elenco PR limitato', online.input_status('QA-123', state))
+
     def test_cross_branch_correction_and_new_contribution_in_same_file(self):
         path = self.repo / 'case.feature'
         self.git('checkout', 'develop')

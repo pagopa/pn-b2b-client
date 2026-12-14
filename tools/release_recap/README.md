@@ -60,7 +60,11 @@ già presenti nel documento restano segnalati. L'assenza del PST non dimostra
 l'assenza di scenari e una PR approvata non certifica l'intero piano aggregato.
 
 `--check-inputs` aggiunge il confronto con il fingerprint del generatore,
-solo per le release `in-progress`. Può essere costoso; una differenza negli
+solo per le release `in-progress`. Il confronto include la base Git dei branch
+secondari. Con `--github` usa le stesse sorgenti del workflow Generate PST
+(PR aperta verso `develop` oppure `origin/develop`) e verifica il commit della PR.
+Offline confronta i branch configurati nei checkout locali, come il generatore
+senza `--resolve-pr-sources`. Può essere costoso. Una differenza negli
 input non dimostra una modifica degli scenari. In `planned` ed `execution`
 l'aggiornamento automatico del PST non è previsto.
 

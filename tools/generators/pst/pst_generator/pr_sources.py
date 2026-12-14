@@ -28,15 +28,20 @@ def pr_source(repo, name, branch, repo_paths=None):
         if match or not has_next:
             break
         page += 1
-    draft = match is not None
+    return selected_revision(repo, name, branch, match["head"]["sha"] if match else None, repo_paths)
+
+
+def selected_revision(repo, name, branch, pr_head, repo_paths=None):
+    """Pin the remote revision selected by a verified PR lookup."""
+    draft = pr_head is not None
     selected = branch if draft else "develop"
     checkout = source_path(repo, name, repo_paths)
     ref = f"refs/remotes/origin/{selected}"
     commit = subprocess.check_output(
         ["git", "-C", str(checkout), "rev-parse", "--verify", f"{ref}^{{commit}}"], text=True
     ).strip()
-    if match and commit != match["head"]["sha"]:
-        raise ValueError(f"{repository}/{branch}: PR head changed during checkout; retry")
+    if draft and commit != pr_head:
+        raise ValueError(f"{name or repo.name}/{branch}: PR head changed during checkout; retry")
     return selected, commit, draft
 
 
