@@ -1,6 +1,6 @@
 # Xray review for QA-19853
 
-Triggered by qe_suit:feature/QA-19916 at `325bb3bca9d4908ee874ae1c9379346bf394ef59`.
+Triggered by qe_suit:fix/QA-20110-test-flaky-nrt-2026-12-11 at `942768350a7409c6af3d0a87bd46d62adb74f6ee`.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
