@@ -1,6 +1,6 @@
 # Xray review for QA-20020
 
-Triggered by pn-b2b-client:fix/QA-19645_github_shell_injection at `5e3211be79e7878d0ea1cb4a82a1f522c700988b`.
+Triggered by qe_suit:feature/QA-19916 at `325bb3bca9d4908ee874ae1c9379346bf394ef59`.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
