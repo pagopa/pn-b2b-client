@@ -20,7 +20,7 @@ public class AgreementDownloadSteps {
         sharedStepsContext.getPollingService().makePolling(
                 () -> clientTokenConfigurator.getAgreementClient()
                         .getAgreementById(sharedStepsContext.getAgreementCommonContext().getAgreementId()),
-                Agreement::getIsContractPresent,
+                Agreement::getIsDocumentReady,
                 "The agreement contract was not found!"
         );
     }
