@@ -4,23 +4,7 @@ import it.pagopa.interop.agreement.service.IAgreementClient;
 import it.pagopa.interop.conf.InteropClientConfigs;
 import it.pagopa.interop.generated.openapi.clients.bff.ApiClient;
 import it.pagopa.interop.generated.openapi.clients.bff.api.AgreementsApi;
-import it.pagopa.interop.generated.openapi.clients.bff.model.Agreement;
-import it.pagopa.interop.generated.openapi.clients.bff.model.AgreementPayload;
-import it.pagopa.interop.generated.openapi.clients.bff.model.AgreementRejectionPayload;
-import it.pagopa.interop.generated.openapi.clients.bff.model.AgreementState;
-import it.pagopa.interop.generated.openapi.clients.bff.model.AgreementSubmissionPayload;
-import it.pagopa.interop.generated.openapi.clients.bff.model.AgreementUpdatePayload;
-import it.pagopa.interop.generated.openapi.clients.bff.model.Agreements;
-import it.pagopa.interop.generated.openapi.clients.bff.model.CompactEServicesLight;
-import it.pagopa.interop.generated.openapi.clients.bff.model.CompactOrganizations;
-import it.pagopa.interop.generated.openapi.clients.bff.model.CreatedResource;
-
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.atomic.AtomicReference;
-
-import it.pagopa.interop.generated.openapi.clients.bff.model.DelegationRef;
+import it.pagopa.interop.generated.openapi.clients.bff.model.*;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.http.HttpStatus;
@@ -33,6 +17,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
+
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
 @Component
 @Scope(value = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
@@ -92,7 +81,7 @@ public class AgreementClientImpl implements IAgreementClient {
         restTemplate.getInterceptors().add(interceptor);
 
         try {
-            agreementsApi.getAgreementContractWithHttpInfo(agreementId);
+            agreementsApi.getSignedAgreementContractWithHttpInfo(agreementId);
         } catch (Exception ignored) {
         }
 
