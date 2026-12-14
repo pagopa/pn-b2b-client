@@ -1,6 +1,6 @@
 # Xray review for QA-20013
 
-Triggered by qe_suit:feature/QA-19755 at `daae53537f19b5d58c1d5150b253c4499fb7b5d0`.
+Triggered by pn-b2b-client:feature/QA-19909-document-archiving at `61be310a608b35c7ee3820047b75e771d1c37589`.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
