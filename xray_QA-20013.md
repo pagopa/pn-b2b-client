@@ -1,6 +1,6 @@
 # Xray review for QA-20013
 
-Triggered by pn-b2b-client:rae/interop/rae_NRTStandard_20261211204508 at `b395e897a19028368b6bf9b4a0194ec5cb112518`.
+Triggered by qe_suit:hotfix/QA-19846_Validation_PIN-11549 at `afee1da3154a4ba4428fbdb6e5f707b120f1ebce`.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
