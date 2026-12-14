@@ -1,6 +1,6 @@
 # Xray review for QA-20019
 
-Triggered by qe_suit:rae/interop/rae_ProducerDashboardBackendSuiteTest_20261214115143 at `11d562ac174caba079b71fd002ec009c4319e6c9`.
+Triggered by pn-b2b-client:fix/QA-19645_github_shell_injection at `5e3211be79e7878d0ea1cb4a82a1f522c700988b`.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
