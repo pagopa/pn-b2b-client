@@ -1,6 +1,6 @@
 # Xray review for QA-17502
 
-Triggered by qe_suit:feature/QA-18872-aggiornamento-breadcrumbs at `066b259163a623caee734765d94a6789e5594b3b`.
+Triggered by manual run from develop.
 
 Generation failed; no conversion is available for this run.
 
