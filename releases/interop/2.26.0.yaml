@@ -985,7 +985,7 @@ release:
 
       # Valori: pn-b2b-client | qe_suit (repository degli scenari QA).
       # OBBLIGATORIO.
-      repo: qe_suit
+      repo: pn-b2b-client
       # Compilati dalla PR di epic_generator, oppure con riferimenti esistenti.
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
@@ -993,7 +993,7 @@ release:
       qa_epic: QA-17502
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch: develop
+      branch: hotfix/QA-17502-tuning
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
