@@ -54,6 +54,13 @@
             <groupId>it.pagopa.pn</groupId>
             <artifactId>common</artifactId>
             <version>1.0-SNAPSHOT</version>
+            <!-- SEND visual testing is not used by Interop and pulls in incompatible logging dependencies. -->
+            <exclusions>
+                <exclusion>
+                    <groupId>de.redsix</groupId>
+                    <artifactId>pdfcompare</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <!-- BOUNCY CASTLE: gestione di file firmati digitalmente (p7m) -->

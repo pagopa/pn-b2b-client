@@ -1,0 +1,97 @@
+# Xray manual tests
+
+## Preview
+
+From `tools/generators/xray`:
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 preview.py tests/fixtures/manual.gherkin
+```
+
+For a human-readable comparison of the three screenshot examples, from the
+repository root run:
+
+```bash
+python3 tools/generators/xray/preview.py tools/generators/xray/tests/fixtures/manual.gherkin \
+  --format review \
+  --reference tools/generators/xray/tests/fixtures/jira_screenshot_reference.json
+```
+
+The report prints the original Gherkin beside the proposed Xray Action, Data,
+and Expected Result fields. `MATCH` means exact equality with the manually
+transcribed reference JSON; a difference exits with status 1. Screenshot text
+with obscured accents was interpreted, and issue titles and keys were not
+visible. Review the transcription against Jira before treating it as approved.
+An example of the rendered report is versioned at
+[`docs/pst/xray-conversion-review.md`](../../../docs/pst/xray-conversion-review.md).
+
+The single-file command reads exactly one `.feature` file and prints JSON. It creates no Jira items. Only scenarios carrying the exact `@manual` tag and at least one `@work-item:QA-<number>` tag are selected. The work-item tag may be on the scenario or feature, as in the PST generator; a feature-level `@manual` tag does not select every scenario. Tags such as `@manual-archiving-eservice` do not match. Automatic and manual scenarios may coexist in the same feature. A selected scenario must have an ID in square brackets in its title, as required by the PST generator. Duplicate IDs within the same QA Epic and feature are rejected. For each QA Epic represented by selected scenarios, the single-file preview prints a Test Set named after the feature and one Test per matching scenario. A scenario tagged with multiple QA Epics appears in each corresponding group. `qa_epic` is grouping metadata for the preview. Each Test has Test Type `Manual`, a summary prefixed by its scenario ID, and its original `gherkin` text for review.
+
+To collect all selected scenarios for an active release QA Epic, from the repository root run:
+
+```bash
+python3 tools/generators/xray/preview.py --release-repo . --qa-epic QA-123 \
+  --source-repo qe_suit=/Users/francesco.sinopoli/Projects/qe_suit --format review
+```
+
+Omit `--qa-epic` to preview every active QA Epic. The command reads the in-progress release YAML and the configured source branches using the PST collector's version and conflict rules. It reads the exact selected Git commit for each feature, combines manual scenarios across files and repositories into one preview Set per Epic, and prints repository, path and commit for each Test. The release preview uses a provisional `Test manuali QA-123` title. It performs no Jira lookup or write. A duplicate scenario ID with divergent content stops collection.
+
+Before collecting, the release preview validates every feature containing `@manual` in the selected branch heads. It stops on missing IDs or QA Epic tags, unsupported manual Gherkin, and steps that cannot be mapped without losing information. The review format shows source Gherkin beside each proposed Xray field; it is intended for human validation before Jira integration.
+
+The preview step in **Generate PST** publishes `xray_QA-123.md` to
+`pst-output` and includes it in the workflow artifact. The report shows the
+source commit of each Test and, when supplied, the triggering PR commit.
+If the triggering PR commit no longer matches the branch head, the preview
+writes an error report. The synchronization job described below runs separately
+and writes to Jira and Xray.
+
+For this first version, manual cases must be plain `Scenario` blocks directly under the `Feature`. Put their setup in `Given` steps inside each scenario. A feature containing a manual scenario cannot have a `Background`; `Scenario Outline`, `Examples`, and manual scenarios inside `Rule` are rejected with an error. Automatic scenarios may still use those Gherkin constructs in features without manual cases. The parser does not silently omit unsupported manual content.
+
+A `Given/When/Then` sequence maps preceding `Given` clauses to **Data**,
+`When` to **Action** and `Then` to **Expected Result**. A following `And` or
+`But` extends the current field. Another `When` begins another step. A scenario with only preconditions fails
+validation. Tables and
+DocStrings follow their step's conversion rules.
+
+## Generate Xray
+
+Once these workflows are merged into `pn-b2b-client/develop` and the credentials
+below are configured, **Generate Xray** syncs manual Tests in Xray Cloud and
+updates their Jira issues in project `QA`. It can be started from **Actions →
+Generate Xray → Run workflow** on `develop` with one QE Epic key, for example
+`QA-123`. **Generate PST** also calls it when a same-repository PR opens, reopens,
+updates or merges into `develop`. The automatic
+sync starts after the PST job and its Xray preview succeed. It aborts before
+writing if the checkout or source revisions differ from the validated snapshot.
+
+Automatic Xray synchronization from `qe_suit` requires the companion update
+to its dispatch workflow on `qe_suit/develop`. The dispatch must identify
+`qe_suit` as the source and include PR closure events. The previous dispatch
+invokes Generate PST without identifying its source.
+
+Synchronization processes releases in `in-progress`. Releases in `execution`
+are frozen. It uses the same configured release sources as PST and selects
+scenarios by Epic. A source with an open PR targeting `develop` uses the PR
+branch. Otherwise it uses `develop`. When an Epic's own branch has an open PR,
+or a collected Test comes from another open PR branch, the Test Set and Tests
+get the `[DRAFT]` prefix. When those conditions no longer apply, the next
+successful run removes the prefix from the same issues. The run logs its source
+branches and commits.
+
+There is one Test Set per Epic, identified by Jira project, issue type and
+Epic label. The workflow can reuse an existing Test Set with that identity.
+Generated Tests are matched by the Epic label, the generator label and a label
+derived from the stable scenario ID. The workflow creates missing issues,
+updates summaries and Product fields, and reconciles the steps of existing
+generated Tests. It adds missing Test Set members and detaches generated Tests
+that are no longer selected. Detached Tests remain in Jira. Members outside
+the generated Test inventory stay associated.
+
+Changes are applied through multiple API calls. A failed run can leave
+partial updates. Review the job log and the affected issues before retrying.
+
+Configure `XRAY_CLIENT_ID` and `XRAY_CLIENT_SECRET`, the existing
+`JIRA_CLOUD_ID` variable and `JIRA_API_TOKEN` secret, and `QE_SUIT_TOKEN` with
+read access to the contents and pull requests of `pagopa/qe_suit`. The Jira
+identity needs permission to find and edit QA issues.

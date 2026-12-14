@@ -3,6 +3,7 @@ package it.pagopa.pn.cucumber.steps.ingestionPagamenti;
 import io.cucumber.java.en.When;
 import it.pagopa.pn.cucumber.steps.ingestionPagamenti.context.PaymentEventsScenarioContext;
 import it.pagopa.pn.cucumber.steps.ingestionPagamenti.dto.PaymentChannel;
+import it.pagopa.pn.cucumber.steps.ingestionPagamenti.dto.PaymentDateTime;
 import it.pagopa.pn.cucumber.steps.ingestionPagamenti.dto.PaymentEventAnomaly;
 import it.pagopa.pn.cucumber.steps.ingestionPagamenti.dto.PaymentNotice;
 import it.pagopa.pn.cucumber.steps.ingestionPagamenti.service.PagoPaPaymentEventService;
@@ -37,6 +38,24 @@ public class PaymentEventsPublishSteps {
     public void pagoPaNotifiesPayment() {
         assertThat(context.getNotice()).as("Nessun avviso pagoPA preparato nello scenario").isNotNull();
         paymentEventService.publishPaymentOf(context.getNotice());
+    }
+
+    @When("pagoPA comunica il pagamento dell'avviso con la data di pagamento a {int} decimali")
+    public void pagoPaNotifiesPaymentWithDecimals(int decimals) {
+        assertThat(context.getNotice()).as("Nessun avviso pagoPA preparato nello scenario").isNotNull();
+        paymentEventService.publishPaymentOf(context.getNotice(), PaymentDateTime.nowWithDecimals(decimals));
+    }
+
+    @When("pagoPA comunica il pagamento dell'avviso con la data di pagamento {string}")
+    public void pagoPaNotifiesPaymentWithDateFormat(String format) {
+        assertThat(context.getNotice()).as("Nessun avviso pagoPA preparato nello scenario").isNotNull();
+        paymentEventService.publishPaymentOf(context.getNotice(), PaymentDateTime.fromLabel(format));
+    }
+
+    @When("pagoPA comunica il pagamento dell'avviso con l'importo {string}")
+    public void pagoPaNotifiesPaymentWithAmount(String amount) {
+        assertThat(context.getNotice()).as("Nessun avviso pagoPA preparato nello scenario").isNotNull();
+        paymentEventService.publishPaymentOf(context.getNotice(), amount);
     }
 
     @When("pagoPA comunica il pagamento di un avviso sconosciuto a SEND")
