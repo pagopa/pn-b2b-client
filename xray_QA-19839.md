@@ -1,12 +1,9 @@
 # Xray review for QA-19839
 
-Triggered by pn-b2b-client:feature/QA-19839-DPIA at `545543fe25c3786abed9f4bd866be718ba96781a`.
+Triggered by qe_suit:rae/interop/rae_NrtStandardSuiteTest_20261211221511 at `a2fadfaa8bd4e57056a53bdeec58814f9f5e7d9e`.
 
-The source commit of each Test is shown below. This is a preview; no Jira item was created.
+Generation failed; no conversion is available for this run.
 
-# Xray conversion review
-
-Test Sets: 1 · Tests: 0 · Steps: 0
-
-## Test Set: Test manuali QA-19839 (QA-19839)
-
+```text
+Source branch qe_suit:rae/interop/rae_NrtStandardSuiteTest_20261211221511 moved: triggered at a2fadfaa8bd4e57056a53bdeec58814f9f5e7d9e, now at 1d8377125da98d02197711f375e19dd3ebd75008
+```
