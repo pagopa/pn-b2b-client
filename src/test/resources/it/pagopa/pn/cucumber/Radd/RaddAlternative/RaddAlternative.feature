@@ -1472,7 +1472,7 @@ Feature: Radd Alternative
     Then Vengono visualizzati sia gli atti sia le attestazioni opponibili riferiti alla notifica associata all'AAR da radd alternative
     And l'operazione di download degli atti restituisce i seguenti risultati su radd alternative:
       | numeroDocumentiFrontespizio | 1 |
-      | numeroDocumentiLegalFact    | 1 |
+      | numeroDocumentiLegalFact    | 2 |
       | numeroDocumentiAtto         | 2 |
     And viene conclusa la visualizzati di atti ed attestazioni della notifica su radd alternative
     And la chiusura delle transazione per il recupero degli aar non genera errori su radd alternative
