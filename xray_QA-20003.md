@@ -1,6 +1,6 @@
 # Xray review for QA-20003
 
-Triggered by qe_suit:feature/QA-19839 at `e53816d8f34e1dc40b02bbcf5222629bfdf51d0c`.
+Triggered by pn-b2b-client:release/fix-2-26-0 at `fa7fe304e237c233da861cedacd346d29971971b`.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
