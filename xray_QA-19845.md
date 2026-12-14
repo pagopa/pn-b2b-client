@@ -1,6 +1,6 @@
 # Xray review for QA-19845
 
-Triggered by qe_suit:feature/QA-19839 at `dfb316c6c93eba9690ae564742bf237f6fe3f3c7`.
+Triggered by qe_suit:feature/QA-19916 at `961a0a1b7b333167e2c57b9bb3d858a6c716c0a1`.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
