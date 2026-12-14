@@ -1,6 +1,6 @@
 # Xray review for QA-20004
 
-Triggered by qe_suit:hotfix/QA-19846_Validation_PIN-11549 at `afee1da3154a4ba4428fbdb6e5f707b120f1ebce`.
+Triggered by qe_suit:feature/QA-19916 at `5ad566fd8728968b9050f05d3bb8a7ba88261e16`.
 
 The source commit of each Test is shown below. This is a preview; no Jira item was created.
 
