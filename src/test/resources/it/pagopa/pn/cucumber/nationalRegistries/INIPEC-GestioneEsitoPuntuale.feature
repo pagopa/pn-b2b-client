@@ -196,7 +196,7 @@ Feature: Gestione puntuale per singolo CF degli esiti delle richieste in batch v
 
 
   @inadMassive @mockNR @ignoreUAT @inadIsolato2 @work-item:QA-18515 #EnableInadMassiveApi:true
-   Scenario: [INAD_MASSIVE_GESTINE_ESITO_03_1_B1] Come PA invio una notifica verso una PG senza specificare un recapito digitale, quindi
+  Scenario: [INAD_MASSIVE_GESTINE_ESITO_03_1_B1] Come PA invio una notifica verso una PG senza specificare un recapito digitale, quindi
   viene fatta una chiamata verso INIPEC con esito negativo e poi verso INAD per recuperarlo,
   in risposta il mock restituisce un errore 500 sul batc, viene predisposto un ulteriore tentativo,
   le richieste e gli esiti delle chiamate verso i registri sono tracciate nelle tabelle dedicate al monitoraggio.
@@ -325,7 +325,6 @@ Feature: Gestione puntuale per singolo CF degli esiti delle richieste in batch v
     And salvo il timestamp corrente
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_CALL"
-    And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE"
     Then recupero l'id correlato alla richiesta dall'elemento di timeline "PUBLIC_REGISTRY_CALL"
     Then risulta una richiesta INIPEC per il cf "39274018561" non inviata
     And recupero l'id correlato alla richiesta dall'elemento di timeline "PUBLIC_REGISTRY_CALL"
