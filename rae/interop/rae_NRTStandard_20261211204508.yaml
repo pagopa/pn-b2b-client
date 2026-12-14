@@ -1546,7 +1546,7 @@ ko:
     procedure: 'È stata svolta l''analisi dei log relativi al fallimento dell''asserzione sullo status code, seguita dalla riesecuzione del test in locale avvenuta con successo.'
     result: 'Il fallimento è causato dall''interferenza di un test eseguito in parallelo, che ha modificato la disponibilità a ricevere deleghe in fruizione dell''ente delegato soggetto del test'
     link_prod_bug: ''
-    link_suite_bug: ''
+    link_suite_bug: 'https://pagopa.atlassian.net/browse/QA-19759'
   - id_test: '[M2M_DELEGATIONS_PRODUCER_01] Un utente con ruolo M2M-ADMIN o M2M può recuperare i dettagli di una delega
     in erogazione (Parte2#Scenario intorno a 236) [Examples: (senza nome) | Example #2 | line: 42] [cucumber-report-nrt-bff-m2mv2.json]'
     error_log: |
@@ -1557,7 +1557,7 @@ ko:
     procedure: 'È stata svolta l''analisi dei log relativi al fallimento, seguita dalla riesecuzione del test in locale avvenuta con successo.'
     result: 'Il fallimento è causato dall''interferenza di un test eseguito in parallelo, che ha modificato la disponibilità a ricevere deleghe dell''ente delegato soggetto del test'
     link_prod_bug: ''
-    link_suite_bug: ''
+    link_suite_bug: 'https://pagopa.atlassian.net/browse/QA-19759'
   - id_test: '[M2M_E-SERVICE_EVENTS_10] Verifica che il client con delega non ancora accettata visualizzi solo l''evento
     di pubblicazione di un e-service di un producer [cucumber-report-nrt-bff-m2mv2.json]'
     error_log: |
