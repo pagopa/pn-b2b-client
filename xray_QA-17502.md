@@ -1,6 +1,6 @@
 # Xray review for QA-17502
 
-Triggered by pn-b2b-client:rae/send/rae_NrtTest_test_20261214151404 at `0fa033a065f40f32d63fb22891876e36e746eb88`.
+Triggered by manual run from develop.
 
 Generation failed; no conversion is available for this run.
 
