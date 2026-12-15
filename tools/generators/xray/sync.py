@@ -1,6 +1,8 @@
 """Synchronize Xray manual Tests from the active QE Epic sources."""
 
 import argparse
+import json
+import re
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -13,6 +15,7 @@ from release_collection import collect_release, validate_qa_epic
 from pst_generator.collection import active_source_specs, source_repo_name
 from pst_generator.pr_sources import pr_source, resolve_pr_revisions, revision_fingerprint
 from publish_local import graphql, post
+from snapshot_store import SNAPSHOT, check_capacity, load_snapshot, save_snapshot
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "epic"))
 from epic_generator import JiraClient
@@ -38,9 +41,11 @@ def active_items(repo):
     return items
 
 
-def search(jira, jql):
+def search(jira, jql, *, properties=()):
     issues = []
-    body = {"jql": jql, "fields": ["summary", "labels", "customfield_10648"], "maxResults": 100}
+    body = {"jql": jql, "fields": ["summary", "labels", "status", "customfield_10648"], "maxResults": 100}
+    if properties:
+        body["properties"] = list(properties)
     while True:
         page = jira.call("POST", "/rest/api/3/search/jql", body)
         issues.extend(page["issues"])
@@ -54,24 +59,32 @@ def fields(summary, labels, product):
             "customfield_10648": {"value": product}}
 
 
-def update_fields(jira, issue, summary, product):
+def field_changes(issue, summary, product):
     current = issue["fields"]
     changes = {}
     if current["summary"] != summary:
         changes["summary"] = summary
     if (current.get("customfield_10648") or {}).get("value") != product:
         changes["customfield_10648"] = {"value": product}
+    return changes
+
+
+def update_fields(jira, issue, summary, product):
+    changes = field_changes(issue, summary, product)
     if changes:
         jira.call("PUT", f"/rest/api/3/issue/{issue['key']}", {"fields": changes})
 
 
-def sync_steps(xray, issue_id, desired):
+def read_steps(xray, issue_id):
     test = xray("""query($id: String!) {
       getTest(issueId: $id) { testType { name } steps { id action data result } }
     }""", {"id": issue_id})["getTest"]
     if not test or test["testType"]["name"] != "Manual":
         raise ValueError(f"Expected a Manual Test in Xray for issue ID {issue_id}")
-    steps = test["steps"] or []
+    return test["steps"] or []
+
+
+def sync_steps(xray, issue_id, steps, desired):
     for old, new in zip(steps, desired):
         if any((old[field] or "") != new[field] for field in STEP_FIELDS):
             result = xray("""mutation($id: String!, $step: UpdateStepInput!) {
@@ -104,39 +117,137 @@ def members(xray, issue_id):
             raise ValueError(f"Incomplete membership for Test Set {issue_id}")
 
 
+def scenario_label(scenario_id):
+    return "qe-xray-scenario-" + sha256(scenario_id.encode()).hexdigest()
+
+
+def live_status(jira, issue):
+    response = jira.call("GET", f"/rest/api/3/issue/{issue['key']}?fields=status")
+    return ((response.get("fields") or {}).get("status") or {}).get("name") or "UNKNOWN"
+
+
+def is_todo(status):
+    return status.strip().casefold() in {"to do", "todo"}
+
+
+def report_block(epic, test_set, issue, scenario, operation, status):
+    set_key = test_set["key"] if test_set else "new"
+    key = issue["key"] if issue else ("new" if operation == "CREATE" else "-")
+    message = (f"XRAY BLOCKED | Epic {epic} | Test Set {set_key} | Test {key} | "
+               f"Scenario {scenario} | {operation} | Jira: {status} | Required: To Do")
+    message = " ".join(message.split()).replace("`", "'")
+    print(message, flush=True)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as out:
+            out.write(f"- `{message}`\n")
+
+
+def reject_deleted_test(jira, issue):
+    key = issue["key"]
+    path = f"/rest/api/3/issue/{key}/transitions"
+    transitions = jira.call("GET", path)["transitions"]
+    targets = [t for t in transitions if t["to"]["name"].strip().casefold() == "rejected"]
+    if len(targets) != 1:
+        raise ValueError(f"{key}: expected one Jira transition to Rejected, found {len(targets)}")
+    jira.call("POST", path, {"transition": {"id": targets[0]["id"]}})
+    print(f"{key}: scenario removed, Test transitioned to Rejected", flush=True)
+
+
+def source_digest(test, product):
+    payload = [test["scenario_id"], test["summary"], test["steps"], product, test.get("draft", False)]
+    return sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:32]
+
+
 def synchronize(jira, xray, group, product, draft):
     epic = group["qa_epic"]
     labels = [epic, OWNER_LABEL]
     prefix = "[DRAFT] " if draft else ""
     base = f'project = QA AND labels = "{epic}"'
-    sets = search(jira, f'{base} AND issuetype = "Test Set"')
+    sets = search(jira, f'{base} AND issuetype = "Test Set"', properties=[SNAPSHOT])
     if len(sets) > 1:
         raise ValueError(f"{epic}: multiple Test Sets with the Epic label")
     test_set = sets[0] if sets else None
     if not test_set and not group["tests"]:
         return
     existing = search(jira, f'{base} AND issuetype = Test AND labels = "{OWNER_LABEL}"')
+    check_capacity()
+    previous, previous_slot = load_snapshot(jira, test_set)
+    snapshot = {}
     by_label = {}
     for issue in existing:
-        for label in issue["fields"]["labels"]:
-            if label.startswith("qe-xray-scenario-"):
-                if label in by_label:
-                    raise ValueError(f"{epic}: duplicate scenario label {label}")
-                by_label[label] = issue
+        identities = [label for label in issue["fields"]["labels"] if label.startswith("qe-xray-scenario-")]
+        if len(identities) != 1:
+            raise ValueError(f"{issue['key']}: expected one scenario label")
+        label = identities[0]
+        if label in by_label:
+            raise ValueError(f"{epic}: duplicate scenario label {label}")
+        by_label[label] = issue
 
     current = members(xray, test_set["id"]) if test_set else set()
     desired = set()
+    blocked = 0
+
+    def allowed(issue, scenario, operation):
+        nonlocal blocked
+        # The set owns the synchronization snapshot, so a locked set also
+        # prevents changes that could not be recorded safely.
+        for card in (test_set, issue):
+            if card is None:
+                continue
+            try:
+                status = live_status(jira, card)
+            except (RuntimeError, OSError, ValueError) as exc:
+                status = f"UNKNOWN (status lookup failed: {type(exc).__name__})"
+            if not is_todo(status):
+                target = "Test Set" if card is test_set else "Test"
+                report_block(epic, test_set, issue, scenario, operation, f"{target} {status}")
+                blocked += 1
+                return False
+        return True
+
+    def preserve(issue_id):
+        if issue_id in previous:
+            snapshot[issue_id] = previous[issue_id]
+
     for test in group["tests"]:
-        identity = "qe-xray-scenario-" + sha256(test["scenario_id"].encode()).hexdigest()
-        summary = prefix + test["summary"]
+        identity = scenario_label(test["scenario_id"])
+        test_draft = test.get("draft", False)
+        summary = ("[DRAFT] " if test_draft else "") + test["summary"]
+        digest = source_digest(test, product)
         steps = [{"action": step["action"], "data": "\n".join(step["data"]),
                   "result": step["expected_result"]} for step in test["steps"]]
         issue = by_label.get(identity)
         if issue:
-            sync_steps(xray, issue["id"], steps)
-            update_fields(jira, issue, summary, product)
-            desired.add(issue["id"])
+            issue_id = issue["id"]
+            member = issue_id in current
+            was_draft = issue["fields"]["summary"].startswith("[DRAFT] ")
+            unchanged = previous.get(issue_id) == digest and was_draft == test_draft
+            inherited = issue_id not in previous and draft and not test_draft and not was_draft
+            if member and (unchanged or inherited):
+                desired.add(issue_id)
+                snapshot[issue_id] = digest
+                continue
+            old_steps = read_steps(xray, issue_id)
+            same_steps = [{k: step[k] or "" for k in STEP_FIELDS} for step in old_steps] == steps
+            changes = field_changes(issue, summary, product)
+            if not member or not same_steps or changes:
+                # Complete all status checks before either system receives a write.
+                operations = ["UPDATE" if member else "ATTACH"]
+                if changes and not same_steps:
+                    operations.append("UPDATE FIELDS")
+                if not all(allowed(issue, test["scenario_id"], op) for op in operations):
+                    if member:
+                        desired.add(issue_id)
+                    preserve(issue_id)
+                    continue
+                sync_steps(xray, issue_id, old_steps, steps)
+                update_fields(jira, issue, summary, product)
+            snapshot[issue_id] = digest
+            desired.add(issue_id)
         else:
+            if not allowed(None, test["scenario_id"], "CREATE"):
+                continue
             created = xray("""mutation($jira: JSON!, $steps: [CreateStepInput]) {
               createTest(testType: {name: "Manual"}, steps: $steps, jira: $jira) {
                 test { issueId } warnings
@@ -145,20 +256,30 @@ def synchronize(jira, xray, group, product, draft):
                     "steps": steps})["createTest"]
             if created["warnings"]:
                 raise ValueError(created["warnings"])
-            desired.add(created["test"]["issueId"])
+            issue_id = created["test"]["issueId"]
+            desired.add(issue_id)
+            snapshot[issue_id] = digest
 
     summary = prefix + group["summary"]
     if not test_set:
+        if not desired:
+            raise ValueError(f"{epic}: {blocked} Xray operation(s) blocked")
         created = xray("""mutation($jira: JSON!, $ids: [String]) {
           createTestSet(jira: $jira, testIssueIds: $ids) { testSet { issueId } warnings }
         }""", {"jira": {"fields": fields(summary, labels, product)},
                 "ids": sorted(desired)})["createTestSet"]
         if created["warnings"]:
             raise ValueError(created["warnings"])
+        set_id = created["testSet"]["issueId"]
+        test_set = {"id": set_id, "key": set_id}
+        if allowed(None, "-", "SAVE SNAPSHOT"):
+            save_snapshot(jira, set_id, previous, snapshot, previous_slot)
+        if blocked:
+            raise ValueError(f"{epic}: {blocked} Xray operation(s) blocked")
         return
 
     variables = {"id": test_set["id"]}
-    if desired - current:
+    if desired - current and allowed(None, "-", "ADD MEMBERS"):
         result = xray("""mutation($id: String!, $ids: [String]!) {
           addTestsToTestSet(issueId: $id, testIssueIds: $ids) { addedTests warning }
         }""", {**variables, "ids": sorted(desired - current)})["addTestsToTestSet"]
@@ -166,10 +287,31 @@ def synchronize(jira, xray, group, product, draft):
             raise ValueError(result["warning"])
     obsolete = current.intersection(issue["id"] for issue in existing) - desired
     if obsolete:
-        xray("""mutation($id: String!, $ids: [String]!) {
-          removeTestsFromTestSet(issueId: $id, testIssueIds: $ids)
-        }""", {**variables, "ids": sorted(obsolete)})
-    update_fields(jira, test_set, summary, product)
+        # Only detach after a successful transition or a permitted tag removal.
+        retained = {scenario_label(sid) for sid in group["non_manual_ids"]}
+        for label, issue in by_label.items():
+            issue_id = issue["id"]
+            if issue_id not in obsolete:
+                continue
+            match = re.search(r"\[([^\]]+)\]", issue["fields"].get("summary", "").removeprefix("[DRAFT] "))
+            scenario = match.group(1) if match else label
+            operation = "DETACH" if label in retained else "REJECT AND DETACH"
+            if not allowed(issue, scenario, operation):
+                obsolete.remove(issue_id)
+                preserve(issue_id)
+                continue
+            if label not in retained:
+                reject_deleted_test(jira, issue)
+        if obsolete and allowed(None, "-", "REMOVE MEMBERS"):
+            xray("""mutation($id: String!, $ids: [String]!) {
+              removeTestsFromTestSet(issueId: $id, testIssueIds: $ids)
+            }""", {**variables, "ids": sorted(obsolete)})
+    if field_changes(test_set, summary, product) and allowed(None, "-", "UPDATE SET"):
+        update_fields(jira, test_set, summary, product)
+    if snapshot != previous and allowed(None, "-", "SAVE SNAPSHOT"):
+        save_snapshot(jira, test_set["id"], previous, snapshot, previous_slot)
+    if blocked:
+        raise ValueError(f"{epic}: {blocked} Xray operation(s) blocked. Check Jira status and retry.")
 
 
 def main():
