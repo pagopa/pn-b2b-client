@@ -8,6 +8,24 @@ from sync import OWNER_LABEL, main, synchronize
 
 
 class SynchronizationTests(unittest.TestCase):
+    def test_empty_epic_without_test_set_skips_test_search_and_xray(self):
+        jira, xray = Mock(), Mock()
+        jira.call.return_value = {"issues": []}
+        synchronize(jira, xray, {"qa_epic": "QA-123", "tests": []}, "SEND", False)
+        jira.call.assert_called_once()
+        self.assertIn('issuetype = "Test Set"', jira.call.call_args.args[2]["jql"])
+        xray.assert_not_called()
+
+    def test_empty_epic_detaches_only_generated_members_of_existing_set(self):
+        jira, xray = Mock(), Mock()
+        group = {"qa_epic": "QA-123", "summary": "Test manuali QA-123", "tests": []}
+        test_set = {"id": "1", "fields": {"summary": group["summary"], "customfield_10648": {"value": "SEND"}}}
+        jira.call.side_effect = [{"issues": [test_set]}, {"issues": [{"id": "2", "fields": {"labels": [OWNER_LABEL]}}]}]
+        xray.side_effect = [{"getTestSet": {"tests": {"total": 2, "results": [{"issueId": "2"}, {"issueId": "3"}]}}}, {}]
+        synchronize(jira, xray, group, "SEND", False)
+        self.assertIn("removeTestsFromTestSet", xray.call_args.args[0])
+        self.assertEqual(xray.call_args.args[1], {"id": "1", "ids": ["2"]})
+
     def test_merge_removes_draft_from_existing_issues_without_rewriting_steps(self):
         identity = "qe-xray-scenario-" + sha256(b"MANUAL_1").hexdigest()
         test_set = {"id": "1", "key": "QA-101", "fields": {

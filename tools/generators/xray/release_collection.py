@@ -8,10 +8,24 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pst"))
 from pst_generator.collection import (CollectionError, ScenarioCollector,
                                       active_source_specs, collect_from_sources,
-                                      validate_qa_epic)
+                                      secondary_bases, semantic_fingerprint, validate_qa_epic)
+from pst_generator.core import scenario_content
 from pst_generator.state import source_path
 
 from preview import preview
+
+
+def manual_preview(collector, content, epic, base, path):
+    remaining = collector.inherited(base, path)
+
+    def inherited(feature, scenario):
+        fingerprint = semantic_fingerprint(scenario_content(feature, scenario))
+        if not remaining[fingerprint]:
+            return False
+        remaining[fingerprint] -= 1
+        return True
+
+    return preview(content, target_epic=epic, inherited=inherited if remaining else None)
 
 
 def collect_release(repo: Path, qa_epic: str | None = None,
@@ -32,15 +46,21 @@ def collect_release(repo: Path, qa_epic: str | None = None,
     collectors = {}
     parsed_files = {}
     test_sets = []
+    primaries = active_source_specs(repo, primary_only=True)
     for epic, specs in specs_by_epic.items():
+        bases = secondary_bases(repo, specs, primaries.get(epic, specs), repo_paths, commits)
         # Validate manual cases at every source head before the PST index can
         # omit a case without an ID, work-item tag, or supported location.
         for name, branch in specs:
             source_repo = source_path(repo, name, repo_paths)
             collector = collectors.setdefault(source_repo, ScenarioCollector(source_repo, pattern))
             commit = commits[name, branch] if commits is not None else collector.resolve(branch)
+            base = bases.get((name, branch))
+            if base == commit:
+                continue
             found = collector.git("grep", "-l", "-z", "-F", "@manual", commit,
                                   "--", "*.feature", allowed=(0, 1)).stdout
+            paths = []
             for entry in found.split("\0"):
                 if not entry:
                     continue
@@ -48,27 +68,26 @@ def collect_release(repo: Path, qa_epic: str | None = None,
                 tree, separator, path = entry.partition(":")
                 if not separator or tree != commit or not path:
                     raise CollectionError(f"Unexpected git grep pathname for {commit}: {entry!r}")
-                key = (source_repo, commit, path)
+                paths.append(path)
+            for path in collector.changed_paths(commit, base, paths):
+                key = (epic, source_repo, commit, base, path)
                 if key not in parsed_files:
                     content = collector.git("show", f"{commit}:{path}").stdout
                     try:
-                        parsed_files[key] = preview(content)
+                        parsed_files[key] = manual_preview(collector, content, epic, base, path)
                     except ValueError as exc:
                         raise CollectionError(f"Invalid manual feature {name or repo.name} "
                                               f"{branch}:{path}: {exc}") from exc
-        cases = collect_from_sources(repo, epic, specs, pattern, repo_paths, commits=commits)
+        cases = collect_from_sources(repo, epic, specs, pattern, repo_paths, commits=commits, bases=bases)
         tests = []
         for case in cases:
             if "@manual" not in {tag["name"] for tag in case.semantic_content["scenario"].get("tags", [])}:
                 continue
             source = case.sources[0]
-            name = source["repo"]
-            source_repo = source_path(repo, "" if name == repo.name else name, repo_paths)
-            collector = collectors.setdefault(source_repo, ScenarioCollector(source_repo, pattern))
-            key = (source_repo, source["commit"], source["path"])
-            if key not in parsed_files:
-                content = collector.git("show", f"{source['commit']}:{source['path']}").stdout
-                parsed_files[key] = preview(content)
+            name = "" if source["repo"] == repo.name else source["repo"]
+            source_repo = source_path(repo, name, repo_paths)
+            base = bases.get((name, source["branch"]))
+            key = (epic, source_repo, source["commit"], base, source["path"])
             document = parsed_files[key]
             selected = [test for group in (document or {}).get("test_sets", [])
                         if group["qa_epic"] == epic
