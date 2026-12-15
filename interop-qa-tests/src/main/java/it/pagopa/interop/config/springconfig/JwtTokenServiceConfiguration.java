@@ -10,6 +10,7 @@ import it.pagopa.interop.authorization.service.identity.IdentityServiceInteropIm
 import it.pagopa.interop.authorization.service.identity.IdentityServiceSelfcareImpl;
 import it.pagopa.interop.authorization.service.utils.ConfigFileReader;
 import it.pagopa.interop.authorization.service.utils.DpopProofService;
+import it.pagopa.interop.authorization.service.utils.KmsKeyResolver;
 import it.pagopa.interop.authorization.service.utils.voucher.DPoPVoucherService;
 import it.pagopa.interop.authorization.service.utils.voucher.VoucherService;
 import it.pagopa.interop.conf.InteropClientConfigs;
@@ -35,12 +36,19 @@ public class JwtTokenServiceConfiguration {
 
     @Bean
     @Scope(value = ConfigurableBeanFactory.SCOPE_SINGLETON)
+    public KmsKeyResolver kmsKeyResolver(KmsClient kmsClient) {
+        return new KmsKeyResolver(kmsClient);
+    }
+
+    @Bean
+    @Scope(value = ConfigurableBeanFactory.SCOPE_SINGLETON)
     public TracingTokenFactory tracingTokenFactory(
         InteropClientConfigs interopClientConfigs,
         ConfigFileReader configFileReader,
-        KmsClient kmsClient
+        KmsClient kmsClient,
+        KmsKeyResolver kmsKeyResolver
     ) {
-        return new TracingTokenFactory(interopClientConfigs, configFileReader, kmsClient);
+        return new TracingTokenFactory(interopClientConfigs, configFileReader, kmsClient, kmsKeyResolver);
     }
 
     @Bean
@@ -50,9 +58,10 @@ public class JwtTokenServiceConfiguration {
     public InteropTokenFactory interopTokenFactory(
         InteropClientConfigs interopClientConfigs,
         ConfigFileReader configFileReader,
-        KmsClient kmsClient
+        KmsClient kmsClient,
+        KmsKeyResolver kmsKeyResolver
     ) {
-        return new InteropTokenFactory(interopClientConfigs, configFileReader, kmsClient);
+        return new InteropTokenFactory(interopClientConfigs, configFileReader, kmsClient, kmsKeyResolver);
     }
 
     // 1. Questo bean viene caricato SOLO con "extra-qa" e diventa il PRIMARIO

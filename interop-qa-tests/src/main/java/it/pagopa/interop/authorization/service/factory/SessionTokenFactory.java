@@ -4,10 +4,14 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import it.pagopa.interop.authorization.enums.KmsKeyRole;
 import it.pagopa.interop.authorization.domain.ExternalId;
 import it.pagopa.interop.authorization.domain.Tenant;
 import it.pagopa.interop.authorization.service.exception.UnsignedSTSGenerationException;
 import it.pagopa.interop.authorization.service.utils.ConfigFileReader;
+import it.pagopa.interop.authorization.service.utils.KmsKeyResolver;
+import it.pagopa.interop.authorization.service.utils.KmsKeyResolver.ResolvedKey;
+import it.pagopa.interop.authorization.service.utils.KmsKeyResolver.WellKnownKey;
 import it.pagopa.interop.conf.InteropClientConfigs;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +27,7 @@ import java.io.InputStreamReader;
 import java.lang.reflect.Type;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.*;
 import java.util.Map.Entry;
@@ -33,7 +38,6 @@ import static org.apache.commons.lang3.BooleanUtils.isNotTrue;
 
 @Slf4j
 public abstract class SessionTokenFactory {
-    private static final Map<String, Map<String, String>> CONFIG = new HashMap<>();
     private static final Map<String, Object> SESSION_TOKEN_PAYLOAD_TEMPLATE;
     private static final Map<String, String> SESSION_TOKEN_HEADER_TEMPLATE = Map.of(
             "typ", "at+jwt",
@@ -73,17 +77,20 @@ public abstract class SessionTokenFactory {
     private final InteropClientConfigs interopClientConfigs;
     private final ConfigFileReader configFileReader;
     private final KmsClient kmsClient;
+    private final KmsKeyResolver kmsKeyResolver;
 
     private String lastMaintenanceToken;
 
     public SessionTokenFactory(
         InteropClientConfigs interopClientConfigs,
         ConfigFileReader configFileReader,
-        KmsClient kmsClient
+        KmsClient kmsClient,
+        KmsKeyResolver kmsKeyResolver
     ) {
         this.interopClientConfigs = interopClientConfigs;
         this.configFileReader = configFileReader;
         this.kmsClient = kmsClient;
+        this.kmsKeyResolver = kmsKeyResolver;
     }
 
     public abstract Map<String, Map<String, List<String>>> loadToken();
@@ -99,21 +106,15 @@ public abstract class SessionTokenFactory {
         // Step 2. Parse well known
         log.debug("##Step 2. Parse well known ##");
         URL wellKnownUrl = new URL(getRemoteWellknownUrl());
-        Map<String, String> wellKnownData = fetchWellKnown(wellKnownUrl.toString());
-        if (!wellKnownData.containsKey("kid") || !wellKnownData.containsKey("alg")) {
-            throw new IllegalStateException("Kid or alg not found.");
-        }
-        CONFIG.put("kms", Map.of(
-                "kid", wellKnownData.get("kid"),
-                "alg", "RSASSA_PKCS1_V1_5_SHA_256"
-        ));
-        log.debug("Got kid {} and alg {}", wellKnownData.get("kid"), wellKnownData.get("alg"));
+        Map<String, WellKnownKey> wellKnownKeys = fetchWellKnown(wellKnownUrl.toString());
+        ResolvedKey signingKey = resolveSigningKey(KmsKeyRole.USER, wellKnownKeys);
+        log.debug("Resolved KMS signing key for role {} with kid {}", KmsKeyRole.USER, signingKey.kid());
 
         // Step 3. Generate STs header - Populate Session Token header from template
         log.debug("##Step 3. Generate STs header - Populate Session Token header from template ##");
         Map<String, String> stHeaderCompiled = new HashMap<>(SESSION_TOKEN_HEADER_TEMPLATE);
-        stHeaderCompiled.put("kid", wellKnownData.get("kid"));
-        stHeaderCompiled.put("alg", wellKnownData.get("alg"));
+        stHeaderCompiled.put("kid", signingKey.kid());
+        stHeaderCompiled.put("alg", signingKey.jwtAlgorithm());
         log.debug("ST Header Compiled: {}", stHeaderCompiled);
 
         // Step 4. Generate STs payload
@@ -144,7 +145,7 @@ public abstract class SessionTokenFactory {
         log.debug("Unsigned STs: {}", unsignedSTs);
 
         log.debug("## Step 6. Generate signed STs ##");
-        Map<String, Map<String, List<String>>> signedSTs = signedStsGeneration(unsignedSTs);
+        Map<String, Map<String, List<String>>> signedSTs = signedStsGeneration(unsignedSTs, signingKey);
         log.info("Session Token generation completed successfully.");
 
         return signedSTs;
@@ -164,19 +165,21 @@ public abstract class SessionTokenFactory {
         long exp = Instant.now().plusSeconds(this.interopClientConfigs.getSessionTokenDurationSec()).getEpochSecond();
 
         // 2. Costruzione del Decoded Header
-        Map<String, String> wellKnown = fetchWellKnown(getRemoteWellknownUrl());
+        Map<String, WellKnownKey> wellKnownKeys = fetchWellKnown(getRemoteWellknownUrl());
+        ResolvedKey signingKey = resolveSigningKey(KmsKeyRole.MAINTENANCE, wellKnownKeys);
         Map<String, Object> header = new LinkedHashMap<>();
-        header.put("alg", wellKnown.get("alg"));
+        header.put("alg", signingKey.jwtAlgorithm());
         header.put("typ", "at+jwt");
-        header.put("kid", wellKnown.get("kid"));
+        header.put("kid", signingKey.kid());
         header.put("use", "sig");
 
         // 3. Costruzione del Decoded Payload
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("role", "maintenance");
         payload.put("sub", "829e6aad-43c9-44fe-a0d7-2ba5ab2a616c"); // UUID v4 dell'operatore
-        payload.put("iss", "qa.interop.pagopa.it");
-        payload.put("aud", "qa.interop.pagopa.it/internal");
+        String environment = interopClientConfigs.getEnvironment();
+        payload.put("iss", environment + ".interop.pagopa.it");
+        payload.put("aud", environment + ".interop.pagopa.it/internal");
         payload.put("nbf", nbf);
         payload.put("iat", iat);
         payload.put("exp", exp);
@@ -193,48 +196,84 @@ public abstract class SessionTokenFactory {
         String currentUnsignedJwt = encodedHeader + "." + encodedPayload;
 
         // 5. Processo di firma crittografica via KMS
-        Map<String, Object> kmsSignResponse = kmsSign(currentUnsignedJwt);
+        SignedToken kmsSignResponse = kmsSign(currentUnsignedJwt, signingKey);
 
         // Contro-verifica Zero-Trust
-        SignResponse signatureObj = (SignResponse) kmsSignResponse.get("signature");
-        if (!kmsVerify(currentUnsignedJwt, signatureObj)) {
+        if (!kmsVerify(currentUnsignedJwt, kmsSignResponse.signature(), signingKey)) {
             throw new IllegalArgumentException("Signed Token generation process failed to verify signature");
         }
         log.info("JWT successfully signed.");
 
         // Estrazione del JWT finale firmato
-        this.lastMaintenanceToken = (String) kmsSignResponse.get("signedToken");
+        this.lastMaintenanceToken = kmsSignResponse.token();
         log.info("Token validated and ready to use.");
 
         return this.lastMaintenanceToken;
     }
 
-    private static Map<String, String> fetchWellKnown(String wellKnownUrl) throws Exception {
+    private static Map<String, WellKnownKey> fetchWellKnown(String wellKnownUrl) throws Exception {
         HttpURLConnection connection = (HttpURLConnection) new URL(wellKnownUrl).openConnection();
-        connection.setRequestMethod("GET");
-
-        if (connection.getResponseCode() != 200) {
-            throw new IllegalStateException("Failed to fetch well-known URL: " + connection.getResponseCode());
-        }
-
-        BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
         StringBuilder response = new StringBuilder();
-        String line;
-
-        while ((line = reader.readLine()) != null) {
-            response.append(line);
+        try {
+            connection.setRequestMethod("GET");
+            if (connection.getResponseCode() != 200) {
+                throw new IllegalStateException("Failed to fetch well-known URL: " + connection.getResponseCode());
+            }
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    response.append(line);
+                }
+            }
+        } finally {
+            connection.disconnect();
         }
-        reader.close();
 
         ObjectMapper objectMapper = new ObjectMapper();
         Map<String, Object> responseData = objectMapper.readValue(response.toString(), new TypeReference<>() {});
 
-        if (responseData.containsKey("keys") && !((List<?>) responseData.get("keys")).isEmpty()) {
-            Map<String, Object> keyData = ((List<Map<String, Object>>) responseData.get("keys")).get(0);
-            return Map.of("kid", (String) keyData.get("kid"), "alg", (String) keyData.get("alg"));
+        Object rawKeys = responseData.get("keys");
+        if (!(rawKeys instanceof List<?> keys) || keys.isEmpty()) {
+            throw new IllegalStateException("Remote well-known document contains no keys");
         }
 
-        return Collections.emptyMap();
+        Map<String, WellKnownKey> result = new HashMap<>();
+        for (Object rawKey : keys) {
+            if (!(rawKey instanceof Map<?, ?> keyData)) {
+                throw new IllegalStateException("Remote well-known document contains an invalid key entry");
+            }
+            if (!"RSA".equals(keyData.get("kty")) || !"RS256".equals(keyData.get("alg"))) {
+                continue;
+            }
+            String kid = requiredString(keyData, "kid");
+            String alg = requiredString(keyData, "alg");
+            String modulus = requiredString(keyData, "n");
+            String exponent = requiredString(keyData, "e");
+            WellKnownKey key = new WellKnownKey(kid, alg, modulus, exponent);
+            if (result.putIfAbsent(kid, key) != null) {
+                throw new IllegalStateException("Remote well-known document contains duplicate kid " + kid);
+            }
+        }
+        return result;
+    }
+
+    private static String requiredString(Map<?, ?> values, String name) {
+        Object value = values.get(name);
+        if (!(value instanceof String stringValue) || stringValue.isBlank()) {
+            throw new IllegalStateException("Remote well-known key is missing a valid " + name);
+        }
+        return stringValue;
+    }
+
+    private ResolvedKey resolveSigningKey(KmsKeyRole role, Map<String, WellKnownKey> wellKnownKeys) {
+        return kmsKeyResolver.resolve(
+                role,
+                interopClientConfigs.getEnvironment(),
+                interopClientConfigs.getKmsAlias(role),
+                interopClientConfigs.getKmsKid(role),
+                wellKnownKeys
+        );
     }
 
 
@@ -317,7 +356,10 @@ public abstract class SessionTokenFactory {
         }
     }
 
-    private Map<String, Map<String, List<String>>> signedStsGeneration(Map<String, Map<String, List<String>>> unsignedStValues) {
+    private Map<String, Map<String, List<String>>> signedStsGeneration(
+            Map<String, Map<String, List<String>>> unsignedStValues,
+            ResolvedKey signingKey
+    ) {
         log.debug("SignedTokenGeneration::START");
         Map<String, Map<String, List<String>>> signedTokens = new HashMap<>();
 
@@ -332,11 +374,11 @@ public abstract class SessionTokenFactory {
                 List<String> currentUnsignedJwts = unsignedStValues.get(tenant.getKey()).get(tenantRole);
                 List<String> signedJwts = new ArrayList<>();
                 for (String currentUnsignedJwt : currentUnsignedJwts) {
-                    Map<String, Object> kmsSignResponse = kmsSign(currentUnsignedJwt);
-                    if (!kmsVerify(currentUnsignedJwt, (SignResponse) kmsSignResponse.get("signature"))) {
+                    SignedToken kmsSignResponse = kmsSign(currentUnsignedJwt, signingKey);
+                    if (!kmsVerify(currentUnsignedJwt, kmsSignResponse.signature(), signingKey)) {
                         throw new IllegalArgumentException("Signed Token generation process failed to verify signature");
                     }
-                    signedJwts.add((String) kmsSignResponse.get("signedToken"));
+                    signedJwts.add(kmsSignResponse.token());
                 }
 
 
@@ -349,7 +391,7 @@ public abstract class SessionTokenFactory {
 
     // Base64 URL-safe encoding function (without padding)
     private static String b64UrlEncode(String str) {
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(str.getBytes());
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(str.getBytes(StandardCharsets.UTF_8));
     }
 
     private HashMap<String, Object> deepCopy(HashMap<String, Object> map) {
@@ -359,47 +401,46 @@ public abstract class SessionTokenFactory {
         return gson.fromJson(jsonString, type);
     }
 
-    private Map<String, Object> kmsSign(String serializedToken) {
+    private SignedToken kmsSign(String serializedToken, ResolvedKey signingKey) {
         if (serializedToken == null) {
             throw new IllegalArgumentException("kmsSign: invalid input - missing");
         }
 
-        // SignCommandInput
         SignRequest signRequest = SignRequest.builder()
-                .keyId(CONFIG.get("kms").get("kid"))
+                .keyId(signingKey.alias())
                 .message(SdkBytes.fromUtf8String(serializedToken))
-                .signingAlgorithm(CONFIG.get("kms").get("alg"))
+                .signingAlgorithm(signingKey.kmsAlgorithm())
                 .build();
 
         SignResponse response = this.kmsClient.sign(signRequest);
-        if (response == null) {
+        if (response == null || response.signature() == null) {
             throw new IllegalArgumentException("JWT Signature failed. Empty signature returned");
         }
 
         String kmsSignature = Base64.getUrlEncoder().withoutPadding().encodeToString(response.signature().asByteArray());
-        return Map.of("signedToken", serializedToken + "." + kmsSignature,
-                "signature", response);
+        return new SignedToken(serializedToken + "." + kmsSignature, response);
     }
 
-    private boolean kmsVerify(String unsignedToken, SignResponse signature) {
+    private boolean kmsVerify(String unsignedToken, SignResponse signature, ResolvedKey signingKey) {
         if (unsignedToken == null || signature == null) {
             throw new IllegalArgumentException("kmsVerify: invalid input - missing");
         }
 
-        // VerifyCommandInput
         VerifyRequest verifyRequest = VerifyRequest.builder()
-                .keyId(CONFIG.get("kms").get("kid"))
+                .keyId(signingKey.alias())
                 .message(SdkBytes.fromUtf8String(unsignedToken))
-                .signingAlgorithm(CONFIG.get("kms").get("alg"))
+                .signingAlgorithm(signingKey.kmsAlgorithm())
                 .signature(signature.signature())
                 .build();
 
         VerifyResponse response = this.kmsClient.verify(verifyRequest);
-        if (isNotTrue(response.signatureValid())) {
+        if (response == null || isNotTrue(response.signatureValid())) {
             throw new IllegalArgumentException("JWT Verify Signature failed");
         }
         return response.signatureValid();
     }
+
+    private record SignedToken(String token, SignResponse signature) {}
 
     public Map<String, Object> getSessionTokenPayloadTemplate() {
         return SESSION_TOKEN_PAYLOAD_TEMPLATE;

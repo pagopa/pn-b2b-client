@@ -1,6 +1,7 @@
 package it.pagopa.interop.authorization.service.factory;
 
 import it.pagopa.interop.authorization.service.utils.ConfigFileReader;
+import it.pagopa.interop.authorization.service.utils.KmsKeyResolver;
 import it.pagopa.interop.conf.InteropClientConfigs;
 import java.util.List;
 import java.util.Map;
@@ -19,9 +20,10 @@ public class InteropTokenFactory extends SessionTokenFactory {
     public InteropTokenFactory(
         InteropClientConfigs interopClientConfigs,
         ConfigFileReader configFileReader,
-        KmsClient kmsClient
+        KmsClient kmsClient,
+        KmsKeyResolver kmsKeyResolver
         ) {
-        super(interopClientConfigs, configFileReader, kmsClient);
+        super(interopClientConfigs, configFileReader, kmsClient, kmsKeyResolver);
         loadToken();
     }
 
