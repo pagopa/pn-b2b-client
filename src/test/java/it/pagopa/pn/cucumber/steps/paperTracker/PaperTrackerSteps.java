@@ -82,6 +82,8 @@ public class PaperTrackerSteps {
     private static final String TRACKINGS_ELEMENT_NOT_FOUND = "La risposta di /trackings non contiene tutti gli elementi presenti in timeline!";
     private static final String RECAG012 = "RECAG012";
     private static final Duration TRACKINGS_WAIT_PER_ATTEMPT = Duration.ofMinutes(5);
+    // I cinque tentativi M10 richiedono circa mezz'ora: in TEST il quinto RECRN002C è arrivato ~28 min dopo il primo
+    private static final Duration MAX_RETRY_BLOCK_WAIT = Duration.ofMinutes(40);
     private static final PollingConfig TIMELINE_SEQUENCE_POLLING = PollingConfig.of(Duration.ofMinutes(10), Duration.ofSeconds(30));
     private static final String OUTPUTS_RESPONSE_ELEMENT_NOT_FOUND = "La risposta di /outputs non contiene tutti gli elementi previsti che sono presenti in timeline!";
     private static final Map<String, AdditionalDetailsValidator> VALIDATORS = Map.of(
@@ -775,7 +777,7 @@ public class PaperTrackerSteps {
     @Then("si verifica che la notifica rimanga bloccata in stato DELIVERING al superamento del max retry")
     public void verifyNotificationBlockedInDeliveringOnMaxRetry() {
         ensureTrackingKeys();
-        await().atMost(Duration.ofMinutes(25))
+        await().atMost(MAX_RETRY_BLOCK_WAIT)
                 .pollInterval(Duration.ofSeconds(15))
                 .ignoreExceptionsMatching(e -> e instanceof org.springframework.web.client.RestClientException)
                 .untilAsserted(() -> {
