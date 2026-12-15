@@ -12,7 +12,17 @@ from pst_generator.collection import (CollectionError, ScenarioCollector,
 from pst_generator.core import scenario_content
 from pst_generator.state import source_path
 
-from preview import preview
+from preview import manual_steps, preview
+
+
+def matches_integrated(test, scenario):
+    if scenario["name"] != test["summary"]:
+        return False
+    try:
+        return manual_steps(scenario) == test["steps"]
+    except ValueError:
+        # A PR can be fixing an unconvertible definition on develop.
+        return False
 
 
 def manual_preview(collector, content, epic, base, path):
@@ -80,8 +90,20 @@ def collect_release(repo: Path, qa_epic: str | None = None,
                                               f"{branch}:{path}: {exc}") from exc
         cases = collect_from_sources(repo, epic, specs, pattern, repo_paths, commits=commits, bases=bases)
         tests = []
+        non_manual_ids = []
+        # Compare individual scenarios, even when several share one changed file.
+        integrated = {}
+        if commits is not None:
+            for name in {name for name, branch in specs if branch != "develop"}:
+                collector = collectors[source_path(repo, name, repo_paths)]
+                revision = commits.get((name, "develop")) or collector.resolve("develop")
+                for previous, _ in collector.index(revision).get(epic, []):
+                    scenario = previous.semantic_content["scenario"]
+                    if "@manual" in {tag["name"] for tag in scenario.get("tags", [])}:
+                        integrated.setdefault((name, previous.test_id), []).append(scenario)
         for case in cases:
             if "@manual" not in {tag["name"] for tag in case.semantic_content["scenario"].get("tags", [])}:
+                non_manual_ids.append(case.test_id)
                 continue
             source = case.sources[0]
             name = "" if source["repo"] == repo.name else source["repo"]
@@ -102,8 +124,20 @@ def collect_release(repo: Path, qa_epic: str | None = None,
                 for entry in case.sources
             ]
             test["source"] = test["sources"][0]
+            if commits is not None:
+                test["draft"] = True
+                for entry in test["sources"]:
+                    repo_name = "" if entry["repository"] == repo.name else entry["repository"]
+                    prior = integrated.get((repo_name, case.test_id), [])
+                    if entry["branch"] == "develop" or any(
+                        matches_integrated(test, old)
+                        for old in prior
+                    ):
+                        test["draft"] = False
+                        break
             tests.append(test)
         test_sets.append({"type": "Test Set", "qa_epic": epic,
                           "summary": f"Test manuali {epic}", "labels": [epic],
+                          "non_manual_ids": non_manual_ids,
                           "tests": sorted(tests, key=lambda test: test["scenario_id"])})
     return {"test_sets": test_sets}
