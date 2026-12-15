@@ -1,10 +1,7 @@
 import unittest
 from unittest.mock import patch
-from pathlib import Path
-from tempfile import TemporaryDirectory
 
 from tools.generators.checklist.checklist_generator import build_gates, resolve_titles, jira_ssl_context
-from tools.generators.checklist.checklist_pdf import render
 
 
 class ChecklistTest(unittest.TestCase):
@@ -54,10 +51,10 @@ class ChecklistTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "PN-1"):
             build_gates(self.release)
 
-    def test_manifest_wins_over_local_titles(self):
-        items = [{"id": "PN-1", "title": " A "}, {"id": "PN-2"}, {"id": "PN-3"}]
-        local = {"PN-1": "B", "PN-2": "C"}
-        self.assertEqual(resolve_titles(items, local), {"PN-1": "A", "PN-2": "C", "PN-3": ""})
+    @patch.dict("os.environ", {}, clear=True)
+    def test_manifest_titles_need_no_jira_credentials(self):
+        items = [{"id": "PN-1"}, {"id": "PN-1", "title": " A "}]
+        self.assertEqual(resolve_titles(items), {"PN-1": "A"})
 
     @patch.dict("os.environ", JIRA_API_TOKEN="test", JIRA_CLOUD_ID="00000000-0000-0000-0000-000000000000")
     @patch("tools.generators.checklist.checklist_generator.HTTPSConnection")
@@ -67,12 +64,12 @@ class ChecklistTest(unittest.TestCase):
         response.status = 200
         response.read.return_value = b'{"fields":{"summary":"B"}}'
         items = [{"id": "PN-1", "title": "A"}, {"id": "PN-2"}, {"id": "PN-2"}]
-        self.assertEqual(resolve_titles(items, jira=True), {"PN-1": "A", "PN-2": "B"})
+        self.assertEqual(resolve_titles(items), {"PN-1": "A", "PN-2": "B"})
         client.request.assert_called_once()
         self.assertTrue(client.request.call_args.args[1].endswith("/PN-2?fields=summary"))
         response.status = 403
         with self.assertRaisesRegex(ValueError, "PN-2: Jira HTTP 403"):
-            resolve_titles(items, jira=True)
+            resolve_titles(items)
 
     @patch.dict("os.environ", {"SSL_CERT_FILE": "", "SSL_CERT_DIR": ""})
     @patch("ssl.get_default_verify_paths")
@@ -91,9 +88,3 @@ class ChecklistTest(unittest.TestCase):
         context.cert_store_stats.return_value = {"x509_ca": 0}
         jira_ssl_context()
         context.load_verify_locations.assert_not_called()
-
-    def test_pdf(self):
-        with TemporaryDirectory() as directory:
-            output = Path(directory) / "preview.pdf"
-            render("SEND", "1.0", build_gates(self.release), output, {"PN-1": "A < B & C"})
-            self.assertTrue(output.read_bytes().startswith(b"%PDF-"))

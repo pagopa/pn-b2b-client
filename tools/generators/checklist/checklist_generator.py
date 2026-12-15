@@ -1,17 +1,12 @@
-"""Generate a local release checklist from a Release as Code manifest."""
-import argparse
+"""Build checklist gates and resolve product titles for Confluence."""
 from dataclasses import dataclass
 from datetime import date
-from pathlib import Path
-import re
-import sys
-import ssl
-import os
+from http.client import HTTPSConnection
 import json
-from http.client import HTTPSConnection, HTTPException
+import os
+import re
+import ssl
 from uuid import UUID
-
-import yaml
 
 STANDARD = ("NRT TA STANDARD", "NRT TM STANDARD")
 
@@ -88,7 +83,7 @@ def jira_ssl_context():
     return context
 
 
-def resolve_titles(items, local=None, jira=False):
+def resolve_titles(items):
     titles = {}
     for item in items:
         key = item["id"]
@@ -96,10 +91,10 @@ def resolve_titles(items, local=None, jira=False):
         if title:
             titles[key] = title
         else:
-            titles.setdefault(key, ((local or {}).get(key) or "").strip())
+            titles.setdefault(key, "")
 
     missing = [key for key, title in titles.items() if not title]
-    if jira and missing:
+    if missing:
         token = os.environ.get("JIRA_API_TOKEN")
         if not token or not os.environ.get("JIRA_CLOUD_ID"):
             raise ValueError("Configurare JIRA_API_TOKEN e JIRA_CLOUD_ID")
@@ -116,39 +111,3 @@ def resolve_titles(items, local=None, jira=False):
         finally:
             conn.close()
     return titles
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("manifest", type=Path)
-    parser.add_argument("--output", type=Path)
-    source = parser.add_mutually_exclusive_group()
-    source.add_argument("--titles", type=Path, help="Mappa YAML tra chiavi Jira e titoli")
-    source.add_argument("--jira", action="store_true", help="Recupera i titoli mancanti da Jira")
-    args = parser.parse_args()
-    try:
-        release = yaml.safe_load(args.manifest.read_text(encoding="utf-8"))["release"]
-        gates = build_gates(release)
-        local = yaml.safe_load(args.titles.read_text(encoding="utf-8")) if args.titles else {}
-        if not isinstance(local, dict):
-            raise ValueError("Il file dei titoli deve essere una mappa YAML")
-        titles = resolve_titles(release["work-items"], local, args.jira)
-        missing = [key for key, title in titles.items() if not title]
-        if missing:
-            print("Titoli mancanti: " + ", ".join(missing), file=sys.stderr)
-        product, version = release["product"], release["version"]
-        output = args.output or Path("target/checklist") / f"{product}-{version}-QA-Checklist.pdf"
-        if output.suffix.lower() != ".pdf":
-            raise ValueError("Indicare un file PDF")
-        from checklist_pdf import render
-        output.parent.mkdir(parents=True, exist_ok=True)
-        render(product, version, gates, output, titles)
-        for gate in gates:
-            print(f"{gate.environment}: {len(gate.checks)} verifiche")
-        print(output.resolve())
-    except (HTTPException, OSError, ValueError, KeyError, TypeError, AttributeError, yaml.YAMLError) as exc:
-        parser.error(str(exc))
-
-
-if __name__ == "__main__":
-    main()

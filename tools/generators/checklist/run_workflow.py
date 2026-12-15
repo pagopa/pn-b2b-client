@@ -26,7 +26,7 @@ def publish(release, client, dry_run=True):
     if release["status"] != "in-progress":
         return f'{release["status"]}: perimetro invariato'
     gates = build_gates(release)
-    titles = resolve_titles(release["work-items"], jira=True)
+    titles = resolve_titles(release["work-items"])
     if not all(titles.values()):
         raise ValueError("Titoli Jira incompleti")
     folder = FOLDERS[release["product"]]
