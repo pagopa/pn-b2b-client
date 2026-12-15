@@ -84,6 +84,11 @@ After merge, B loses the prefix once its definition is integrated.
 The generator stores per-issue fingerprints of the scenario ID, title,
 converted steps, Product and draft flag in the Test Set's Jira issue property
 `qe-xray-sources-v1`. The Jira account must be able to read and write it.
+Snapshots up to 32,768 serialized bytes use the original inline format.
+Larger snapshots use bounded properties in two alternating slots. The
+generator checks block capacity before modifying Tests, publishes the index
+only after writing all blocks, and verifies the checksum on read. If a
+block is missing or corrupt, synchronization stops for the affected Epic.
 A matching fingerprint on a current member skips step and field updates,
 including when someone has edited the Test directly in Jira. Changes to
 Product affect all Tests for that product. Membership is reconciled separately.

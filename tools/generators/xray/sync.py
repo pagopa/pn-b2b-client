@@ -15,13 +15,13 @@ from release_collection import collect_release, validate_qa_epic
 from pst_generator.collection import active_source_specs, source_repo_name
 from pst_generator.pr_sources import pr_source, resolve_pr_revisions, revision_fingerprint
 from publish_local import graphql, post
+from snapshot_store import SNAPSHOT, check_capacity, load_snapshot, save_snapshot
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "epic"))
 from epic_generator import JiraClient
 
 
 OWNER_LABEL = "qe-xray-generator"
-SNAPSHOT = "qe-xray-sources-v1"
 STEP_FIELDS = ("action", "data", "result")
 
 
@@ -159,11 +159,6 @@ def source_digest(test, product):
     return sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:32]
 
 
-def save_snapshot(jira, set_id, previous, snapshot):
-    if snapshot != previous:
-        jira.call("PUT", f"/rest/api/3/issue/{set_id}/properties/{SNAPSHOT}", {"tests": snapshot})
-
-
 def synchronize(jira, xray, group, product, draft):
     epic = group["qa_epic"]
     labels = [epic, OWNER_LABEL]
@@ -176,7 +171,8 @@ def synchronize(jira, xray, group, product, draft):
     if not test_set and not group["tests"]:
         return
     existing = search(jira, f'{base} AND issuetype = Test AND labels = "{OWNER_LABEL}"')
-    previous = ((test_set or {}).get("properties") or {}).get(SNAPSHOT, {}).get("tests", {})
+    check_capacity()
+    previous, previous_slot = load_snapshot(jira, test_set)
     snapshot = {}
     by_label = {}
     for issue in existing:
@@ -278,7 +274,7 @@ def synchronize(jira, xray, group, product, draft):
         set_id = created["testSet"]["issueId"]
         test_set = {"id": set_id, "key": set_id}
         if allowed(None, "-", "SAVE SNAPSHOT"):
-            save_snapshot(jira, set_id, previous, snapshot)
+            save_snapshot(jira, set_id, previous, snapshot, previous_slot)
         if blocked:
             raise ValueError(f"{epic}: {blocked} Xray operation(s) blocked")
         return
@@ -314,7 +310,7 @@ def synchronize(jira, xray, group, product, draft):
     if field_changes(test_set, summary, product) and allowed(None, "-", "UPDATE SET"):
         update_fields(jira, test_set, summary, product)
     if snapshot != previous and allowed(None, "-", "SAVE SNAPSHOT"):
-        save_snapshot(jira, test_set["id"], previous, snapshot)
+        save_snapshot(jira, test_set["id"], previous, snapshot, previous_slot)
     if blocked:
         raise ValueError(f"{epic}: {blocked} Xray operation(s) blocked. Check Jira status and retry.")
 
