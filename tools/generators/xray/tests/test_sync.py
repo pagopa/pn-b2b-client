@@ -98,6 +98,26 @@ class SynchronizationTests(unittest.TestCase):
         for message in ("CREATE", "UPDATE SET", "REJECT AND DETACH", "Test Set Done"):
             self.assertIn(message, self.summary.read_text())
 
+    def test_combined_update_checks_fields_before_mutating_steps(self):
+        for status in ("In Progress", RuntimeError("Jira unavailable")):
+            with self.subTest(status=status):
+                jira, xray, group = self.removal()
+                group["tests"] = [{"scenario_id": "OLD", "summary": "[OLD] Revised",
+                                   "steps": [{"action": "New", "data": [], "expected_result": "OK"}]}]
+                responses = list(jira.call.side_effect)
+                responses[0]["issues"][0]["properties"] = {SNAPSHOT: {"tests": {"2": "previous"}}}
+                jira.call.side_effect = responses
+                xray.side_effect = [next(xray.side_effect),
+                                    {"getTest": {"testType": {"name": "Manual"}, "steps": [
+                                        {"id": "step-2", "action": "Old", "data": "", "result": "OK"}]}},
+                                    {"updateTestStep": {"warnings": []}}]
+                self.status.side_effect = ["To Do", "To Do", "To Do", status]
+                with self.assertRaisesRegex(ValueError, "1 Xray operation"):
+                    synchronize(jira, xray, group, "SEND", False)
+                self.assertEqual(jira.call.call_count, 2)  # Only the two JQL searches.
+                self.assertFalse(any("mutation" in c.args[0] for c in xray.call_args_list))
+                self.assertIn("UPDATE FIELDS", self.summary.read_text())
+
     def test_blocked_member_keeps_fingerprint_and_next_member_updates(self):
         group = {"qa_epic": "QA-123", "summary": "Manual", "tests": [
             {"scenario_id": sid, "summary": f"[{sid}] New", "steps": []} for sid in ("A", "B")]}

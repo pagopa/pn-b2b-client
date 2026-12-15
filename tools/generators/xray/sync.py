@@ -232,17 +232,16 @@ def synchronize(jira, xray, group, product, draft):
             same_steps = [{k: step[k] or "" for k in STEP_FIELDS} for step in old_steps] == steps
             changes = field_changes(issue, summary, product)
             if not member or not same_steps or changes:
-                if not allowed(issue, test["scenario_id"], "UPDATE" if member else "ATTACH"):
+                # Complete all status checks before either system receives a write.
+                operations = ["UPDATE" if member else "ATTACH"]
+                if changes and not same_steps:
+                    operations.append("UPDATE FIELDS")
+                if not all(allowed(issue, test["scenario_id"], op) for op in operations):
                     if member:
                         desired.add(issue_id)
                     preserve(issue_id)
                     continue
                 sync_steps(xray, issue_id, old_steps, steps)
-                if changes and not same_steps and not allowed(issue, test["scenario_id"], "UPDATE FIELDS"):
-                    preserve(issue_id)
-                    if member:
-                        desired.add(issue_id)
-                    continue
                 update_fields(jira, issue, summary, product)
             snapshot[issue_id] = digest
             desired.add(issue_id)
