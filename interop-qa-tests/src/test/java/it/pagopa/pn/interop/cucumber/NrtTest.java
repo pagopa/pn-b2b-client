@@ -27,6 +27,17 @@ import static io.cucumber.junit.platform.engine.Constants.*;
 
         // abilita parallelismo Cucumber
         @ConfigurationParameter(key = EXECUTION_MODE_FEATURE_PROPERTY_NAME, value = "concurrent"),
+
+        // serializza gli scenari che eseguono operazioni sulle notifiche
+        @ConfigurationParameter(
+                key = "cucumber.execution.exclusive-resources.notification-non-concurrent.read-write",
+                value = "notification-non-concurrent"
+        ),
+
+        @ConfigurationParameter(
+                key = "cucumber.execution.parallel.config.dynamic.factor",
+                value = "4.0"
+        ),
 })
 @ExcludeTags({"wait_for_fix", "ignore", "adeguamento-analisi-rischio", "certifiedDiscreteAttributeFlagOn", "nuovi-operatori-off", "data-pagination", "m2m-ra-review", "m2m-ra-events"})
 @IncludeTags({
