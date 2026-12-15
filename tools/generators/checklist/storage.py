@@ -24,7 +24,7 @@ def fragment(value):
 
 def marker(key):
     return ('<ac:structured-macro ac:name="anchor">'
-            f'<ac:parameter ac:name="">qac-{key}</ac:parameter></ac:structured-macro>')
+            f'<ac:parameter ac:name="">qac-{escape(key)}</ac:parameter></ac:structured-macro>')
 
 
 def markers(node):
@@ -40,13 +40,13 @@ def row_id(check):
 def scope(check, titles):
     lines = "".join(f'<p><a href="https://pagopa.atlassian.net/browse/{key}">{key}</a> '
                     f'{escape(titles[key])}</p>' for key in check.items)
-    return fragment(f'<td><p>{marker(row_id(check))}<strong>{check.strategy}</strong></p>{lines}</td>')
+    return fragment(f'<td><p>{marker(row_id(check))}<strong>{escape(check.strategy)}</strong></p>{lines}</td>')
 
 
 def heading(gate):
     date = gate.validation_start.strftime("%d/%m/%Y") if gate.validation_start else "da definire"
     return (f'<h2>{marker("gate-" + gate.environment)}Sessione di validazione '
-            f'{gate.environment.upper()} · Inizio {date}</h2>')
+            f'{escape(gate.environment.upper())} · Inizio {date}</h2>')
 
 
 def table(headers):

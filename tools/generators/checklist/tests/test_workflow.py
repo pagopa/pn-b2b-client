@@ -27,6 +27,15 @@ class WorkflowTests(unittest.TestCase):
     def sync(self, body):
         return reconcile(body, build_gates(self.release), {i["id"]: i["title"] for i in self.items})
 
+    def test_strategy_is_literal_text_in_cell_and_anchor(self):
+        strategy = "R&D <B>CHECK</B>"
+        self.items[0]["strategies"] = [strategy]
+        body, _ = self.sync(None)
+        cell = parse(body).find("table/tbody")[2][1]
+        self.assertEqual(cell.find("p/strong").text, strategy)
+        self.assertEqual(markers(cell), ["qa-pin-1-r&d-<b>check</b>"])
+        self.assertEqual(self.sync(body), (body, []))
+
     def test_roundtrip(self):
         self.assertIn("11/12/2026", self.body)
         self.assertEqual(self.body.count("⏳"), 2)
