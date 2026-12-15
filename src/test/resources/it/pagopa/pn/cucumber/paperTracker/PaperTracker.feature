@@ -456,14 +456,15 @@ Feature: Casi di test relativi al nuovo microservizio pn-paper-tracker
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "SEND_ANALOG_PROGRESS" con deliveryDetailCode "<deliveryDetailCode>"
     And viene verificato che l'elemento di timeline "SEND_ANALOG_PROGRESS" esista
-      | loadTimeline               | true     |
-      | pollingTime                | 40000    |
-      | numCheck                   | 20       |
-      | details                    | NOT_NULL |
-      | details_deliveryDetailCode | CON996   |
-      | details_recIndex           | 0        |
-      | details_sentAttemptMade    | 0        |
-      | progressIndex              | 2        |
+      | loadTimeline               | true             |
+      | loadTimelineFrom           | fromDeliveryPush |
+      | pollingTime                | 40000            |
+      | numCheck                   | 20               |
+      | details                    | NOT_NULL         |
+      | details_deliveryDetailCode | CON996           |
+      | details_recIndex           | 0                |
+      | details_sentAttemptMade    | 0                |
+      | progressIndex              | 2                |
     Then si controlla che non ci siano eventi duplicati
     And genera la key da utilizzare per invocare l'API per il prodotto: "AR"
     Then si controlla che siano presenti tutti gli eventi relativi alla sequence "<sequence>"
