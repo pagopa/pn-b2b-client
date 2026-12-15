@@ -12,12 +12,10 @@ import it.pagopa.pn.client.b2b.radd.generated.openapi.clients.vpce.api_RaddNetVp
 import it.pagopa.pn.client.b2b.radd.generated.openapi.clients.vpce.model_RaddNetVpce.ActInquiryResponse;
 import it.pagopa.pn.client.b2b.radd.generated.openapi.clients.vpce.model_RaddNetVpce.AorInquiryResponse;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.http.conn.ssl.NoopHostnameVerifier;
 import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.ssl.SSLContexts;
-import org.apache.http.ssl.TrustStrategy;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
@@ -25,8 +23,6 @@ import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
-
-import javax.net.ssl.SSLContext;
 
 
 @Slf4j
@@ -39,10 +35,10 @@ public class PnRaddNetVpceClientImpl {
     private final DocumentOperationsApi docApi;
 
     public PnRaddNetVpceClientImpl(
-            @Value("${pn.radd-vpc.base-url}") String basePath) throws Exception {
+            @Value("${pn.radd-vpc.base-url}") String basePath) {
 
-        RestTemplate unsafeRestTemplate = buildUnsafeRestTemplate();
-        ApiClient apiClient = new ApiClient(unsafeRestTemplate);
+        RestTemplate restTemplate = buildRestTemplateTls();
+        ApiClient apiClient = new ApiClient(restTemplate);
         apiClient.setBasePath(basePath);
 
         this.actApi = new ActOperationsApi(apiClient);
@@ -67,11 +63,12 @@ public class PnRaddNetVpceClientImpl {
         }
     }
 
-    private RestTemplate buildUnsafeRestTemplate() throws Exception {
-
-        TrustStrategy acceptingTrustStrategy = (chain, authType) -> true;
-        SSLContext sslContext = SSLContexts.custom().loadTrustMaterial(null, acceptingTrustStrategy).build();
-        SSLConnectionSocketFactory csf = new SSLConnectionSocketFactory(sslContext, NoopHostnameVerifier.INSTANCE);
+    private RestTemplate buildRestTemplateTls() {
+        SSLConnectionSocketFactory csf = new SSLConnectionSocketFactory(
+                SSLContexts.createDefault(),
+                new String[]{"TLSv1.3", "TLSv1.2"},
+                null,
+                SSLConnectionSocketFactory.getDefaultHostnameVerifier());
         CloseableHttpClient httpClient = HttpClients.custom().setSSLSocketFactory(csf).build();
         HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory(httpClient);
         RestTemplate restTemplate = new RestTemplate(requestFactory);
