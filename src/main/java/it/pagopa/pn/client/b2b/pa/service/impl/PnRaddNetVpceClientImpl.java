@@ -24,6 +24,8 @@ import org.springframework.http.converter.json.MappingJackson2HttpMessageConvert
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
+import javax.net.ssl.HostnameVerifier;
+
 
 @Slf4j
 @Component
@@ -35,9 +37,10 @@ public class PnRaddNetVpceClientImpl {
     private final DocumentOperationsApi docApi;
 
     public PnRaddNetVpceClientImpl(
-            @Value("${pn.radd-vpc.base-url}") String basePath) {
+            @Value("${pn.radd-vpc.base-url}") String basePath,
+            @Value("${pn.radd-vpc.env:test}") String raddVpcEnv) {
 
-        RestTemplate restTemplate = buildRestTemplateTls();
+        RestTemplate restTemplate = buildRestTemplateTls(expectedTlsHostname(raddVpcEnv));
         ApiClient apiClient = new ApiClient(restTemplate);
         apiClient.setBasePath(basePath);
 
@@ -63,12 +66,19 @@ public class PnRaddNetVpceClientImpl {
         }
     }
 
-    private RestTemplate buildRestTemplateTls() {
+    // L'URL e' il DNS del VPC endpoint, il certificato e' emesso per api.radd.<env>: si verifica su quel nome
+    private static String expectedTlsHostname(String raddVpcEnv) {
+        return "api.radd." + raddVpcEnv.trim() + ".notifichedigitali.it";
+    }
+
+    private RestTemplate buildRestTemplateTls(String expectedHostname) {
+        HostnameVerifier defaultVerifier = SSLConnectionSocketFactory.getDefaultHostnameVerifier();
+        HostnameVerifier expectedHostnameVerifier = (host, session) -> defaultVerifier.verify(expectedHostname, session);
         SSLConnectionSocketFactory csf = new SSLConnectionSocketFactory(
                 SSLContexts.createDefault(),
                 new String[]{"TLSv1.3", "TLSv1.2"},
                 null,
-                SSLConnectionSocketFactory.getDefaultHostnameVerifier());
+                expectedHostnameVerifier);
         CloseableHttpClient httpClient = HttpClients.custom().setSSLSocketFactory(csf).build();
         HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory(httpClient);
         RestTemplate restTemplate = new RestTemplate(requestFactory);
