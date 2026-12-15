@@ -2,6 +2,7 @@
 Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
 
   @happy-path
+  @delegation
   Scenario Outline: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_1.1] Un ente delegato può richiedere via M2M v3 al delegante di avviare il processo di archiviazione di un e-service in delega
     Given l'ente delegato "PA2"
     And l'ente delegante "PA1"
@@ -22,6 +23,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
       | SUSPENDED       |
 
   @happy-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_1.2] Un ente delegato può richiedere via M2M v3 al delegante di avviare il processo di archiviazione del descrittore meno recente di un e-service
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -39,6 +41,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
       | PENDING | 1     |
 
   @sad-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_1.3] Un utente con ruolo m2m NON può richiedere via M2M v3 al delegante di avviare il processo di archiviazione di un e-service in delega
     Given l'ente delegato "PA2"
     And l'ente delegante "PA1"
@@ -51,6 +54,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 403
 
   @sad-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_1.4] Un utente con ruolo m2m NON può richiedere via M2M v3 al delegante di avviare il processo di archiviazione del descrittore meno recente di un e-service in delega
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -65,6 +69,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 403
 
   @happy-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_2.1] Un ente delegante può accettare via M2M v3 la richiesta di archiviazione di un e-service inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -84,6 +89,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
     And il descrittore con id "%actual" dell'e-service avente id "%actual" è in fase di archiviazione tramite l'archiviazione manuale dell'intero e-service
 
   @happy-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_2.2] Un ente delegante può accettare via M2M v3 la richiesta di archiviazione del descrittore meno recente inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -105,6 +111,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
     And il vecchio descrittore con id "%actual" dell'e-service avente id "%actual" è in fase di archiviazione tramite l'archiviazione manuale del singolo descrittore
 
   @sad-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_2.3] Un utente con ruolo m2m NON può accettare la richiesta di archiviazione di un e-service inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -119,6 +126,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 403
 
   @sad-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_2.4] Un utente con ruolo m2m NON può accettare la richiesta di archiviazione del descrittore meno recente inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -135,6 +143,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 403
 
   @happy-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_3.1] Un ente delegante può rifiutare via M2M v3 la richiesta di archiviazione di un e-service inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -153,6 +162,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
     And l'e-service è in stato "PUBLISHED"
 
   @happy-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_3.2] Un ente delegante può rifiutare via M2M v3 la richiesta di archiviazione del descrittore meno recente inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -174,6 +184,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
     And la vecchia versione dell'e-service è in stato "DEPRECATED"
 
   @sad-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_3.3] Un utente con ruolo m2m NON può rifiutare la richiesta di archiviazione di un e-service inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -188,6 +199,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 403
 
   @sad-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_3.4] Un utente con ruolo m2m NON può rifiutare la richiesta di archiviazione del descrittore meno recente inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -204,6 +216,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 403
 
   @happy-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_4.1] L'ente delegato può annullare via M2M v3 la richiesta di archiviazione dell'e-service precedentemente inviata e ancora in pending
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -224,6 +237,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
     And l'e-service è in stato "PUBLISHED"
 
   @happy-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_4.2] L'ente delegato può annullare via M2M v3 la richiesta di archiviazione del descrittore meno recente precedentemente inviata e ancora in pending
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -247,6 +261,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
     And la versione più recente dell'e-service è in stato "PUBLISHED"
 
   @sad-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_4.3] Un utente con ruolo m2m NON può annullare via M2M v3 la richiesta di archiviazione dell'e-service precedentemente inviata e ancora in pending
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -261,6 +276,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 403
 
   @sad-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_4.4] Un utente con ruolo m2m NON può annullare via M2M v3 la richiesta di archiviazione di un descrittore diverso dal più recente precedentemente inviata e ancora in pending
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -277,6 +293,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 403
 
   @happy-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_5.1] Un ente delegato può inviare via M2M v3 una richiesta di archiviazione dell'e-service al delegante a seguito dell'annullamento del processo di archiviazione
   Verifichiamo che l’ente delegato all’erogazione possa inviare una nuova richiesta
   di archiviazione dell’e-service dopo l’accettazione della richiesta precedente e l'annullamento
@@ -304,6 +321,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
     And l'e-service è in stato "PUBLISHED"
 
   @happy-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_5.2] Un ente delegato può inviare via M2M v3 una richiesta di archiviazione del singolo descrittore diverso dal più recente al delegante a seguito dell'annullamento del suo processo di archiviazione
   Verifichiamo che l’ente delegato all’erogazione possa inviare una nuova richiesta
   di archiviazione del descrittore dopo l’accettazione della richiesta precedente e l'annullamento
@@ -332,6 +350,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
     And la versione più recente dell'e-service è in stato "PUBLISHED"
 
   @sad-path
+  @delegation
   Scenario: [M2M_V3_GET_ESERVICE_DELEGATION_ARCHIVING_REQUESTS_1.1] Visualizzazione non consentita delle richieste di archiviazione da parte di un ente che non è né delegato né delegante
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -345,6 +364,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
     Then l'e-service viene visualizzato senza il campo relativo alle richieste di archiviazione
 
   @sad-path
+  @delegation
   Scenario Outline: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_CONTRACT_1.1] Specificando parametri errati o mancanti, un ente delegato NON può richiedere via M2M v3 al delegante di avviare il processo di archiviazione di un e-service in delega
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -364,6 +384,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
       | %actual    | %blank                              | 400        |
 
   @sad-path
+  @delegation
   Scenario Outline: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_CONTRACT_1.2] Inserendo una motivazione di archivazione con lunghezza errata, un ente delegato NON può richiedere via M2M v3 al delegante di avviare il processo di archiviazione di un e-service in delega
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -381,6 +402,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
       | 251                   |
 
   @sad-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_CONTRACT_1.3] Un ente delegato NON può richiedere via M2M v3 al delegante di avviare il processo di archiviazione di un e-service in delega se il token di accesso utilizzato non è valido
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -394,6 +416,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 401
 
   @sad-path
+  @delegation
   Scenario Outline: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_CONTRACT_1.4] Specificando parametri errati o mancanti, un ente delegato NON può richiedere via M2M v3 al delegante di avviare il processo di archiviazione del descrittore meno recente dell'e-service in delega
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -415,6 +438,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
       | %actual    | %random      | 404        |
 
   @sad-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_CONTRACT_1.5] Un ente delegato NON può richiedere via M2M v3 al delegante di avviare il processo di archiviazione del descrittore meno recente dell'e-service in delega se il token di accesso utilizzato non è valido
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -430,6 +454,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 401
 
   @sad-path
+  @delegation
   Scenario Outline: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_CONTRACT_2.1] Specificando parametri errati o mancanti, un ente delegante NON può accettare via M2M v3 la richiesta di archiviazione di un e-service inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -449,6 +474,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
       | %random    | 404        |
 
   @sad-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_CONTRACT_2.2] Un ente delegante NON può accettare via M2M v3 la richiesta di archiviazione di un e-service inviata dall'ente delegato se il token di accesso utilizzato non è valido
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -464,6 +490,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 401
 
   @sad-path
+  @delegation
   Scenario Outline: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_CONTRACT_2.3] Specificando parametri errati o mancanti, un ente delegante NON può accettare via M2M v3 la richiesta di archiviazione del descrittore meno recente inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -487,6 +514,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
       | %actual    | %random      | 404        |
 
   @sad-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_CONTRACT_2.4] Un ente delegante NON può accettare via M2M v3 la richiesta di archiviazione del descrittore meno recente inviata dall'ente delegato se il token di accesso utilizzato non è valido
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -504,6 +532,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 401
 
   @sad-path
+  @delegation
   Scenario Outline: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_CONTRACT_3.1] Specificando parametri errati o mancanti, un ente delegante NON può rifiutare via M2M v3 la richiesta di archiviazione di un e-service inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -525,6 +554,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
       | %actual    | %blank                                 | 400        |
 
   @sad-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_CONTRACT_3.2] Un ente delegante NON può rifiutare via M2M v3 la richiesta di archiviazione di un e-service inviata dall'ente delegato se il token di accesso utilizzato non è valido
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -540,6 +570,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 401
 
   @sad-path
+  @delegation
   Scenario Outline: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_CONTRACT_3.3] Specificando parametri errati o mancanti, un ente delegante NON può rifiutare via M2M v3 la richiesta di archiviazione del descrittore meno recente inviata dall'ente delegato
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -565,6 +596,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
       | %actual    | %actual      | %blank                                 | 400        |
 
   @sad-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_CONTRACT_3.4] Un ente delegante NON può rifiutare via M2M v3 la richiesta di archiviazione del descrittore meno recente inviata dall'ente delegato se il token di accesso utilizzato non è valido
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -582,6 +614,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
     Then si ottiene response status code 401
 
   @sad-path
+  @delegation
   Scenario Outline: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_CONTRACT_4.1] Specificando parametri errati o mancanti, l'ente delegato NON può annullare via M2M v3 la richiesta di archiviazione dell'e-service precedentemente inviata e ancora in pending
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -601,6 +634,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
       | %random    | 404        |
 
   @sad-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_CONTRACT_4.2] L'ente delegato NON può annullare via M2M v3 la richiesta di archiviazione dell'e-service precedentemente inviata e ancora in pending se il token di accesso utilizzato non è valido
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -617,6 +651,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
 
 
   @sad-path
+  @delegation
   Scenario Outline: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_CONTRACT_4.3] Specificando parametri errati o mancanti, l'ente delegato NON può annullare via M2M v3 la richiesta di archiviazione del descrittore meno recente precedentemente inviata e ancora in pending
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
@@ -640,6 +675,7 @@ Feature: (M2M v3) Gestione deleghe per archiviazione manuale e-service
       | %actual    | %random      | 404        |
 
   @sad-path
+  @delegation
   Scenario: [M2M_V3_DELEGATION_MANUAL_ARCHIVING_CONTRACT_4.4] L'ente delegato NON può annullare via M2M v3 la richiesta di archiviazione del descrittore meno recente precedentemente inviata e ancora in pending se il token di accesso utilizzato non è valido
     Given l'ente delegante "PA1"
     And l'ente delegato "PA2"
