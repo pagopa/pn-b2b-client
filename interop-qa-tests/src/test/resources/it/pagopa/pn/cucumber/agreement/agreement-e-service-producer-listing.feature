@@ -11,11 +11,8 @@ Feature: Listing e-service con richieste di fruizione attive lato erogatore
     And "<ente>" ha già creato un e-service in stato "PUBLISHED" con approvazione "AUTOMATIC"
     When "PA1" ha una richiesta di fruizione in stato "DRAFT" per quell'e-service
     And l'utente è un "<ruolo>" di "<ente>"
-    And l'utente recupera la lista di e-service in erogazione e contiene il nuovo e-service creato
-    Then l'utente recupera la lista di e-service in erogazione e contiene il vecchio e-service creato con filtro:
-      | agreementState | ACTIVE |
-    And l'utente recupera la lista di e-service in erogazione e non contiene il nuovo e-service creato con filtro:
-      | agreementState | ACTIVE |
+    Then l'utente recupera la lista di e-service in erogazione e non contiene il nuovo e-service creato
+    And l'utente recupera la lista di e-service in erogazione e contiene il vecchio e-service creato
 
     Examples: 
       | ente | ruolo        |
@@ -78,10 +75,8 @@ Feature: Listing e-service con richieste di fruizione attive lato erogatore
     When "PA2" ha una richiesta di fruizione in stato "<agreementState2>" per quell'e-service
     And l'utente è un "admin" di "PA1"
     Then l'utente recupera la lista di e-service in erogazione e contiene il nuovo e-service creato con filtro:
-      | agreementState | <agreementState2> |
       | namePart       | listing6          |
     And l'utente recupera la lista di e-service in erogazione e non contiene il vecchio e-service creato con filtro:
-      | agreementState | <agreementState2> |
       | namePart       | listing6          |
 
     Examples:
@@ -106,8 +101,6 @@ Feature: Listing e-service con richieste di fruizione attive lato erogatore
     And "GSP" ha una richiesta di fruizione in stato "ACTIVE" per quell'e-service
     And l'utente è un "admin" di "PA1"
     Then l'utente recupera la lista di e-service in erogazione e contiene il vecchio e-service creato con filtro:
-      | agreementState | MISSING_CERTIFIED_ATTRIBUTES |
       | namePart       | listing7 |
     And l'utente recupera la lista di e-service in erogazione e non contiene il nuovo e-service creato con filtro:
-      | agreementState | MISSING_CERTIFIED_ATTRIBUTES |
       | namePart       | listing7 |

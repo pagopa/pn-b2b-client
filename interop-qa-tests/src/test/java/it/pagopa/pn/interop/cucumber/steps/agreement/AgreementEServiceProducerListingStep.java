@@ -30,14 +30,14 @@ public class AgreementEServiceProducerListingStep {
     public void requireEServiceListingOperation() {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
         sharedStepsContext.getHttpCallExecutor().performCall(
-                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(0, 50, null, List.of())
+                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(0, 50, null)
         );
     }
 
     @When("l'utente richiede una operazione di listing degli e-services che hanno una richiesta di fruizione attiva limitata ai primi {int} e-services")
     public void requireEServiceListingOperationWithLimit(int limit) {
         sharedStepsContext.getHttpCallExecutor().performCall(
-                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(0, limit, null, List.of())
+                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(0, limit, null)
         );
     }
 
@@ -46,8 +46,7 @@ public class AgreementEServiceProducerListingStep {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
         sharedStepsContext.getHttpCallExecutor().performCall(
                 () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(
-                        offset, 10, String.valueOf(sharedStepsContext.getTestSeed()), List.of()
-                )
+                        offset, 10, String.valueOf(sharedStepsContext.getTestSeed()))
         );
     }
 
@@ -56,7 +55,7 @@ public class AgreementEServiceProducerListingStep {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
         String query = String.format("%s-%s", sharedStepsContext.getTestSeed(), keyword);
         sharedStepsContext.getHttpCallExecutor().performCall(
-                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(0, 10, query, List.of())
+                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(0, 10, query)
         );
     }
 
@@ -67,16 +66,11 @@ public class AgreementEServiceProducerListingStep {
 
     @Then("^l'utente recupera la lista di e-service in erogazione e (non |)contiene il (vecchio|nuovo) e-service creato con filtro:$")
     public void getProducerEServiceListWithName(String operation, String eServiceRef, DataTable data) {
-        List<AgreementState> stateFilterList;
         String namePart;
         if (data != null) {
             Map<String, String> filterMap = data.asMap(String.class, String.class);
-            stateFilterList = Arrays.stream(filterMap.get("agreementState").split(","))
-                    .map(AgreementState::valueOf)
-                    .toList();
             namePart = filterMap.getOrDefault("namePart", null);
         } else {
-            stateFilterList = new ArrayList<>();
             namePart = null;
         }
 
@@ -92,14 +86,14 @@ public class AgreementEServiceProducerListingStep {
         // poi si imposta il limite massimo di 50 e potrebbe leggere dai 40 ai 50 e-service in base a
         // quelli eventualmente nuovi arrivati. Facendo più tentativi dovrebbe catturare quello atteso.
         httpCallExecutor.performCall(
-                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(0, 1, namePart, stateFilterList)
+                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(0, 1, namePart)
         );
         Assertions.assertEquals(HttpStatus.valueOf(200), httpCallExecutor.getResponseStatus());
         int count = ((ResponseEntity<CompactEServicesLight>) httpCallExecutor.getResponse()).getBody().getPagination().getTotalCount();
         int offset = Math.max((count - 40), 0);
 
         PollingService.makePolling(
-                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(offset, 50, namePart, stateFilterList),
+                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(offset, 50, namePart),
                 res -> {
                     List<CompactEServiceLight> list = res.getBody().getResults();
                     boolean found = false;
