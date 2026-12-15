@@ -57,7 +57,7 @@ def manual_steps(scenario: dict) -> list[dict]:
     return result
 
 
-def preview(source: str) -> dict | None:
+def preview(source: str, *, target_epic=None, inherited=None) -> dict | None:
     document = Parser().parse(TokenScanner(source))
     feature = document.get("feature")
     if not feature:
@@ -80,10 +80,8 @@ def preview(source: str) -> dict | None:
         tags = {tag["name"] for tag in scenario.get("tags", [])}
         if "@manual" not in tags:
             continue
-        if has_background:
-            raise ValueError(f"Manual scenario cannot use Feature Background: {scenario['name']}")
-        if scenario["keyword"] != "Scenario" or scenario.get("examples"):
-            raise ValueError(f"Manual scenario must use Scenario without Examples: {scenario['name']}")
+        if inherited and inherited(feature, scenario):
+            continue
         work_items = {tag.removeprefix("@work-item:") for tag in feature_tags | tags
                       if tag.startswith("@work-item:")}
         for epic in work_items:
@@ -91,6 +89,12 @@ def preview(source: str) -> dict | None:
                 raise ValueError(f"Invalid QA Epic {epic!r}; expected QA-<number>")
         if not work_items:
             raise ValueError(f"Manual scenario needs @work-item:QA-<number>: {scenario['name']}")
+        if target_epic and target_epic not in work_items:
+            continue
+        if has_background:
+            raise ValueError(f"Manual scenario cannot use Feature Background: {scenario['name']}")
+        if scenario["keyword"] != "Scenario" or scenario.get("examples"):
+            raise ValueError(f"Manual scenario must use Scenario without Examples: {scenario['name']}")
         match = re.search(r"\[([^\]]+)\]", scenario["name"])
         if not match:
             raise ValueError(f"Manual scenario title must contain an ID in brackets: {scenario['name']}")

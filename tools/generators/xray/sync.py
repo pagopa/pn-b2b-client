@@ -112,6 +112,9 @@ def synchronize(jira, xray, group, product, draft):
     sets = search(jira, f'{base} AND issuetype = "Test Set"')
     if len(sets) > 1:
         raise ValueError(f"{epic}: multiple Test Sets with the Epic label")
+    test_set = sets[0] if sets else None
+    if not test_set and not group["tests"]:
+        return
     existing = search(jira, f'{base} AND issuetype = Test AND labels = "{OWNER_LABEL}"')
     by_label = {}
     for issue in existing:
@@ -121,9 +124,6 @@ def synchronize(jira, xray, group, product, draft):
                     raise ValueError(f"{epic}: duplicate scenario label {label}")
                 by_label[label] = issue
 
-    test_set = sets[0] if sets else None
-    if not test_set and not group["tests"]:
-        return
     current = members(xray, test_set["id"]) if test_set else set()
     desired = set()
     for test in group["tests"]:
@@ -194,7 +194,7 @@ def main():
     if args.validated_snapshot is not None:
         resolved_sources = resolve_pr_revisions(repo, configured_sources)
         if revision_fingerprint(repo, resolved_sources) != args.validated_snapshot:
-            raise ValueError("Source revisions changed since the Xray preview; rerun Generate PST")
+            raise ValueError("Source revisions changed since Xray validation; rerun Generate PST")
     jira = JiraClient(os.environ["JIRA_CLOUD_ID"], os.environ["JIRA_API_TOKEN"])
     token = post("/authenticate", {"client_id": os.environ["XRAY_CLIENT_ID"],
                                    "client_secret": os.environ["XRAY_CLIENT_SECRET"]})
