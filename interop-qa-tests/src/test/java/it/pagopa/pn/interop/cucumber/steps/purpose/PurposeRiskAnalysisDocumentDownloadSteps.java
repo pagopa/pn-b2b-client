@@ -6,10 +6,7 @@ import io.cucumber.java.en.When;
 import it.pagopa.interop.authorization.service.identity.IdentityService;
 import it.pagopa.interop.authorization.service.utils.PollingService;
 import it.pagopa.interop.common.IHttpExecutor;
-import it.pagopa.interop.generated.openapi.clients.bff.model.Purpose;
-import it.pagopa.interop.generated.openapi.clients.bff.model.PurposeVersion;
-import it.pagopa.interop.generated.openapi.clients.bff.model.PurposeVersionDocument;
-import it.pagopa.interop.generated.openapi.clients.bff.model.PurposeVersionSeed;
+import it.pagopa.interop.generated.openapi.clients.bff.model.*;
 import it.pagopa.interop.purpose.domain.CreatedEserviceVersion;
 import it.pagopa.interop.purpose.service.IPurposeApiClient;
 import it.pagopa.pn.interop.cucumber.steps.ClientTokenConfigurator;
@@ -54,7 +51,7 @@ public class PurposeRiskAnalysisDocumentDownloadSteps {
         Purpose getPurposeResponse = PollingService.makePolling(
                 () -> purposeApiClient.getPurpose(
                         UUID.fromString(sharedStepsContext.getPurposeCommonContext().getPurposeId())),
-                res -> nonNull(res.getCurrentVersion().getRiskAnalysisDocument()),
+                res -> nonNull(res.getCurrentVersion().getSignedContract()),
                 "Non è stato prodotto alcun documento di analisi del rischio nel tempo limite",
                 181,
                 1000L
@@ -63,8 +60,8 @@ public class PurposeRiskAnalysisDocumentDownloadSteps {
         purposeVersions = getPurposeResponse.getVersions();
 
         UUID riskAnalysisId = Optional.ofNullable(getPurposeResponse.getCurrentVersion())
-                .map(PurposeVersion::getRiskAnalysisDocument)
-                .map(PurposeVersionDocument::getId)
+                .map(PurposeVersion::getSignedContract)
+                .map(PurposeVersionSignedDocument::getId)
                 .orElseThrow(() -> new IllegalStateException("Alla purpose non è associato alcun documento di analisi del rischio"));
 
 
@@ -93,8 +90,8 @@ public class PurposeRiskAnalysisDocumentDownloadSteps {
         Assertions.assertEquals(statusCode, httpCallExecutor.getResponseStatus().value());
 
         int length = purposeVersions.size();
-        Assertions.assertNotEquals(purposeVersions.get(length - 1).getRiskAnalysisDocument().getId(),
-                purposeVersions.get(length - 2).getRiskAnalysisDocument().getId());
+        Assertions.assertNotEquals(purposeVersions.get(length - 1).getSignedContract().getId(),
+                purposeVersions.get(length - 2).getSignedContract().getId());
     }
 
 }

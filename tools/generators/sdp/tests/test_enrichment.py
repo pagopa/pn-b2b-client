@@ -39,14 +39,18 @@ class EnrichmentTests(unittest.TestCase):
         storage = render(self.release, storage=True)
         markdown = render(self.release)
         for item in (self.item, second):
-            anchor = f"sdp-{item['id'].lower()}-{item['sequence']}"
-            self.assertEqual(storage.count(f'ac:anchor="{anchor}"'), 1)
-            self.assertEqual(storage.count(f'ac:name="">{anchor}</ac:parameter>'), 1)
+            anchor = f"{item['id'].lower()}-{item['sequence']}"
+            self.assertEqual(storage.count(f'href="#{anchor}">Dettagli</a>'), 1)
+            self.assertEqual(storage.count(f'<h6>{anchor}</h6>'), 1)
             self.assertIn(f'[Dettagli](#{anchor})', markdown)
             self.assertIn(f'<a id="{anchor}"></a>', markdown)
-        self.assertEqual(storage.count('<ac:link ac:anchor='), 2)
-        self.assertIn('<h6><strong>Note:</strong> Nota &lt;1&gt;</h6>', storage)
-        self.assertIn('<h6><strong>Dipendenze:</strong> Prerequisito</h6>', storage)
+        self.assertEqual(storage.count('>Dettagli</a>'), 2)
+        self.assertNotIn('ac:structured-macro', storage)
+        self.assertEqual(storage.count('<hr />'), 1)
+        next_heading = f"<h6>{second['id'].lower()}-{second['sequence']}</h6>"
+        self.assertIn(f'Nota &lt;1&gt;</h6>\n\n<hr />\n{next_heading}', storage)
+        self.assertIn('<br /><strong>Note:</strong> Nota &lt;1&gt;</h6>', storage)
+        self.assertIn('<br /><strong>Dipendenze:</strong> Prerequisito</h6>', storage)
 
     @patch.dict(os.environ, {'JIRA_API_TOKEN': 'secret', 'JIRA_CLOUD_ID': 'f985e071-a2d6-442d-a5f4-a425cf8beb72'})
     def test_enrichment_render_and_no_manifest_mutation(self):

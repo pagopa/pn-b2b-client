@@ -6,12 +6,16 @@ import java.util.Arrays;
 import java.util.function.Consumer;
 
 /**
- * Anomalie riproducibili con il mock del Nodo pagoPA: un campo obbligatorio omesso viene pubblicato assente.
+ * Anomalie riproducibili con il mock del Nodo pagoPA: un campo obbligatorio omesso viene pubblicato assente, un
+ * importo non convertibile in centesimi viene pubblicato così com'è.
  */
 public enum PaymentEventAnomaly {
     NOTICE_NUMBER_MISSING("numero avviso mancante", request -> request.setNoticeNumber(null)),
     CREDITOR_TAX_ID_MISSING("codice fiscale dell'ente creditore mancante", request -> request.setCreditorTaxId(null)),
-    PAYMENT_DATE_MISSING("data di pagamento mancante", request -> request.setPaymentDateTime(null));
+    PAYMENT_DATE_MISSING("data di pagamento mancante", request -> request.setPaymentDateTime(null)),
+    AMOUNT_BEYOND_CENTS("importo con più di due decimali", request -> request.setAmount("100.001")),
+    // Un centesimo oltre il massimo intero a 32 bit
+    AMOUNT_OVERFLOW("importo oltre il massimo rappresentabile", request -> request.setAmount("21474836.48"));
 
     private final String label;
     private final Consumer<NoticePaymentRequest> mutation;

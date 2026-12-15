@@ -243,16 +243,34 @@ class Recap:
             if not specs:
                 return 'NON DISPONIBILE: fonti della QA Epic non individuate'
             available, missing = [], []
-            for name, branch in specs:
-                message = self.branch_status(name or 'pn-b2b-client', branch)
-                if message.startswith('Presente'):
-                    available.append((name, branch))
-                elif message.startswith('ATTENZIONE: branch assente'):
-                    missing.append((name, branch))
-                else:
-                    return 'NON DISPONIBILE: confronto input richiede tutti i checkout'
+            commits = None
+            if self.github:
+                from pst_generator.pr_sources import branches_for_sources, pinned_commits, selected_revision
+                resolved = {}
+                for name, branch in specs:
+                    index, limited, failure = self.pr_index(name or 'pn-b2b-client')
+                    if failure:
+                        return failure
+                    prs = index.get(branch, [])
+                    if not prs and limited:
+                        return 'NON DISPONIBILE: elenco PR limitato'
+                    head = prs[0].get('headRefOid') if prs else None
+                    if prs and not head:
+                        return 'NON DISPONIBILE: commit della PR assente'
+                    resolved[name, branch] = selected_revision(self.repo, name, branch, head, self.source_paths)
+                available = branches_for_sources({epic: specs}, resolved)[epic]
+                commits = pinned_commits(resolved)
+            else:
+                for name, branch in specs:
+                    message = self.branch_status(name or 'pn-b2b-client', branch)
+                    if message.startswith('Presente'):
+                        available.append((name, branch))
+                    elif message.startswith('ATTENZIONE: branch assente'):
+                        missing.append((name, branch))
+                    else:
+                        return 'NON DISPONIBILE: confronto input richiede tutti i checkout'
             current = input_fingerprint(self.repo, generator / 'config.yaml', epic,
-                                        available, self.source_paths, missing)
+                                        available, self.source_paths, missing, commits=commits)
             if current == state.get('input'):
                 return 'input allineati allo stato salvato'
             return 'DA VERIFICARE: input cambiati; non implica scenari modificati'
@@ -261,16 +279,14 @@ class Recap:
         finally:
             sys.path.pop(0)
 
-    def pr_status(self, name, branch):
-        if not self.github:
-            return 'NON DISPONIBILE: usare --github per leggere GitHub'
+    def pr_index(self, name):
         # gh paginates internally. Read the repository once, not once per QA
         # branch; cache failures too, so a network outage is not retried N times.
         if name not in self.pr_indexes:
             try:
                 prs = json.loads(run('gh', 'pr', 'list', '--repo', f'pagopa/{name}',
                                      '--base', 'develop', '--state', 'open', '--limit', '1000',
-                                     '--json', 'url,isDraft,reviewDecision,headRefName,isCrossRepository'))
+                                     '--json', 'url,isDraft,reviewDecision,headRefName,headRefOid,isCrossRepository'))
                 if not isinstance(prs, list):
                     raise ValueError('Elenco PR non valido')
                 index = {}
@@ -280,7 +296,12 @@ class Recap:
                 self.pr_indexes[name] = (index, len(prs) >= 1000, None)
             except (ValueError, OSError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
                 self.pr_indexes[name] = ({}, False, 'NON DISPONIBILE: GitHub: ' + str(exc))
-        index, limited, failure = self.pr_indexes[name]
+        return self.pr_indexes[name]
+
+    def pr_status(self, name, branch):
+        if not self.github:
+            return 'NON DISPONIBILE: usare --github per leggere GitHub'
+        index, limited, failure = self.pr_index(name)
         if failure:
             return failure
         key = ('pr', name, branch)

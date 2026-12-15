@@ -142,7 +142,7 @@ public class PurposeApiClientImpl implements IPurposeApiClient {
     @Override
     public File getRiskAnalysisDocument(UUID purposeId, UUID versionId, UUID documentId) {
         try {
-            Resource resourceResponse = purposesApi.getRiskAnalysisDocument(purposeId, versionId, documentId);
+            Resource resourceResponse = purposesApi.getSignedDocument(purposeId, versionId, documentId);
             return createTempFile("riskAnalysis-document-",resourceResponse.getInputStream());
         } catch (IOException e) {
             throw new UncheckedIOException(e);

@@ -3222,7 +3222,7 @@
                         </goals>
                         <phase>process-resources</phase>
                         <configuration>
-                            <inputSpec>https://raw.githubusercontent.com/pagopa/selfcare/refs/heads/main/infra/resources/_modules/apim_external_api/api/delegations-test/openapi.json</inputSpec>
+                            <inputSpec>https://raw.githubusercontent.com/pagopa/selfcare/refs/tags/webhook_v1.2.2/infra/resources/_modules/apim_external_api/api/delegations-test/openapi.json</inputSpec>
                             <generatorName>java</generatorName>
                             <library>resttemplate</library>
                             <generateApiTests>false</generateApiTests>
