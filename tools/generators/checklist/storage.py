@@ -1,6 +1,8 @@
 """Reconcile managed checks in Confluence storage, keeping manual cells intact."""
 from datetime import datetime
 from html import escape
+from html.entities import name2codepoint
+import re
 from zoneinfo import ZoneInfo
 
 from lxml import etree as ET
@@ -30,6 +32,17 @@ INSTRUCTIONS = (
 BADGE = ('<ac:structured-macro ac:name="status">'
          '<ac:parameter ac:name="title">REMOVED</ac:parameter>'
          '<ac:parameter ac:name="colour">Grey</ac:parameter></ac:structured-macro>')
+
+
+# Confluence can return XHTML entities without a DTD. Preserve literal XML sections.
+_XHTML = re.compile(r"<!\[CDATA\[.*?\]\]>|<!--.*?-->|<\?.*?\?>|&([A-Za-z][A-Za-z0-9]*);", re.S)
+
+
+def _xml_reference(match):
+    name = match.group(1)
+    if name in name2codepoint and name not in ("amp", "lt", "gt", "quot", "apos"):
+        return f"&#{name2codepoint[name]};"
+    return match.group(0)
 
 
 def parse(body):
@@ -104,7 +117,15 @@ def reconcile(body, gates, titles):
         body = (f'<h2>{marker("notes")}Note per il rilascio e approvazioni aggiuntive</h2>'
                 + table(("ID", "Dettaglio nota", "Feedback del Servizio")).replace(
                     "</tbody>", "<tr><td/><td/><td/></tr></tbody>"))
-    root = parse(body)
+    try:
+        root = parse(_XHTML.sub(_xml_reference, body))
+    except ET.XMLSyntaxError as exc:
+        line, column = exc.position
+        if line == 1:
+            column = max(1, column - len(ROOT))
+        error = exc.error_log.last_error.type_name if exc.error_log.last_error is not None else exc.code
+        raise ValueError(f"Storage Confluence non valido ({error}), riga {line}, "
+                         f"colonna {column}, nessuna scrittura") from exc
     notes = [h for h in root.findall("h2") if markers(h) == ["notes"]]
     if len(notes) != 1:
         raise ValueError("Pagina non riconosciuta o ancora note mancante. Nessuna sovrascrittura.")

@@ -136,6 +136,25 @@ class WorkflowTests(unittest.TestCase):
                 self.assertEqual(result[5][0].text, "Evidenza originale")
                 self.assertEqual(self.sync(updated), (updated, []))
 
+    def test_confluence_entities_preserve_manual_content(self):
+        note = ("<p>A&nbsp;B &amp; C &ndash; &amp;nbsp;</p>"
+                "<!-- &nbsp; --><ac:plain-text-body><![CDATA[&nbsp;]]></ac:plain-text-body>")
+        body = self.body.replace("<td/>", f"<td>{note}</td>", 1)
+        self.assertIn(note, body)
+        self.assertEqual(self.sync(body), (body, []))
+        self.items[0]["title"] = "Modifica"
+        updated, _ = self.sync(body)
+        self.assertIn("A\u00a0B &amp; C – &amp;nbsp;", updated)
+        self.assertIn("<!-- &nbsp; -->", updated)
+        self.assertIn("<![CDATA[&nbsp;]]>", updated)
+        self.assertEqual(self.sync(updated), (updated, []))
+
+    def test_invalid_storage_reports_location_without_content(self):
+        for bad in ("<p>&unknown;</p>", "<p>private & data</p>", "<p></div>"):
+            with self.assertRaisesRegex(ValueError, "Storage Confluence.*riga 1, colonna") as ctx:
+                self.sync(self.body + bad)
+            self.assertNotIn("private", str(ctx.exception))
+
     def test_roundtrip(self):
         self.assertIn("11/12/2026", self.body)
         self.assertEqual(self.body.count("<p>⏳</p>"), 2)
