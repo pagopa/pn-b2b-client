@@ -1,6 +1,6 @@
 package it.pagopa.pn.interop.cucumber.steps.catalog;
 
-import it.pagopa.pn.interop.cucumber.utility.EServiceNameGenerator;
+import it.pagopa.pn.interop.cucumber.utility.StringGenerator;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import it.pagopa.interop.agreement.domain.EServiceDescriptor;
@@ -95,7 +95,7 @@ public class CatalogCommonSteps {
 
     private void createEService(String tenantType, EServiceState eServiceState) {
         clientTokenConfigurator.setBearerToken(identityService.getToken(tenantType, null));
-        String eserviceName = EServiceNameGenerator.randomName("e-service-" + sharedStepsContext.getEServiceNameSeed());
+        String eserviceName = StringGenerator.randomName("e-service-" + sharedStepsContext.getEServiceNameSeed());
         EServiceDescriptor eServiceDescriptor = this.dataPreparationService.createEServiceInState(
                 new EServiceSeed().name(eserviceName),
                 new UpdateEServiceDescriptorSeed(),

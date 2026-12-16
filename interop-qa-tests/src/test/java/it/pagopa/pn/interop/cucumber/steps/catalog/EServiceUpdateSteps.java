@@ -1,6 +1,6 @@
 package it.pagopa.pn.interop.cucumber.steps.catalog;
 
-import it.pagopa.pn.interop.cucumber.utility.EServiceNameGenerator;
+import it.pagopa.pn.interop.cucumber.utility.StringGenerator;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.When;
 import it.pagopa.interop.authorization.service.identity.IdentityService;
@@ -53,7 +53,7 @@ public class EServiceUpdateSteps {
     public void eServiceNameUpdate() {
         final String prefix = "e-service-";
         final int totalLength = 60;
-        String nameToUpdate = prefix + EServiceNameGenerator.randomLetters(totalLength - prefix.length());
+        String nameToUpdate = prefix + StringGenerator.randomLetters(totalLength - prefix.length());
 
         IHttpExecutor httpCallExecutor = sharedStepsContext.getHttpCallExecutor();
         httpCallExecutor.performCall(

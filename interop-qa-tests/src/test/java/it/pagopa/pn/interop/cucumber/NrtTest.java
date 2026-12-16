@@ -28,7 +28,7 @@ import static io.cucumber.junit.platform.engine.Constants.*;
         // Parallelismo Cucumber proporzionale ai processori disponibili alla JVM.
         @ConfigurationParameter(key = PARALLEL_EXECUTION_ENABLED_PROPERTY_NAME, value = "true"),
         @ConfigurationParameter(key = PARALLEL_CONFIG_STRATEGY_PROPERTY_NAME, value = "dynamic"),
-        @ConfigurationParameter(key = PARALLEL_CONFIG_DYNAMIC_FACTOR_PROPERTY_NAME, value = "3"),
+        @ConfigurationParameter(key = PARALLEL_CONFIG_DYNAMIC_FACTOR_PROPERTY_NAME, value = "5"),
         // Limita i worker compensativi a due volte il parallelismo desiderato.
         @ConfigurationParameter(key = "cucumber.execution.parallel.config.dynamic.max-pool-size-factor", value = "2"),
         @ConfigurationParameter(key = EXECUTION_MODE_FEATURE_PROPERTY_NAME, value = "concurrent"),

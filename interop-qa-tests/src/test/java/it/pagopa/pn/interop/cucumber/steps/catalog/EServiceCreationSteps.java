@@ -1,6 +1,6 @@
 package it.pagopa.pn.interop.cucumber.steps.catalog;
 
-import it.pagopa.pn.interop.cucumber.utility.EServiceNameGenerator;
+import it.pagopa.pn.interop.cucumber.utility.StringGenerator;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.When;
 import it.pagopa.interop.agreement.domain.EServiceDescriptor;
@@ -80,7 +80,7 @@ public class EServiceCreationSteps {
 
         String eServiceName = name.replace("%blank%", " ");
         eServiceName = RANDOM_NAME_PLACEHOLDER.matcher(eServiceName)
-                .replaceAll(match -> EServiceNameGenerator.randomLetters(Integer.parseInt(match.group(1))));
+                .replaceAll(match -> StringGenerator.randomLetters(Integer.parseInt(match.group(1))));
 
         EServiceSeed seed = new EServiceSeed();
         seed.name(eServiceName)

@@ -7,10 +7,10 @@ import java.util.concurrent.ThreadLocalRandom;
  * validator can mistake a random integer for a phone number, card or VAT number.
  * Do not use this helper to rewrite literal inputs of negative validation scenarios.
  */
-public final class EServiceNameGenerator {
+public final class StringGenerator {
     private static final int RANDOM_SUFFIX_LENGTH = 16;
 
-    private EServiceNameGenerator() {
+    private StringGenerator() {
     }
 
     /**

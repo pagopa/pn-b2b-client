@@ -1,6 +1,6 @@
 package it.pagopa.pn.interop.cucumber.steps;
 
-import it.pagopa.pn.interop.cucumber.utility.EServiceNameGenerator;
+import it.pagopa.pn.interop.cucumber.utility.StringGenerator;
 import io.cucumber.java.Before;
 import io.cucumber.java.Scenario;
 import io.cucumber.spring.ScenarioScope;
@@ -41,7 +41,7 @@ public class SharedStepsContext implements ISharedContext {
 
     /** Stable alphabetic token for e-service names and their search filters. */
     public String getEServiceNameSeed() {
-        return EServiceNameGenerator.seedToken(testSeed);
+        return StringGenerator.seedToken(testSeed);
     }
     private String tenantType;
     private Role role;

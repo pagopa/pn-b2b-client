@@ -1,6 +1,6 @@
 package it.pagopa.pn.interop.cucumber.steps.datapreparationservice;
 
-import it.pagopa.pn.interop.cucumber.utility.EServiceNameGenerator;
+import it.pagopa.pn.interop.cucumber.utility.StringGenerator;
 import io.cucumber.datatable.DataTable;
 import it.pagopa.interop.agreement.domain.ClientType;
 import it.pagopa.interop.agreement.domain.EServiceDescriptor;
@@ -489,7 +489,7 @@ public class BFFDataPreparationService {
 
     public EServiceDescriptor createEServiceAndDraftDescriptor(EServiceSeed partialEserviceSeed, UpdateEServiceDescriptorSeed partialDescriptorSeed, String eServicePrefix) {
         EServiceSeed defaultEserviceSeed = new EServiceSeed()
-                .name(EServiceNameGenerator.randomName(eServicePrefix))
+                .name(StringGenerator.randomName(eServicePrefix))
                 .description("Descrizione e-service")
                 .technology(EServiceTechnology.REST)
                 .mode(EServiceMode.DELIVER)
@@ -520,7 +520,7 @@ public class BFFDataPreparationService {
 
     public EServiceDescriptor createEServiceAndDraftDescriptorSpecifyingConsumerDelegationFlags(EServiceSeed partialEserviceSeed, UpdateEServiceDescriptorSeed partialDescriptorSeed, Boolean isConsumerDelegable, Boolean isClientAccessDelegable) {
         EServiceSeed defaultEserviceSeed = new EServiceSeed()
-                .name(EServiceNameGenerator.randomName("e-service"))
+                .name(StringGenerator.randomName("e-service"))
                 .description("Descrizione e-service")
                 .technology(EServiceTechnology.REST)
                 .mode(EServiceMode.DELIVER)
@@ -564,7 +564,7 @@ public class BFFDataPreparationService {
 
     public EServiceDescriptor createEServiceAndDraftDescriptorWithCustomPersonalData(EServiceSeed partialEserviceSeed, UpdateEServiceDescriptorSeed partialDescriptorSeed, Boolean personalData) {
         EServiceSeed defaultEserviceSeed = new EServiceSeed()
-                .name(EServiceNameGenerator.randomName("e-service"))
+                .name(StringGenerator.randomName("e-service"))
                 .description("Descrizione e-service")
                 .technology(EServiceTechnology.REST)
                 .mode(EServiceMode.DELIVER)

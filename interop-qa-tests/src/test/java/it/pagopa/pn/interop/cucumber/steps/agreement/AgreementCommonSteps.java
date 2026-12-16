@@ -1,6 +1,6 @@
 package it.pagopa.pn.interop.cucumber.steps.agreement;
 
-import it.pagopa.pn.interop.cucumber.utility.EServiceNameGenerator;
+import it.pagopa.pn.interop.cucumber.utility.StringGenerator;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -165,7 +165,7 @@ public class AgreementCommonSteps {
     @Given("l'utente tenta di creare un e-service delegabile in fruizione con client del delegato utilizzabile")
     public void tryCreateDelegableEService() {
         EServiceSeed eServiceSeed = new EServiceSeed()
-                .name(EServiceNameGenerator.randomName("e-service"))
+                .name(StringGenerator.randomName("e-service"))
                 .description("Descrizione e-service")
                 .technology(EServiceTechnology.REST)
                 .mode(EServiceMode.DELIVER)
@@ -183,7 +183,7 @@ public class AgreementCommonSteps {
 
         for (int i = 0; i < totalEservices; i++) {
             // Create e-service and descriptor
-            String eserviceName = EServiceNameGenerator.randomName(
+            String eserviceName = StringGenerator.randomName(
                     String.format("eservice-%d-%s", i, sharedStepsContext.getEServiceNameSeed()));
             EServiceSeed eserviceSeed = new EServiceSeed()
                     .name(eserviceName)

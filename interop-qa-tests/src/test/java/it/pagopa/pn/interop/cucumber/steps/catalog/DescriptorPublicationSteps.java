@@ -1,6 +1,6 @@
 package it.pagopa.pn.interop.cucumber.steps.catalog;
 
-import it.pagopa.pn.interop.cucumber.utility.EServiceNameGenerator;
+import it.pagopa.pn.interop.cucumber.utility.StringGenerator;
 import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.When;
@@ -74,7 +74,7 @@ public class DescriptorPublicationSteps {
 
     private void createEServiceModeAndState(String tenantType, String mode, String eServiceDescriptorState) {
         clientTokenConfigurator.setBearerToken(identityService.getToken(tenantType, null));
-        String eserviceName = EServiceNameGenerator.randomName("e-service-" + sharedStepsContext.getEServiceNameSeed());
+        String eserviceName = StringGenerator.randomName("e-service-" + sharedStepsContext.getEServiceNameSeed());
         EServiceDescriptor eServiceDescriptor = dataPreparationService.createEServiceAndDraftDescriptor(
                 new EServiceSeed().name(eserviceName).mode(EServiceMode.fromValue(mode)),
                 new UpdateEServiceDescriptorSeed()
@@ -128,7 +128,7 @@ public class DescriptorPublicationSteps {
             throw new IllegalArgumentException("Un e-service con personalData non impostato non può essere pubblicato");
         }
         clientTokenConfigurator.setBearerToken(identityService.getToken(tenantType, null));
-        String eserviceName = EServiceNameGenerator.randomName("e-service-" + sharedStepsContext.getEServiceNameSeed());
+        String eserviceName = StringGenerator.randomName("e-service-" + sharedStepsContext.getEServiceNameSeed());
         EServiceSeed eServiceSeed = new EServiceSeed()
                 .name(eserviceName)
                 .mode(EServiceMode.fromValue(mode))

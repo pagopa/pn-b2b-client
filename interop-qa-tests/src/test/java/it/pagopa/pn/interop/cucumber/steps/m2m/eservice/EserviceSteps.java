@@ -1,6 +1,6 @@
 package it.pagopa.pn.interop.cucumber.steps.m2m.eservice;
 
-import it.pagopa.pn.interop.cucumber.utility.EServiceNameGenerator;
+import it.pagopa.pn.interop.cucumber.utility.StringGenerator;
 import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -44,7 +44,6 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import java.util.regex.Pattern;
 
 import static it.pagopa.pn.interop.cucumber.steps.catalog.EServiceCreationSteps.RANDOM_NAME_PLACEHOLDER;
 import static it.pagopa.pn.interop.cucumber.utility.StepParser.nullableBoolean;
@@ -131,7 +130,7 @@ public class EserviceSteps extends AbstractCommonSteps<EService, UUID> {
         if (data.containsKey("name")) {
             String eServiceName = data.get("name").replace("%blank%", " ");
             eServiceName = RANDOM_NAME_PLACEHOLDER.matcher(eServiceName)
-                    .replaceAll(match -> EServiceNameGenerator.randomLetters(Integer.parseInt(match.group(1))));
+                    .replaceAll(match -> StringGenerator.randomLetters(Integer.parseInt(match.group(1))));
             seed.name(eServiceName);
         }
 
@@ -502,7 +501,7 @@ public class EserviceSteps extends AbstractCommonSteps<EService, UUID> {
 
     @When("l'utente tenta di effettuare la modifica parziale dell'e-service specificando un sottoinsieme di informazioni")
     public void patchEServiceSubset() {
-        String id = EServiceNameGenerator.randomLetters(5);
+        String id = StringGenerator.randomLetters(5);
         EServicePatchRequest request = EServicePatchRequest.builder()
                 .name("some patched name - " + id)
                 .description("some patched description - " + id)
@@ -593,7 +592,7 @@ public class EserviceSteps extends AbstractCommonSteps<EService, UUID> {
     @When("l'utente tenta di effettuare la modifica parziale del nome dell'e-service")
     public void patchEServiceName() {
         EServiceNamePatchRequest request = EServiceNamePatchRequest.builder()
-                .name("patched name - " + EServiceNameGenerator.randomLetters(5))
+                .name("patched name - " + StringGenerator.randomLetters(5))
                 .build();
         eServiceNamePatchAssistant.patchResource(request);
     }
@@ -601,7 +600,7 @@ public class EserviceSteps extends AbstractCommonSteps<EService, UUID> {
     @When("l'utente tenta di effettuare la modifica parziale del nome dell'e-service con un token non valido")
     public void patchEServiceNameWithNotValidToken() {
         EServiceNamePatchRequest request = EServiceNamePatchRequest.builder()
-                .name("patched name - " + EServiceNameGenerator.randomLetters(5))
+                .name("patched name - " + StringGenerator.randomLetters(5))
                 .build();
         eServiceNamePatchAssistant.patchResourceWithInvalidToken(request);
     }

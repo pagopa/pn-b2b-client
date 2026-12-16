@@ -1,6 +1,6 @@
 package it.pagopa.pn.interop.cucumber.steps.delegate;
 
-import it.pagopa.pn.interop.cucumber.utility.EServiceNameGenerator;
+import it.pagopa.pn.interop.cucumber.utility.StringGenerator;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import it.pagopa.interop.agreement.domain.EServiceDescriptor;
@@ -126,7 +126,7 @@ public class DelegationCommonStep {
         clientTokenConfigurator.setBearerToken(identityService.getToken(producer, null));
 
         if (createEService) {
-            String eserviceName = EServiceNameGenerator.randomName("e-service-" + sharedStepsContext.getEServiceNameSeed());
+            String eserviceName = StringGenerator.randomName("e-service-" + sharedStepsContext.getEServiceNameSeed());
             // Il delegante crea l'e-service e vi associa un'interfaccia
             CatalogCommonSteps.createEServiceWithDescriptor(
                 "DRAFT",
