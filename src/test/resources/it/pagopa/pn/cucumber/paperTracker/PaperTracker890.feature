@@ -153,15 +153,12 @@ Feature: Casi di test relativi al nuovo microservizio pn-paper-tracker per il pr
       | details_recIndex           | 0        |
       | details_deliveryDetailCode | CON080   |
       | details_sentAttemptMade    | 0        |
+    And vengono letti gli eventi fino all'elemento di timeline della notifica "SEND_ANALOG_PROGRESS" con deliveryDetailCode "CON020"
     And viene verificato che l'elemento di timeline "SEND_ANALOG_PROGRESS" esista
-      | loadTimeline               | true             |
-      | loadTimelineFrom           | fromDeliveryPush |
-      | pollingTime                | 60000            |
-      | numCheck                   | 20               |
-      | details                    | NOT_NULL         |
-      | details_recIndex           | 0                |
-      | details_deliveryDetailCode | CON020           |
-      | details_sentAttemptMade    | 0                |
+      | details                    | NOT_NULL |
+      | details_recIndex           | 0        |
+      | details_deliveryDetailCode | CON020   |
+      | details_sentAttemptMade    | 0        |
     And viene verificato che l'elemento di timeline "SEND_ANALOG_PROGRESS" esista
       | details                    | NOT_NULL |
       | details_recIndex           | 0        |
