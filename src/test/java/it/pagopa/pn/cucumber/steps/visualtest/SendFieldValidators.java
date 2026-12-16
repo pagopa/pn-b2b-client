@@ -41,6 +41,13 @@ public final class SendFieldValidators {
     private static final Pattern PEC_PATTERN = Pattern.compile(
             "\\b[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}\\b");
 
+    /**
+     * Sito dei cittadini: l'host cambia con l'ambiente ({@code cittadini.test.notifichedigitali.it},
+     * {@code cittadini.uat...}, in produzione {@code cittadini.notifichedigitali.it}).
+     */
+    private static final Pattern CITIZENS_SITE_PATTERN = Pattern.compile(
+            "cittadini\\.(?:(?:dev|test|uat|hotfix)\\.)?noti(?:fi|\uFB01)chedigitali\\.it");
+
     private SendFieldValidators() {
     }
 
@@ -50,6 +57,14 @@ public final class SendFieldValidators {
     public static FieldValidator iun() {
         return FieldValidators.regex(IUN_PATTERN,
                 "IUN SEND (es. YDKG-AHTX-KRKA-202502-N-1)");
+    }
+
+    /**
+     * Validatore sito dei cittadini: uno degli host noti di SEND, dell'ambiente o di produzione.
+     */
+    public static FieldValidator sitoCittadini() {
+        return FieldValidators.regex(CITIZENS_SITE_PATTERN,
+                "sito dei cittadini di SEND (es. cittadini.uat.notifichedigitali.it)");
     }
 
     /**
