@@ -20,6 +20,16 @@ e `CONFLUENCE_API_TOKEN` del workflow SDP. Non sono previste esecuzioni automati
 
 ### Aggiornamenti
 
+La data di **Ultimo aggiornamento** indica quando il generatore ha prodotto la versione
+della checklist (ora italiana). A parità di contenuto il job conserva la data e non
+pubblica una nuova versione. Le modifiche manuali non aggiornano questa data.
+
+La pagina riporta le istruzioni per il Ready To Prod e due riquadri con le regole
+di compilazione. Ogni tabella contiene una riga di ambiente anche con un solo Quality Gate.
+Al primo aggiornamento delle pagine precedenti, il generatore riconosce e sostituisce
+l’introduzione standard e aggiorna il layout. Se l’introduzione non è riconoscibile,
+il job si ferma per evitare di sovrascrivere testo manuale.
+
 - Le righe nuove partono da ⏳. Il generatore aggiorna soltanto il contenuto della
   cella Work item e strategia. Conserva le altre cinque celle e le note di rilascio.
 - Una riga fuori perimetro mantiene i dati con il badge REMOVED e lo sfondo grigio.
