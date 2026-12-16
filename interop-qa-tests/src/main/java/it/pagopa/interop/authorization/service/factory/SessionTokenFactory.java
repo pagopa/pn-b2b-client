@@ -11,7 +11,6 @@ import it.pagopa.interop.authorization.service.exception.UnsignedSTSGenerationEx
 import it.pagopa.interop.authorization.service.utils.ConfigFileReader;
 import it.pagopa.interop.authorization.service.utils.KmsKeyResolver;
 import it.pagopa.interop.authorization.service.utils.KmsKeyResolver.ResolvedKey;
-import it.pagopa.interop.authorization.service.utils.KmsKeyResolver.WellKnownKey;
 import it.pagopa.interop.conf.InteropClientConfigs;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
@@ -22,11 +21,7 @@ import software.amazon.awssdk.services.kms.model.SignResponse;
 import software.amazon.awssdk.services.kms.model.VerifyRequest;
 import software.amazon.awssdk.services.kms.model.VerifyResponse;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
 import java.lang.reflect.Type;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.*;
@@ -95,20 +90,15 @@ public abstract class SessionTokenFactory {
 
     public abstract Map<String, Map<String, List<String>>> loadToken();
 
-    public abstract String getRemoteWellknownUrl();
-
     public Map<String, Map<String, List<String>>> generateSessionToken() throws Exception {
         // Step 1. Read session token payload values file
         log.info("##Generating session token... ##");
         log.debug("##Step 1. Read session token payload values file ##");
         ObjectMapper objectMapper = new ObjectMapper();
 
-        // Step 2. Parse well known
-        log.debug("##Step 2. Parse well known ##");
-        URL wellKnownUrl = new URL(getRemoteWellknownUrl());
-        Map<String, WellKnownKey> wellKnownKeys = fetchWellKnown(wellKnownUrl.toString());
-        ResolvedKey signingKey = resolveSigningKey(KmsKeyRole.USER, wellKnownKeys);
-        log.debug("Resolved KMS signing key for role {} with kid {}", KmsKeyRole.USER, signingKey.kid());
+        // Step 2. Resolve the signing key in KMS
+        ResolvedKey signingKey = resolveSigningKey(KmsKeyRole.BFF);
+        log.debug("Resolved KMS signing key for role {} with kid {}", KmsKeyRole.BFF, signingKey.kid());
 
         // Step 3. Generate STs header - Populate Session Token header from template
         log.debug("##Step 3. Generate STs header - Populate Session Token header from template ##");
@@ -165,8 +155,7 @@ public abstract class SessionTokenFactory {
         long exp = Instant.now().plusSeconds(this.interopClientConfigs.getSessionTokenDurationSec()).getEpochSecond();
 
         // 2. Costruzione del Decoded Header
-        Map<String, WellKnownKey> wellKnownKeys = fetchWellKnown(getRemoteWellknownUrl());
-        ResolvedKey signingKey = resolveSigningKey(KmsKeyRole.MAINTENANCE, wellKnownKeys);
+        ResolvedKey signingKey = resolveSigningKey(KmsKeyRole.MAINTENANCE);
         Map<String, Object> header = new LinkedHashMap<>();
         header.put("alg", signingKey.jwtAlgorithm());
         header.put("typ", "at+jwt");
@@ -211,69 +200,8 @@ public abstract class SessionTokenFactory {
         return this.lastMaintenanceToken;
     }
 
-    private static Map<String, WellKnownKey> fetchWellKnown(String wellKnownUrl) throws Exception {
-        HttpURLConnection connection = (HttpURLConnection) new URL(wellKnownUrl).openConnection();
-        StringBuilder response = new StringBuilder();
-        try {
-            connection.setRequestMethod("GET");
-            if (connection.getResponseCode() != 200) {
-                throw new IllegalStateException("Failed to fetch well-known URL: " + connection.getResponseCode());
-            }
-            try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    response.append(line);
-                }
-            }
-        } finally {
-            connection.disconnect();
-        }
-
-        ObjectMapper objectMapper = new ObjectMapper();
-        Map<String, Object> responseData = objectMapper.readValue(response.toString(), new TypeReference<>() {});
-
-        Object rawKeys = responseData.get("keys");
-        if (!(rawKeys instanceof List<?> keys) || keys.isEmpty()) {
-            throw new IllegalStateException("Remote well-known document contains no keys");
-        }
-
-        Map<String, WellKnownKey> result = new HashMap<>();
-        for (Object rawKey : keys) {
-            if (!(rawKey instanceof Map<?, ?> keyData)) {
-                throw new IllegalStateException("Remote well-known document contains an invalid key entry");
-            }
-            if (!"RSA".equals(keyData.get("kty")) || !"RS256".equals(keyData.get("alg"))) {
-                continue;
-            }
-            String kid = requiredString(keyData, "kid");
-            String alg = requiredString(keyData, "alg");
-            String modulus = requiredString(keyData, "n");
-            String exponent = requiredString(keyData, "e");
-            WellKnownKey key = new WellKnownKey(kid, alg, modulus, exponent);
-            if (result.putIfAbsent(kid, key) != null) {
-                throw new IllegalStateException("Remote well-known document contains duplicate kid " + kid);
-            }
-        }
-        return result;
-    }
-
-    private static String requiredString(Map<?, ?> values, String name) {
-        Object value = values.get(name);
-        if (!(value instanceof String stringValue) || stringValue.isBlank()) {
-            throw new IllegalStateException("Remote well-known key is missing a valid " + name);
-        }
-        return stringValue;
-    }
-
-    private ResolvedKey resolveSigningKey(KmsKeyRole role, Map<String, WellKnownKey> wellKnownKeys) {
-        return kmsKeyResolver.resolve(
-                role,
-                interopClientConfigs.getEnvironment(),
-                interopClientConfigs.getKmsAlias(role),
-                interopClientConfigs.getKmsKid(role),
-                wellKnownKeys
-        );
+    private ResolvedKey resolveSigningKey(KmsKeyRole role) {
+        return kmsKeyResolver.resolve(role, interopClientConfigs.getEnvironment());
     }
 
 
@@ -407,7 +335,7 @@ public abstract class SessionTokenFactory {
         }
 
         SignRequest signRequest = SignRequest.builder()
-                .keyId(signingKey.alias())
+                .keyId(signingKey.kmsKeyId())
                 .message(SdkBytes.fromUtf8String(serializedToken))
                 .signingAlgorithm(signingKey.kmsAlgorithm())
                 .build();
@@ -427,7 +355,7 @@ public abstract class SessionTokenFactory {
         }
 
         VerifyRequest verifyRequest = VerifyRequest.builder()
-                .keyId(signingKey.alias())
+                .keyId(signingKey.kmsKeyId())
                 .message(SdkBytes.fromUtf8String(unsignedToken))
                 .signingAlgorithm(signingKey.kmsAlgorithm())
                 .signature(signature.signature())

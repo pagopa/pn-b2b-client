@@ -8,47 +8,27 @@ package it.pagopa.interop.authorization.enums;
  * the authorization server, while this client does not use INTERNAL tokens.</p>
  */
 public enum KmsKeyRole {
-    USER("user", "interop-bff-rsa2048"),
-    M2M("m2m", "interop-rsa2048"),
-    INTERNAL("internal", "interop-internal-rsa2048"),
-    MAINTENANCE("maintenance", "interop-maintenance-rsa2048");
+    BFF("interop-bff-rsa2048"),
+    M2M("interop-rsa2048"),
+    INTERNAL("interop-internal-rsa2048"),
+    MAINTENANCE("interop-maintenance-rsa2048");
 
-    private final String propertySuffix;
     private final String aliasPrefix;
 
-    KmsKeyRole(String propertySuffix, String aliasPrefix) {
-        this.propertySuffix = propertySuffix;
+    KmsKeyRole(String aliasPrefix) {
         this.aliasPrefix = aliasPrefix;
     }
 
     /**
-     * Returns the property suffix used to configure this role's KMS alias and fallback key ID.
+     * Builds the environment-specific alias for this role.
      *
-     * @return the lowercase property suffix
-     */
-    public String getPropertySuffix() {
-        return propertySuffix;
-    }
-
-    /**
-     * Resolves the configured alias, or builds the default environment-specific alias.
-     *
-     * @param configuredAlias an optional alias override
-     * @param environment the Interop environment used by the default alias
+     * @param environment the Interop environment
      * @return a KMS alias identifier
      */
-    public String resolveAlias(String configuredAlias, String environment) {
-        String alias = configuredAlias;
-        if (alias == null || alias.isBlank()) {
-            if (environment == null || environment.isBlank()) {
-                throw new IllegalArgumentException("Interop environment is required to resolve the " + this + " KMS alias");
-            }
-            alias = aliasPrefix + "-" + environment;
+    public String resolveAlias(String environment) {
+        if (environment == null || environment.isBlank()) {
+            throw new IllegalArgumentException("Interop environment is required to resolve the " + this + " KMS alias");
         }
-
-        if (alias.startsWith("alias/") || alias.startsWith("arn:")) {
-            return alias;
-        }
-        return "alias/" + alias;
+        return "alias/" + aliasPrefix + "-" + environment;
     }
 }

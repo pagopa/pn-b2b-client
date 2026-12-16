@@ -37,8 +37,4 @@ public class InteropTokenFactory extends SessionTokenFactory {
         return cachedTokens;
     }
 
-    @Override
-    public String getRemoteWellknownUrl() {
-        return super.getInteropClientConfigs().getRemoteWellknownUrl();
-    }
 }

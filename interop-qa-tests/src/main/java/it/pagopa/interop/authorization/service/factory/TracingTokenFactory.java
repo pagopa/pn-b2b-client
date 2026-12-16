@@ -15,10 +15,6 @@ import software.amazon.awssdk.services.kms.KmsClient;
 @Setter
 public class TracingTokenFactory extends SessionTokenFactory {
 
-    // well-known DEV link:
-    // https://dev.interop.pagopa.it/.well-known/jwks.json
-    private static final String WELLKNOWN_URL = "https://tracing-qa-only-well-known-qa.s3.eu-south-1.amazonaws.com/.well-known/jwks.json";
-
     private Map<String, Map<String, List<String>>> cachedTokens = null;
 
     public TracingTokenFactory(
@@ -39,11 +35,6 @@ public class TracingTokenFactory extends SessionTokenFactory {
             throw new IllegalArgumentException("There was an error while creating the session token: " + ex.getMessage(), ex);
         }
         return cachedTokens;
-    }
-
-    @Override
-    public String getRemoteWellknownUrl() {
-        return WELLKNOWN_URL;
     }
 
     @Override
