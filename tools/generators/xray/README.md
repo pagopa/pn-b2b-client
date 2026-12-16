@@ -76,7 +76,10 @@ are frozen. It uses the same configured release sources as PST and selects
 scenarios by Epic. A source with an open PR targeting `develop` uses the PR
 branch. Otherwise it uses `develop`. When an Epic's own branch has an open PR,
 or a collected Test comes from another open PR branch, the Test Set gets the
-`[DRAFT]` prefix. Individual Tests get that prefix only for new or changed
+`[DRAFT]` prefix. For a work item with `repos`, the Set also stays in draft until a merged
+PR for the configured branch is included in the pinned `develop` commit in **each** repository.
+An absent PR or a PR closed without merging does not count as a merge.
+Individual Tests get that prefix only for new or changed
 manual scenarios compared with `develop` (same Epic and ID, title and converted
 steps). A PR that changes B leaves A and C alone, even in the same file.
 After merge, B loses the prefix once its definition is integrated.

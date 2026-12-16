@@ -12,17 +12,33 @@ import sys
 import yaml
 
 from release_collection import collect_release, validate_qa_epic
-from pst_generator.collection import active_source_specs, source_repo_name
-from pst_generator.pr_sources import pr_source, resolve_pr_revisions, revision_fingerprint
+from pst_generator.collection import active_source_specs, source_repo_name, source_path
+from pst_generator.pr_sources import find_pull, pr_source, resolve_pr_revisions, revision_fingerprint
 from publish_local import graphql, post
 from snapshot_store import SNAPSHOT, check_capacity, load_snapshot, save_snapshot
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "epic"))
 from epic_generator import JiraClient
+from release_repositories import repositories
 
 
 OWNER_LABEL = "qe-xray-generator"
 STEP_FIELDS = ("action", "data", "result")
+
+
+def integrated_at(repo, name, branch, revision):
+    """Require the PR merge to be present in the pinned develop snapshot."""
+    pull = find_pull(name or "pn-b2b-client", branch, "closed")
+    sha = (pull or {}).get("merge_commit_sha")
+    if not sha:
+        return False
+    if not re.fullmatch(r"[a-f0-9]{40}", sha):
+        raise ValueError(f"Invalid merge commit for {branch}")
+    result = subprocess.run(["git", "-C", str(source_path(repo, name, None)),
+                             "merge-base", "--is-ancestor", sha, revision])
+    if result.returncode not in (0, 1):
+        raise ValueError(f"Cannot verify merge of {branch} at {revision}; refresh checkout and retry")
+    return result.returncode == 0
 
 
 def active_items(repo):
@@ -358,10 +374,14 @@ def main():
             product = release.get("product", manifest.parent.name.upper())
             if product not in {"SEND", "INTEROP"}:
                 raise ValueError(f"Unsupported product {product!r}")
-            own_specs = {
-                (source_repo_name(item.get("repo")), item.get("branch") or f"feature/{epic}")
-                for _, _, item in matches
-            }
+            own_specs = set()
+            required_merges = set()
+            for _, _, item in matches:
+                for name in repositories(item, legacy_default=True):
+                    spec = (source_repo_name(name), item.get("branch") or f"feature/{epic}")
+                    own_specs.add(spec)
+                    if "repos" in item:
+                        required_merges.add(spec)
             versions = {}
             draft_sources = set()
             draft = False
@@ -374,6 +394,10 @@ def main():
                 if is_draft:
                     draft_sources.add((name, selected))
                     draft |= spec in own_specs
+            # A fallback to develop alone does not prove a PR was merged.
+            if required_merges and not draft:
+                draft = any(not integrated_at(repo, name, branch, versions[name, "develop"])
+                            for name, branch in sorted(required_merges))
             specs = list(versions)
             document = collect_release(repo, epic, source_specs={epic: specs}, commits=versions)
             group = document["test_sets"][0]
