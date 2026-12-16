@@ -31,12 +31,17 @@ def github_pages(repository, endpoint, **filters):
 
 
 def find_pull(repository, branch, state):
+    latest = None
     for pr in github_pages(repository, "pulls", state=state, base="develop", head=f"pagopa:{branch}"):
         head = pr["head"]
-        if ((head.get("repo") or {}).get("full_name") == f"pagopa/{repository}"
-                and head["ref"] == branch and (state == "open" or pr.get("merged_at"))):
+        if (head.get("repo") or {}).get("full_name") != f"pagopa/{repository}" or head["ref"] != branch:
+            continue
+        if state == "open":
             return pr
-    return None
+        # GitHub returns UTC timestamps, but pages are not sorted by merge time.
+        if pr.get("merged_at") and (latest is None or pr["merged_at"] > latest["merged_at"]):
+            latest = pr
+    return latest
 
 
 def approved_reviewers(pull, profiles):
