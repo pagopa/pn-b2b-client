@@ -16,6 +16,16 @@ class SDPTests(unittest.TestCase):
     def setUp(self):
         self.release = load_manifest(ROOT / 'releases/template.yaml')
 
+    def test_multiple_repositories_preserve_one_planning_row(self):
+        before = render(self.release)
+        item = self.release['work-items'][0]
+        item['repos'] = [item.pop('repo'), 'qe_suit']
+        validate(self.release)
+        self.assertEqual(render(self.release), before)
+        item['repo'] = 'qe_suit'
+        with self.assertRaises(ValueError):
+            validate(self.release)
+
     def test_template_and_all_release_states(self):
         for status in ('draft', 'planned', 'in-progress', 'execution', 'closed'):
             self.release['status'] = status
