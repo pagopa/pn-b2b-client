@@ -1,5 +1,6 @@
 package it.pagopa.pn.interop.cucumber.steps.agreement;
 
+import it.pagopa.pn.interop.cucumber.utility.EServiceNameGenerator;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -21,7 +22,6 @@ import lombok.Data;
 
 import java.time.OffsetDateTime;
 import java.util.*;
-import java.util.concurrent.ThreadLocalRandom;
 
 import static java.time.OffsetDateTime.now;
 
@@ -165,7 +165,7 @@ public class AgreementCommonSteps {
     @Given("l'utente tenta di creare un e-service delegabile in fruizione con client del delegato utilizzabile")
     public void tryCreateDelegableEService() {
         EServiceSeed eServiceSeed = new EServiceSeed()
-                .name(String.format("e-service %d", ThreadLocalRandom.current().nextInt(0, Integer.MAX_VALUE)))
+                .name(EServiceNameGenerator.randomName("e-service"))
                 .description("Descrizione e-service")
                 .technology(EServiceTechnology.REST)
                 .mode(EServiceMode.DELIVER)
@@ -183,8 +183,8 @@ public class AgreementCommonSteps {
 
         for (int i = 0; i < totalEservices; i++) {
             // Create e-service and descriptor
-            int randomInt = ThreadLocalRandom.current().nextInt(0, Integer.MAX_VALUE);
-            String eserviceName = String.format("eservice-%d-%d-%d", i, sharedStepsContext.getTestSeed(), randomInt);
+            String eserviceName = EServiceNameGenerator.randomName(
+                    String.format("eservice-%d-%s", i, sharedStepsContext.getEServiceNameSeed()));
             EServiceSeed eserviceSeed = new EServiceSeed()
                     .name(eserviceName)
                     .personalData(eServiceConfig.map(EServiceConfig::getPersonalData).orElse(false))

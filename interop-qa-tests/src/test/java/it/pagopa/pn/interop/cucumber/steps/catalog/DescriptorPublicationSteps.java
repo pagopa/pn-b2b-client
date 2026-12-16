@@ -1,5 +1,6 @@
 package it.pagopa.pn.interop.cucumber.steps.catalog;
 
+import it.pagopa.pn.interop.cucumber.utility.EServiceNameGenerator;
 import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.When;
@@ -19,7 +20,6 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.Locale;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 
 import static it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.isExpectedPersonalData;
 import static it.pagopa.pn.interop.cucumber.steps.purpose.PurposeCommonStep.getRiskAnalysisFromAnswersDataTable;
@@ -74,9 +74,7 @@ public class DescriptorPublicationSteps {
 
     private void createEServiceModeAndState(String tenantType, String mode, String eServiceDescriptorState) {
         clientTokenConfigurator.setBearerToken(identityService.getToken(tenantType, null));
-        String eserviceName = String.format("e-service-%d-%d",
-                sharedStepsContext.getTestSeed(),
-                ThreadLocalRandom.current().nextInt(0, Integer.MAX_VALUE));
+        String eserviceName = EServiceNameGenerator.randomName("e-service-" + sharedStepsContext.getEServiceNameSeed());
         EServiceDescriptor eServiceDescriptor = dataPreparationService.createEServiceAndDraftDescriptor(
                 new EServiceSeed().name(eserviceName).mode(EServiceMode.fromValue(mode)),
                 new UpdateEServiceDescriptorSeed()
@@ -130,9 +128,7 @@ public class DescriptorPublicationSteps {
             throw new IllegalArgumentException("Un e-service con personalData non impostato non può essere pubblicato");
         }
         clientTokenConfigurator.setBearerToken(identityService.getToken(tenantType, null));
-        String eserviceName = String.format("e-service-%d-%d",
-                sharedStepsContext.getTestSeed(),
-                ThreadLocalRandom.current().nextInt(0, Integer.MAX_VALUE));
+        String eserviceName = EServiceNameGenerator.randomName("e-service-" + sharedStepsContext.getEServiceNameSeed());
         EServiceSeed eServiceSeed = new EServiceSeed()
                 .name(eserviceName)
                 .mode(EServiceMode.fromValue(mode))

@@ -1,5 +1,6 @@
 package it.pagopa.pn.interop.cucumber.steps;
 
+import it.pagopa.pn.interop.cucumber.utility.EServiceNameGenerator;
 import io.cucumber.java.Before;
 import io.cucumber.java.Scenario;
 import io.cucumber.spring.ScenarioScope;
@@ -37,6 +38,11 @@ public class SharedStepsContext implements ISharedContext {
     private final DelayService delayService;
 
     private int testSeed;
+
+    /** Stable alphabetic token for e-service names and their search filters. */
+    public String getEServiceNameSeed() {
+        return EServiceNameGenerator.seedToken(testSeed);
+    }
     private String tenantType;
     private Role role;
     private UUID userId;

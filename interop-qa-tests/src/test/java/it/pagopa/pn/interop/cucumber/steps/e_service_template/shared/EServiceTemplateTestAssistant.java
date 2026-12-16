@@ -70,7 +70,7 @@ public class EServiceTemplateTestAssistant {
 
     public String buildEServiceTemplateName() {
         String suffix =
-            + sharedStepsContext.getTestSeed()
+            sharedStepsContext.getEServiceNameSeed()
             + "-"
             + this.sharedStepsContext.getEServiceTemplateStepContext().getTemplatesManaged().size();
         return String.format("eservice-template-%s", suffix);

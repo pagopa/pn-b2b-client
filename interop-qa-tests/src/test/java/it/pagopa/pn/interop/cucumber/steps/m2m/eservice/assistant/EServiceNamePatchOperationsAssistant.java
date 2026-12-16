@@ -1,5 +1,6 @@
 package it.pagopa.pn.interop.cucumber.steps.m2m.eservice.assistant;
 
+import it.pagopa.pn.interop.cucumber.utility.EServiceNameGenerator;
 import io.cucumber.spring.ScenarioScope;
 import it.pagopa.interop.eservice.service.IM2MEserviceClient.EServiceNamePatchRequest;
 import it.pagopa.interop.generated.openapi.clients.m2mGateway.model.EService;
@@ -8,7 +9,6 @@ import it.pagopa.pn.interop.cucumber.steps.SharedStepsContext;
 import it.pagopa.pn.interop.cucumber.steps.m2m.eservice.mapper.EServiceNameMapper;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;
@@ -30,7 +30,7 @@ public class EServiceNamePatchOperationsAssistant extends EServiceGenericPatchOp
     @Override
     protected EServiceNamePatchRequest buildDefaultPatchRequest() {
         return EServiceNamePatchRequest.builder()
-            .name("patched name - " + RandomStringUtils.insecure().nextAlphanumeric(5))
+            .name("patched name - " + EServiceNameGenerator.randomLetters(5))
             .build();
     }
 
