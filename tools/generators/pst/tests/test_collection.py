@@ -616,6 +616,51 @@ class CollectionTest(unittest.TestCase):
         with self.assertRaisesRegex(CollectionError, 'Cannot parse'):
             collector.collect('QA-456', ['base'])
 
+    def test_people_links_and_review_only_updates(self):
+        release = self.repo / 'releases/interop/1.yaml'
+        release.parent.mkdir(parents=True)
+        release.write_text("""release:
+  status: in-progress
+  work-items:
+    - id: PIN-1
+      qa_epic: QA-123
+      branch: base
+      resources: [{name: Anna}, {name: Luca}, {name: Anna}]
+    - id: PIN-2
+      qa_epic: QA-456
+      branch: develop
+      resources: [{name: Other}]
+""")
+        self.write_scenario('a #1.feature', 'CASE_2', 'new')
+        self.commit('add scenario')
+        config = self.repo / 'config.yaml'
+        config.write_text('{}')
+        output = self.repo / 'pst'
+        pst = output / 'pst_QA-123.md'
+        pull = ('pn-b2b-client', 42)
+
+        def generate(names):
+            with patch('pst_generator.cli.approved_reviewers', return_value=names) as lookup:
+                self.assertEqual(generate_active(
+                    self.repo, config, output, use_state=True,
+                    selected_sources={'QA-123': [('', 'base')]},
+                    commits={('', 'base'): self.git('rev-parse', 'base')},
+                    pulls={('', 'base'): pull, ('', 'develop'): ('pn-b2b-client', 99)}), 0)
+                lookup.assert_called_once_with(pull, {})
+            return pst.read_text()
+
+        first = generate([])
+        self.assertIn('| Responsabile | Anna, Luca |', first)
+        self.assertIn('| Contributor | PST test |', first)
+        self.assertIn('| Reviewer | In attesa di approvazione |', first)
+        sha = self.git('rev-parse', 'base')
+        self.assertIn(f'https://github.com/pagopa/pn-b2b-client/blob/{sha}/a%20%231.feature)', first)
+        self.assertIn('| Reviewer | Lia |', generate(['Lia']))
+        self.assertIn('| Reviewer | In attesa di approvazione |', generate([]))
+        release.write_text(release.read_text().replace('Luca', 'Maria'))
+        self.assertIn('| Responsabile | Anna, Maria |', generate([]))
+        self.assertEqual(len(version_history(output, 'QA-123')), 4)
+
     def test_last_author_ignores_committer_unrelated_changes_and_merge(self):
         self.git('checkout', '-b', 'feature/anna')
         self.write_scenario('case.feature', 'CASE_1', 'updated')
@@ -624,12 +669,14 @@ class CollectionTest(unittest.TestCase):
         # Another scenario in the same file must not change CASE_1 attribution.
         path = self.repo / 'case.feature'
         path.write_text(path.read_text() + '\n  @work-item:QA-456\n  Scenario: [CASE_2] Other\n    Then ok\n')
-        self.commit('another scenario')
+        self.git('add', '.')
+        self.git('commit', '--author=Other <other@example.invalid>', '-m', 'another scenario')
         self.git('checkout', '-b', 'feature/merged', 'base')
         self.git('merge', '--no-ff', '--no-edit', 'feature/anna')
         collector = self.collector()
         cases = collector.with_last_change_authors(collector.collect('QA-123', ['feature/merged']))
         self.assertEqual(cases[0].last_change_authors, ['Anna Example'])
+        self.assertIn('| Contributor | Anna Example, PST test |', render_document(cases))
         self.assertIn('**Autori dell’ultima modifica:** Anna Example', render_document(cases))
         with patch.object(collector, 'git', wraps=collector.git) as git_calls:
             collector.with_last_change_authors(cases)
