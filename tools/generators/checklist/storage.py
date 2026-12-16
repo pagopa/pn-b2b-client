@@ -56,12 +56,30 @@ def row_id(check):
     return check.key.lower().replace("::", "-").replace("_", "-")
 
 
+STRATEGY_STYLE = ("background-color: #E9F2FF; color: #0C66E4; "
+                  "border-radius: 4px; padding: 1px 4px;")
+
+
+def upgrade_removed_scope(cell):
+    """Reuse historical content since the manifest no longer supplies these items."""
+    changed = False
+    for paragraph in cell.findall("p"):
+        strategy = paragraph.find("strong")
+        if strategy is not None and markers(paragraph):
+            strategy.tag = "span"
+            strategy.set("style", STRATEGY_STYLE)
+        elif paragraph.find(".//a") is None:
+            continue
+        paragraph.tag = "h6"
+        changed = True
+    return changed
+
+
 def scope(check, titles):
     lines = "".join(f'<h6><a href="https://pagopa.atlassian.net/browse/{key}">{key}</a> '
                     f'{escape(titles[key])}</h6>' for key in check.items)
     return fragment(f'<td><h6>{marker(row_id(check))}'
-                    '<span style="background-color: #E9F2FF; color: #0C66E4; '
-                    'border-radius: 4px; padding: 1px 4px;">'
+                    f'<span style="{STRATEGY_STYLE}">'
                     f'{escape(check.strategy)}</span></h6>{lines}</td>')
 
 
@@ -168,6 +186,8 @@ def reconcile(body, gates, titles):
             removed = any(p.get(AC + "name") == "title" and p.text == "REMOVED"
                           for p in cell.iter(AC + "parameter"))
             if not check:
+                if upgrade_removed_scope(cell):
+                    changes.append(f"Aggiornato formato fuori perimetro {key}")
                 if not removed:
                     cell.insert(0, fragment(f"<p>{BADGE}</p>"))
                     row.set("style", (row.get("style", "").rstrip(";") + ";" + GREY).lstrip(";"))

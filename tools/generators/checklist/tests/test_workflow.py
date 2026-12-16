@@ -103,6 +103,39 @@ class WorkflowTests(unittest.TestCase):
         self.assertIsNotNone(row[1].find("h6/span"))
         self.assertEqual(self.sync(updated), (updated, []))
 
+    def test_removed_cells_upgrade_without_current_work_item(self):
+        self.items.pop(0)
+        removed, _ = self.sync(self.body)
+        for source, migrate in [(self.body, True), (removed, True), (removed, False)]:
+            with self.subTest(migrate=migrate, already_removed=source == removed):
+                root = parse(source)
+                table = root.find("table")
+                rows = table.find("tbody")
+                row = rows[3]
+                row[5][0].text = "Evidenza originale"
+                for heading in row[1].findall("h6"):
+                    heading.tag = "p"
+                    span = heading.find("span")
+                    if span is not None:
+                        span.tag = "strong"
+                        span.attrib.clear()
+                if migrate:
+                    root[:4] = [ET.fromstring(f"<p>{LEGACY_INTRO}</p>")]
+                    table.remove(table.find("colgroup"))
+                    del rows[1]
+                old = ET.tostring(root, encoding="unicode").split(">", 1)[1][:-7]
+                updated, _ = self.sync(old)
+                result = parse(updated).find("table/tbody")[3]
+                self.assertEqual(result[1].findtext("h6/span"), "TA VERTICALE")
+                link = result[1].find("h6/a")
+                self.assertEqual(link.get("href"), "https://pagopa.atlassian.net/browse/PIN-1")
+                self.assertEqual(link.tail.strip(), "A < B")
+                self.assertEqual(markers(result[1]), ["qa-pin-1-ta-verticale"])
+                self.assertEqual(updated.count("REMOVED</ac:parameter>"), 1)
+                self.assertIn("background-color", result.get("style"))
+                self.assertEqual(result[5][0].text, "Evidenza originale")
+                self.assertEqual(self.sync(updated), (updated, []))
+
     def test_roundtrip(self):
         self.assertIn("11/12/2026", self.body)
         self.assertEqual(self.body.count("<p>⏳</p>"), 2)
