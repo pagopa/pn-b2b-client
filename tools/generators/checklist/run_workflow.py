@@ -102,7 +102,8 @@ def run():
                 raise ValueError("Prodotto o versione incoerenti con il percorso")
             print(publish(release, Client(), dry_run))
         except XMLSyntaxError as exc:
-            print(f"{path}: storage non valido alla riga {exc.lineno}, nessuna scrittura", file=sys.stderr)
+            print(f"{path}: XML generato non valido (codice {exc.code}), riga {exc.lineno}, "
+                  f"colonna {exc.position[1]}, nessuna scrittura", file=sys.stderr)
             failed = True
         except (ValueError, KeyError, TypeError, OSError, HTTPException, yaml.YAMLError) as exc:
             print(f"{path}: {exc}", file=sys.stderr)
