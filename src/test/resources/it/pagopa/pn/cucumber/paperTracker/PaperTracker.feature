@@ -401,7 +401,26 @@ Feature: Casi di test relativi al nuovo microservizio pn-paper-tracker
       | FAIL_CON996_PCRETRY_FURTO_RIR |
       | OK_PCRETRY_CON996_RIR         |
       | FAIL_RIR_M06                  |
-      | OK_RIR_M02                    |
+
+  @paperTrackerARRunMode
+  Scenario: [PAPER_TRACKER_RUN_RIR_2] Con RIR in RUN la causa M02 sul primo tentativo chiude il flusso come destinatario deceduto, senza secondo tentativo
+    Given viene generata una nuova notifica
+      | subject               | invio notifica con cucumber |
+      | senderDenomination    | Comune di Palermo           |
+      | physicalCommunication | AR_REGISTERED_LETTER        |
+    And destinatario Mario Cucumber e:
+      | physicalAddress_address | Via@OK_RIR_M02 |
+      | digitalDomicile         | NULL           |
+      | physicalAddress_State   | MESSICO        |
+      | physicalAddress_zip     | ZONE_2         |
+    When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
+    And vengono letti gli eventi fino all'elemento di timeline della notifica "ANALOG_WORKFLOW_RECIPIENT_DECEASED"
+    Then si controlla che non ci siano eventi duplicati
+    And genera la key da utilizzare per invocare l'API per il prodotto: "AR"
+    And si controlla che siano presenti tutti gli eventi relativi alla sequence "OK_RIR_M02_RUN"
+    And si verifica che la risposta tracking per la sequence "OK_RIR_M02_RUN" contenga tutti gli elementi attesi e che sia strutturalmente valida
+    And si verifica che non ci siano errori per i trackingId richiesti
+    And si verifica che gli eventi presenti in PaperTrackerDryRunOutputs coincidano con la timeline per la sequence: "OK_RIR_M02_RUN"
 
 
   @paperTrackerARRunMode
