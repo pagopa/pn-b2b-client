@@ -206,7 +206,7 @@ public class AdeguamentoLineeGuidaSteps {
         Boolean personalData = flagPersonalData.equals("undefined") ? null : flagPersonalData.equalsIgnoreCase("true");
 
         for (int i = 0; i < toSearch; i++) {
-            String query = String.format("eservice-%d-%d", i, sharedStepsContext.getTestSeed());
+            String query = String.format("eservice-%d-%s", i, sharedStepsContext.getEServiceNameSeed());
 
             httpCallExecutor.performCall(
                     () -> clientTokenConfigurator.getProducerClient()
@@ -232,7 +232,7 @@ public class AdeguamentoLineeGuidaSteps {
         Boolean personalData = flagPersonalData.equals("undefined") ? null : flagPersonalData.equalsIgnoreCase("true");
 
         for (int i = 0; i < toSearch; i++) {
-            String query = String.format("eservice-template-%d-%d", sharedStepsContext.getTestSeed(), i);
+            String query = String.format("eservice-template-%s-%d", sharedStepsContext.getEServiceNameSeed(), i);
 
             httpCallExecutor.performCall(
                     () -> clientTokenConfigurator.getEServiceTemplateClient().getEServiceTemplatesCatalog(0, 30, query, null, personalData)

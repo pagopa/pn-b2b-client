@@ -1,5 +1,6 @@
 package it.pagopa.pn.interop.cucumber.steps.catalog;
 
+import it.pagopa.pn.interop.cucumber.utility.StringGenerator;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import it.pagopa.interop.agreement.domain.EServiceDescriptor;
@@ -17,7 +18,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 
 import static it.pagopa.pn.interop.cucumber.utility.StepParser.nullableBoolean;
 
@@ -95,9 +95,7 @@ public class CatalogCommonSteps {
 
     private void createEService(String tenantType, EServiceState eServiceState) {
         clientTokenConfigurator.setBearerToken(identityService.getToken(tenantType, null));
-        String eserviceName = String.format("e-service-%d-%d",
-                sharedStepsContext.getTestSeed(),
-                ThreadLocalRandom.current().nextInt(0, Integer.MAX_VALUE));
+        String eserviceName = StringGenerator.randomName("e-service-" + sharedStepsContext.getEServiceNameSeed());
         EServiceDescriptor eServiceDescriptor = this.dataPreparationService.createEServiceInState(
                 new EServiceSeed().name(eserviceName),
                 new UpdateEServiceDescriptorSeed(),

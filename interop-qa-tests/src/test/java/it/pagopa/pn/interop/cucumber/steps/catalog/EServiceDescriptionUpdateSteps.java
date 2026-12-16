@@ -8,7 +8,7 @@ import it.pagopa.pn.interop.cucumber.steps.ClientTokenConfigurator;
 import it.pagopa.pn.interop.cucumber.steps.SharedStepsContext;
 import it.pagopa.pn.interop.cucumber.steps.common.EServicesCommonContext;
 import it.pagopa.pn.interop.cucumber.steps.datapreparationservice.EServiceState;
-import org.jeasy.random.randomizers.text.StringRandomizer;
+import it.pagopa.pn.interop.cucumber.utility.StringGenerator;
 
 import javax.annotation.Nonnull;
 import java.util.Objects;
@@ -38,7 +38,8 @@ public class EServiceDescriptionUpdateSteps {
 
     @Nonnull
     private String buildSimpleDescription() {
-        return String.format("Nuova descrizione - %d", sharedStepsContext.getTestSeed());
+        // Il seed numerico può essere interpretato dal filtro DPIA come un numero di telefono.
+        return "Nuova descrizione - " + StringGenerator.seedToken(sharedStepsContext.getTestSeed());
     }
 
     @When("l'utente aggiorna la descrizione di quell'e-service in stato {string} con un valore di {int} caratteri")
@@ -46,7 +47,7 @@ public class EServiceDescriptionUpdateSteps {
 
         String eServiceDescription = descriptionLength == null ?
                 buildSimpleDescription() :
-                (new StringRandomizer(descriptionLength, descriptionLength, System.currentTimeMillis())).getRandomValue();
+                StringGenerator.randomLetters(descriptionLength);
 
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
 
