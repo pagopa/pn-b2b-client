@@ -1501,6 +1501,12 @@ public class SharedSteps {
                 paName, status, limitA, limitB, recipient.getTaxId(), !isMonoDest, withAttachments, null));
     }
 
+    @And("Il {string} recupera una notifica destinata a {string} vecchia tra i {int} e i {int} giorni perfezionata come deceduto")
+    public void retrieveNotificationWithFiltersDeceded(String paName, Destinatario recipient, int limitA, int limitB) {
+        retrieveOldNotification(new OldNotificationSearchService.SearchCriteria(
+                paName, "RETURNED_TO_SENDER", limitA, limitB, recipient.getTaxId(), true, false, false));
+    }
+
     @And("recupero lato web di una notifica con le seguenti caratteristiche:")
     public void retrieveNotificationWithCriteria(Map<String, String> table) {
         retrieveOldNotification(oldNotificationSearchService.parseCriteria(table));

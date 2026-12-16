@@ -99,46 +99,85 @@ import it.pagopa.pn.client.b2b.generated.openapi.clients.external.generate.model
         /**
          * Cerca la prima notifica che soddisfa i criteri.
          *
-         * @param detailLoader carica il dettaglio dato lo IUN (es. getSentNotificationLastVersionByIun)
+         * Esempio di utilizzo:
+         *
+         * Given recupero lato web di una notifica con le seguenti caratteristiche:
+         *       | PA mittente                  | Comune_Multi       |
+         *       | multidestinatario            | NO                 |
+         *       | stato finale                 | RETURNED_TO_SENDER |
+         *       | Intervallo di tempo di invio | 120-200            |
+         *       | destinatario                 | Mario Cucumber     |
+         *       | con allegati                 | NO                 |
+         *       | visualizzata                 | NO                 |
+         *
+         *@param detailLoader carica il dettaglio dato lo IUN (es. getSentNotificationLastVersionByIun)
          */
         public Optional<FullSentNotificationV29> findOldNotification(SearchCriteria c,
                                                                      Function<String, FullSentNotificationV29> detailLoader) {
             OffsetDateTime today = OffsetDateTime.now(ZoneOffset.UTC);
+            OffsetDateTime from = today.minusDays(c.maxDays());
+            OffsetDateTime to = today.minusDays(c.minDays());
             String taxId = c.recipientTaxId();
 
-            BffLegalNotificationsResponse response = webPaClient.searchSentNotification(
-                    today.minusDays(c.maxDays()),
-                    today.minusDays(c.minDays()),
-                    taxId,
-                    NotificationStatusV26.valueOf(c.status()),
-                    null,
-                    null,
-                    50,
-                    null);
+            log.info("[RICERCA NOTIFICA] criteri: [{}] - finestra di invio: {} -> {}", c, from, to);
+
+            BffLegalNotificationsResponse response = webPaClient.searchSentNotification(from, to, taxId, NotificationStatusV26.valueOf(c.status()), null, null, 50, null);
 
             if (response == null || response.getResultsPage() == null || response.getResultsPage().isEmpty()) {
-                log.info("Nessuna notifica restituita per [{}]", c);
+                log.info("[RICERCA NOTIFICA] nessuna notifica restituita dalla ricerca web PA");
                 return Optional.empty();
             }
 
-            for (BffLegalNotificationSearchRow row : response.getResultsPage()) {
+            List<BffLegalNotificationSearchRow> rows = response.getResultsPage();
+            log.info("[RICERCA NOTIFICA] notifiche restituite: {} - IUN: {}",
+                    rows.size(), rows.stream().map(BffLegalNotificationSearchRow::getIun).toList());
+
+            int byRecipient = 0;
+            int byAttachments = 0;
+            int byViewed = 0;
+
+            for (BffLegalNotificationSearchRow row : rows) {
                 List<String> recipients = row.getRecipients();
+
                 if (recipients == null || !recipients.contains(taxId)
                         || !matches(c.multiDest(), recipients.size() > 1)) {
+                    byRecipient++;
+                    log.info("[RICERCA NOTIFICA] IUN {} scartato - destinatari {} non compatibili (multidest richiesto: {})",
+                            row.getIun(), recipients, c.multiDest());
                     continue;
                 }
 
                 FullSentNotificationV29 fsn = detailLoader.apply(row.getIun());
-                if (!matches(c.withAttachments(), Boolean.TRUE.equals(fsn.getDocumentsAvailable()))) {
+                boolean documentsAvailable = Boolean.TRUE.equals(fsn.getDocumentsAvailable());
+                boolean viewed = isViewed(fsn);
+
+                if (!matches(c.withAttachments(), documentsAvailable)) {
+                    byAttachments++;
+                    log.info("[RICERCA NOTIFICA] IUN {} scartato - allegati disponibili: {} (richiesto: {})",
+                            fsn.getIun(), documentsAvailable, c.withAttachments());
                     continue;
                 }
-                if (!matches(c.viewed(), isViewed(fsn))) {
-                    log.info("IUN {} scartato per stato di visualizzazione", fsn.getIun());
+                if (!matches(c.viewed(), viewed)) {
+                    byViewed++;
+                    log.info("[RICERCA NOTIFICA] IUN {} scartato - visualizzata: {} (richiesto: {})",
+                            fsn.getIun(), viewed, c.viewed());
                     continue;
                 }
+
+                log.info("[RICERCA NOTIFICA] IUN {} selezionato - destinatari: {}, allegati disponibili: {}, visualizzata: {}",
+                        fsn.getIun(), recipients, documentsAvailable, viewed);
+                logSummary(rows.size(), byRecipient, byAttachments, byViewed);
                 return Optional.of(fsn);
             }
+
+            log.info("[RICERCA NOTIFICA] nessuna notifica soddisfa i criteri");
+            logSummary(rows.size(), byRecipient, byAttachments, byViewed);
             return Optional.empty();
+        }
+
+        private void logSummary(int total, int byRecipient, int byAttachments, int byViewed) {
+            log.info("[RICERCA NOTIFICA] riepilogo - restituite: {}, scartate per destinatari: {}, per allegati: {}, per visualizzazione: {}",
+                    total, byRecipient, byAttachments, byViewed);
         }
 
         public boolean isViewed(FullSentNotificationV29 fsn) {
