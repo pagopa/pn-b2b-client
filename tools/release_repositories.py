@@ -17,7 +17,7 @@ def repositories(item, *, legacy_default=False):
         if len(set(names)) != len(names):
             raise ValueError('repos must contain distinct repositories')
         return tuple(names)
-    if legacy_default and 'repo' not in item:
+    if legacy_default and item.get('repo') in (None, ''):
         return ('pn-b2b-client',)
     if 'repo' in item and item['repo'] not in SUPPORTED:
         raise ValueError(f"Unsupported source repository {item['repo']!r}")

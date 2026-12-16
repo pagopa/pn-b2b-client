@@ -92,7 +92,7 @@ def validate(release):
         try:
             repositories(item)
         except ValueError as exc:
-            raise ValueError(f'{where}.repo non valido: {exc}') from exc
+            raise ValueError(f'{where}.repo/repos: {exc}') from exc
         for field in ('qa_epic', 'branch'):
             require(field in item, f'{where}.{field} deve essere presente, anche vuoto')
             require(item[field] is None or isinstance(item[field], str), f'{where}.{field}: testo richiesto')

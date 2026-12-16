@@ -16,6 +16,16 @@ class SDPTests(unittest.TestCase):
     def setUp(self):
         self.release = load_manifest(ROOT / 'releases/template.yaml')
 
+    def test_strict_repository_validation_identifies_work_item(self):
+        item = self.release['work-items'][0]
+        del item['repo']
+        for fields in ({}, {'repo': None}, {'repo': ''}, {'repos': ['qe_suit']},
+                       {'repo': None, 'repos': ['pn-b2b-client', 'qe_suit']}):
+            with self.subTest(fields=fields):
+                self.release['work-items'][0] = {**item, **fields}
+                with self.assertRaisesRegex(ValueError, r'work-items\[1\]\.repo/repos: '):
+                    validate(self.release)
+
     def test_multiple_repositories_preserve_one_planning_row(self):
         before = render(self.release)
         item = self.release['work-items'][0]

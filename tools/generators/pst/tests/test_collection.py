@@ -18,6 +18,15 @@ from pst_generator.state import version_history
 
 
 class CollectionTest(unittest.TestCase):
+    def test_legacy_empty_repo_defaults_to_primary_repository(self):
+        release = self.repo / 'releases/product/1.yaml'
+        release.parent.mkdir(parents=True)
+        for field in ('', 'repo:', 'repo: null', 'repo: ""'):
+            with self.subTest(field=field):
+                release.write_text('release:\n  status: in-progress\n  work-items:\n'
+                                   f'    - qa_epic: QA-123\n      {field}\n')
+                self.assertEqual(active_source_specs(self.repo), {'QA-123': [('', 'feature/QA-123')]})
+
     def test_two_primary_repositories_one_epic(self):
         external = self.repo / 'source-repos/qe_suit'
         external.parent.mkdir()
