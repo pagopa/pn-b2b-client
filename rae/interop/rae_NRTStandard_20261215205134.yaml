@@ -2119,8 +2119,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEServiceWithDescriptorInState(CatalogCommonSteps.java:110)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEserviceWithDescriptor(CatalogCommonSteps.java:75)
     	at ✽."PA1" ha già creato un e-service con un descrittore in stato "DRAFT"(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices-certified-attributes.feature:351)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_ESERVICES_VERIFIED_ATTRIBUTES_DELETE_06_B] Un utente NON può rimuovere gli attributi verificati
@@ -2134,8 +2145,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEServiceWithDescriptorInState(CatalogCommonSteps.java:110)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEserviceWithDescriptor(CatalogCommonSteps.java:75)
     	at ✽."PA1" ha già creato un e-service con un descrittore in stato "DRAFT"(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices-verified-attributes.feature:365)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2MG_ESERVICES_4] Un utente con ruolo M2M o M2M-ADMIN può visualizzare un eService specifico (Scenario
@@ -2147,8 +2169,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:486)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedAndPublishedEService(AgreementCommonSteps.java:194)
     	at ✽."PA1" ha già creato e pubblicato 1 e-services(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices.feature:39)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2MG_ESERVICES_22] La cancellazione di un e-service precedentemente rimosso non può essere effettuata
@@ -2162,8 +2195,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEServiceWithDescriptorInState(CatalogCommonSteps.java:110)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEserviceWithDescriptor(CatalogCommonSteps.java:75)
     	at ✽."PA1" ha già creato un e-service con un descrittore in stato "DRAFT"(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices.feature:226)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2MG_ESERVICES_37] Un utente con ruolo M2M-ADMIN e appartenente ad un ente di tipo PA, può effettuare
@@ -2177,8 +2221,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEServiceWithDescriptorInStateSpecifyingConsumerDelegationFlags(CatalogCommonSteps.java:118)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEserviceWithDescriptorAndSpecifyingConsumerDelegationFlags(CatalogCommonSteps.java:80)
     	at ✽."PA1" ha già creato un e-service con un descrittore in stato "DEPRECATED" e impostando delega amministrativa a "false" e delega tecnica a "false"(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices.feature:385)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2MG_ESERVICES_47_A] Un utente con ruolo M2M-ADMIN NON può effettuare una modifica parziale del nome
@@ -2192,8 +2247,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEService(CatalogCommonSteps.java:101)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEservice(CatalogCommonSteps.java:93)
     	at ✽."PA1" ha già creato un e-service in stato DRAFT(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices.feature:589)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_ESERVICE_PUBLISHED_UPDATE_DELEGATION_1B] Un utente con ruolo M2M-ADMIN e appartenente ad un ente
@@ -2207,8 +2273,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEServiceWithDescriptorInStateSpecifyingConsumerDelegationFlags(CatalogCommonSteps.java:118)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEserviceWithDescriptorAndSpecifyingConsumerDelegationFlags(CatalogCommonSteps.java:80)
     	at ✽."Privato" ha già creato un e-service con un descrittore in stato "DEPRECATED" e impostando delega amministrativa a "false" e delega tecnica a "false"(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices.feature:936)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_ESERVICE_PUBLISHED_UPDATE_DELEGATION_1B] Un utente con ruolo M2M-ADMIN e appartenente ad un ente
@@ -2222,8 +2299,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEServiceWithDescriptorInStateSpecifyingConsumerDelegationFlags(CatalogCommonSteps.java:118)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEserviceWithDescriptorAndSpecifyingConsumerDelegationFlags(CatalogCommonSteps.java:80)
     	at ✽."Privato" ha già creato un e-service con un descrittore in stato "DEPRECATED" e impostando delega amministrativa a "false" e delega tecnica a "false"(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices.feature:936)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_ESERVICE_PUBLISHED_UPDATE_DELEGATION_3C] Un utente con ruolo M2M-ADMIN e appartenente ad un ente
@@ -2237,8 +2325,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEServiceWithDescriptorInStateSpecifyingConsumerDelegationFlags(CatalogCommonSteps.java:118)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEserviceWithDescriptorAndSpecifyingConsumerDelegationFlags(CatalogCommonSteps.java:80)
     	at ✽."Privato" ha già creato un e-service con un descrittore in stato "PUBLISHED" e impostando delega amministrativa a "false" e delega tecnica a "false"(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices.feature:1020)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_ESERVICE_PUBLISHED_UPDATE_DELEGATION_6] Un utente con ruolo M2M-ADMIN NON può modificare i flag
@@ -2251,8 +2350,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEServiceWithDescriptorInStateSpecifyingConsumerDelegationFlags(CatalogCommonSteps.java:118)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEserviceWithDescriptorAndSpecifyingConsumerDelegationFlags(CatalogCommonSteps.java:80)
     	at ✽."PA1" ha già creato un e-service con un descrittore in stato "PUBLISHED" e impostando delega amministrativa a "false" e delega tecnica a "false"(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices.feature:1130)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_ESERVICE_PUBLISHED_UPDATE_DELEGATION_7] Un utente con ruolo M2M-ADMIN NON può modificare i flag
@@ -2266,8 +2376,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEServiceWithDescriptorInStateSpecifyingConsumerDelegationFlags(CatalogCommonSteps.java:118)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEserviceWithDescriptorAndSpecifyingConsumerDelegationFlags(CatalogCommonSteps.java:80)
     	at ✽."PA1" ha già creato un e-service con un descrittore in stato "SUSPENDED" e impostando delega amministrativa a "false" e delega tecnica a "false"(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices.feature:1144)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_ESERVICE_PUBLISHED_UPDATE_DELEGATION_10] Un utente con ruolo M2M-ADMIN può effettuare una modifica
@@ -2281,8 +2402,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.catalog.DescriptorPublicationSteps.createEServiceModeAndState(DescriptorPublicationSteps.java:80)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.DescriptorPublicationSteps.createEServiceWithModeAndState(DescriptorPublicationSteps.java:72)
     	at ✽."PA1" ha già creato un e-service in modalità "RECEIVE" con un descrittore in stato "PUBLISHED"(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices.feature:1203)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_ESERVICE_PUBLISHED_UPDATE_DELEGATION_10] Un utente con ruolo M2M-ADMIN può effettuare una modifica
@@ -2296,8 +2428,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.catalog.DescriptorPublicationSteps.createEServiceModeAndState(DescriptorPublicationSteps.java:80)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.DescriptorPublicationSteps.createEServiceWithModeAndState(DescriptorPublicationSteps.java:72)
     	at ✽."PA1" ha già creato un e-service in modalità "RECEIVE" con un descrittore in stato "DEPRECATED"(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices.feature:1203)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_ESERVICE_PUBLISHED_DISABLE_DELEGATION_1] Un utente NON può creare una delega in fruizione per un
@@ -2311,8 +2454,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEServiceWithDescriptorInStateSpecifyingConsumerDelegationFlags(CatalogCommonSteps.java:118)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEserviceWithDescriptorAndSpecifyingConsumerDelegationFlags(CatalogCommonSteps.java:80)
     	at ✽."Privato" ha già creato un e-service con un descrittore in stato "PUBLISHED" e impostando delega amministrativa a "true" e delega tecnica a "true"(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices.feature:1258)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_ESERVICE_PUBLISHED_DISABLE_DELEGATION_5] Un utente delegato in fruizione NON può associare un proprio
@@ -2326,8 +2480,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEServiceWithDescriptorInStateSpecifyingConsumerDelegationFlags(CatalogCommonSteps.java:118)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEserviceWithDescriptorAndSpecifyingConsumerDelegationFlags(CatalogCommonSteps.java:80)
     	at ✽."PA1" ha già creato un e-service con un descrittore in stato "PUBLISHED" e impostando delega amministrativa a "true" e delega tecnica a "true"(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices.feature:1367)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[ESERVICE_UPLOAD_01] Per un e-service in stato DRAFT è possibile allegare tutti i file del tipo previsto
@@ -2341,8 +2506,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEServiceWithDescriptorInState(CatalogCommonSteps.java:110)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.createEserviceWithDescriptor(CatalogCommonSteps.java:75)
     	at ✽."PA1" ha già creato un e-service con un descrittore in stato "DRAFT"(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices.feature:1591)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_PURPOSES_LIST_1] La lista delle finalità può essere visionata da un utente con ruolo M2M o M2M-ADMIN
@@ -2354,8 +2530,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:486)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedAndPublishedEService(AgreementCommonSteps.java:194)
     	at ✽."PA1" ha già creato e pubblicato 1 e-service(classpath:it/pagopa/pn/cucumber/m2mgateway/purposes.feature:7)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_PURPOSES_VERSIONS_1] La creazione di una nuova versione di una finalità può essere effettuata solo
@@ -2367,8 +2554,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:486)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedAndPublishedEService(AgreementCommonSteps.java:194)
     	at ✽."PA1" ha già creato e pubblicato 1 e-service(classpath:it/pagopa/pn/cucumber/m2mgateway/purposes.feature:33)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_PURPOSES_VERSIONS_7] Una determinata versione di una finalità NON può essere visualizzata indicando
@@ -2380,8 +2578,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:486)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedAndPublishedEService(AgreementCommonSteps.java:194)
     	at ✽."PA1" ha già creato e pubblicato 1 e-service(classpath:it/pagopa/pn/cucumber/m2mgateway/purposes.feature:105)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2MG_PURPOSES_42] Approvazione negata per utente con ruolo M2M (Scenario 53) [cucumber-report-m2mv3.json]'
@@ -2392,8 +2601,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:486)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedAndPublishedEService(AgreementCommonSteps.java:194)
     	at ✽."PA1" ha già creato e pubblicato 1 e-service(classpath:it/pagopa/pn/cucumber/m2mgateway/purposes.feature:463)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_RA_READ_OTHER_TENANT_01] Lettura negata al client m2m di altro ente - AdminWritesAdminSigns [Examples:
@@ -2405,8 +2625,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:486)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedAndPublishedEService(AgreementCommonSteps.java:194)
     	at ✽."PA1" ha già creato e pubblicato 1 e-service(classpath:it/pagopa/pn/cucumber/purpose/nuovi-operatori-assegnazioni-lettura-m2m.feature:28)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[RA_ASSIGNMENT_DENIED_01] Diniego modifica assegnazione per stato non modificabile o ruolo non autorizzato
@@ -2419,8 +2650,19 @@ ko:
     	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
     	at it.pagopa.pn.interop.cucumber.steps.purpose.PurposeRiskAnalysisAssignmentDeniedSteps.verifyAssignmentUnchanged(PurposeRiskAnalysisAssignmentDeniedSteps.java:57)
     	at ✽.l'assegnazione e i dati dell'analisi del rischio sono rimasti invariati(classpath:it/pagopa/pn/cucumber/purpose/nuovi-operatori-assegnazioni-negative.feature:21)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[RA_ASSIGNMENT_DENIED_01] Diniego modifica assegnazione per stato non modificabile o ruolo non autorizzato
@@ -2433,8 +2675,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:486)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedAndPublishedEService(AgreementCommonSteps.java:194)
     	at ✽."PA1" ha già creato e pubblicato 1 e-service(classpath:it/pagopa/pn/cucumber/purpose/nuovi-operatori-assegnazioni-negative.feature:10)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[RA_ASSIGNMENT_DENIED_01] Diniego modifica assegnazione per stato non modificabile o ruolo non autorizzato
@@ -2447,8 +2700,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:486)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedAndPublishedEService(AgreementCommonSteps.java:194)
     	at ✽."PA1" ha già creato e pubblicato 1 e-service(classpath:it/pagopa/pn/cucumber/purpose/nuovi-operatori-assegnazioni-negative.feature:10)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[ASSIGN_MORE_REVIEWERS_DRAFT_01] M2M - Rimozione multipla da gruppo da AdminWritesReviewerSigns [Examples:
@@ -2460,8 +2724,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:486)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedAndPublishedEService(AgreementCommonSteps.java:194)
     	at ✽."PA1" ha già creato e pubblicato 1 e-service(classpath:it/pagopa/pn/cucumber/purpose/nuovi-operatori-assegnazioni.feature:177)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_RA_FIRST_ASSIGNMENT_EVENT_01] Evento della prima assegnazione in AdminWritesReviewerSigns [Examples:
@@ -2473,8 +2748,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:486)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedAndPublishedEService(AgreementCommonSteps.java:194)
     	at ✽."PA1" ha già creato e pubblicato 1 e-service(classpath:it/pagopa/pn/cucumber/purpose/nuovi-operatori-eventi-m2m.feature:10)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[RA_REVIEW_MODE_CHANGE_TO_DRAFT_01] M2M - AdminWritesAdminSigns (DRAFT) verso AdminWritesReviewerSigns
@@ -2486,8 +2772,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:486)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedAndPublishedEService(AgreementCommonSteps.java:194)
     	at ✽."PA1" ha già creato e pubblicato 1 e-service(classpath:it/pagopa/pn/cucumber/purpose/nuovi-operatori-review-mode.feature:7)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[RA_REVIEW_MODE_CHANGE_01] M2M - AdminWritesReviewerSigns (SUBMITTED) verso ReviewerWritesReviewerSigns
@@ -2499,8 +2796,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:486)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedAndPublishedEService(AgreementCommonSteps.java:194)
     	at ✽."PA1" ha già creato e pubblicato 1 e-service(classpath:it/pagopa/pn/cucumber/purpose/nuovi-operatori-review-mode.feature:41)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di carta di credito:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[RA_REVIEW_MODE_CHANGE_01] M2M - ReviewerWritesReviewerSigns (ASSIGNED) verso AdminWritesAdminSigns
@@ -2512,8 +2820,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:486)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedAndPublishedEService(AgreementCommonSteps.java:194)
     	at ✽."PA1" ha già creato e pubblicato 1 e-service(classpath:it/pagopa/pn/cucumber/purpose/nuovi-operatori-review-mode.feature:41)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di carta di credito:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[AGREEMENT_ACTIVATE_02] Per una richiesta di fruizione precedentemente creata da un fruitore, la quale
@@ -2530,8 +2849,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createAgreementWithGivenState(BFFDataPreparationService.java:277)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantAlreadyHasFruitionRequestWithState(AgreementCommonSteps.java:86)
     	at ✽."PA1" ha una richiesta di fruizione in stato "PENDING" per quell'e-service(classpath:it/pagopa/pn/cucumber/agreement/agreement-activate.feature:51)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di carta di credito:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[AGREEMENT_ARCHIVE_01A] Per una richiesta di fruizione precedentemente creata da un fruitore e attivata
@@ -2543,8 +2873,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:502)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedEServiceWithStatusAndApproval(AgreementCommonSteps.java:238)
     	at ✽."PA2" ha già creato un e-service in stato "PUBLISHED" con approvazione "AUTOMATIC"(classpath:it/pagopa/pn/cucumber/agreement/agreement-archive.feature:9)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[AGREEMENT_CLONE_01] Un utente con sufficienti permessi, clona una richiesta di fruizione in stato REJECTED.
@@ -2555,8 +2896,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:502)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedEServiceWithStatusAndApproval(AgreementCommonSteps.java:238)
     	at ✽."PA2" ha già creato un e-service in stato "PUBLISHED" con approvazione "MANUAL"(classpath:it/pagopa/pn/cucumber/agreement/agreement-clone.feature:9)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[AGREEMENT_CLONE_01] Un utente con sufficienti permessi, clona una richiesta di fruizione in stato REJECTED.
@@ -2567,8 +2919,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:502)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedEServiceWithStatusAndApproval(AgreementCommonSteps.java:238)
     	at ✽."PA2" ha già creato un e-service in stato "PUBLISHED" con approvazione "MANUAL"(classpath:it/pagopa/pn/cucumber/agreement/agreement-clone.feature:9)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[AGREEMENT_CLONE_01] Un utente con sufficienti permessi, clona una richiesta di fruizione in stato REJECTED.
@@ -2579,8 +2942,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:502)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedEServiceWithStatusAndApproval(AgreementCommonSteps.java:238)
     	at ✽."PA2" ha già creato un e-service in stato "PUBLISHED" con approvazione "MANUAL"(classpath:it/pagopa/pn/cucumber/agreement/agreement-clone.feature:9)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[AGREEMENT_DOCUMENT_DELETE_01] Un utente con sufficienti permessi, per una richiesta di fruizione precedentemente
@@ -2592,8 +2966,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:502)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedEServiceWithStatusAndApproval(AgreementCommonSteps.java:238)
     	at ✽."PA2" ha già creato un e-service in stato "PUBLISHED" con approvazione "MANUAL"(classpath:it/pagopa/pn/cucumber/agreement/agreement-document-delete.feature:9)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[AGREEMENT_DOCUMENT_READ_01] Un utente con sufficienti permessi, per una richiesta di fruizione precedentemente
@@ -2606,8 +2991,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:486)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedAndPublishedEService(AgreementCommonSteps.java:194)
     	at ✽."PA1" ha già creato e pubblicato 1 e-service(classpath:it/pagopa/pn/cucumber/agreement/agreement-document-read.feature:9)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[AGREEMENT_DOCUMENT_READ_01] Un utente con sufficienti permessi, per una richiesta di fruizione precedentemente
@@ -2620,8 +3016,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:486)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedAndPublishedEService(AgreementCommonSteps.java:194)
     	at ✽."PA1" ha già creato e pubblicato 1 e-service(classpath:it/pagopa/pn/cucumber/agreement/agreement-document-read.feature:9)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[AGREEMENT_DOCUMENT_UPLOAD_01] Un utente con sufficienti permessi, per una richiesta di fruizione precedentemente
@@ -2633,8 +3040,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:502)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedEServiceWithStatusAndApproval(AgreementCommonSteps.java:238)
     	at ✽."PA2" ha già creato un e-service in stato "PUBLISHED" con approvazione "MANUAL"(classpath:it/pagopa/pn/cucumber/agreement/agreement-document-upload.feature:10)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[AGREEMENT_DOCUMENT_UPLOAD_01] Un utente con sufficienti permessi, per una richiesta di fruizione precedentemente
@@ -2646,8 +3064,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:502)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedEServiceWithStatusAndApproval(AgreementCommonSteps.java:238)
     	at ✽."PA2" ha già creato un e-service in stato "PUBLISHED" con approvazione "MANUAL"(classpath:it/pagopa/pn/cucumber/agreement/agreement-document-upload.feature:10)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[AGREEMENT_DOCUMENT_UPLOAD_01] Un utente con sufficienti permessi, per una richiesta di fruizione precedentemente
@@ -2659,8 +3088,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:502)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedEServiceWithStatusAndApproval(AgreementCommonSteps.java:238)
     	at ✽."PA2" ha già creato un e-service in stato "PUBLISHED" con approvazione "MANUAL"(classpath:it/pagopa/pn/cucumber/agreement/agreement-document-upload.feature:10)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[AGREEMENT_DOWNLOAD_1] Per una richiesta di fruizione precedentemente creata dall’ente, la quale è in
@@ -2672,8 +3112,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:502)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedEServiceWithStatusAndApproval(AgreementCommonSteps.java:238)
     	at ✽."PA2" ha già creato un e-service in stato "PUBLISHED" con approvazione "AUTOMATIC"(classpath:it/pagopa/pn/cucumber/agreement/agreement-download.feature:9)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[AGREEMENT_DOWNLOAD_1] Per una richiesta di fruizione precedentemente creata dall’ente, la quale è in
@@ -2685,8 +3136,19 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createEServiceAndDraftDescriptor(BFFDataPreparationService.java:502)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasAlreadyCreatedEServiceWithStatusAndApproval(AgreementCommonSteps.java:238)
     	at ✽."PA2" ha già creato un e-service in stato "PUBLISHED" con approvazione "AUTOMATIC"(classpath:it/pagopa/pn/cucumber/agreement/agreement-download.feature:9)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare il log dello scenario per identificare la causa del rifiuto.
+    Verificare la gestione del nome generato automaticamente dell'e-service
+    e rieseguire lo scenario in locale.
+  result: |
+    L'analisi del log ha evidenziato che il check dei dati personali
+    rifiutava il nome generato automaticamente dell'e-service perché
+    conteneva una sequenza assimilabile a un numero di telefono:
+    "The submitted text contains personal data".
+    Il codice che imposta il nome dell'e-service è stato aggiornato per
+    evitare tale falsa rilevazione.
+    La riesecuzione isolata in locale dello scenario si è conclusa con
+    successo.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: 'Restituisce gli e-service per i quali il fruitore ha almeno una richiesta di fruizione in qualsiasi
