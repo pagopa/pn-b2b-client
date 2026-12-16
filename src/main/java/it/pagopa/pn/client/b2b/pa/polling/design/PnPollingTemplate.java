@@ -16,6 +16,7 @@ public abstract class PnPollingTemplate<T extends PnPollingResponse> implements 
             return await()
                     .atMost(getAtMost(pnPollingParameter.getValue()), MILLISECONDS)
                     .with()
+                    .pollDelay(0, MILLISECONDS)
                     .pollInterval(getPollInterval(pnPollingParameter.getValue()), MILLISECONDS)
                     .until(getPollingResponse(id, pnPollingParameter), checkCondition(id, pnPollingParameter));
         } catch (ConditionTimeoutException conditionTimeoutException) {

@@ -3,11 +3,11 @@ name: Dev Activity Report
 on:
   schedule:
     - cron: "0 18 * * *"  # ogni giorno alle 18:00 UTC
-  workflow_dispatch:     # permette run manuale
+  workflow_dispatch: # permette run manuale
     inputs:
-        report_date:
-          description: "Date to analyze (YYYY-MM-DD). Leave empty for today UTC."
-          required: false
+      report_date:
+        description: "Date to analyze (YYYY-MM-DD). Leave empty for today UTC."
+        required: false
 
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
 
     steps:
       - name: Checkout all branches
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
 
@@ -29,10 +29,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID }}
+          REPORT_DATE: ${{ github.event.inputs.report_date }}
         run: |
-        
-          if [ -n "${{ github.event.inputs.report_date }}" ]; then
-            TODAY="${{ github.event.inputs.report_date }}"
+          
+          if [ -n "$REPORT_DATE" ]; then
+            TODAY="$REPORT_DATE"
           else
             TODAY=$(date -u +%Y-%m-%d)
           fi
@@ -74,12 +75,12 @@ jobs:
 
           for SHA in "${UNIQUE_SHAS[@]}"; do
             API=$(gh api repos/${{ github.repository }}/commits/$SHA 2>/dev/null || true)
-            
+          
             if [ -z "$API" ]; then
               echo "Warning: Skipping $SHA (API call failed)"
               continue
             fi
-            
+          
             LOGIN=$(echo "$API" | jq -r '.author.login // empty')
             TYPE=$(echo "$API" | jq -r '.author.type // empty')
             NAME=$(git log -1 --format="%an" "$SHA")
@@ -112,7 +113,7 @@ jobs:
                 break
               fi
             done
-            
+          
             if [ "$EXCLUDED" == false ]; then
               FILTERED_CONTRIBUTORS+=("$DEV")
             fi
@@ -130,7 +131,7 @@ jobs:
           else
             for DEV in "${CONTRIBUTORS[@]}"; do
               echo "Processing $DEV"
-            
+          
               # Find this developer's commits
               DEV_SHAS=()
               while IFS= read -r SHA; do
@@ -140,7 +141,7 @@ jobs:
               done < <(printf '%s\n' "${UNIQUE_SHAS[@]}")
 
               COMMITS=${#DEV_SHAS[@]}
-              
+          
               # Calculate lines changed (insertions only)
               SIZE=0
               for SHA in "${DEV_SHAS[@]}"; do
@@ -223,14 +224,14 @@ jobs:
                 # Join all issues with " | "
                 STATUS=$(IFS=" | "; echo "${ISSUES[*]}")
               fi
-            
+          
               PAYLOAD_TEXT+="👨‍💻 $DEV"$'\n'
               PAYLOAD_TEXT+="Commits: $COMMITS | Avg size: $AVG_SIZE lines"$'\n'
               PAYLOAD_TEXT+="Lines added: $SIZE"$'\n'
               PAYLOAD_TEXT+="PRs: Open $PR | Merged today $PR_MERGED | Reviewed $PR_REVIEWED"$'\n'
               PAYLOAD_TEXT+="Quality: Conventional commits ${CONV_PERCENT}%"$'\n'
               PAYLOAD_TEXT+="Status: $STATUS"$'\n\n'
-              
+          
             done
           fi
 

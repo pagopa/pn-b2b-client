@@ -3,8 +3,8 @@ Feature: Listing e-service con richieste di fruizione attive lato erogatore
   Tutti gli utenti autorizzati di enti PA e GSP possono ottenere la lista degli e-service con la quale hanno almeno una richiesta di fruizione attiva
 
   @happy-path
-  @agreement_e_service_producer_listing1 @wait_for_fix
-  Scenario Outline: Restituisce gli e-service per i quali l’erogatore ha almeno una richiesta di fruizione in stato NON DRAFT da parte dei fruitori
+  @agreement_e_service_producer_listing1 @work-item:QA-17502
+  Scenario Outline: [AGREEMENT_E_SERVICE_PRODUCER_LISTING_1] Recupera la lista di e-service in erogazione per i quali l'erogatore ha almeno una richiesta di fruizione attiva e un filtro può escludere quelle in bozza
     Given l'utente è un "<ruolo>" di "<ente>"
     And "<ente>" ha già creato un e-service in stato "PUBLISHED" con approvazione "AUTOMATIC"
     And "GSP" ha una richiesta di fruizione in stato "ACTIVE" per quell'e-service
@@ -32,7 +32,7 @@ Feature: Listing e-service con richieste di fruizione attive lato erogatore
 
   @happy-path
   @agreement_e_service_producer_listing2
-  Scenario: A fronte di 5 e-service, restituisce solo i primi 3 risultati
+  Scenario: [AGREEMENT_E_SERVICE_PRODUCER_LISTING_2] A fronte di 5 e-service, restituisce solo i primi 3 risultati
     Given l'utente è un "admin" di "PA1"
     Given "PA1" ha già creato e pubblicato 5 e-services
     Given "GSP" ha un agreement attivo per ciascun e-service di "PA1"
@@ -41,7 +41,7 @@ Feature: Listing e-service con richieste di fruizione attive lato erogatore
 
   @happy-path
   @agreement_e_service_producer_listing3
-  Scenario: A fronte di 5 e-service in db e una richiesta di offset 2, restituisce solo 3 risultati
+  Scenario: [AGREEMENT_E_SERVICE_PRODUCER_LISTING_3] A fronte di 5 e-service in db e una richiesta di offset 2, restituisce solo 3 risultati
     Given l'utente è un "admin" di "PA1"
     Given "PA1" ha già creato e pubblicato 5 e-services
     Given "GSP" ha un agreement attivo per ciascun e-service di "PA1"
@@ -50,7 +50,7 @@ Feature: Listing e-service con richieste di fruizione attive lato erogatore
 
   @happy-path
   @agreement_e_service_producer_listing4
-  Scenario: Restituisce gli e-service il cui nome contiene la keyword "test" all'interno del nome, con ricerca case insensitive
+  Scenario: [AGREEMENT_E_SERVICE_PRODUCER_LISTING_4] Restituisce gli e-service il cui nome contiene la keyword "test" all'interno del nome, con ricerca case insensitive
     Given l'utente è un "admin" di "PA1"
     Given "PA1" ha già creato e pubblicato 2 e-services
     Given "GSP" ha un agreement attivo per ciascun e-service di "PA1"
@@ -61,7 +61,7 @@ Feature: Listing e-service con richieste di fruizione attive lato erogatore
 
   @happy-path
   @agreement_e_service_producer_listing5
-  Scenario: Restituisce un insieme vuoto di e-service per una ricerca che non porta risultati
+  Scenario: [AGREEMENT_E_SERVICE_PRODUCER_LISTING_5] Restituisce un insieme vuoto di e-service per una ricerca che non porta risultati
     Given l'utente è un "admin" di "PA1"
     Given "PA1" ha già creato e pubblicato 2 e-services
     Given "GSP" ha un agreement attivo per ciascun e-service di "PA1"
@@ -69,8 +69,8 @@ Feature: Listing e-service con richieste di fruizione attive lato erogatore
     Then si ottiene status code 200 e la lista di 0 e-service
 
   @happy-path
-  @agreement_e_service_producer_listing6 @wait_for_fix
-  Scenario Outline: Restituisce gli e-service con ciascun possibile stato nel filtro per l'agreement tranne stato requisiti mancanti
+  @agreement_e_service_producer_listing6 @work-item:QA-17502
+  Scenario Outline: [AGREEMENT_E_SERVICE_PRODUCER_LISTING_6] Restituisce gli e-service con ciascun possibile stato nel filtro per l'agreement tranne stato requisiti mancanti
     Given l'utente è un "admin" di "PA1"
     And "PA1" ha già creato un e-service con prefisso "listing6" in stato "PUBLISHED" con approvazione "AUTOMATIC"
     And "GSP" ha una richiesta di fruizione in stato "<agreementState1>" per quell'e-service
@@ -94,8 +94,8 @@ Feature: Listing e-service con richieste di fruizione attive lato erogatore
       | ACTIVE          | REJECTED        | MANUAL          |
 
   @happy-path
-  @agreement_e_service_producer_listing7 @wait_for_fix
-  Scenario: Restituisce gli e-service con lo stato requisiti mancanti nel filtro per l'agreement
+  @agreement_e_service_producer_listing7 @work-item:QA-17502
+  Scenario: [AGREEMENT_E_SERVICE_PRODUCER_LISTING_7] Restituisce gli e-service con lo stato requisiti mancanti nel filtro per l'agreement
     Given l'utente è un "admin" di "PA1"
     And PA1 ha già creato 1 attributo CERTIFIED
     And l'utente assegna a "PA2" gli attributi certificati precedentemente creati

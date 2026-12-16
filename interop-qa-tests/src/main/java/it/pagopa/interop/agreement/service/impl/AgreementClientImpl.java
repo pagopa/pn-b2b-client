@@ -92,7 +92,7 @@ public class AgreementClientImpl implements IAgreementClient {
         restTemplate.getInterceptors().add(interceptor);
 
         try {
-            agreementsApi.getAgreementContractWithHttpInfo(agreementId);
+            agreementsApi.getSignedAgreementContractWithHttpInfo(agreementId);
         } catch (Exception ignored) {
         }
 

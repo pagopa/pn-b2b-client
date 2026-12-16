@@ -1,4 +1,5 @@
 """Collect a release's branch snapshots and resolve scenario versions by ancestry."""
+from collections import Counter
 from dataclasses import replace
 import hashlib
 import json
@@ -29,7 +30,15 @@ def source_repo_name(name: str | None) -> str:
     raise CollectionError(f"Unsupported source repository {name!r}; expected pn-b2b-client or qe_suit")
 
 
-def active_source_specs(repo: Path) -> dict[str, list[tuple[str, str]]]:
+def source_path(repo: Path, name: str, overrides: dict[str, Path] | None) -> Path:
+    name = source_repo_name(name)
+    if not name:
+        return repo
+    embedded = repo / 'source-repos' / name
+    return (overrides or {}).get(name, embedded if embedded.is_dir() else repo.parent / name)
+
+
+def active_source_specs(repo: Path, *, primary_only: bool = False) -> dict[str, list[tuple[str, str]]]:
     """Return (repository, branch) sources; empty repository means this repo."""
     sources: dict[str, set[tuple[str, str]]] = {}
     for path in sorted((repo / 'releases').rglob('*')):
@@ -52,28 +61,55 @@ def active_source_specs(repo: Path) -> dict[str, list[tuple[str, str]]]:
         pool = {source for epic, explicit in own.items()
                 for source in (explicit or defaults[epic])}
         for epic in own:
-            sources.setdefault(epic, set()).update(pool)
+            primary = own[epic] or defaults[epic]
+            sources.setdefault(epic, set()).update(primary if primary_only else pool)
     return {epic: sorted(specs) for epic, specs in sorted(sources.items())}
 
 
+def secondary_bases(repo: Path, specs: list[tuple[str, str]], primary: list[tuple[str, str]],
+                    repo_paths: dict[str, Path] | None = None,
+                    commits: dict[tuple[str, str], str] | None = None) -> dict[tuple[str, str], str]:
+    """Only secondary sources need a comparison base. PR resolution can collapse
+    multiple configured branches onto the same integrated develop snapshot.
+    """
+    selected = set(specs)
+    if commits is not None:
+        primary = {(name, branch) if (name, branch) in selected else (name, 'develop')
+                   for name, branch in primary}
+    bases = {}
+    for name, branch in sorted(selected.difference(primary)):
+        collector = ScenarioCollector(source_path(repo, name, repo_paths), '')
+        if commits is None:
+            head = collector.resolve(branch)
+            develop = collector.resolve('develop')
+        else:
+            head = commits[name, branch]
+            develop = commits.get((name, 'develop')) or collector.git(
+                'rev-parse', '--verify', 'refs/remotes/origin/develop^{commit}').stdout.strip()
+        bases[name, branch] = collector.git('merge-base', develop, head).stdout.strip()
+    return bases
+
+
 def collect_from_sources(repo: Path, epic: str, specs: list[tuple[str, str]],
-                         pattern: str, repo_paths: dict[str, Path] | None = None) -> list:
+                         pattern: str, repo_paths: dict[str, Path] | None = None, *,
+                         commits: dict[tuple[str, str], str] | None = None, bases=None) -> list:
     validate_qa_epic(epic)
+    if bases is None:
+        primary = active_source_specs(repo, primary_only=True).get(epic, specs)
+        bases = secondary_bases(repo, specs, primary, repo_paths, commits)
     grouped: dict[str, list[str]] = {}
     for name, branch in specs:
         grouped.setdefault(source_repo_name(name), []).append(branch)
     selected = {}
     for name, branches in grouped.items():
-        if name:
-            workspace_checkout = repo / 'source-repos' / name
-            source_repo = (repo_paths or {}).get(
-                name, workspace_checkout if workspace_checkout.is_dir() else repo.parent / name)
-        else:
-            source_repo = repo
+        source_repo = source_path(repo, name, repo_paths)
         if not source_repo.is_dir():
             raise CollectionError(f"Repository '{name}' not found at {source_repo}")
         collector = ScenarioCollector(source_repo, pattern)
-        cases = collector.with_last_change_authors(collector.collect(epic, branches))
+        if commits is not None:
+            collector.refs.update({branch: commits[name, branch] for branch in branches})
+        branch_bases = {branch: base for (repository, branch), base in bases.items() if repository == name}
+        cases = collector.with_last_change_authors(collector.collect(epic, branches, branch_bases))
         for case in cases:
             for source in case.sources:
                 source['repo'] = name or repo.resolve().name
@@ -83,11 +119,17 @@ def collect_from_sources(repo: Path, epic: str, specs: list[tuple[str, str]],
             elif collector.fingerprint(previous) == collector.fingerprint(case):
                 selected[case.test_id] = replace(previous,
                     sources=previous.sources + case.sources,
+                    contributors=sorted(set(previous.contributors + case.contributors)),
                     last_change_authors=sorted(set(previous.last_change_authors + case.last_change_authors)))
             else:
                 raise CollectionError(f"{epic} · {case.test_id}: divergent scenario versions across repositories "
                                       f"{previous.sources[0]['repo']} and {name or repo.name}")
     return [selected[key] for key in sorted(selected)]
+
+
+def semantic_fingerprint(content):
+    data = json.dumps(content, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(data.encode('utf-8')).hexdigest()
 
 
 class ScenarioCollector:
@@ -132,8 +174,7 @@ class ScenarioCollector:
         # Replaced cases share the semantic node retained in parsed_blobs.
         key = id(case.semantic_content)
         if key not in self.fingerprints:
-            content = json.dumps(case.semantic_content, sort_keys=True, ensure_ascii=False)
-            self.fingerprints[key] = hashlib.sha256(content.encode('utf-8')).hexdigest()
+            self.fingerprints[key] = semantic_fingerprint(case.semantic_content)
         return self.fingerprints[key]
 
     def load_blobs(self, requests):
@@ -180,7 +221,7 @@ class ScenarioCollector:
             return []
         if oid not in self.parsed_blobs:
             try:
-                cases = parse_test_cases(self.blob_contents[oid].decode('utf-8'), self.pattern)
+                cases = parse_test_cases(self.blob_contents[oid].decode('utf-8'), self.pattern, defer_ids=True)
                 self.parsed_blobs[oid] = cases
                 versions = {}
                 for case in cases:
@@ -190,15 +231,31 @@ class ScenarioCollector:
                 raise CollectionError(f"Cannot parse {commit}:{path}: {exc}") from exc
         return self.parsed_blobs[oid]
 
-    def index(self, commit):
-        if commit not in self.indexes:
+    def changed_paths(self, commit, base, paths):
+        """Avoid parsing or transferring unchanged secondary files."""
+        if not base:
+            return paths
+        changed = self.git('diff', '--name-only', '--no-renames', '-z', base, commit,
+                           '--', '*.feature').stdout
+        names = set(changed.split('\0'))
+        return [path for path in paths if path in names]
+
+    def inherited(self, base, path):
+        # A multiset preserves additional identical copies introduced by a branch.
+        return Counter(self.fingerprint(case) for case in self.snapshot(base, path)) if base else Counter()
+
+    def index(self, commit, base=None):
+        key = commit, base
+        if key not in self.indexes:
             files = self.git('grep', '-l', '-z', '-F', '-e', '@work-item:', commit,
                              '--', '*.feature', allowed=(0, 1)).stdout
             paths = [entry.split(':', 1)[1] for entry in files.split('\0') if entry]
-            self.load_blobs((commit, path) for path in paths)
+            paths = self.changed_paths(commit, base, paths)
+            self.load_blobs((revision, path) for revision in (commit, base) if revision for path in paths)
             index, errors = {}, {}
             for path in paths:
                 try:
+                    inherited = self.inherited(base, path)
                     cases = self.snapshot(commit, path)
                 except CollectionError as exc:
                     # A malformed file affects only the QA Epics it references.
@@ -207,11 +264,20 @@ class ScenarioCollector:
                         errors.setdefault(epic, []).append(str(exc))
                     continue
                 for case in cases:
+                    fingerprint = self.fingerprint(case)
+                    if inherited[fingerprint]:
+                        inherited[fingerprint] -= 1
+                        continue
                     for tag in set(case.tags):
                         if tag.startswith('@work-item:'):
-                            index.setdefault(tag[len('@work-item:'):], []).append((case, path))
-            self.indexes[commit], self.index_errors[commit] = index, errors
-        return self.indexes[commit]
+                            epic = tag[len('@work-item:'):]
+                            if not case.test_id:
+                                errors.setdefault(epic, []).append(
+                                    f"Cannot parse {commit}:{path}: Scenario title must contain a test ID: {case.title}")
+                            else:
+                                index.setdefault(epic, []).append((case, path))
+            self.indexes[key], self.index_errors[key] = index, errors
+        return self.indexes[key]
 
     def load_graph(self, commit):
         """Read original parents in bulk; preserve every merge edge."""
@@ -283,18 +349,37 @@ class ScenarioCollector:
                 self.ancestry[older, newer] = False
         return self.ancestry[older, newer]
 
+    def scenario_history(self, origins, path, test_id):
+        """Follow earlier versions of this ID, stopping at creation or re-creation."""
+        pending = list(origins)
+        seen = set()
+        while pending:
+            revision = pending.pop()
+            if revision in seen:
+                continue
+            seen.add(revision)
+            yield self.commit_authors[revision]
+            for parent in self.parents[revision]:
+                for previous in self.snapshot(parent, path):
+                    if previous.test_id == test_id:
+                        pending.extend(self.introducing_commits(parent, path, previous))
+
     def with_last_change_authors(self, cases):
         """Attribute the selected version, reusing the graph and blob caches."""
         enriched = []
         for case in cases:
             origins = set()
+            contributors = set()
             for source in case.sources:
-                origins.update(self.introducing_commits(source['commit'], source['path'], case))
+                path = source['path']
+                latest = self.introducing_commits(source['commit'], path, case)
+                origins.update(latest)
+                contributors.update(self.scenario_history(latest, path, case.test_id))
             authors = sorted({self.commit_authors[commit] for commit in origins})
-            enriched.append(replace(case, last_change_authors=authors))
+            enriched.append(replace(case, last_change_authors=authors, contributors=sorted(contributors)))
         return enriched
 
-    def collect(self, epic, branches):
+    def collect(self, epic, branches, bases=None):
         if not self.checked_history:
             if self.git('rev-parse', '--is-shallow-repository').stdout.strip() == 'true':
                 raise CollectionError('Complete Git history is required; fetch with fetch-depth: 0')
@@ -302,9 +387,12 @@ class ScenarioCollector:
         candidates = {}
         for branch in sorted(set(branches)):
             commit = self.resolve(branch)
-            index = self.index(commit)
-            if epic in self.index_errors[commit]:
-                raise CollectionError('\n'.join(self.index_errors[commit][epic]))
+            base = (bases or {}).get(branch)
+            if commit == base:
+                continue
+            index = self.index(commit, base)
+            if epic in self.index_errors[commit, base]:
+                raise CollectionError('\n'.join(self.index_errors[commit, base][epic]))
             for case, path in index.get(epic, []):
                 candidates.setdefault(case.test_id, []).append((case, branch, commit, path))
         selected, conflicts = [], []

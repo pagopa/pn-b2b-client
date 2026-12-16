@@ -1,6 +1,6 @@
 name: PARI Pipeline - Workflow
 
-on: 
+on:
   workflow_dispatch:
     inputs:
       environment:
@@ -18,9 +18,9 @@ on:
         type: string
 
 defaults:
-    run:
-      shell: bash
-      
+  run:
+    shell: bash
+
 permissions:
   id-token: write
   contents: read
@@ -33,10 +33,14 @@ jobs:
     steps:
       - name: Print Inputs
         id: print_inputs
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          TEST_SUITE: ${{ inputs.testSuite }}
+          JAVA_BRANCH_NAME: ${{ inputs.javaBranchName }}
         run: |
-          echo "- environment: \`${{ inputs.environment }}\`" >> $GITHUB_STEP_SUMMARY
-          echo "- branch name: \`${{ inputs.javaBranchName }}\`" >> $GITHUB_STEP_SUMMARY
-          echo "- testSuite: \`${{ inputs.testSuite }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- environment: \"$ENVIRONMENT\"" >> "$GITHUB_STEP_SUMMARY"
+          echo "- branch name: \"$JAVA_BRANCH_NAME\"" >> "$GITHUB_STEP_SUMMARY"
+          echo "- testSuite: \"$TEST_SUITE\"" >> "$GITHUB_STEP_SUMMARY"
 
   run_test:
     name: Run Cucumber Test Suite
@@ -55,7 +59,7 @@ jobs:
 
       - name: Clone the pn-b2b-client repo
         id: clone_pn-b2b-client
-        uses: actions/checkout@v2
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           ref: ${{ inputs.javaBranchName }} # Branch name to clone
           fetch-depth: 1  # Clone only the last commit
@@ -63,6 +67,8 @@ jobs:
       - name: Run QA tests
         id: run_qa_tests
         shell: bash
+        env:
+          TEST_SUITE: ${{ inputs.testSuite }}
         run: |
           set -uo pipefail
           echo "Running tests..."
@@ -76,7 +82,7 @@ jobs:
 
           echo "Using Spring profile: ${SPRING_PROFILE}"          
           echo "Running tests..."
-          cd ./pari && mvn $SPRING_PROFILE -Dtest=it.pagopa.pari.cucumber.${{ inputs.testSuite }} clean verify
+          cd ./pari && mvn "$SPRING_PROFILE" "-Dtest=it.pagopa.pari.cucumber.$TEST_SUITE" clean verify
 
       - name: Upload Cucumber Report
         if: always()
