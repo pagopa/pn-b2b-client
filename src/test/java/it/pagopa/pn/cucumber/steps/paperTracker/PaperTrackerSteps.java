@@ -251,7 +251,7 @@ public class PaperTrackerSteps {
 
                     // 3. Verifica degli eventi del tentativo 0 (M10 failure)
                     List<NotificationEvent> actualAttempt0Events = initialAttempt.getEvents() != null
-                            ? initialAttempt.getEvents().stream()
+                            ? withoutRepeatedEvents(initialAttempt.getEvents()).stream()
                             .map(pe -> new NotificationEvent(pe.getStatusCode(), createAttachmentUrls(pe.getAttachments(), Attachment::getUri), pe.getDeliveryFailureCause()))
                             .collect(Collectors.toList())
                             : Collections.emptyList();
