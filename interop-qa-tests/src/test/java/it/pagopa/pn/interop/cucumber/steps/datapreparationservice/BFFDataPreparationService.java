@@ -40,6 +40,7 @@ import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.HttpClientErrorException;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -51,6 +52,7 @@ import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 
 import static it.pagopa.interop.generated.openapi.clients.bff.model.EServiceDescriptorState.PUBLISHED;
 import static it.pagopa.interop.generated.openapi.clients.bff.model.EServiceMode.RECEIVE;
@@ -622,11 +624,8 @@ public class BFFDataPreparationService {
         httpCallExecutor.performCall(() -> eServiceClient.updateDraftDescriptor(eServiceId, descriptorId, descriptorSeed));
         assertValidResponse();
         sharedStepsContext.getEServicesCommonContext().setDescriptorSeed(descriptorId, descriptorSeed);
-        try {
-            Thread.sleep(2000);
-        } catch (InterruptedException e) {
-            log.error("Error while sleeping: {}", e.getMessage());
-        }
+        waitForDescriptorUpdate(eServiceId, descriptorId,
+                actual -> DescriptorUpdateConsistency.differences(descriptorSeed, actual));
     }
 
     public void updateTemplateInstanceDraftDescriptor(UUID eServiceId, UUID descriptorId) {
@@ -650,11 +649,29 @@ public class BFFDataPreparationService {
 
         httpCallExecutor.performCall(() -> eServiceClient.updateDraftDescriptorTemplateInstanceWithHttpInfo(eServiceId, descriptorId, seed));
         assertValidResponse();
-        try {
-            Thread.sleep(2000);
-        } catch (InterruptedException e) {
-            log.error("Error while sleeping: {}", e.getMessage());
-        }
+        waitForDescriptorUpdate(eServiceId, descriptorId,
+                actual -> DescriptorUpdateConsistency.differences(seed, actual));
+    }
+
+    /**
+     * Wait for the successful preparatory update to become visible in the producer read model.
+     * Do not use the shared HTTP executor here: its response belongs to the PUT.
+     */
+    private void waitForDescriptorUpdate(UUID eServiceId, UUID descriptorId,
+            Function<ProducerEServiceDescriptor, List<String>> differences) {
+        pollingService.makePolling(
+                () -> {
+                    try {
+                        return producerClient.getProducerEServiceDescriptor(eServiceId, descriptorId);
+                    } catch (HttpClientErrorException.NotFound e) {
+                        // A just-created or updated descriptor may not yet be visible on a read replica.
+                        return null;
+                    }
+                },
+                actual -> differences.apply(actual).isEmpty(),
+                actual -> "Descriptor " + descriptorId + " (e-service " + eServiceId
+                        + ") update not visible. Inconsistent fields: " + differences.apply(actual)
+        );
     }
 
     public MutateDescriptorResult bringDescriptorToGivenState(UUID eServiceId, UUID descriptorId, EServiceDescriptorState descriptorState, boolean withDocument) {
