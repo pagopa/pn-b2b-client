@@ -26,6 +26,9 @@ import it.pagopa.pn.client.b2b.generated.openapi.clients.external.generate.model
         private static final String KEY_ALLEGATI = "con allegati";
         private static final String KEY_VISUALIZZATA = "visualizzata";
 
+        private static final int PAGE_SIZE = 50;
+        private static final int MAX_PAGES = 10;
+
         private static final Set<String> ALLOWED_KEYS = Set.of(KEY_PA, KEY_MULTIDEST, KEY_STATO, KEY_INTERVALLO, KEY_DESTINATARIO, KEY_ALLEGATI, KEY_VISUALIZZATA);
 
         private static final Set<String> VIEWED_CATEGORIES =
@@ -118,66 +121,89 @@ import it.pagopa.pn.client.b2b.generated.openapi.clients.external.generate.model
             OffsetDateTime from = today.minusDays(c.maxDays());
             OffsetDateTime to = today.minusDays(c.minDays());
             String taxId = c.recipientTaxId();
+            NotificationStatusV26 status = NotificationStatusV26.valueOf(c.status());
 
             log.info("[RICERCA NOTIFICA] criteri: [{}] - finestra di invio: {} -> {}", c, from, to);
 
-            BffLegalNotificationsResponse response = webPaClient.searchSentNotification(from, to, taxId, NotificationStatusV26.valueOf(c.status()), null, null, 50, null);
-
-            if (response == null || response.getResultsPage() == null || response.getResultsPage().isEmpty()) {
-                log.info("[RICERCA NOTIFICA] nessuna notifica restituita dalla ricerca web PA");
-                return Optional.empty();
-            }
-
-            List<BffLegalNotificationSearchRow> rows = response.getResultsPage();
-            log.info("[RICERCA NOTIFICA] notifiche restituite: {} - IUN: {}",
-                    rows.size(), rows.stream().map(BffLegalNotificationSearchRow::getIun).toList());
-
+            String nextPagesKey = null;
+            int page = 0;
+            int total = 0;
             int byRecipient = 0;
             int byAttachments = 0;
             int byViewed = 0;
 
-            for (BffLegalNotificationSearchRow row : rows) {
-                List<String> recipients = row.getRecipients();
+            do {
+                page++;
+                BffLegalNotificationsResponse response = webPaClient.searchSentNotification(
+                        from, to, taxId, status, null, null, PAGE_SIZE, nextPagesKey);
 
-                if (recipients == null || !recipients.contains(taxId)
-                        || !matches(c.multiDest(), recipients.size() > 1)) {
-                    byRecipient++;
-                    log.info("[RICERCA NOTIFICA] IUN {} scartato - destinatari {} non compatibili (multidest richiesto: {})",
-                            row.getIun(), recipients, c.multiDest());
-                    continue;
+                if (response == null || response.getResultsPage() == null || response.getResultsPage().isEmpty()) {
+                    log.info("[RICERCA NOTIFICA] pagina {}: nessuna notifica restituita", page);
+                    break;
                 }
 
-                FullSentNotificationV29 fsn = detailLoader.apply(row.getIun());
-                boolean documentsAvailable = Boolean.TRUE.equals(fsn.getDocumentsAvailable());
-                boolean viewed = isViewed(fsn);
+                List<BffLegalNotificationSearchRow> rows = response.getResultsPage();
+                total += rows.size();
+                log.info("[RICERCA NOTIFICA] pagina {}: notifiche restituite: {} - IUN: {}",
+                        page, rows.size(), rows.stream().map(BffLegalNotificationSearchRow::getIun).toList());
 
-                if (!matches(c.withAttachments(), documentsAvailable)) {
-                    byAttachments++;
-                    log.info("[RICERCA NOTIFICA] IUN {} scartato - allegati disponibili: {} (richiesto: {})",
-                            fsn.getIun(), documentsAvailable, c.withAttachments());
-                    continue;
-                }
-                if (!matches(c.viewed(), viewed)) {
-                    byViewed++;
-                    log.info("[RICERCA NOTIFICA] IUN {} scartato - visualizzata: {} (richiesto: {})",
-                            fsn.getIun(), viewed, c.viewed());
-                    continue;
+                for (BffLegalNotificationSearchRow row : rows) {
+                    List<String> recipients = row.getRecipients();
+
+                    if (recipients == null || !recipients.contains(taxId)
+                            || !matches(c.multiDest(), recipients.size() > 1)) {
+                        byRecipient++;
+                        log.info("[RICERCA NOTIFICA] IUN {} scartato - destinatari {} non compatibili (multidest richiesto: {})",
+                                row.getIun(), recipients, c.multiDest());
+                        continue;
+                    }
+
+                    FullSentNotificationV29 fsn = detailLoader.apply(row.getIun());
+                    boolean documentsAvailable = Boolean.TRUE.equals(fsn.getDocumentsAvailable());
+                    boolean viewed = isViewed(fsn);
+
+                    if (!matches(c.withAttachments(), documentsAvailable)) {
+                        byAttachments++;
+                        log.info("[RICERCA NOTIFICA] IUN {} scartato - allegati disponibili: {} (richiesto: {})",
+                                fsn.getIun(), documentsAvailable, c.withAttachments());
+                        continue;
+                    }
+                    if (!matches(c.viewed(), viewed)) {
+                        byViewed++;
+                        log.info("[RICERCA NOTIFICA] IUN {} scartato - visualizzata: {} (richiesto: {})",
+                                fsn.getIun(), viewed, c.viewed());
+                        continue;
+                    }
+
+                    log.info("[RICERCA NOTIFICA] IUN {} selezionato (pagina {}) - destinatari: {}, allegati disponibili: {}, visualizzata: {}",
+                            fsn.getIun(), page, recipients, documentsAvailable, viewed);
+                    logSummary(page, total, byRecipient, byAttachments, byViewed);
+                    return Optional.of(fsn);
                 }
 
-                log.info("[RICERCA NOTIFICA] IUN {} selezionato - destinatari: {}, allegati disponibili: {}, visualizzata: {}",
-                        fsn.getIun(), recipients, documentsAvailable, viewed);
-                logSummary(rows.size(), byRecipient, byAttachments, byViewed);
-                return Optional.of(fsn);
+                nextPagesKey = nextPageKey(response);
+            } while (nextPagesKey != null && page < MAX_PAGES);
+
+            if (nextPagesKey != null) {
+                log.info("[RICERCA NOTIFICA] raggiunto il limite di {} pagine: ci sono altre notifiche non esaminate", MAX_PAGES);
             }
-
             log.info("[RICERCA NOTIFICA] nessuna notifica soddisfa i criteri");
-            logSummary(rows.size(), byRecipient, byAttachments, byViewed);
+            logSummary(page, total, byRecipient, byAttachments, byViewed);
             return Optional.empty();
         }
 
-        private void logSummary(int total, int byRecipient, int byAttachments, int byViewed) {
-            log.info("[RICERCA NOTIFICA] riepilogo - restituite: {}, scartate per destinatari: {}, per allegati: {}, per visualizzazione: {}",
-                    total, byRecipient, byAttachments, byViewed);
+        /** Chiave della pagina successiva, oppure null se non ci sono altre pagine. */
+        private static String nextPageKey(BffLegalNotificationsResponse response) {
+            if (!Boolean.TRUE.equals(response.getMoreResult())) {
+                return null;
+            }
+            List<String> keys = response.getNextPagesKey();
+            return (keys == null || keys.isEmpty()) ? null : keys.get(0);
+        }
+
+        private void logSummary(int pages, int total, int byRecipient, int byAttachments, int byViewed) {
+            log.info("[RICERCA NOTIFICA] riepilogo - pagine lette: {}, notifiche esaminate: {}, scartate per destinatari: {}, per allegati: {}, per visualizzazione: {}",
+                    pages, total, byRecipient, byAttachments, byViewed);
         }
 
         public boolean isViewed(FullSentNotificationV29 fsn) {
