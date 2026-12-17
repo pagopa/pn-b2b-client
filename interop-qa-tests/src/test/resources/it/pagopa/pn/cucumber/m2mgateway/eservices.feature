@@ -1504,7 +1504,7 @@ Feature: Gestione degli eServices attraverso APIs M2M
       | GSP            |
       | Privato        |
 
-  @QA-18450
+  @work-item:QA-18450
   @eservice_name_trimmed_space
   @happy-path
   Scenario Outline: [ESERVICE_CREATION_NAME_SPACES_3] Gli spazi iniziali e finali nel nome dell'e-service vengono rimossi.
@@ -1519,7 +1519,7 @@ Feature: Gestione degli eServices attraverso APIs M2M
       | %blank%%random(5)%%blank% |
       | %random(5)%               |
 
-  @QA-18450
+  @work-item:QA-18450
   @eservice_name_trimmed_space
   @sad-path
   Scenario Outline: [ESERVICE_CREATION_NAME_SPACES_4] La creazione di un e-service con un nome spazi esclusi inferiore al limite minimo previsto non va a buon fine.

@@ -52,7 +52,7 @@ Feature: Creazione e-service
     When l'utente crea un e-service con lo stesso nome
     Then si ottiene status code 409
 
-  @QA-18450
+  @work-item:QA-18450
   @eservice_name_trimmed_space
   @happy-path
   Scenario Outline: [ESERVICE_CREATION_NAME_SPACES_1] Gli spazi iniziali e finali nel nome dell'e-service vengono rimossi.
@@ -65,7 +65,7 @@ Feature: Creazione e-service
       | %blank%%random(5)%%blank% |
       | %random(5)%               |
 
-  @QA-18450
+  @work-item:QA-18450
   @eservice_name_trimmed_space
   @sad-path
   Scenario Outline: [ESERVICE_CREATION_NAME_SPACES_2] La creazione di un e-service con un nome spazi esclusi inferiore al limite minimo previsto non va a buon fine.
