@@ -2205,10 +2205,13 @@ ko:
     Expecting actual not to be null
     	at it.pagopa.pn.interop.cucumber.steps.archiviazione_documentale.ArchivingSteps.checkFileInS3Bucket(ArchivingSteps.java:80)
     	at ✽.verifica che a fronte dell'evento ClientKeyAdded venga generato nell'opportuno bucket S3 WORM un KEY_ADDED_EVENTS_LOG(classpath:it/pagopa/pn/cucumber/archiviazione-documentale/archiviazione-documentale.feature:190)
-  procedure: ''
-  result: ''
+  procedure: |
+    Avvia l'esecuzione del test in locale e verifica che si concluda con successo.
+  result: |
+    L'errore è dovuto a un ritardo della piattaforma indotto dal carico 
+    degli NRT eseguiti in parallelo.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-20177
 - id_test: '[CERT_DISCRETE_ATTR_NOT_AVAILABLE] Gli attributi certificati discreti non sono disponibili quando il
     feature flag è false. [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
