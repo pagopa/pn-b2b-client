@@ -184,7 +184,9 @@ release:
 
       # Valori: pn-b2b-client | qe_suit (repository degli scenari QA).
       # OBBLIGATORIO.
-      repo: pn-b2b-client, qe_suit
+      repos:
+        - pn-b2b-client
+        - qe_suit
       # Compilati dalla PR di epic_generator, oppure con riferimenti esistenti.
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
@@ -329,6 +331,7 @@ release:
       # OBBLIGATORIO.
       strategies:
         - TA VERTICALE
+        - TEST DI CARICO
 
       # Giorni uomo di analisi/progettazione e implementazione.
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
