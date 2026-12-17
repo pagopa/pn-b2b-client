@@ -336,7 +336,6 @@ public class RaddAltSteps {
 
     @And("l'operazione di download degli atti restituisce i seguenti risultati su radd alternative:")
     public void verificaRisultatiDownloadAttiRadd(DataTable dataTable) {
-
         Map<String, String> data = dataTable.asMap(String.class, String.class);
 
         Assertions.assertFalse(data.isEmpty(), "La tabella dei risultati non deve essere vuota");
@@ -397,10 +396,10 @@ public class RaddAltSteps {
             Long actualCount = actualDocumentsByType.get(type);
             Assertions.assertNotNull(actualCount, () -> String.format(
                     "Tipo documento %s per lo IUN %s dichiarato nel feature ma non presente nella risposta.%nExpected: %s%nActual: %s.%nthis.startTransactionResponse: %s",
-                    type, sharedSteps.getNotificationIun(), expectedDocumentsByType, actualDocumentsByType, this.startTransactionResponse.getDownloadUrlList().toString()));
+                    type, sharedSteps.getNotificationIun(), expectedDocumentsByType, actualDocumentsByType));
             Assertions.assertEquals(expectedCount, actualCount, () -> String.format(
                     "Numero di documenti per tipo %s per lo IUN %s non coerente.%nExpected: %s%nActual: %s.%nthis.startTransactionResponse: %s",
-                    type, sharedSteps.getNotificationIun(), expectedDocumentsByType, actualDocumentsByType, this.startTransactionResponse.getDownloadUrlList().toString()));
+                    type, sharedSteps.getNotificationIun(), expectedDocumentsByType, actualDocumentsByType));
         });
 
 // 2. Verifica che nella risposta non ci siano documenti non dichiarati nel feature
