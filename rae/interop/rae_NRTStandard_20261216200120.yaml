@@ -2396,10 +2396,14 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCommonStep.buildWFAEService(DelegationCommonStep.java:168)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCommonStep.createWFAEService(DelegationCommonStep.java:104)
     	at ✽."PA1" ha già creato un e-service con un descrittore in stato WAITING_FOR_APPROVAL usando "PA2" come delegato(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices.feature:361)
-  procedure: ''
-  result: ''
+  procedure: |
+    È stata svolta l'analisi dei log relativi al fallimento, seguita dalla riesecuzione del test in locale
+    avvenuta con successo.
+  result: |
+    Il fallimento è causato dall'interferenza di un test eseguito in parallelo, che ha modificato la disponibilità
+    a ricevere deleghe in erogazione dell'ente delegato soggetto del test
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19759
 - id_test: '[M2M_ESERVICE_PUBLISHED_DISABLE_DELEGATION_4] Un utente delegato in fruizione NON può associare un proprio
     client a una finalità in delega se la delega tecnica su un e-service in stato PUBLISHED viene disabilitata dopo
     la creazione della delega in fruizione [Examples: (senza nome) | Example #3 | line: 1361] [cucumber-report-nrt-bff-m2mv2.json]'
@@ -2409,10 +2413,14 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:17)
     	at it.pagopa.pn.interop.cucumber.steps.m2m.M2MDelegationSteps.checkDelegation(M2MDelegationSteps.java:67)
     	at ✽.la delega è stata inoltrata correttamente(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices.feature:1342)
-  procedure: ''
-  result: ''
+  procedure: |
+    È stata svolta l'analisi dei log relativi al fallimento, seguita dalla riesecuzione del test in locale
+    avvenuta con successo.
+  result: |
+    Il fallimento è causato dall'interferenza di un test eseguito in parallelo, che ha modificato la disponibilità
+    a ricevere deleghe in erogazione dell'ente delegato soggetto del test
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19759
 - id_test: '[M2M_ESERVICE_PUBLISHED_DISABLE_DELEGATION_5] Un utente delegato in fruizione NON può associare un proprio
     client a una finalità in delega quando la delega tecnica viene disabilitata su un e-service in stato PUBLISHED
     [Examples: (senza nome) | Example #3 | line: 1392] [cucumber-report-nrt-bff-m2mv2.json]'
@@ -2422,10 +2430,14 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:17)
     	at it.pagopa.pn.interop.cucumber.steps.m2m.M2MDelegationSteps.checkDelegation(M2MDelegationSteps.java:67)
     	at ✽.la delega è stata inoltrata correttamente(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices.feature:1377)
-  procedure: ''
-  result: ''
+  procedure: |
+    È stata svolta l'analisi dei log relativi al fallimento, seguita dalla riesecuzione del test in locale
+    avvenuta con successo.
+  result: |
+    Il fallimento è causato dall'interferenza di un test eseguito in parallelo, che ha modificato la disponibilità
+    a ricevere deleghe in erogazione dell'ente delegato soggetto del test
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19759
 - id_test: '[Notifica richiesta fruizione sospesa e riattivata dalla Piattaforma] La Piattaforma PDND sospende e
     riattiva la richiesta di fruizione del fruitore al cambiamento dei requisiti [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
@@ -2477,8 +2489,13 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:17)
     	at it.pagopa.pn.interop.cucumber.steps.producer_keychains.ProducerKeychainSteps.successfullyCreateProducerKeychain(ProducerKeychainSteps.java:62)
     	at ✽.l'utente "admin" di "PA1" crea un portachiavi erogatore con successo(classpath:it/pagopa/pn/cucumber/notification/notification-api-body.feature:285)
-  procedure: ''
-  result: ''
+  procedure: |
+    È stata analizzata la traccia di errore relativa al polling del portachiavi erogatore, avviato dopo la richiesta 
+    di creazione.
+  result: |
+    Il polling non ha trovato il portachiavi erogatore. Il problema è probabilmente dovuto all'alto carico di lavoro 
+    del server, che potrebbe non essere riuscito a completare la richiesta entro i tempi previsti.
+    La riesecuzione in locale si è conclusa senza errori.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[Notifica finalità rifiutata] L''erogatore rifiuta la finalità richiesta dal fruitore per un e-service
@@ -2681,8 +2698,13 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.purposetemplate.PurposeTemplateSteps.preparePurposeTemplate(PurposeTemplateSteps.java:1151)
     	at it.pagopa.pn.interop.cucumber.steps.purposetemplate.PurposeTemplateSteps.createPurposeTemplatesDatasetUsingPreparePurposeTemplate(PurposeTemplateSteps.java:1223)
     	at ✽.esistono purpose templates di test creati tramite data preparation(classpath:it/pagopa/pn/cucumber/purpose-template/purpose-template-get-and-create.feature:149)
-  procedure: ''
-  result: ''
+  procedure: |
+    È stata analizzata la traccia di errore relativa al polling della purpose, avviato dopo la richiesta 
+    di creazione.
+  result: |
+    Il polling non ha trovato la purpose template. Il problema è probabilmente dovuto all'alto carico di lavoro 
+    del server, che potrebbe non essere riuscito a completare la richiesta entro i tempi previsti.
+    La riesecuzione in locale si è conclusa senza errori.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_GET_PURPOSE_TEMPLATES] - Recupera i purpose templates con filtri opzionali [Examples: (senza nome)
@@ -2695,8 +2717,13 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.purposetemplate.PurposeTemplateSteps.preparePurposeTemplate(PurposeTemplateSteps.java:1151)
     	at it.pagopa.pn.interop.cucumber.steps.purposetemplate.PurposeTemplateSteps.createPurposeTemplatesDatasetUsingPreparePurposeTemplate(PurposeTemplateSteps.java:1223)
     	at ✽.esistono purpose templates di test creati tramite data preparation(classpath:it/pagopa/pn/cucumber/purpose-template/purpose-template-get-and-create.feature:149)
-  procedure: ''
-  result: ''
+  procedure: |
+    È stata analizzata la traccia di errore relativa al polling della purpose, avviato dopo la richiesta 
+    di creazione.
+  result: |
+    Il polling non ha trovato la purpose template. Il problema è probabilmente dovuto all'alto carico di lavoro 
+    del server, che potrebbe non essere riuscito a completare la richiesta entro i tempi previsti.
+    La riesecuzione in locale si è conclusa senza errori.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_GET_PURPOSE_TEMPLATES] - Recupera i purpose templates con filtri opzionali [Examples: (senza nome)
@@ -2709,8 +2736,13 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.purposetemplate.PurposeTemplateSteps.preparePurposeTemplate(PurposeTemplateSteps.java:1151)
     	at it.pagopa.pn.interop.cucumber.steps.purposetemplate.PurposeTemplateSteps.createPurposeTemplatesDatasetUsingPreparePurposeTemplate(PurposeTemplateSteps.java:1232)
     	at ✽.esistono purpose templates di test creati tramite data preparation(classpath:it/pagopa/pn/cucumber/purpose-template/purpose-template-get-and-create.feature:149)
-  procedure: ''
-  result: ''
+  procedure: |
+    È stata analizzata la traccia di errore relativa al polling della purpose, avviato dopo la richiesta 
+    di creazione.
+  result: |
+    Il polling non ha trovato la purpose template. Il problema è probabilmente dovuto all'alto carico di lavoro 
+    del server, che potrebbe non essere riuscito a completare la richiesta entro i tempi previsti.
+    La riesecuzione in locale si è conclusa senza errori.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[PURPOSE_RISK_ANALYSIS_DOCUMENT_DOWNLOAD_2] Per una finalità precedentemente creata dal fruitore, la
@@ -2766,8 +2798,13 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:17)
     	at it.pagopa.pn.interop.cucumber.steps.purpose.PurposeCreationModeDeliverSteps.createPurposeWithAllRequiredFields(PurposeCreationModeDeliverSteps.java:129)
     	at ✽.l'utente crea una nuova finalità per quell'e-service con tutti i campi richiesti correttamente formattati e con dailyCalls uguale a 1(classpath:it/pagopa/pn/cucumber/purpose/purpose-threshold.feature:246)
-  procedure: ''
-  result: ''
+  procedure: |
+    È stata analizzata la traccia di errore relativa al polling della purpose, avviato dopo la richiesta 
+    di creazione.
+  result: |
+    Il polling non ha trovato la purpose. Il problema è probabilmente dovuto all'alto carico di lavoro 
+    del server, che potrebbe non essere riuscito a completare la richiesta entro i tempi previsti.
+    La riesecuzione in locale si è conclusa senza errori.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[PURPOSE_THRESHOLD_OVERQUOTA_2] Per la creazione di una finalità il sistema calcola il superamento delle
@@ -2779,8 +2816,13 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:17)
     	at it.pagopa.pn.interop.cucumber.steps.purpose.PurposeCreationModeDeliverSteps.createPurposeWithAllRequiredFields(PurposeCreationModeDeliverSteps.java:129)
     	at ✽.l'utente crea una nuova finalità per quell'e-service con tutti i campi richiesti correttamente formattati e con dailyCalls uguale a 1001(classpath:it/pagopa/pn/cucumber/purpose/purpose-threshold.feature:338)
-  procedure: ''
-  result: ''
+  procedure: |
+    È stata analizzata la traccia di errore relativa al polling della purpose, avviato dopo la richiesta 
+    di creazione.
+  result: |
+    Il polling non ha trovato la purpose. Il problema è probabilmente dovuto all'alto carico di lavoro 
+    del server, che potrebbe non essere riuscito a completare la richiesta entro i tempi previsti.
+    La riesecuzione in locale si è conclusa senza errori.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[ASYNC_DPOP_TOKEN_RETRIEVE] Generazione corretta dei token asincroni. [cucumber-report-nrt-bff-m2mv2.json]'
@@ -2790,7 +2832,12 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:17)
     	at it.pagopa.pn.interop.cucumber.steps.producer_keychains.ProducerKeychainSteps.successfullyCreateProducerKeychain(ProducerKeychainSteps.java:62)
     	at ✽.l'utente "admin" di "PA1" crea un portachiavi erogatore con successo(classpath:it/pagopa/pn/cucumber/voucher/async-dpop-auth-token.feature:23)
-  procedure: ''
-  result: ''
+  procedure: |
+    È stata analizzata la traccia di errore relativa al polling del portachiavi erogatore, avviato dopo la richiesta 
+    di creazione.
+  result: |
+    Il polling non ha trovato il portachiavi erogatore. Il problema è probabilmente dovuto all'alto carico di lavoro 
+    del server, che potrebbe non essere riuscito a completare la richiesta entro i tempi previsti.
+    La riesecuzione in locale si è conclusa senza errori.
   link_prod_bug: ''
   link_suite_bug: ''
