@@ -47,12 +47,16 @@ public class PurposeRiskAnalysisDocumentDownloadSteps {
     public void userDownloadRiskAnalysis() {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
         IPurposeApiClient purposeApiClient = clientTokenConfigurator.getPurposeApiClient();
+        UUID purposeId = sharedStepsContext.getPurposeCommonContext().getPurposeIdAsUUID();
+        UUID expectedVersionId = UUID.fromString(sharedStepsContext.getPurposeCommonContext().getVersionId());
 
         Purpose getPurposeResponse = PollingService.makePolling(
-                () -> purposeApiClient.getPurpose(
-                        UUID.fromString(sharedStepsContext.getPurposeCommonContext().getPurposeId())),
-                res -> nonNull(res.getCurrentVersion().getSignedContract()),
-                "Non è stato prodotto alcun documento di analisi del rischio nel tempo limite",
+                () -> purposeApiClient.getPurpose(purposeId),
+                res -> res != null && res.getCurrentVersion() != null
+                        && expectedVersionId.equals(res.getCurrentVersion().getId())
+                        && nonNull(res.getCurrentVersion().getSignedContract())
+                        && nonNull(res.getCurrentVersion().getSignedContract().getId()),
+                "Non è stato prodotto il documento di analisi del rischio per la versione " + expectedVersionId,
                 181,
                 1000L
         );
@@ -67,8 +71,8 @@ public class PurposeRiskAnalysisDocumentDownloadSteps {
 
         httpCallExecutor.performCall(
                 () -> purposeApiClient.getRiskAnalysisDocument(
-                        UUID.fromString(sharedStepsContext.getPurposeCommonContext().getPurposeId()),
-                        UUID.fromString(sharedStepsContext.getPurposeCommonContext().getVersionId()),
+                        purposeId,
+                        getPurposeResponse.getCurrentVersion().getId(),
                         riskAnalysisId
                 )
         );
