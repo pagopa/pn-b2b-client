@@ -2316,10 +2316,18 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.checkDelegation(DelegationCreateStep.java:308)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.createDelegateSuccessfully(DelegationCreateStep.java:284)
     	at ✽.l'ente "PA1" richiede la creazione di una delega in erogazione per l'ente "PA2" con successo(classpath:it/pagopa/pn/cucumber/catalog/e-service-update.feature:98)
-  procedure: ''
-  result: ''
+  procedure: |
+    Rieseguire lo scenario in locale e verificare che si concluda con successo.
+  result: |
+    Lo scenario, fallito in NRT, si conclude con successo nel rerun locale.
+
+    Una possibile causa del KO è il parallelismo tra scenari che modificano
+    la disponibilità a ricevere deleghe di uno stesso ente condiviso. Una
+    modifica concorrente può alterare la precondizione del test e produrre
+    un falso KO. I log disponibili non identificano la modifica responsabile
+    di questa specifica esecuzione.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19759
 - id_test: '[ESERVICE_SUFFIX_CREATION_1] Verifica che il suffisso sia utilizzato correttamente a seguito della creazione
     dell''istanza e-service [Examples: (senza nome) | Example #2 | line: 82] [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
