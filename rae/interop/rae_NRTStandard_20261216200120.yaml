@@ -2219,8 +2219,12 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.attribute.AttributeCommonSteps.hasCertifiedDiscreteAttribute(AttributeCommonSteps.java:408)
     	at it.pagopa.pn.interop.cucumber.steps.attribute.AttributeCommonSteps.hasntCertifiedDiscreteAttribute(AttributeCommonSteps.java:364)
     	at ✽.l'utente "PA1" non possiede nessun attributo certificato discreto(classpath:it/pagopa/pn/cucumber/attribute/attribute-listing.feature:121)
-  procedure: ''
-  result: ''
+  procedure: |
+    Verificare lo stato del feature flag in ambiente e quello previsto dallo scenario. 
+    Controllare che i dati di cui sopra non coincidano.
+  result: |
+    Il test dà un falso positivo visto il feature flag abilitato in ambiente, diversamente
+    da quanto atteso dallo scenario.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[DISCRETE_ATTRIBUTE_CREATION_1b] La creazione di un attributo certificato discreto non va a buon fine
