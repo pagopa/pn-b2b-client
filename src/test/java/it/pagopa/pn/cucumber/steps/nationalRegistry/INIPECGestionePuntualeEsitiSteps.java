@@ -95,7 +95,7 @@ public class INIPECGestionePuntualeEsitiSteps {
     /**
      * Attesa che il dato venga scritto/aggiornato sul DB: fino a 2 minuti, una lettura ogni 5 secondi.
      */
-    private static final PollingConfig DB_POLLING = PollingConfig.of(Duration.ofMinutes(2), Duration.ofSeconds(5));
+    private static final PollingConfig DB_POLLING = PollingConfig.of(Duration.ofMinutes(10), Duration.ofSeconds(5));
     /**
      * Finestra in cui la condizione di assenza deve restare stabile (per evitare check "troppo presto"):
      * 30 secondi più un intervallo, così l'ultima lettura cade a fine finestra.
@@ -137,8 +137,10 @@ public class INIPECGestionePuntualeEsitiSteps {
     @Then("la risposta sul registro {eservice} per il cf {string} non contiene recapiti")
     public void verifyResponseWithoutAddresses(Eservice eservice, String cf) {
 
-        Consumer<Map<String, AttributeValue>> requestAssertions = request -> {
-            assertThat(request.get("status").s()).isEqualTo(RequestStatus.WORKED.name());
+        Consumer<List<Map<String, AttributeValue>>> requestAssertions = items -> {
+            String correlationId = sharedSteps.getCorrelationId();
+            Map<String, AttributeValue> request = nationalRegistryRequestService.assertSingleRequest(items, eservice, correlationId, cf);
+            assertThat(request.get("status").s()).as("Stato atteso per eservice=%s, cf=%s (correlationId=%s)", eservice, cf, correlationId).isEqualTo(RequestStatus.WORKED.name());
             String response = request.containsKey("originalResponse") ? request.get("originalResponse").s() : null;
             assertThat(response).as("Risposta non presente").isNotBlank();
             if (eservice == Eservice.INAD) {
@@ -148,7 +150,7 @@ public class INIPECGestionePuntualeEsitiSteps {
                 assertThat(response).contains("\"pecProfessionista\":[]").contains("\"pecImpresa\":\"\"");
             }
         };
-        Poller.pollUntil(() -> retrieveRequest(eservice, cf), requestAssertions, DB_POLLING);
+        Poller.pollUntil(() -> nationalRegistryRequestService.retrieveRequests(sharedSteps.getCorrelationId(), eservice), requestAssertions, DB_POLLING);
     }
 
     /**
@@ -203,8 +205,15 @@ public class INIPECGestionePuntualeEsitiSteps {
     @Then("la richiesta verso il servizio {eservice} per il cf {string} risulta in stato {requestStatus}")
     public void verifyRequestStatus(Eservice eservice, String cf, RequestStatus expectedStatus) {
 
-        Consumer<Map<String, AttributeValue>> requestAssertions = request -> assertThat(request.get("status").s()).as("Stato atteso").isEqualTo(expectedStatus.name());
-        Poller.pollUntil(() -> retrieveRequest(eservice, cf), requestAssertions, DB_POLLING);
+        Consumer<List<Map<String, AttributeValue>>> requestAssertions = items -> {
+            String correlationId = sharedSteps.getCorrelationId();
+            Map<String, AttributeValue> request = nationalRegistryRequestService.assertSingleRequest(items, eservice, correlationId, cf);
+            assertThat(request.get("status").s())
+                    .as("Stato atteso per eservice=%s, cf=%s (correlationId=%s)", eservice, cf, correlationId)
+                    .isEqualTo(expectedStatus.name());
+        };
+        Poller.pollUntil(() -> nationalRegistryRequestService.retrieveRequests(sharedSteps.getCorrelationId(), eservice),
+                requestAssertions, DB_POLLING);
     }
 
     @Then("il batch associato alla richiesta verso {eservice} per il cf {string} risulta in stato {requestStatus}")

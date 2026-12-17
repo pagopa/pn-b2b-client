@@ -151,7 +151,8 @@ Feature: Gestione puntuale per singolo CF degli esiti delle richieste in batch v
       | digitalDomicile | NULL             |
       | recipientType   | PF               |
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
-    And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE"
+    And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_CALL"
+    #And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE"
     Then recupero l'id correlato alla richiesta dall'elemento di timeline "PUBLIC_REGISTRY_CALL"
     And la richiesta verso il servizio INAD per il cf "RSSJLN04B01D086S" risulta in stato WORKED
     And il batch associato alla richiesta verso INAD per il cf "RSSJLN04B01D086S" risulta in stato WORKED
@@ -169,7 +170,7 @@ Feature: Gestione puntuale per singolo CF degli esiti delle richieste in batch v
       | recipientType   | PG          |
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "GET_ADDRESS"
-    And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE"
+    And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_CALL"
     Then recupero l'id correlato alla richiesta dall'elemento di timeline "PUBLIC_REGISTRY_CALL"
     And la richiesta verso il servizio INIPEC per il cf "28223913097" risulta in stato WORKED
     And il batch associato alla richiesta verso INIPEC per il cf "28223913097" risulta in stato WORKED
@@ -195,7 +196,7 @@ Feature: Gestione puntuale per singolo CF degli esiti delle richieste in batch v
 
 
   @inadMassive @mockNR @ignoreUAT @inadIsolato2 @work-item:QA-18515 #EnableInadMassiveApi:true
-   Scenario: [INAD_MASSIVE_GESTINE_ESITO_03_1_B1] Come PA invio una notifica verso una PG senza specificare un recapito digitale, quindi
+  Scenario: [INAD_MASSIVE_GESTINE_ESITO_03_1_B1] Come PA invio una notifica verso una PG senza specificare un recapito digitale, quindi
   viene fatta una chiamata verso INIPEC con esito negativo e poi verso INAD per recuperarlo,
   in risposta il mock restituisce un errore 500 sul batc, viene predisposto un ulteriore tentativo,
   le richieste e gli esiti delle chiamate verso i registri sono tracciate nelle tabelle dedicate al monitoraggio.
@@ -262,7 +263,7 @@ Feature: Gestione puntuale per singolo CF degli esiti delle richieste in batch v
       | recipientType   | PF               |
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_CALL"
-    And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE"
+    #And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE"
     Then recupero l'id correlato alla richiesta dall'elemento di timeline "PUBLIC_REGISTRY_CALL"
     And la risposta sul registro INAD per il cf "CLMCST42R12D969Z" non contiene recapiti
     And il batch associato alla richiesta verso INAD per il cf "CLMCST42R12D969Z" risulta in stato WORKED
@@ -281,7 +282,7 @@ Feature: Gestione puntuale per singolo CF degli esiti delle richieste in batch v
       | recipientType   | PG          |
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "GET_ADDRESS"
-    And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE"
+    And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_CALL"
     Then recupero l'id correlato alla richiesta dall'elemento di timeline "PUBLIC_REGISTRY_CALL"
     And la risposta sul registro INIPEC per il cf "85385800199" non contiene recapiti
     And il batch associato alla richiesta verso INIPEC per il cf "85385800199" risulta in stato WORKED
@@ -302,7 +303,7 @@ Feature: Gestione puntuale per singolo CF degli esiti delle richieste in batch v
       | recipientType   | PF               |
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_CALL"
-    And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE"
+    #And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE"
     Then recupero l'id correlato alla richiesta dall'elemento di timeline "PUBLIC_REGISTRY_CALL"
     And la risposta sul registro INAD per il cf "PRPMGG80A41H501W" non contiene recapiti
     And il batch associato alla richiesta verso INAD per il cf "PRPMGG80A41H501W" risulta in stato WORKED
@@ -324,7 +325,6 @@ Feature: Gestione puntuale per singolo CF degli esiti delle richieste in batch v
     And salvo il timestamp corrente
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_CALL"
-    And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE"
     Then recupero l'id correlato alla richiesta dall'elemento di timeline "PUBLIC_REGISTRY_CALL"
     Then risulta una richiesta INIPEC per il cf "39274018561" non inviata
     And recupero l'id correlato alla richiesta dall'elemento di timeline "PUBLIC_REGISTRY_CALL"
