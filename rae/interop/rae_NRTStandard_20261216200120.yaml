@@ -1176,12 +1176,18 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.checkDelegation(DelegationCreateStep.java:308)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.givenConsumerDelegatingTenantHasRequestedDelegationSuccessfully(DelegationCreateStep.java:136)
     	at ✽.l'ente delegante ha inoltrato una richiesta di delega in fruizione all'ente delegato con successo(classpath:it/pagopa/pn/cucumber/m2mgateway/delegations-consumer-fruizione.feature:31)
-  procedure: È stata svolta l'analisi dei log relativi al fallimento, seguita dalla riesecuzione del test in locale
-    avvenuta con successo.
-  result: Il fallimento è causato dall'interferenza di un test eseguito in parallelo, che ha modificato la disponibilità
-    a ricevere deleghe dell'ente delegato soggetto del test
+  procedure: |
+    Rieseguire lo scenario in locale e verificare che si concluda con successo.
+  result: |
+    Lo scenario, fallito in NRT, si conclude con successo nel rerun locale.
+
+    Una possibile causa del KO è il parallelismo tra scenari che modificano
+    la disponibilità a ricevere deleghe di uno stesso ente condiviso. Una
+    modifica concorrente può alterare la precondizione del test e produrre
+    un falso KO. I log disponibili non identificano la modifica responsabile
+    di questa specifica esecuzione.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19759
   matching:
     status: pending_confirmation
     source_rae: rae_NRTStandard_20261211204508.yaml
@@ -2261,10 +2267,18 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.checkDelegation(DelegationCreateStep.java:308)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.givenDelegatingTenantHasSuccessfullyRequestedDelegation(DelegationCreateStep.java:116)
     	at ✽.l'ente delegante ha inoltrato una richiesta di delega all'ente delegato con successo(classpath:it/pagopa/pn/cucumber/catalog/delegation-archiving.feature:53)
-  procedure: ''
-  result: ''
+  procedure: |
+    Rieseguire lo scenario in locale e verificare che si concluda con successo.
+  result: |
+    Lo scenario, fallito in NRT, si conclude con successo nel rerun locale.
+
+    Una possibile causa del KO è il parallelismo tra scenari che modificano
+    la disponibilità a ricevere deleghe di uno stesso ente condiviso. Una
+    modifica concorrente può alterare la precondizione del test e produrre
+    un falso KO. I log disponibili non identificano la modifica responsabile
+    di questa specifica esecuzione.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19759
 - id_test: '[DELEGATION_ARCHIVING_ESERVICE_ASYNC_TEMPLATE_INSTANCE_1.2] Un ente delegato può richiedere al delegante
     di avviare il processo di archiviazione del descrittore meno recente di un e-service asincrono creato da template
     [Examples: (senza nome) | Example #3 | line: 1110] [cucumber-report-nrt-bff-m2mv2.json]'
