@@ -2354,8 +2354,13 @@ ko:
     	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
     	at it.pagopa.pn.interop.cucumber.steps.authorization.ClientCommonSteps.accuratelyVerifyStatusCode(ClientCommonSteps.java:149)
     	at ✽.si ottiene response status code 200(classpath:it/pagopa/pn/cucumber/e-service-template/e-service-template-suffix.feature:75)
-  procedure: ''
-  result: ''
+  procedure: 'Eseguendo il test in locale è stato riconosciuto l''example fallito, e il problema è stato identificato
+    perché era noto che il requisito fosse cambiato di recente.'
+  result: |
+    Il requisito testato dal secondo esempio è recentemente cambiato: adesso il sistema effettua il trim dei
+    nomi dei suffissi prima di salvarli, dunque non è più possibile accodare una stringa di caratteri vuoti. 
+    L'example è stato rimosso e non sostituito da un test negativo, in quanto questo tipo di test è parte dei
+    test di contratto del repository qe_suit. Rif. https://pagopa.atlassian.net/browse/PIN-11664
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[INTEROP-EST-022] L''aggiunta di una risk analysis a un e-service template in stato DRAFT può essere
