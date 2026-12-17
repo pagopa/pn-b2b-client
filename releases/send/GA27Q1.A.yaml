@@ -63,10 +63,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20154
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-20154
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -122,15 +122,15 @@ release:
 
       # Valori: pn-b2b-client | qe_suit (repository degli scenari QA).
       # OBBLIGATORIO.
-      repo: pn-b2b-client
+      repo: qe_suit
       # Compilati dalla PR di epic_generator, oppure con riferimenti esistenti.
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20155
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-20155
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -191,10 +191,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20156
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-20156
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -254,10 +254,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20157
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-20157
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -318,10 +318,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20158
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-20158
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -380,10 +380,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20159
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-20159
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -444,10 +444,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20160
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-20160
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -504,10 +504,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20161
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-20161
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -565,10 +565,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20162
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-20162
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -628,10 +628,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20163
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-20163
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -690,10 +690,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20164
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-20164
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -751,10 +751,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20165
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-20165
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -812,10 +812,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20166
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-20166
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -873,10 +873,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20167
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-20167
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -934,10 +934,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20168
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-20168
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -995,10 +995,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20169
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-20169
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -1058,10 +1058,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20170
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-20170
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -1120,10 +1120,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20171
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-20171
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -1181,10 +1181,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20172
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-20172
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -1242,10 +1242,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20173
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-20173
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -1304,10 +1304,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20174
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-20174
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -1364,10 +1364,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20175
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-20175
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 
@@ -1425,10 +1425,10 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20176
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      branch:
+      branch: feature/QA-20176
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
 

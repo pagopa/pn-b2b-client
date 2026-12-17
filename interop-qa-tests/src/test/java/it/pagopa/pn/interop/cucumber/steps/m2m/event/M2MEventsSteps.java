@@ -42,7 +42,7 @@ public class M2MEventsSteps {
         m2mEventClient.setHttpCallExecutor(httpCallExecutor);
     }
 
-    @Before("@m2m-events or @m2m-purpose-template-events")
+    @Before("@m2m-events or @m2m-purpose-template-events or @m2m-events-tenant-discrete")
     public void initEventClient() {
         eventBaseline = null;
         m2mEventClient.setReferenceTime(Instant.now());
