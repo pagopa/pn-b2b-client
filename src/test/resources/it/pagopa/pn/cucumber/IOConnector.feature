@@ -10,7 +10,7 @@ Feature: connettore app IO per invio messaggi di cortesia per comunicazioni bona
 
   Rule: Con il webhook attivo consegna, lettura e fallimento arrivano dagli eventi di IO fino alla timeline della bonaria
 
-    @e2e @work-item:WI-2 @work-item:WI-3
+    @ricezione-asincrona-io @work-item:QA-20157
     Scenario: [IO_WEBHOOK_1.1] Consegna e lettura su App IO arrivano via webhook e compaiono una sola volta nella timeline della bonaria
       Given il destinatario è raggiungibile su App IO
           #IO con la sequenza del mock "<seq_consegna_lettura>"
@@ -40,7 +40,7 @@ Feature: connettore app IO per invio messaggi di cortesia per comunicazioni bona
       And la data degli esiti in timeline coincide con la data degli eventi IO registrata su DynamoDB
            # NUOVO: eventTimestamp = occurredAt
 
-    @e2e @work-item:WI-2
+    @ricezione-asincrona-io @work-item:QA-20157
     Scenario: [IO_WEBHOOK_1.2] La lettura che arriva prima della consegna produce comunque entrambi gli esiti una sola volta
       # read.true genera DELIVERED_TO_USER (se assente) e poi READ; il processed che arriva dopo non deve essere pubblicato
       Given il destinatario è raggiungibile su App IO
@@ -62,7 +62,7 @@ Feature: connettore app IO per invio messaggi di cortesia per comunicazioni bona
       And verifico che su DynamoDB la richiesta abbia raggiunto gli stati "DELIVERED_TO_USER,READ"
            # NUOVO
 
-    @e2e @work-item:WI-2
+    @ricezione-asincrona-io @work-item:QA-20157
     Scenario Outline: [IO_WEBHOOK_1.3] Un evento di consegna ripetuto non genera esiti doppi (<caso>)
       # La deduplica è per tipo di stato, non per eventId: anche lo stesso tipo con eventId diverso non va ripubblicato
       Given il destinatario è raggiungibile su App IO
@@ -85,7 +85,7 @@ Feature: connettore app IO per invio messaggi di cortesia per comunicazioni bona
         | stesso eventId               | <seq_consegna_duplicata> |
         | eventId diverso, stesso tipo | <seq_consegna_ripetuta>  |
 
-    @e2e @work-item:WI-2
+    @ricezione-asincrona-io @work-item:QA-20157
     Scenario: [IO_WEBHOOK_1.4] Il fallimento del recapito su IO non viene notificato e la bonaria passa al canale successivo
       # La campagna deve avere App IO come primo canale con timeout breve e un canale successivo.
       # L'attesa del canale successivo va calcolata sul timeout del primo canale (già nel contesto di PaymentEventsSetupSteps).
@@ -111,7 +111,7 @@ Feature: connettore app IO per invio messaggi di cortesia per comunicazioni bona
 
   Rule: Il consumer acquisisce, deduplica e pubblica gli esiti indipendentemente dall'ordine di arrivo
 
-    @e2e @alternativa @work-item:WI-2
+    @ricezione-asincrona-io @work-item:QA-20157
     Scenario: [IO_WEBHOOK_2.1] Consegna e lettura vengono acquisite su DynamoDB e pubblicate una sola volta su EventBridge
       Given viene generata una richiesta valida con senderServiceId "<SERVICE_ID_WEBHOOK_ON>" e sequenza del mock "<seq_consegna_lettura>"
              # ESTENDERE: createValidRequestWithSenderServiceId + " @io:<seq>" nel subject
@@ -129,7 +129,7 @@ Feature: connettore app IO per invio messaggi di cortesia per comunicazioni bona
       And verifico la presenza nei log di "/aws/ecs/pn-io-connector" negli ultimi 5 minuti di un solo evento EventBridge con causale "READ"
            # ESTENDERE
 
-    @e2e @work-item:WI-2
+    @ricezione-asincrona-io @work-item:QA-20157
     Scenario: [IO_WEBHOOK_2.2] Il fallimento del recapito viene salvato ma non pubblicato su EventBridge
       Given viene generata una richiesta valida con senderServiceId "<SERVICE_ID_WEBHOOK_ON>" e sequenza del mock "<seq_recapito_fallito>"
              # ESTENDERE
@@ -141,7 +141,7 @@ Feature: connettore app IO per invio messaggi di cortesia per comunicazioni bona
       And verifico l'assenza nei log di "/aws/ecs/pn-io-connector" negli ultimi 5 minuti dell'evento EventBridge con causale "IO_DELIVERY_FAILED"
            # ESTENDERE: verifyEventBridgeLog in negativo
 
-    @e2e @da-confermare @work-item:WI-2
+    @ricezione-asincrona-io @work-item:QA-20157
     Scenario: [IO_WEBHOOK_2.3] Una notifica di messaggio non letto dopo la lettura non fa tornare indietro lo stato
       Given viene generata una richiesta valida con senderServiceId "<SERVICE_ID_WEBHOOK_ON>" e sequenza del mock "<seq_letto_poi_non_letto>"
              # ESTENDERE
@@ -153,7 +153,7 @@ Feature: connettore app IO per invio messaggi di cortesia per comunicazioni bona
       And verifico la presenza nei log di "/aws/ecs/pn-io-connector" negli ultimi 5 minuti di un solo evento EventBridge con causale "READ"
            # ESTENDERE
 
-    @e2e @da-confermare @work-item:WI-2
+    @ricezione-asincrona-io @work-item:QA-20157
     Scenario Outline: [IO_WEBHOOK_2.4] Gli eventi transitori di IO non producono esiti (<evento>)
       Given viene generata una richiesta valida con senderServiceId "<SERVICE_ID_WEBHOOK_ON>" e sequenza del mock "<sequenza>"
              # ESTENDERE
