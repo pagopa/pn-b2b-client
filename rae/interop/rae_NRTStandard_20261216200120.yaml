@@ -1222,10 +1222,16 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
     	at it.pagopa.pn.interop.cucumber.steps.m2m.purpose.PurposesSteps.downloadPurposeDocument(PurposesSteps.java:377)
     	at ✽.l'utente tenta di ottenere il documento dell'analisi del rischio correlato alla finalità(classpath:it/pagopa/pn/cucumber/m2mgateway/purposes.feature:718)
-  procedure: ''
-  result: ''
+  procedure: |
+    Avvia l'esecuzione del test in locale e verifica che si concluda con successo.
+    Esamina i log del download del documento nella run remota.
+  result: |
+    La richiesta di download  fallisce con un errore 409 legato all'indisponibilità
+    del documento. Il polling viene effettuato per circa 3 minuti e si esaurisce senza successo.
+    L'errore può essere dovuto a un ritardo della piattaforma indotto dal carico
+    degli NRT eseguiti in parallelo.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-20177
 - id_test: '[M2M_PURPOSES_DOCUMENT_1] Il documento dell''analisi del rischio correlato a una finalità può essere
     visualizzato da un utente con ruolo M2M-ADMIN o M2M (Parte2#Scenario 24) [Examples: (senza nome) | Example #2
     | line: 724] [cucumber-report-m2mv3.json]'
@@ -1234,10 +1240,16 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
     	at it.pagopa.pn.interop.cucumber.steps.m2m.purpose.PurposesSteps.downloadPurposeDocument(PurposesSteps.java:377)
     	at ✽.l'utente tenta di ottenere il documento dell'analisi del rischio correlato alla finalità(classpath:it/pagopa/pn/cucumber/m2mgateway/purposes.feature:718)
-  procedure: ''
-  result: ''
+  procedure: |
+    Avvia l'esecuzione del test in locale e verifica che si concluda con successo.
+    Esamina i log del download del documento nella run remota.
+  result: |
+    La richiesta di download  fallisce con un errore 409 legato all'indisponibilità
+    del documento. Il polling viene effettuato per circa 3 minuti e si esaurisce senza successo.
+    L'errore può essere dovuto a un ritardo della piattaforma indotto dal carico
+    degli NRT eseguiti in parallelo.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-20177
 - id_test: '[AGREEMENT_DOWNLOAD_1] Per una richiesta di fruizione precedentemente creata dall’ente, la quale è in
     stato ACTIVE, alla richiesta di download dell''attestazione della richiesta di fruizione da parte di un utente
     con sufficienti permessi, va a buon fine [Examples: #-test-sui-ruoli | Example #1] [cucumber-report-nrt-bff-m2mv2.json]'
