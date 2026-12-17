@@ -395,10 +395,10 @@ public class RaddAltSteps {
         expectedDocumentsByType.forEach((type, expectedCount) -> {
             Long actualCount = actualDocumentsByType.get(type);
             Assertions.assertNotNull(actualCount, () -> String.format(
-                    "Tipo documento %s per lo IUN %s dichiarato nel feature ma non presente nella risposta.%nExpected: %s%nActual: %s.%nthis.startTransactionResponse: %s",
+                    "Tipo documento %s per lo IUN %s dichiarato nel feature ma non presente nella risposta.%nExpected: %s%nActual: %s",
                     type, sharedSteps.getNotificationIun(), expectedDocumentsByType, actualDocumentsByType));
             Assertions.assertEquals(expectedCount, actualCount, () -> String.format(
-                    "Numero di documenti per tipo %s per lo IUN %s non coerente.%nExpected: %s%nActual: %s.%nthis.startTransactionResponse: %s",
+                    "Numero di documenti per tipo %s per lo IUN %s non coerente.%nExpected: %s%nActual: %s",
                     type, sharedSteps.getNotificationIun(), expectedDocumentsByType, actualDocumentsByType));
         });
 
