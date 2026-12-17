@@ -66,4 +66,9 @@ public class PaymentEventsScenarioContext {
      * Data dell'ultimo pagamento pagoPA pubblicato: indica se il PAYMENT di una bonaria è stato scritto da pagoPA.
      */
     private Instant pagoPaPaymentDateTime;
+
+    /**
+     * Canale dell'ultimo pagamento pagoPA pubblicato; null se l'evento non lo riportava.
+     */
+    private String pagoPaPaymentChannel;
 }
