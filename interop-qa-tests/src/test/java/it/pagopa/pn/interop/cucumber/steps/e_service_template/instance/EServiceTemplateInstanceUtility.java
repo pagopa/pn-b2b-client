@@ -1,8 +1,8 @@
 package it.pagopa.pn.interop.cucumber.steps.e_service_template.instance;
 
+import it.pagopa.pn.interop.cucumber.utility.StringGenerator;
 import it.pagopa.pn.interop.cucumber.steps.SharedStepsContext;
 import it.pagopa.pn.interop.cucumber.steps.m2m.common.utils.AbstractResolver;
-import org.apache.commons.lang3.RandomStringUtils;
 
 import java.util.UUID;
 
@@ -35,7 +35,7 @@ public class EServiceTemplateInstanceUtility extends AbstractResolver {
         try {
             return sharedStepsContext.getIdentityService().getTenantName(tenantTypeOrName);
         } catch (IllegalArgumentException exception) {
-            return resolveOrParse(tenantTypeOrName, value -> value, () -> null, () -> null, () -> RandomStringUtils.insecure().nextAlphanumeric(8), () -> null);
+            return resolveOrParse(tenantTypeOrName, value -> value, () -> null, () -> null, () -> StringGenerator.randomLetters(8), () -> null);
         }
     }
 }

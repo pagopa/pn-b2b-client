@@ -58,9 +58,10 @@ jobs:
           import sys
           sys.path.insert(0, 'tools/generators/epic')
           from create_branches import github_call
+          from release_repositories import repositories
           manifest = yaml.safe_load(Path(os.environ['RELEASE_MANIFEST']).read_text())
-          repos = {item['repo'] for item in manifest['release']['work-items']
-                   if not item.get('qa_epic')}
+          repos = {name for item in manifest['release']['work-items']
+                   if not item.get('qa_epic') for name in repositories(item)}
           for repo in repos:
               token = os.environ['QE_SUIT_TOKEN'] if repo == 'qe_suit' else os.environ['GITHUB_TOKEN']
               if not token:

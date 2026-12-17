@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import sys
+from urllib.parse import quote
 from pathlib import Path
 
 import yaml
@@ -11,7 +12,7 @@ import yaml
 from .core import parse_test_cases
 from .collection import ScenarioCollector, CollectionError, active_source_specs, collect_from_sources, secondary_bases, validate_qa_epic
 from .markdown import render_document
-from .pr_sources import branches_for_sources, pinned_commits, resolve_pr_revisions
+from .pr_sources import approved_reviewers, branches_for_sources, pinned_commits, resolve_pr_revisions
 from .jira import issue_metadata
 from .state import digest, document_fingerprint, input_fingerprint, is_current, matches_state, save_state, source_path, version_history
 
@@ -21,7 +22,8 @@ def generate_pst(repo: Path, qa_epic: str, branch: str | list[str], config_path:
                  output_dir: Path | None = None, cases: list | None = None,
                  jira_base_url: str = '', jira_statuses: dict[str, str] | None = None,
                  versions: list[dict] | None = None,
-                 missing_sources: list[tuple[str, str]] | None = None) -> int:
+                 missing_sources: list[tuple[str, str]] | None = None,
+                 reviewers: list[str] | None = None) -> int:
     validate_qa_epic(qa_epic)
     config = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
     input_config = config.get("input", {})
@@ -41,7 +43,7 @@ def generate_pst(repo: Path, qa_epic: str, branch: str | list[str], config_path:
         output_config.get("include_technical_codes", False),
         output_config.get("layout", "cards"),
         output_config.get("technical_details", "none"),
-        qa_epic=qa_epic,
+        qa_epic=qa_epic, reviewers=reviewers,
         releases=release_metadata_for_qa_epic(repo, qa_epic),
         work_item_ids=work_item_ids_for_qa_epic(repo, qa_epic),
         excluded_fields=output_config.get("exclude_fields", []),
@@ -59,8 +61,12 @@ def generate_pst(repo: Path, qa_epic: str, branch: str | list[str], config_path:
     document += f"\n<details>\n<summary>Fonti ({source_count})</summary>\n\n"
     for case in cases:
         for source in case.sources:
+            repository = source.get('repo') or repo.resolve().name
+            github_repo = "qe_suit" if repository == "qe_suit" else "pn-b2b-client"
+            url = f"https://github.com/pagopa/{github_repo}/blob/{source['commit']}/{quote(source['path'])}"
+            label = source['path'].replace('`', '&#96;').replace('\n', ' ')
             document += (f"- `{case.test_id}` · `{source.get('repo', repo.resolve().name)}` / "
-                         f"`{source['branch']}` · `{source['commit']}` · `{source['path']}`\n")
+                         f"`{source['branch']}` · `{source['commit']}` · [`{label}`]({url})\n")
     document += "\n</details>\n"
     output = (output_dir if output_dir is not None else repo / "pst") / f"pst_{qa_epic}.md"
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -79,6 +85,11 @@ def release_metadata_for_qa_epic(repo: Path, qa_epic: str) -> list[dict]:
             releases.append({'version': release.get('version') or path.stem,
                              'product': release.get('product') or path.parent.name.upper(),
                              'status': release['status'],
+                             'resources': sorted({resource['name'].strip()
+                                for item in release.get('work-items', []) if item.get('qa_epic') == qa_epic
+                                for resource in item.get('resources') or []
+                                if isinstance(resource, dict) and isinstance(resource.get('name'), str)
+                                and resource['name'].strip()}),
                              'fix_version': release.get('fix_version')})
     return releases
 
@@ -119,7 +130,8 @@ def generate_active(repo: Path, config: Path,
                     use_state: bool = False,
                     selected_sources: dict[str, list[tuple[str, str]]] | None = None,
                     missing_branch_is_error: bool = False, *,
-                    commits: dict[tuple[str, str], str] | None = None) -> int:
+                    commits: dict[tuple[str, str], str] | None = None,
+                    pulls: dict | None = None) -> int:
     """Generate independent PSTs, preserving the existing output on conflicts."""
     settings = yaml.safe_load(config.read_text(encoding="utf-8")) or {}
     collector = ScenarioCollector(repo, settings.get("input", {}).get("id_pattern", r"\[([^\]]+)\]"))
@@ -128,6 +140,7 @@ def generate_active(repo: Path, config: Path,
     destination = output_dir if output_dir is not None else repo / 'pst'
     for legacy_html in destination.glob('pst_*.html'):
         legacy_html.unlink()
+    profiles = {}
     primaries = active_source_specs(repo, primary_only=True)
     for epic, specs in (selected_sources if selected_sources is not None else active_source_specs(repo)).items():
         try:
@@ -160,7 +173,13 @@ def generate_active(repo: Path, config: Path,
             bases = secondary_bases(repo, available, primary, repo_paths, commits)
             fingerprint = input_fingerprint(repo, config, epic, available, repo_paths, missing,
                                             commits=commits, bases=bases)
-            if use_state and is_current(destination, epic, fingerprint):
+            reviewers = None
+            if pulls is not None:
+                reviewers = sorted({person for spec in primary
+                                    for person in approved_reviewers(pulls.get(spec), profiles)})
+            document = document_fingerprint(repo, config, epic, missing, reviewers)
+            if (use_state and is_current(destination, epic, fingerprint)
+                    and matches_state(destination, epic, 'document', document)):
                 results.append(f"- {epic}: invariato{warning}")
                 continue
             cases = collect_from_sources(repo, epic, available, collector.pattern, repo_paths, commits=commits, bases=bases)
@@ -174,9 +193,9 @@ def generate_active(repo: Path, config: Path,
                 results.append(f'- {epic}: PST non ancora disponibile, nessuno scenario')
                 continue
             scenarios = digest(json.dumps(
-                [(case.test_id, case.semantic_content) for case in cases],
+                [(case.test_id, case.semantic_content, case.contributors, case.last_change_authors,
+                  [(s.get('repo'), s['branch'], s['path']) for s in case.sources]) for case in cases],
                 sort_keys=True, ensure_ascii=False).encode('utf-8'))
-            document = document_fingerprint(repo, config, epic, missing)
             if (use_state and
                     matches_state(destination, epic, 'scenarios', scenarios) and
                     matches_state(destination, epic, 'document', document)):
@@ -191,7 +210,7 @@ def generate_active(repo: Path, config: Path,
             jira_base_url, jira_statuses, jira_warning = issue_metadata(
                 [epic, *work_item_ids_for_qa_epic(repo, epic)])
             count = generate_pst(repo, epic, [], config, collector, output_dir, cases,
-                                 jira_base_url, jira_statuses, versions, missing)
+                                 jira_base_url, jira_statuses, versions, missing, reviewers)
             save_state(destination, epic, fingerprint, scenarios, document, versions)
             results.append(f"- {epic}: generato ({count} scenari)" +
                            (f"; {jira_warning}" if jira_warning else "") + warning)
@@ -232,14 +251,15 @@ def main() -> int:
             if not separator or not name or not path:
                 parser.error("--source-repo requires NAME=PATH")
             paths[name] = Path(path)
-        sources = commits = None
+        sources = commits = pulls = None
         if args.resolve_pr_sources:
             configured = active_source_specs(args.repo)
-            resolved = resolve_pr_revisions(args.repo, configured, paths)
+            pulls = {}
+            resolved = resolve_pr_revisions(args.repo, configured, paths, pulls=pulls)
             sources = branches_for_sources(configured, resolved)
             commits = pinned_commits(resolved)
         return generate_active(args.repo, args.config, args.output_dir, paths, args.use_state,
-                               selected_sources=sources, commits=commits)
+                               selected_sources=sources, commits=commits, pulls=pulls)
 
     if len(sys.argv) > 1 and sys.argv[1] == "discover":
         parser = argparse.ArgumentParser(description="Inspect active releases and QA Epics")
