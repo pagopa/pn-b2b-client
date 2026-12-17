@@ -84,6 +84,15 @@ class ReleaseCollectionTests(unittest.TestCase):
         with self.assertRaisesRegex(CollectionError, "ID in brackets: Additional"):
             collect_release(self.repo, "QA-123")
 
+    def test_tag_removal_preserves_scenario_identity(self):
+        self.git(self.repo, "checkout", "feature/local")
+        path = self.repo / "local.feature"
+        path.write_text(path.read_text().replace("@manual ", ""))
+        self.commit(self.repo, "automate local test")
+        group, = collect_release(self.repo, "QA-123", {"qe_suit": self.qe})["test_sets"]
+        self.assertEqual(group["non_manual_ids"], ["LOCAL_1"])
+        self.assertEqual([test["scenario_id"] for test in group["tests"]], ["REMOTE_1"])
+
     def test_collects_one_epic_set_from_two_repositories(self):
         result = collect_release(self.repo, "QA-123", {"qe_suit": self.qe})
         self.assertEqual(len(result["test_sets"]), 1)
@@ -99,6 +108,21 @@ class ReleaseCollectionTests(unittest.TestCase):
         self.assertTrue(matches)
         self.assertIn("Source: qe_suit · remote.feature ·", report)
         self.assertIn("**Expected Result**", report)
+
+    def test_draft_is_per_scenario_in_one_feature(self):
+        branch = "feature/local"
+        self.git(self.repo, "checkout", branch)
+        path = self.repo / "local.feature"
+        path.write_text(path.read_text() + "  @manual @work-item:QA-123\n"
+                        "  Scenario: [LOCAL_2] Other\n    Then unchanged\n")
+        self.commit(self.repo, "two scenarios")
+        self.git(self.repo, "branch", "-f", "develop", "HEAD")
+        path.write_text(path.read_text().replace("ottengo locale", "ottengo diverso"))
+        self.commit(self.repo, "one changed result")
+        group, = collect_release(self.repo, "QA-123", source_specs={"QA-123": [("", branch)]},
+                                 commits={("", branch): self.git(self.repo, "rev-parse", branch)})["test_sets"]
+        self.assertEqual([(t["scenario_id"], t["draft"]) for t in group["tests"]],
+                         [("LOCAL_1", True), ("LOCAL_2", False)])
 
     def test_collects_pinned_commit_even_after_branch_moves(self):
         branch = "feature/local"

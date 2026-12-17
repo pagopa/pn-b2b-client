@@ -1,5 +1,6 @@
 package it.pagopa.pn.interop.cucumber.steps.catalog;
 
+import it.pagopa.pn.interop.cucumber.utility.StringGenerator;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.When;
 import it.pagopa.interop.agreement.domain.EServiceDescriptor;
@@ -9,7 +10,6 @@ import it.pagopa.pn.interop.cucumber.steps.ClientTokenConfigurator;
 import it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService;
 import it.pagopa.pn.interop.cucumber.steps.SharedStepsContext;
 import it.pagopa.pn.interop.cucumber.steps.common.EServicesCommonContext;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.jeasy.random.randomizers.text.StringRandomizer;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.http.HttpStatus;
@@ -48,7 +48,7 @@ public class EServiceCreationSteps {
     public void userCreatesEserviceInSyncMode(Boolean isAsynchronous, String technology, EServiceMode eServiceMode) {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
         EServiceSeed eServiceSeed = new EServiceSeed()
-                .name(String.format("e-service-%s", sharedStepsContext.getTestSeed()))
+                .name(String.format("e-service-%s", sharedStepsContext.getEServiceNameSeed()))
                 .description("Questo è un e-service di test")
                 .technology(EServiceTechnology.fromValue(technology))
                 .mode(eServiceMode)
@@ -61,7 +61,7 @@ public class EServiceCreationSteps {
     @Given("l'utente ha già creato un e-service contenente anche il primo descrittore")
     public void userCreateEServiceWithDescriptor() {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
-        String eserviceName = String.format("e-service-%s", sharedStepsContext.getTestSeed());
+        String eserviceName = String.format("e-service-%s", sharedStepsContext.getEServiceNameSeed());
         EServiceDescriptor eServiceDescriptor = dataPreparationService.createEServiceAndDraftDescriptor(new EServiceSeed().name(eserviceName), new UpdateEServiceDescriptorSeed());
         EServicesCommonContext eServicesCommonContext = sharedStepsContext.getEServicesCommonContext();
         eServicesCommonContext.setName(eserviceName);
@@ -80,7 +80,7 @@ public class EServiceCreationSteps {
 
         String eServiceName = name.replace("%blank%", " ");
         eServiceName = RANDOM_NAME_PLACEHOLDER.matcher(eServiceName)
-                .replaceAll(match -> RandomStringUtils.insecure().nextAlphanumeric(Integer.parseInt(match.group(1))));
+                .replaceAll(match -> StringGenerator.randomLetters(Integer.parseInt(match.group(1))));
 
         EServiceSeed seed = new EServiceSeed();
         seed.name(eServiceName)
@@ -104,7 +104,7 @@ public class EServiceCreationSteps {
     @When("l'utente crea un e-service con una descrizione di {int} caratteri")
     public void userCreatesEservice(Integer descriptionLength) {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
-        String eserviceName = String.format("e-service-%s", sharedStepsContext.getTestSeed());
+        String eserviceName = String.format("e-service-%s", sharedStepsContext.getEServiceNameSeed());
 
         String eServiceDescription = descriptionLength == null ?
                 "Questo è un e-service di test" :

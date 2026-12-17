@@ -10,6 +10,9 @@ import sys
 
 import yaml
 
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from release_repositories import repositories
+
 
 def git(repo, *args):
     result = subprocess.run(
@@ -79,7 +82,7 @@ def prepare(repo, qa_epic):
     metadata = {
         'qa_epic': qa_epic,
         'product_work_item': product_issue,
-        'qa_repo': item.get('repo'),
+        **({'qa_repos': list(repositories(item))} if 'repos' in item else {'qa_repo': item.get('repo')}),
         'qa_branch': item.get('branch'),
         'product': product,
         'release': version,

@@ -136,7 +136,7 @@ public class ReadModelPaginationSteps {
             case "catalogo" -> {
                 String keyword = filters.get("keyword");
                 String q = "corrente".equals(keyword) ? context.getEServicesCommonContext().getName()
-                        : String.valueOf(context.getTestSeed()) + (keyword == null ? "" : "-" + keyword);
+                        : context.getEServiceNameSeed() + (keyword == null ? "" : "-" + keyword);
                 Assertions.assertNotNull(q, "Nome dell'e-service corrente assente");
                 context.getHttpCallExecutor().performCall(() -> clients.getEServiceClient().getEServicesCatalog(
                         offset, limit, q, tenantIds(filters.get("producer")), List.of(),

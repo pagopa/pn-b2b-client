@@ -52,14 +52,17 @@ def review(context, model, timeout=600):
         raise ValueError(f'Copilot ha terminato con codice {result.returncode}. {result.stderr.strip()}')
     if not result.stdout.strip():
         raise ValueError('Copilot ha restituito una review vuota.')
+    branches = context.get('qa_branch_context', {})
+    def summary(branch):
+        return {key: value for key, value in branch.items() if key != 'files'}
+
     provenance = {
         'model': model, 'copilot_version': version,
         'copilot_elapsed_seconds': elapsed,
         'copilot_usage': usage,
         'request_sha256': hashlib.sha256(request.encode('utf-8')).hexdigest(),
         'inputs': context['metadata'],
-        'qa_branch': {key: value for key, value in context.get('qa_branch_context', {}).items()
-                      if key != 'files'},
+        'qa_branch': [summary(b) for b in branches] if isinstance(branches, list) else summary(branches),
         'prompt_sha256': context['prompt']['sha256'],
         'confluence_pages': [{key: value for key, value in page.items() if key != 'content'}
                              for page in context.get('confluence_pages', [])],

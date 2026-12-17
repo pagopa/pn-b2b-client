@@ -46,7 +46,7 @@ public class PurposeActivationStep {
     @Given("{string} ha già creato e pubblicato un e-service con una soglia di carico tale da gestire una sola chiamata")
     public void tenantHasAlreadyCreatedAndPublishedEService(String tenantType) {
         clientTokenConfigurator.setBearerToken(identityService.getToken(tenantType, null));
-        String eserviceName = String.format("e-service-%d", sharedStepsContext.getTestSeed());
+        String eserviceName = String.format("e-service-%s", sharedStepsContext.getEServiceNameSeed());
 
         EServiceDescriptor eServiceDescriptor = dataPreparationService.createEServiceAndDraftDescriptor(
                 new EServiceSeed().name(eserviceName),

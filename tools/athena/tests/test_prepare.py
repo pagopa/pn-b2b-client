@@ -40,6 +40,13 @@ class PrepareTests(unittest.TestCase):
                             'repo': 'qe_suit', 'branch': 'feature/QA-123'}],
         }}))
 
+    def test_qa_repositories_share_branch(self):
+        path = self.repo / 'releases/send/1.yaml'
+        path.write_text(path.read_text().replace('repo: qe_suit', 'repos: [pn-b2b-client, qe_suit]'))
+        metadata, _ = module.prepare(self.repo, 'QA-123')
+        self.assertEqual(metadata['qa_repos'], ['pn-b2b-client', 'qe_suit'])
+        self.assertEqual(metadata['qa_branch'], 'feature/QA-123')
+
     def test_reads_pinned_snapshot_and_product_issue_even_for_closed_release(self):
         metadata, text = module.prepare(self.repo, 'QA-123')
         self.assertEqual(text, '# PST originale\n')

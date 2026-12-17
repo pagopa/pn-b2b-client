@@ -1,5 +1,6 @@
 package it.pagopa.pn.interop.cucumber.steps.catalog;
 
+import it.pagopa.pn.interop.cucumber.utility.StringGenerator;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.When;
 import it.pagopa.interop.authorization.service.identity.IdentityService;
@@ -7,7 +8,6 @@ import it.pagopa.interop.common.IHttpExecutor;
 import it.pagopa.interop.generated.openapi.clients.bff.model.*;
 import it.pagopa.pn.interop.cucumber.steps.ClientTokenConfigurator;
 import it.pagopa.pn.interop.cucumber.steps.SharedStepsContext;
-import org.apache.commons.lang3.RandomStringUtils;
 
 import it.pagopa.pn.interop.cucumber.steps.catalog.utils.CatalogResolver;
 
@@ -53,7 +53,7 @@ public class EServiceUpdateSteps {
     public void eServiceNameUpdate() {
         final String prefix = "e-service-";
         final int totalLength = 60;
-        String nameToUpdate = prefix + RandomStringUtils.insecure().nextNumeric(totalLength - prefix.length());
+        String nameToUpdate = prefix + StringGenerator.randomLetters(totalLength - prefix.length());
 
         IHttpExecutor httpCallExecutor = sharedStepsContext.getHttpCallExecutor();
         httpCallExecutor.performCall(
@@ -146,7 +146,7 @@ public class EServiceUpdateSteps {
 
     private void userUpdateEServiceImpl() {
         this.userUpdateEServiceImpl(new UpdateEServiceSeed()
-                .name(String.format("e-service - %d", sharedStepsContext.getTestSeed()))
+                .name(String.format("e-service - %s", sharedStepsContext.getEServiceNameSeed()))
                 .description("Nuova descrizione")
                 .mode(EServiceMode.DELIVER)
                 .technology(EServiceTechnology.SOAP)

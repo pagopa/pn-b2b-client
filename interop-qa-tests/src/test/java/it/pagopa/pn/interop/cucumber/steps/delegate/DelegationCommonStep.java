@@ -1,5 +1,6 @@
 package it.pagopa.pn.interop.cucumber.steps.delegate;
 
+import it.pagopa.pn.interop.cucumber.utility.StringGenerator;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import it.pagopa.interop.agreement.domain.EServiceDescriptor;
@@ -22,7 +23,6 @@ import org.springframework.web.client.HttpClientErrorException;
 
 import java.util.Objects;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 
 import static it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.DelegationAvailabilityStrategy.producerStrategyUsing;
 import static org.apache.commons.lang3.ObjectUtils.allNull;
@@ -126,9 +126,7 @@ public class DelegationCommonStep {
         clientTokenConfigurator.setBearerToken(identityService.getToken(producer, null));
 
         if (createEService) {
-            String eserviceName = String.format("e-service-%d-%d",
-                    sharedStepsContext.getTestSeed(),
-                    ThreadLocalRandom.current().nextInt(0, Integer.MAX_VALUE));
+            String eserviceName = StringGenerator.randomName("e-service-" + sharedStepsContext.getEServiceNameSeed());
             // Il delegante crea l'e-service e vi associa un'interfaccia
             CatalogCommonSteps.createEServiceWithDescriptor(
                 "DRAFT",

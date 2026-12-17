@@ -75,8 +75,10 @@ consuntivi Jira e non ripartisce la stima tra più persone. Stime mancanti
 sono indicate come da stimare, non come zero; stime non numeriche o negative
 sono segnalate come non valide. La stima riguarda analisi/progettazione e
 implementazione, non l'esecuzione o l'analisi degli esiti.
-`PR non presente` indica nessuna PR aperta verso `develop`, non l'assenza
-di PR già unite o chiuse. Se un'Epic ricorre su più attività, viene riportato
+Con `repo`, `PR non presente` indica che non ci sono PR aperte verso `develop`.
+Con `repos`, il Recap mostra effort e PST una sola volta e verifica ogni repository
+separatamente. Se trova una PR integrata verso `develop`, la segnala e omette
+gli avvisi sul branch eliminato e sulla PR mancante. Se un'Epic ricorre su più attività, viene riportato
 anche il work item per distinguere le stime.
 I controlli ordinari riusciti non sono ripetuti su ogni riga; avvisi,
 integrità non corrispondente e dati non disponibili restano visibili.
@@ -142,8 +144,7 @@ risorse assegnate precede oggi di almeno un giorno di calendario, l'attività
 di una PR aperta o del PST produce un avviso in evidenza. È un segnale per
 i Principal Lead; l'avviso indica la data di inizio e i giorni trascorsi. Un dato
 non accessibile non viene trattato come assente. Le allocazioni ambigue e
-quelle delle altre persone non innescano questo avviso. `PR non presente`
-continua a riferirsi alle PR aperte: potrebbe esistere una PR già merged.
+quelle delle altre persone non innescano questo avviso.
 
 I termini prossimi o superati sono evidenziati in grassetto; un'allocazione
 di una sola data è mostrata come `il 09/12`. Le altre allocazioni sono

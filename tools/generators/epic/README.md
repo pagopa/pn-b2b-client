@@ -24,8 +24,8 @@ ferma se non lo trova. Due prodotti possono avere release con lo stesso nome.
 Il manifest deve avere `release.status: in-progress`, una versione e almeno un
 work item. Ogni work item deve avere `id` come chiave Jira e `sequence` come
 intero positivo stabile. La coppia `(id, sequence)` deve essere unica nella
-release. Ogni work item deve indicare `repo: pn-b2b-client` oppure
-`repo: qe_suit`, cioè il repository fisico degli scenari QA. Le righe
+release. Per un repository usare `repo: pn-b2b-client` o `repo: qe_suit`.
+Per una sola QE Epic su entrambi usare esclusivamente `repos: [pn-b2b-client, qe_suit]`. Le righe
 `qa_epic:` e `branch:` devono sempre essere presenti, anche quando sono vuote
 prima della generazione. Questa regola si applica ai manifest usati con
 `epic_generator` per le nuove release; i manifest già avviati restano intatti.
@@ -112,11 +112,12 @@ file locale; branch e PR vengono creati soltanto dalla Action. Le chiavi
 create o recuperate compaiono nei log. La Action
 apre o aggiorna una singola PR per manifest usando il token GitHub del workflow;
 il repository deve consentire a GitHub Actions di creare pull request. La
-Action crea o riusa `feature/<QA-Epic-Key>` nel repository indicato da `repo`,
-partendo da `develop`, e propone anche il campo `branch` nella stessa PR.
+Action crea o riusa `feature/<QA-Epic-Key>` in ogni repository indicato, partendo dal relativo
+`develop`. Compila `branch` una sola volta dopo il successo su tutti i repository.
+Se il secondo setup fallisce, il primo branch resta disponibile per il rilancio.
 Per `pn-b2b-client` usa `GITHUB_TOKEN`; per `qe_suit` occorre configurare
 `QE_SUIT_TOKEN` come secret con permesso Contents: write su `pagopa/qe_suit`.
-I manifest storici con `repo` assente devono essere aggiornati prima di usarli
+I manifest storici senza `repo` né `repos` devono essere aggiornati prima di usarli
 con questo generatore. La ricerca Jira può non vedere immediatamente una issue
 appena creata: dopo un errore, verificare i log e Jira prima del rilancio.
 

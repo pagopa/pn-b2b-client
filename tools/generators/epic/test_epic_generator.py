@@ -11,6 +11,21 @@ class PreviewTest(unittest.TestCase):
         folder.mkdir()
         return folder / "release.yaml"
 
+    def test_one_epic_for_two_repositories(self):
+        manifest = self.manifest_path(self.enterContext(tempfile.TemporaryDirectory()))
+        template = ("release:\n  version: 2.26.0\n  status: in-progress\n  work-items:\n"
+                    "    - id: PIN-1\n      sequence: 1\n      qa_epic:\n      branch:\n      {}\n")
+        manifest.write_text(template.format("repos: [pn-b2b-client, qe_suit]"))
+        request, = preview(manifest)
+        self.assertEqual(request["repos"], ["pn-b2b-client", "qe_suit"])
+        self.assertEqual(request["label"], "release-2.26.0-PIN-1-1")
+        for invalid in ("repos: []", "repos: qe_suit", "repos: [qe_suit]",
+                        "repos: [qe_suit, qe_suit]", "repos: [qe_suit, other]",
+                        "repo: pn-b2b-client\n      repos: [pn-b2b-client, qe_suit]"):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                manifest.write_text(template.format(invalid))
+                preview(manifest)
+
     def test_preview_skips_existing_epics_and_links_new_ones(self):
         with tempfile.TemporaryDirectory() as directory:
             manifest = self.manifest_path(directory)

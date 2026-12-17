@@ -45,9 +45,10 @@ def input_fingerprint(repo: Path, config: Path, epic: str, specs: list[tuple[str
 
 
 def document_fingerprint(repo: Path, config: Path, epic: str,
-                         missing: list[tuple[str, str]] | None = None) -> str:
+                         missing: list[tuple[str, str]] | None = None,
+                         reviewers: list[str] | None = None) -> str:
     from .cli import work_item_ids_for_qa_epic, release_metadata_for_qa_epic
-    value = (4, digest(config.read_bytes()), work_item_ids_for_qa_epic(repo, epic),
+    value = (5, reviewers, digest(config.read_bytes()), work_item_ids_for_qa_epic(repo, epic),
              release_metadata_for_qa_epic(repo, epic), missing or [])
     return digest(json.dumps(value, sort_keys=True).encode())
 

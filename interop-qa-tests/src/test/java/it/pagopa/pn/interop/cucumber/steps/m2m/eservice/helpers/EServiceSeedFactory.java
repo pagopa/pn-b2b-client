@@ -24,7 +24,7 @@ public class EServiceSeedFactory {
 
     public EServiceSeed defaultEServiceSeed() {
         return new EServiceSeed()
-                .name(String.format("e-service-%s", sharedStepsContext.getTestSeed()))
+                .name(String.format("e-service-%s", sharedStepsContext.getEServiceNameSeed()))
                 .description("e-service di test")
                 .descriptor(this.defaultDescriptorSeedForEServiceCreation())
                 .technology(EServiceTechnology.REST)
