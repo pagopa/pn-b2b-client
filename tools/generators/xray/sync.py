@@ -59,7 +59,7 @@ def active_items(repo):
 
 def search(jira, jql, *, properties=()):
     issues = []
-    body = {"jql": jql, "fields": ["summary", "labels", "status", "customfield_10648"], "maxResults": 100}
+    body = {"jql": jql, "fields": ["summary", "labels", "status", "issuelinks", "customfield_10648"], "maxResults": 100}
     if properties:
         body["properties"] = list(properties)
     while True:
@@ -175,6 +175,19 @@ def source_digest(test, product):
     return sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:32]
 
 
+def ensure_epic_link(jira, epic, issue_id, links):
+    for link in links:
+        if link["type"]["name"].casefold() == "relates" and any(
+            link.get(side, {}).get("key") == epic for side in ("inwardIssue", "outwardIssue")
+        ):
+            return
+    jira.call("POST", "/rest/api/3/issueLink", {
+        "type": {"name": "Relates"},
+        "inwardIssue": {"id": issue_id},
+        "outwardIssue": {"key": epic},
+    })
+
+
 def synchronize(jira, xray, group, product, draft):
     epic = group["qa_epic"]
     labels = [epic, OWNER_LABEL]
@@ -201,6 +214,9 @@ def synchronize(jira, xray, group, product, draft):
         by_label[label] = issue
 
     current = members(xray, test_set["id"]) if test_set else set()
+    # Traceability is independent of content changes, fingerprints and workflow status.
+    if test_set:
+        ensure_epic_link(jira, epic, test_set["id"], test_set["fields"]["issuelinks"])
     desired = set()
     blocked = 0
 
@@ -236,6 +252,7 @@ def synchronize(jira, xray, group, product, draft):
         issue = by_label.get(identity)
         if issue:
             issue_id = issue["id"]
+            ensure_epic_link(jira, epic, issue_id, issue["fields"]["issuelinks"])
             member = issue_id in current
             was_draft = issue["fields"]["summary"].startswith("[DRAFT] ")
             unchanged = previous.get(issue_id) == digest and was_draft == test_draft
@@ -248,7 +265,7 @@ def synchronize(jira, xray, group, product, draft):
             same_steps = [{k: step[k] or "" for k in STEP_FIELDS} for step in old_steps] == steps
             changes = field_changes(issue, summary, product)
             if not member or not same_steps or changes:
-                # Complete all status checks before either system receives a write.
+                # Complete all status checks before changing steps or fields.
                 operations = ["UPDATE" if member else "ATTACH"]
                 if changes and not same_steps:
                     operations.append("UPDATE FIELDS")
@@ -273,6 +290,7 @@ def synchronize(jira, xray, group, product, draft):
             if created["warnings"]:
                 raise ValueError(created["warnings"])
             issue_id = created["test"]["issueId"]
+            ensure_epic_link(jira, epic, issue_id, [])
             desired.add(issue_id)
             snapshot[issue_id] = digest
 
@@ -287,6 +305,7 @@ def synchronize(jira, xray, group, product, draft):
         if created["warnings"]:
             raise ValueError(created["warnings"])
         set_id = created["testSet"]["issueId"]
+        ensure_epic_link(jira, epic, set_id, [])
         test_set = {"id": set_id, "key": set_id}
         if allowed(None, "-", "SAVE SNAPSHOT"):
             save_snapshot(jira, set_id, previous, snapshot, previous_slot)

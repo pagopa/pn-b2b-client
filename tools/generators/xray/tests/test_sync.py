@@ -9,6 +9,9 @@ from unittest.mock import ANY, Mock, patch
 from sync import integrated_at, OWNER_LABEL, SNAPSHOT, main, scenario_label, source_digest, synchronize, live_status, is_todo
 
 
+EPIC_LINKS = [{"type": {"name": "Relates"}, "inwardIssue": {"key": "QA-123"}}]
+
+
 class SynchronizationTests(unittest.TestCase):
     def setUp(self):
         self.status = self.enterContext(patch("sync.live_status", side_effect=lambda jira, issue:
@@ -74,15 +77,57 @@ class SynchronizationTests(unittest.TestCase):
         group = {"qa_epic": "QA-123", "summary": "Test manuali QA-123",
                  "tests": [], "non_manual_ids": retained}
         test_set = {"id": "1", "key": "QA-101", "fields": {
-            "status": {"name": "To Do"}, "summary": group["summary"], "customfield_10648": {"value": "SEND"}}}
+            "issuelinks": EPIC_LINKS, "status": {"name": "To Do"}, "summary": group["summary"], "customfield_10648": {"value": "SEND"}}}
         test = {"id": "2", "key": "QA-102", "fields": {
-            "summary": "[OLD] Original", "status": {"name": status}, "labels": [OWNER_LABEL, scenario_label("OLD")]}}
+            "summary": "[OLD] Original", "issuelinks": EPIC_LINKS, "status": {"name": status}, "labels": [OWNER_LABEL, scenario_label("OLD")]}}
         jira = Mock()
         jira.call.side_effect = [{"issues": [test_set]}, {"issues": [test]},
                                  {"transitions": transitions}, {}]
         xray = Mock(side_effect=[{"getTestSet": {"tests": {"total": 2, "results": [
             {"issueId": "2"}, {"issueId": "3"}]}}}, {}])
         return jira, xray, group
+
+    def test_backfill_locked_unchanged_issues_and_retry(self):
+        jira, xray, group = self.removal("Done")
+        test = {"scenario_id": "OLD", "summary": "[OLD] Original", "steps": []}
+        group["tests"] = [test]
+        sets, tests, *_ = jira.call.side_effect
+        test_set = sets["issues"][0]
+        test_set["properties"] = {SNAPSHOT: {"tests": {"2": source_digest(test, "SEND")}}}
+        test_set["fields"]["status"]["name"] = "Done"
+        test_set["fields"]["issuelinks"] = []
+        links = [{"type": {"name": "Tests"}, "outwardIssue": {"key": "PN-1"}},
+                 {"type": {"name": "Relates"}, "inwardIssue": {"key": "QA-99"}}]
+        tests["issues"][0]["fields"]["issuelinks"] = links
+        members = next(xray.side_effect)
+        xray.side_effect = [members, members]
+        jira.call.side_effect = [sets, tests, {}, {}, sets, tests]
+        synchronize(jira, xray, group, "SEND", False)
+        for request in jira.call.call_args_list[:2]:
+            self.assertIn("issuelinks", request.args[2]["fields"])
+        self.assertEqual([c.args for c in jira.call.call_args_list[2:]], [
+            ("POST", "/rest/api/3/issueLink", {"type": {"name": "Relates"},
+             "inwardIssue": {"id": issue_id}, "outwardIssue": {"key": "QA-123"}})
+            for issue_id in ("1", "2")])
+        test_set["fields"]["issuelinks"] = EPIC_LINKS
+        links.append({"type": {"name": "Relates"}, "outwardIssue": {"key": "QA-123"}})
+        synchronize(jira, xray, group, "SEND", False)
+        self.assertEqual(jira.call.call_count, 6)
+        self.assertTrue(all("getTestSet" in c.args[0] for c in xray.call_args_list))
+        self.status.assert_not_called()
+
+    def test_new_test_and_set_link_by_jira_id(self):
+        jira = Mock()
+        jira.call.side_effect = [{"issues": []}, {"issues": []}, {}, {}, {}]
+        xray = Mock(side_effect=[{"createTest": {"test": {"issueId": "2"}, "warnings": []}},
+                                {"createTestSet": {"testSet": {"issueId": "1"}, "warnings": []}}])
+        self.status.side_effect = None
+        self.status.return_value = "To Do"
+        group = {"qa_epic": "QA-123", "summary": "Manual", "tests": [
+            {"scenario_id": "NEW", "summary": "New", "steps": []}]}
+        synchronize(jira, xray, group, "SEND", False)
+        self.assertEqual([c.args[2]["inwardIssue"]["id"] for c in jira.call.call_args_list
+                          if c.args[1] == "/rest/api/3/issueLink"], ["2", "1"])
 
     def test_deletion_rejects_by_destination_and_detaches_only_generated_members(self):
         jira, xray, group = self.removal(transitions=[
@@ -155,7 +200,7 @@ class SynchronizationTests(unittest.TestCase):
     def test_blocked_member_keeps_fingerprint_and_next_member_updates(self):
         group = {"qa_epic": "QA-123", "summary": "Manual", "tests": [
             {"scenario_id": sid, "summary": f"[{sid}] New", "steps": []} for sid in ("A", "B")]}
-        base = {"status": {"name": "To Do"}, "customfield_10648": {"value": "SEND"}}
+        base = {"issuelinks": EPIC_LINKS, "status": {"name": "To Do"}, "customfield_10648": {"value": "SEND"}}
         test_set = {"id": "10", "key": "QA-10", "fields": {**base, "summary": "Manual"},
                     "properties": {SNAPSHOT: {"tests": {"A": "oldA", "B": "oldB"}}}}
         issues = [{"id": sid, "key": f"QA-{idx}", "fields": {**base, "summary": f"[DRAFT] [{sid}] Old",
@@ -202,11 +247,11 @@ class SynchronizationTests(unittest.TestCase):
     def test_merge_removes_draft_from_existing_issues_without_rewriting_steps(self):
         identity = "qe-xray-scenario-" + sha256(b"MANUAL_1").hexdigest()
         test_set = {"id": "1", "key": "QA-101", "fields": {
-            "status": {"name": "To Do"}, "summary": "[DRAFT] Test manuali QA-123", "labels": ["QA-123"],
+            "issuelinks": EPIC_LINKS, "status": {"name": "To Do"}, "summary": "[DRAFT] Test manuali QA-123", "labels": ["QA-123"],
             "customfield_10648": {"value": "SEND"},
         }}
         test = {"id": "2", "key": "QA-102", "fields": {
-            "summary": "[DRAFT] [MANUAL_1] Manual test", "status": {"name": "To Do"},
+            "summary": "[DRAFT] [MANUAL_1] Manual test", "issuelinks": EPIC_LINKS, "status": {"name": "To Do"},
             "labels": ["QA-123", OWNER_LABEL, identity],
             "customfield_10648": {"value": "SEND"},
         }}
@@ -239,11 +284,11 @@ class SynchronizationTests(unittest.TestCase):
                          for sid in ("A", "B", "C")]
                 group = {"qa_epic": "QA-123", "summary": "Manual", "tests": tests}
                 issues = [{"id": t["scenario_id"], "key": f"QA-{idx}", "fields": {
-                    "summary": t["summary"], "status": {"name": "To Do"},
+                    "summary": t["summary"], "issuelinks": EPIC_LINKS, "status": {"name": "To Do"},
                     "labels": [OWNER_LABEL, scenario_label(t["scenario_id"])],
                     "customfield_10648": {"value": "SEND"}}} for idx, t in enumerate(tests, 1)]
                 test_set = {"id": "10", "key": "QA-10", "fields": {
-                    "status": {"name": "To Do"}, "summary": "Manual", "customfield_10648": {"value": "SEND"}}, "properties": {}}
+                    "issuelinks": EPIC_LINKS, "status": {"name": "To Do"}, "summary": "Manual", "customfield_10648": {"value": "SEND"}}, "properties": {}}
                 if not bootstrap:
                     test_set["properties"][SNAPSHOT] = {"tests": {
                         t["scenario_id"]: source_digest(t, "SEND") for t in tests}}
