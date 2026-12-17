@@ -1,6 +1,9 @@
 name: Generate Checklist
 
 on:
+  schedule:
+    - cron: "0 13 * * *"
+      timezone: Europe/Rome
   workflow_dispatch:
     inputs:
       scope:
@@ -46,7 +49,7 @@ jobs:
           JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
           CONFLUENCE_API_TOKEN: ${{ secrets.CONFLUENCE_API_TOKEN }}
           CHECKLIST_PRODUCT: ${{ inputs.product }}
-          CHECKLIST_SCOPE: ${{ inputs.scope }}
+          CHECKLIST_SCOPE: ${{ github.event_name == 'schedule' && 'all-active' || inputs.scope }}
           CHECKLIST_RELEASE: ${{ inputs.release }}
-          CHECKLIST_DRY_RUN: ${{ inputs.dry_run }}
+          CHECKLIST_DRY_RUN: ${{ github.event_name != 'schedule' && inputs.dry_run }}
         run: python -m tools.generators.checklist.run_workflow

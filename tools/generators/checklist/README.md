@@ -4,14 +4,16 @@ Una pagina Confluence per release e una tabella per ambiente di validazione.
 
 ## GitHub Actions
 
-Avviare **Generate Checklist** manualmente. Usare `single`, `interop` e `2.26.0`
-per la prima prova. Con `all-active` vengono selezionati entrambi i prodotti.
-Il workflow elabora solo le release `in-progress`. In `execution` il perimetro è congelato.
+**Generate Checklist** è pianificato ogni giorno alle **13:00** (Europe/Rome).
+Il job crea o aggiorna su Confluence le checklist di tutte le release `in-progress`
+di INTEROP e SEND (`all-active`, `dry_run` disattivato). In `execution` il perimetro è congelato.
 
-Con `dry_run` attivo (predefinito) il job legge Jira e Confluence e stampa le
+Per l'avvio manuale scegliere `single` per una release (ad esempio `interop`, `2.26.0`)
+oppure `all-active` per entrambi i prodotti. Con `dry_run` attivo (predefinito
+per l'avvio manuale) il job legge Jira e Confluence e stampa le
 modifiche previste. Disattivarlo per creare o aggiornare la pagina.
 Il workflow riutilizza la variabile `JIRA_CLOUD_ID` e i secret `JIRA_API_TOKEN`
-e `CONFLUENCE_API_TOKEN` del workflow SDP. Non sono previste esecuzioni automatiche.
+e `CONFLUENCE_API_TOKEN` del workflow SDP.
 
 | Prodotto | ID cartella | Esempio di titolo |
 | --- | --- | --- |
