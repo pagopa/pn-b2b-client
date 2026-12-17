@@ -20,7 +20,7 @@ public class EServiceTemplateSeedFactory {
     }
 
     public EServiceTemplateSeed defaultEServiceTemplateSeed() {
-        String templateName = String.format("e-service-template-%s", sharedStepsContext.getTestSeed());
+        String templateName = String.format("e-service-template-%s", sharedStepsContext.getEServiceNameSeed());
         return new EServiceTemplateSeed()
                 .name(templateName)
                 .intendedTarget("Audience description per il template " + templateName)

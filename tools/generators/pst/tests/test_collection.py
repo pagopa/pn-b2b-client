@@ -18,6 +18,31 @@ from pst_generator.state import version_history
 
 
 class CollectionTest(unittest.TestCase):
+    def test_legacy_empty_repo_defaults_to_primary_repository(self):
+        release = self.repo / 'releases/product/1.yaml'
+        release.parent.mkdir(parents=True)
+        for field in ('', 'repo:', 'repo: null', 'repo: ""'):
+            with self.subTest(field=field):
+                release.write_text('release:\n  status: in-progress\n  work-items:\n'
+                                   f'    - qa_epic: QA-123\n      {field}\n')
+                self.assertEqual(active_source_specs(self.repo), {'QA-123': [('', 'feature/QA-123')]})
+
+    def test_two_primary_repositories_one_epic(self):
+        external = self.repo / 'source-repos/qe_suit'
+        external.parent.mkdir()
+        self.git('clone', '-q', str(self.repo), str(external))
+        self.write_scenario('case.feature', 'CASE_2', 'local')
+        self.git('add', 'case.feature')
+        self.git('commit', '-qm', 'local')
+        release = self.repo / 'releases/product/1.yaml'
+        release.parent.mkdir(parents=True)
+        release.write_text('release:\n  status: in-progress\n  work-items:\n'
+                           '    - qa_epic: QA-123\n      repos: [pn-b2b-client, qe_suit]\n      branch: base\n')
+        specs = active_source_specs(self.repo, primary_only=True)['QA-123']
+        self.assertEqual(specs, [('', 'base'), ('qe_suit', 'base')])
+        cases = collect_from_sources(self.repo, 'QA-123', specs, r'\[([^\]]+)\]')
+        self.assertEqual({case.test_id for case in cases}, {'CASE_1', 'CASE_2'})
+
     def test_release_header_and_metadata_changes_invalidate_state(self):
         release = self.repo / 'releases/interop/1.yaml'
         release.parent.mkdir(parents=True)

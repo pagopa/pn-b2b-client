@@ -7,8 +7,12 @@ import os
 from pathlib import Path
 import re
 from urllib import error, parse, request
+import sys
 
 import yaml
+
+sys.path.append(str(Path(__file__).resolve().parents[2]))
+from release_repositories import repositories
 
 
 ISSUE_KEY = re.compile(r"[A-Z][A-Z0-9_]*-[1-9][0-9]*\Z")
@@ -16,7 +20,6 @@ RELEASE_LABEL_PART = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\Z")
 PRODUCT_BY_RELEASE_FOLDER = {"interop": "INTEROP", "send": "SEND"}
 QE_EPIC_TYPE_ID = "17878"
 LEGACY_QA_EPIC_TYPE_ID = "11446"
-QA_REPOSITORIES = {"qe_suit", "pn-b2b-client"}
 
 
 def adf(message: str) -> dict:
@@ -51,8 +54,10 @@ def preview(path: Path) -> list[dict]:
         key = item.get("id")
         if not isinstance(key, str) or not ISSUE_KEY.fullmatch(key):
             raise ValueError(f"Work item {index} must have a Jira issue key in id")
-        if not isinstance(item.get("repo"), str) or item["repo"] not in QA_REPOSITORIES:
-            raise ValueError(f"Work item {index} repo must be qe_suit or pn-b2b-client")
+        try:
+            repositories(item)
+        except ValueError as exc:
+            raise ValueError(f"Work item {index}: {exc}") from exc
         sequence = item.get("sequence")
         if type(sequence) is not int or sequence < 1:
             raise ValueError(f"Work item {index} must have a positive integer sequence")
@@ -93,7 +98,7 @@ def preview(path: Path) -> list[dict]:
         placeholder = f"<QA_EPIC_KEY_FROM_CREATE_{index}>"
         requests.append({
             "work_item": product_key,
-            "repo": item["repo"],
+            **({"repos": item["repos"]} if "repos" in item else {"repo": item["repo"]}),
             "sequence": item["sequence"],
             "label": label,
             "release_version": version,

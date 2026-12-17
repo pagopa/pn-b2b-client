@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import ANY, Mock, patch
 
-from sync import OWNER_LABEL, SNAPSHOT, main, scenario_label, source_digest, synchronize, live_status, is_todo
+from sync import integrated_at, OWNER_LABEL, SNAPSHOT, main, scenario_label, source_digest, synchronize, live_status, is_todo
 
 
 class SynchronizationTests(unittest.TestCase):
@@ -16,6 +16,40 @@ class SynchronizationTests(unittest.TestCase):
         directory = self.enterContext(TemporaryDirectory())
         self.summary = Path(directory) / "summary.md"
         self.enterContext(patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(self.summary)}))
+
+    def test_merge_must_be_present_in_pinned_develop(self):
+        with patch("sync.find_pull") as pull, patch("sync.subprocess.run") as git:
+            pull.return_value = None
+            self.assertFalse(integrated_at(Path.cwd(), "", "feature/QA-123", "b" * 40))
+            git.assert_not_called()
+            pull.return_value = {"merge_commit_sha": "a" * 40}
+            for code in (1, 0):
+                git.return_value.returncode = code
+                self.assertEqual(integrated_at(Path.cwd(), "", "feature/QA-123", "b" * 40), code == 0)
+                self.assertEqual(git.call_args.args[0][-2:], ["a" * 40, "b" * 40])
+
+    def test_multi_repo_requires_both_merges_before_promoting_set(self):
+        branch = "feature/QA-123"
+        items = {"QA-123": [(Path("releases/send/1.yaml"), {"status": "in-progress"},
+                             {"repos": ["pn-b2b-client", "qe_suit"], "branch": branch})]}
+        with (
+            patch("sys.argv", ["sync"]),
+            patch.dict(os.environ, {k: "mock" for k in
+                       ("JIRA_CLOUD_ID", "JIRA_API_TOKEN", "XRAY_CLIENT_ID", "XRAY_CLIENT_SECRET")}),
+            patch("sync.active_items", return_value=items),
+            patch("sync.active_source_specs", return_value={"QA-123": [("", branch), ("qe_suit", branch)]}),
+            patch("sync.JiraClient"), patch("sync.post", return_value="token"),
+            patch("sync.pr_source") as source, patch("sync.integrated_at") as merged,
+            patch("sync.collect_release", return_value={"test_sets": [{"tests": []}]}),
+            patch("sync.synchronize") as publish,
+        ):
+            for second_open, second_merged, draft in [(True, False, True), (False, False, True),
+                                                       (False, True, False)]:
+                source.side_effect = [("develop", "one", False),
+                                      (branch if second_open else "develop", "two", second_open)]
+                merged.side_effect = [True, second_merged]
+                self.assertEqual(main(), 0)
+                self.assertIs(publish.call_args.args[-1], draft)
 
     def test_live_status_requires_explicit_todo(self):
         jira = Mock()

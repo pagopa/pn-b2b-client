@@ -6,8 +6,12 @@ import json
 import re
 from pathlib import Path
 import subprocess
+import sys
 
 import yaml
+
+sys.path.append(str(Path(__file__).resolve().parents[3]))
+from release_repositories import repositories
 
 from .core import parse_test_cases
 
@@ -53,11 +57,16 @@ def active_source_specs(repo: Path, *, primary_only: bool = False) -> dict[str, 
             epic = item.get('qa_epic')
             if epic:
                 validate_qa_epic(epic)
-                name = source_repo_name(item.get('repo'))
+                try:
+                    names = repositories(item, legacy_default=True)
+                except ValueError as exc:
+                    raise CollectionError(f'{path}: {epic}: {exc}') from exc
                 own.setdefault(epic, set())
-                defaults.setdefault(epic, set()).add((name, f'feature/{epic}'))
-                if item.get('branch'):
-                    own[epic].add((name, item['branch']))
+                for repository in names:
+                    name = source_repo_name(repository)
+                    defaults.setdefault(epic, set()).add((name, f'feature/{epic}'))
+                    if item.get('branch'):
+                        own[epic].add((name, item['branch']))
         pool = {source for epic, explicit in own.items()
                 for source in (explicit or defaults[epic])}
         for epic in own:

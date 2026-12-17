@@ -17,10 +17,12 @@ import unicodedata
 
 import yaml
 
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from release_repositories import repositories
+
 from branch_activity import BranchActivity
 
 ACTIVE = {'planned', 'in-progress', 'execution'}
-REPOS = {'pn-b2b-client', 'qe_suit'}
 EPIC = re.compile(r'QA-[1-9][0-9]*')
 ISSUE = re.compile(r'[A-Z][A-Z0-9]*-[1-9][0-9]*')
 
@@ -320,6 +322,20 @@ class Recap:
                 self.cache[key] = 'NON DISPONIBILE: GitHub: ' + str(exc)
         return self.cache[key]
 
+    def merged_status(self, name, branch):
+        key = ('merged', name, branch)
+        if key not in self.cache:
+            try:
+                pulls = json.loads(run('gh', 'pr', 'list', '--repo', f'pagopa/{name}',
+                                       '--base', 'develop', '--state', 'merged', '--head', branch,
+                                       '--json', 'url,isCrossRepository,headRefName'))
+                self.cache[key] = next((f'PR integrata. [Apri PR]({pr["url"]})' for pr in pulls
+                                        if not pr['isCrossRepository'] and pr['headRefName'] == branch),
+                                       'PR non presente')
+            except (ValueError, OSError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
+                self.cache[key] = 'NON DISPONIBILE: GitHub: ' + str(exc)
+        return self.cache[key]
+
     def workflow_status(self):
         lines = ['**Generatori — ultime esecuzioni su develop**', '']
         if not self.github:
@@ -382,10 +398,10 @@ class Recap:
                             self.schedule_counts[item['id'].upper()] += 1
                         epic = item.get('qa_epic')
                         if self.branch_activity and isinstance(epic, str) and EPIC.fullmatch(epic):
-                            name = item.get('repo') or 'pn-b2b-client'
                             branch = item.get('branch') or f'feature/{epic}'
-                            if isinstance(name, str) and name in REPOS and isinstance(branch, str):
-                                self.branch_cards.setdefault((name, branch), set()).add(epic)
+                            if isinstance(branch, str):
+                                for name in repositories(item, legacy_default=True):
+                                    self.branch_cards.setdefault((name, branch), set()).add(epic)
                 except (ValueError, TypeError, OSError, yaml.YAMLError):
                     continue
         selected = 0
@@ -479,22 +495,6 @@ class Recap:
                 lines.append(f'- **{cell(issue_text)}:** {cell(planning_summary(item))}; QA Epic da definire o non valida' +
                              (f'; {cell(extra)}' if extra else '') + '.')
                 continue
-            name = item.get('repo') or 'pn-b2b-client'
-            branch = item.get('branch') or f'feature/{epic}'
-            activity = None
-            if not isinstance(name, str) or name not in REPOS or not isinstance(branch, str):
-                branch_text, pr_text = 'repo o branch non valido', ''
-            else:
-                status = self.branch_status(name, branch)
-                if status.startswith('Presente'):
-                    branch_text = ''
-                elif status.startswith('ATTENZIONE: branch assente'):
-                    branch_text = f'branch `{cell(branch)}` non trovato in `{name}`'
-                else:
-                    branch_text = f'branch QA in `{name}` non verificabile: {cell(status)}'
-                pr_text = self.pr_status(name, branch) if self.github else ''
-                if self.branch_activity and self.branch_is_dedicated(name, branch):
-                    activity = self.branch_activity.summarize(name, branch)
             effort = re.sub(r'^effort previsto: (.+)$', r'Effort previsto: **\1**', effort)
             effort = effort[:1].upper() + effort[1:]
             block = [f'**{epic} · {cell(issue_text)} — {cell(people)}**']
@@ -516,10 +516,42 @@ class Recap:
                         other_allocations[f'{epic} · {issue_text}'] = extra
             else:
                 block.append(cell(effort) + '.')
-            block.append('; '.join(cell(value) for value in [branch_text, pr_text, self.pst_summary(epic, release['status'])] if value) + '.')
-            if activity is not None:
-                block.append(activity)
-            warning = self.progress_warning(item, release['status'], pr_text, ambiguous)
+            branch = item.get('branch') or f'feature/{epic}'
+            try:
+                names = repositories(item, legacy_default=True) if isinstance(branch, str) else ()
+            except ValueError:
+                names = ()
+            pst = self.pst_summary(epic, release['status'])
+            missing = []
+            if not names:
+                block.append(f'repo o branch non valido; {cell(pst)}.')
+            for name in names:
+                multi = len(names) > 1
+                pr_text = self.pr_status(name, branch) if self.github else ''
+                if multi and pr_text == 'PR non presente':
+                    pr_text = self.merged_status(name, branch)
+                if pr_text == 'PR non presente':
+                    missing.append(name)
+                merged = pr_text.startswith('PR integrata')
+                status = self.branch_status(name, branch)
+                if merged or status.startswith('Presente'):
+                    branch_text = 'branch presente' if multi and not merged else ''
+                elif status.startswith('ATTENZIONE: branch assente'):
+                    branch_text = f'branch `{cell(branch)}` non trovato in `{name}`'
+                else:
+                    branch_text = f'branch QA in `{name}` non verificabile: {cell(status)}'
+                parts = [branch_text, pr_text] if multi else [branch_text, pr_text, pst]
+                prefix = f'`{name}` · ' if multi else ''
+                block.append(prefix + '; '.join(cell(value) for value in parts if value) + '.')
+                if not merged and self.branch_activity and self.branch_is_dedicated(name, branch):
+                    activity = self.branch_activity.summarize(name, branch)
+                    if activity is not None:
+                        block.append(activity)
+            if len(names) > 1:
+                block.append(cell(pst) + '.')
+            warning = self.progress_warning(item, release['status'], 'PR non presente' if missing else '', ambiguous)
+            if warning and missing and len(names) > 1:
+                warning = warning.replace('PR non presente', 'PR non presente in ' + ', '.join(missing))
             if warning:
                 block.append(cell(warning))
             identity = '\n'.join(block)
