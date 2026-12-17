@@ -4,7 +4,6 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import it.pagopa.interop.authorization.service.identity.IdentityService;
-import it.pagopa.interop.authorization.service.utils.PollingService;
 import it.pagopa.interop.common.IHttpExecutor;
 import it.pagopa.interop.generated.openapi.clients.bff.model.*;
 import it.pagopa.interop.purpose.domain.CreatedEserviceVersion;
@@ -48,13 +47,11 @@ public class PurposeRiskAnalysisDocumentDownloadSteps {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
         IPurposeApiClient purposeApiClient = clientTokenConfigurator.getPurposeApiClient();
 
-        Purpose getPurposeResponse = PollingService.makePolling(
+        Purpose getPurposeResponse = sharedStepsContext.getPollingService().makePollingForDocuments(
                 () -> purposeApiClient.getPurpose(
                         UUID.fromString(sharedStepsContext.getPurposeCommonContext().getPurposeId())),
                 res -> nonNull(res.getCurrentVersion().getSignedContract()),
-                "Non è stato prodotto alcun documento di analisi del rischio nel tempo limite",
-                181,
-                1000L
+                "Non è stato prodotto alcun documento di analisi del rischio nel tempo limite"
         );
         commonUtils.assertValidResponse();
         purposeVersions = getPurposeResponse.getVersions();

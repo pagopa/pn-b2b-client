@@ -67,7 +67,7 @@ public class ArchivingSteps {
         ArchivingClient.PollingSpecification pollingSpecification =
                 ArchivingClient.PollingSpecification.builder()
                         .centerTimestamp(context.getCenterTimestamp())
-                        .timeoutMs(600_000)
+                        .timeoutMs(900_000)
                         .pollIntervalMs(30_000)
                         .deltaSeconds(300)
                         .fileInfo(fileInfo)
