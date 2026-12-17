@@ -17,7 +17,7 @@ public class AgreementDownloadSteps {
 
     @Given("l'attestazione di quella richiesta di fruizione è già stata generata")
     public void areementContractIsAlreadyAvailable() {
-        sharedStepsContext.getPollingService().makePolling(
+        sharedStepsContext.getPollingService().makePollingForDocuments(
                 () -> clientTokenConfigurator.getAgreementClient()
                         .getAgreementById(sharedStepsContext.getAgreementCommonContext().getAgreementId()),
                 Agreement::getIsDocumentReady,
