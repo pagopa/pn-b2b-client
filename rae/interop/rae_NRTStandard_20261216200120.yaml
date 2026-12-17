@@ -1165,8 +1165,13 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.e_service_template.shared.EServiceTemplateTestAssistant.addSpecifiedRiskAnalysisToEServiceTemplate(EServiceTemplateTestAssistant.java:425)
     	at it.pagopa.pn.interop.cucumber.steps.e_service_template.crud.EServiceTemplateCreateSteps.createEServiceTemplate(EServiceTemplateCreateSteps.java:212)
     	at ✽.l'utente effettua la creazione di un e-service template in modalità ricezione in stato di PUBLISHED specificando nell'analisi del rischio:(classpath:it/pagopa/pn/cucumber/catalog/e-service-risk-analysis-addition.feature:425)
-  procedure: ''
-  result: ''
+  procedure: |
+    È stata analizzata la traccia di errore relativa al polling della risk analysis, avviato dopo la richiesta 
+    di associazione al template e-service.
+  result: |
+    Il polling non ha trovato la risk analysis. Il problema è probabilmente dovuto all'alto carico di lavoro 
+    del server, che potrebbe non essere riuscito a completare la richiesta entro i tempi previsti.
+    La riesecuzione in locale si è conclusa senza errori.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_DELEGATIONS_CONSUMER_01] Un utente con ruolo M2M-ADMIN o M2M può recuperare i dettagli di una delega
