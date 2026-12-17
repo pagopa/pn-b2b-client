@@ -2293,10 +2293,18 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.e_service_template.instance.EServiceTemplateInstanceCreateSteps.checkEServiceAndMutateState(EServiceTemplateInstanceCreateSteps.java:207)
     	at it.pagopa.pn.interop.cucumber.steps.e_service_template.instance.EServiceTemplateInstanceCreateSteps.createEServiceFromTemplateMinimalSpecSuccessfully(EServiceTemplateInstanceCreateSteps.java:144)
     	at ✽.l'utente effettua la creazione di un nuovo e-service in stato PUBLISHED a partire dal template con successo indicando solo le specifiche strettamente necessarie(classpath:it/pagopa/pn/cucumber/catalog/delegation-archiving.feature:1091)
-  procedure: ''
-  result: ''
+  procedure: |
+    Rieseguire lo scenario in locale e verificare che si concluda con successo.
+  result: |
+    Lo scenario, fallito in NRT, si conclude con successo nel rerun locale.
+
+    Una possibile causa del KO è il parallelismo tra scenari che modificano
+    la disponibilità a ricevere deleghe di uno stesso ente condiviso. Una
+    modifica concorrente può alterare la precondizione del test e produrre
+    un falso KO. I log disponibili non identificano la modifica responsabile
+    di questa specifica esecuzione.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-19759
 - id_test: '[CATALOG_LISTING_9] Verifica assenza di info template su e-service sincrono clonato [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
     org.opentest4j.AssertionFailedError: 
