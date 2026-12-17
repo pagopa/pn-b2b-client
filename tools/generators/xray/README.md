@@ -118,10 +118,19 @@ moving the scenario to another Epic removes the old identity. Removing only
 `@manual` while keeping the ID in the same Epic detaches the Test without
 rejecting it. Previously detached Tests are not processed retroactively.
 
+### QE Epic links
+
+Each synchronization adds a missing Jira `relates to` link (type `Relates`) to the
+QE Epic for the Test Set and each selected generated Test, including unchanged
+issues and issues outside `To Do`. Either direction counts. This operation only
+adds the link and preserves product links, steps and execution results.
+The Jira account needs permission to link issues. Detached scenarios no longer
+selected by the sources and frozen releases are outside this backfill.
+
 ### Jira status protection
 
 Edit the Test definition in Gherkin. Use Xray to review, execute and record
-evidence. Before modifying an existing Test or Test Set, the generator reads
+evidence. Before changing content or membership, the generator reads
 its live Jira status. Only `To Do` or `ToDo` (case insensitive) is writable.
 This covers steps, titles including the draft prefix, Product, membership,
 fingerprints and rejection. An unknown status blocks the operation. A locked
