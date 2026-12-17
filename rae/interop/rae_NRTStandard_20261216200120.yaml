@@ -1200,10 +1200,20 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.bringDescriptorToGivenState(BFFDataPreparationService.java:661)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.CatalogCommonSteps.bringDescriptorToState(CatalogCommonSteps.java:125)
     	at ✽."PA1" porta il descrittore dell'e-service in stato "DEPRECATED"(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices-certified-attributes.feature:165)
-  procedure: ''
-  result: ''
+  procedure: |
+    Eseguire il test in locale e verificare che si concluda con successo.
+    Esamina i log della predisposizione del descrittore nell'Example #3 (stato DEPRECATED).
+    Verifica la PUT di aggiornamento del descrittore, che invia l'audience "pagopa.it",
+    e la successiva richiesta di pubblicazione. Riesegui l'example in locale e controlla
+    se l'audience risulta persistita prima della pubblicazione.
+  result: |
+    Il test fallisce durante la predisposizione del descrittore, prima delle verifiche
+    di lettura degli attributi certificati. La richiesta di pubblicazione restituisce
+    HTTP 400 con errore "Audience cannot be empty", benché la PUT precedente invii
+    l'audience "pagopa.it" e risponda HTTP 200. L'errore è da attribuirsi ad un problema di
+    eventual consistency della piattaforma non gestito correttamente dalla suite di test
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-20178
 - id_test: '[M2M_PURPOSES_DOCUMENT_1] Il documento dell''analisi del rischio correlato a una finalità può essere
     visualizzato da un utente con ruolo M2M-ADMIN o M2M (Parte2#Scenario 24) [Examples: (senza nome) | Example #1
     | line: 723] [cucumber-report-m2mv3.json]'
