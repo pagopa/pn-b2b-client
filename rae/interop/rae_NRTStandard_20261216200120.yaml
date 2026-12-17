@@ -2313,8 +2313,17 @@ ko:
     	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.EServiceCatalogListingSteps.checkEServiceState(EServiceCatalogListingSteps.java:374)
     	at ✽.l'e-service è in stato "PUBLISHED"(classpath:it/pagopa/pn/cucumber/catalog/e-service-catalog-listing.feature:162)
-  procedure: ''
-  result: ''
+  procedure: |
+    In prima battuta è stato eseguito il test in locale, il quale - concludendosi con successo - ha confermato
+    che si trattasse di un errore effimero. In seconda battuta è stata fatta l'analisi dei log del test, la 
+    quale non ha rilevato problemi. E' stato quindi identificato il punto che ha prodotto il problema analizzando 
+    il test e mettendolo in relazione con lo stacktrace, il quale indica lo step che è andato in fallimento.
+  result: |
+    A seguito dell'operazione di riattivazione dell'e-service effettuata dal test, lo stato dell'
+    e-service non è cambiato abbastanza in fretta, così che l'API di lettura ha restituito uno stato non aggiornato.
+    Il test è stato irrobustito introducendo, in questo stesso branch di analisi della RAE, lo step 
+    it.pagopa.pn.interop.cucumber.steps.catalog.EServiceCatalogListingSteps.checkEServiceStateWithPolling,
+    il quale effettua polling attivo anche sullo stato dell'e-service.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[ESERVICE_UPDATING_05] Richiesta di pubblicazione di una versione di un e-service da template concesso

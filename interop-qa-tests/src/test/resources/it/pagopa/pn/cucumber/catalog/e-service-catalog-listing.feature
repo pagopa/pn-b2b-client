@@ -140,7 +140,7 @@ Feature: Listing catalogo e-services
     And "PA1" ha già creato un e-service con un descrittore in stato "PUBLISHED"
     And l'utente clona quell'e-service
     And l'utente pubblica l'e-service
-    And l'e-service è in stato "PUBLISHED"
+    And lo stato dell'e-service è adesso "PUBLISHED"
     And l'utente è un "admin" di "PA2"
     Then l'utente legge da catalogo l'ultimo descrittore e-service senza riferimenti al template
 
@@ -153,13 +153,13 @@ Feature: Listing catalogo e-services
     Given "GSP" ha una richiesta di fruizione in stato "ACTIVE" per quell'e-service
     And l'utente è un "admin" di "PA1"
     When l'utente sospende quel descrittore
-    And l'e-service è in stato "SUSPENDED"
+    And lo stato dell'e-service è adesso "SUSPENDED"
     And l'utente è un "admin" di "PA2"
     Then l'utente legge da catalogo l'ultimo descrittore e-service senza riferimenti al template
 
     Given l'utente è un "admin" di "PA1"
     And l'utente attiva il descrittore di quell'e-service
-    And l'e-service è in stato "PUBLISHED"
+    And lo stato dell'e-service è adesso "PUBLISHED"
     When "PA1" ha già pubblicato una nuova versione per quell'e-service
     And la vecchia versione dell'e-service è in stato "DEPRECATED"
     And l'utente è un "admin" di "PA2"
@@ -167,13 +167,13 @@ Feature: Listing catalogo e-services
 
     Given l'utente è un "admin" di "PA1"
     When l'utente avvia il processo di archiviazione dell'e-service "%actual" specificando la motivazione "QA test manual-archiving" e 30 giorni di preavviso
-    And l'e-service è in stato "ARCHIVING"
+    And lo stato dell'e-service è adesso "ARCHIVING"
     And l'utente è un "admin" di "PA2"
     Then l'utente legge da catalogo l'ultimo descrittore e-service senza riferimenti al template
 
     Given l'utente è un "admin" di "PA1"
     When "PA1" ha già sospeso quell'e-service
-    And l'e-service è in stato "ARCHIVING_SUSPENDED"
+    And lo stato dell'e-service è adesso "ARCHIVING_SUSPENDED"
     And l'utente è un "admin" di "PA2"
     Then l'utente legge da catalogo l'ultimo descrittore e-service senza riferimenti al template
 
