@@ -1626,10 +1626,23 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementEServiceProducerListingStep.getProducerEServiceListWithName(AgreementEServiceProducerListingStep.java:101)
     	at ✽.l'utente recupera la lista di e-service in erogazione e contiene il nuovo e-service creato(classpath:it/pagopa/pn/cucumber/agreement/agreement-e-service-producer-listing.feature:14)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare i log delle chiamate di listing, verificando i parametri
+    effettivamente trasmessi e la corrispondenza tra le risorse attese e
+    quelle restituite. Confrontare il comportamento atteso dallo scenario
+    con il contratto OpenAPI e l'implementazione attuale del backend,
+    verificando eventuali modifiche ai criteri di visibilità e filtraggio.
+
+  result: |
+    Il KO è riconducibile a un disallineamento tra le aspettative della
+    suite automatizzata e il comportamento attuale della piattaforma.
+    Il listing lato erogatore esclude esplicitamente le richieste di
+    fruizione in stato DRAFT e MISSING_CERTIFIED_ATTRIBUTES e non supporta
+    il filtraggio per stato dell'agreement previsto dagli scenari.
+    Si rende necessario adeguare i test automatizzati, previa conferma
+    dei requisiti funzionali.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-17502
 - id_test: '[AGREEMENT_E_SERVICE_PRODUCER_LISTING_1] Recupera la lista di e-service in erogazione per i quali l''erogatore
     ha almeno una richiesta di fruizione attiva e un filtro può escludere quelle in bozza [Examples: (senza nome)
     | Example #2 | line: 23] [cucumber-report-nrt-bff-m2mv2.json]'
@@ -1638,10 +1651,23 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementEServiceProducerListingStep.getProducerEServiceListWithName(AgreementEServiceProducerListingStep.java:101)
     	at ✽.l'utente recupera la lista di e-service in erogazione e contiene il nuovo e-service creato(classpath:it/pagopa/pn/cucumber/agreement/agreement-e-service-producer-listing.feature:14)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare i log delle chiamate di listing, verificando i parametri
+    effettivamente trasmessi e la corrispondenza tra le risorse attese e
+    quelle restituite. Confrontare il comportamento atteso dallo scenario
+    con il contratto OpenAPI e l'implementazione attuale del backend,
+    verificando eventuali modifiche ai criteri di visibilità e filtraggio.
+
+  result: |
+    Il KO è riconducibile a un disallineamento tra le aspettative della
+    suite automatizzata e il comportamento attuale della piattaforma.
+    Il listing lato erogatore esclude esplicitamente le richieste di
+    fruizione in stato DRAFT e MISSING_CERTIFIED_ATTRIBUTES e non supporta
+    il filtraggio per stato dell'agreement previsto dagli scenari.
+    Si rende necessario adeguare i test automatizzati, previa conferma
+    dei requisiti funzionali.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-17502
 - id_test: '[AGREEMENT_E_SERVICE_PRODUCER_LISTING_1] Recupera la lista di e-service in erogazione per i quali l''erogatore
     ha almeno una richiesta di fruizione attiva e un filtro può escludere quelle in bozza [Examples: (senza nome)
     | Example #3 | line: 24] [cucumber-report-nrt-bff-m2mv2.json]'
@@ -1650,10 +1676,23 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementEServiceProducerListingStep.getProducerEServiceListWithName(AgreementEServiceProducerListingStep.java:101)
     	at ✽.l'utente recupera la lista di e-service in erogazione e contiene il nuovo e-service creato(classpath:it/pagopa/pn/cucumber/agreement/agreement-e-service-producer-listing.feature:14)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare i log delle chiamate di listing, verificando i parametri
+    effettivamente trasmessi e la corrispondenza tra le risorse attese e
+    quelle restituite. Confrontare il comportamento atteso dallo scenario
+    con il contratto OpenAPI e l'implementazione attuale del backend,
+    verificando eventuali modifiche ai criteri di visibilità e filtraggio.
+
+  result: |
+    Il KO è riconducibile a un disallineamento tra le aspettative della
+    suite automatizzata e il comportamento attuale della piattaforma.
+    Il listing lato erogatore esclude esplicitamente le richieste di
+    fruizione in stato DRAFT e MISSING_CERTIFIED_ATTRIBUTES e non supporta
+    il filtraggio per stato dell'agreement previsto dagli scenari.
+    Si rende necessario adeguare i test automatizzati, previa conferma
+    dei requisiti funzionali.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-17502
 - id_test: '[AGREEMENT_E_SERVICE_PRODUCER_LISTING_1] Recupera la lista di e-service in erogazione per i quali l''erogatore
     ha almeno una richiesta di fruizione attiva e un filtro può escludere quelle in bozza [Examples: (senza nome)
     | Example #4 | line: 25] [cucumber-report-nrt-bff-m2mv2.json]'
@@ -1662,10 +1701,23 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementEServiceProducerListingStep.getProducerEServiceListWithName(AgreementEServiceProducerListingStep.java:101)
     	at ✽.l'utente recupera la lista di e-service in erogazione e contiene il nuovo e-service creato(classpath:it/pagopa/pn/cucumber/agreement/agreement-e-service-producer-listing.feature:14)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare i log delle chiamate di listing, verificando i parametri
+    effettivamente trasmessi e la corrispondenza tra le risorse attese e
+    quelle restituite. Confrontare il comportamento atteso dallo scenario
+    con il contratto OpenAPI e l'implementazione attuale del backend,
+    verificando eventuali modifiche ai criteri di visibilità e filtraggio.
+
+  result: |
+    Il KO è riconducibile a un disallineamento tra le aspettative della
+    suite automatizzata e il comportamento attuale della piattaforma.
+    Il listing lato erogatore esclude esplicitamente le richieste di
+    fruizione in stato DRAFT e MISSING_CERTIFIED_ATTRIBUTES e non supporta
+    il filtraggio per stato dell'agreement previsto dagli scenari.
+    Si rende necessario adeguare i test automatizzati, previa conferma
+    dei requisiti funzionali.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-17502
 - id_test: '[AGREEMENT_E_SERVICE_PRODUCER_LISTING_1] Recupera la lista di e-service in erogazione per i quali l''erogatore
     ha almeno una richiesta di fruizione attiva e un filtro può escludere quelle in bozza [Examples: (senza nome)
     | Example #5 | line: 26] [cucumber-report-nrt-bff-m2mv2.json]'
@@ -1674,10 +1726,23 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementEServiceProducerListingStep.getProducerEServiceListWithName(AgreementEServiceProducerListingStep.java:101)
     	at ✽.l'utente recupera la lista di e-service in erogazione e contiene il nuovo e-service creato(classpath:it/pagopa/pn/cucumber/agreement/agreement-e-service-producer-listing.feature:14)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare i log delle chiamate di listing, verificando i parametri
+    effettivamente trasmessi e la corrispondenza tra le risorse attese e
+    quelle restituite. Confrontare il comportamento atteso dallo scenario
+    con il contratto OpenAPI e l'implementazione attuale del backend,
+    verificando eventuali modifiche ai criteri di visibilità e filtraggio.
+
+  result: |
+    Il KO è riconducibile a un disallineamento tra le aspettative della
+    suite automatizzata e il comportamento attuale della piattaforma.
+    Il listing lato erogatore esclude esplicitamente le richieste di
+    fruizione in stato DRAFT e MISSING_CERTIFIED_ATTRIBUTES e non supporta
+    il filtraggio per stato dell'agreement previsto dagli scenari.
+    Si rende necessario adeguare i test automatizzati, previa conferma
+    dei requisiti funzionali.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-17502
 - id_test: '[AGREEMENT_E_SERVICE_PRODUCER_LISTING_1] Recupera la lista di e-service in erogazione per i quali l''erogatore
     ha almeno una richiesta di fruizione attiva e un filtro può escludere quelle in bozza [Examples: (senza nome)
     | Example #6 | line: 27] [cucumber-report-nrt-bff-m2mv2.json]'
@@ -1686,10 +1751,23 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementEServiceProducerListingStep.getProducerEServiceListWithName(AgreementEServiceProducerListingStep.java:101)
     	at ✽.l'utente recupera la lista di e-service in erogazione e contiene il nuovo e-service creato(classpath:it/pagopa/pn/cucumber/agreement/agreement-e-service-producer-listing.feature:14)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare i log delle chiamate di listing, verificando i parametri
+    effettivamente trasmessi e la corrispondenza tra le risorse attese e
+    quelle restituite. Confrontare il comportamento atteso dallo scenario
+    con il contratto OpenAPI e l'implementazione attuale del backend,
+    verificando eventuali modifiche ai criteri di visibilità e filtraggio.
+
+  result: |
+    Il KO è riconducibile a un disallineamento tra le aspettative della
+    suite automatizzata e il comportamento attuale della piattaforma.
+    Il listing lato erogatore esclude esplicitamente le richieste di
+    fruizione in stato DRAFT e MISSING_CERTIFIED_ATTRIBUTES e non supporta
+    il filtraggio per stato dell'agreement previsto dagli scenari.
+    Si rende necessario adeguare i test automatizzati, previa conferma
+    dei requisiti funzionali.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-17502
 - id_test: '[AGREEMENT_E_SERVICE_PRODUCER_LISTING_1] Recupera la lista di e-service in erogazione per i quali l''erogatore
     ha almeno una richiesta di fruizione attiva e un filtro può escludere quelle in bozza [Examples: (senza nome)
     | Example #7 | line: 28] [cucumber-report-nrt-bff-m2mv2.json]'
@@ -1698,10 +1776,23 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementEServiceProducerListingStep.getProducerEServiceListWithName(AgreementEServiceProducerListingStep.java:101)
     	at ✽.l'utente recupera la lista di e-service in erogazione e contiene il nuovo e-service creato(classpath:it/pagopa/pn/cucumber/agreement/agreement-e-service-producer-listing.feature:14)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare i log delle chiamate di listing, verificando i parametri
+    effettivamente trasmessi e la corrispondenza tra le risorse attese e
+    quelle restituite. Confrontare il comportamento atteso dallo scenario
+    con il contratto OpenAPI e l'implementazione attuale del backend,
+    verificando eventuali modifiche ai criteri di visibilità e filtraggio.
+
+  result: |
+    Il KO è riconducibile a un disallineamento tra le aspettative della
+    suite automatizzata e il comportamento attuale della piattaforma.
+    Il listing lato erogatore esclude esplicitamente le richieste di
+    fruizione in stato DRAFT e MISSING_CERTIFIED_ATTRIBUTES e non supporta
+    il filtraggio per stato dell'agreement previsto dagli scenari.
+    Si rende necessario adeguare i test automatizzati, previa conferma
+    dei requisiti funzionali.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-17502
 - id_test: '[AGREEMENT_E_SERVICE_PRODUCER_LISTING_1] Recupera la lista di e-service in erogazione per i quali l''erogatore
     ha almeno una richiesta di fruizione attiva e un filtro può escludere quelle in bozza [Examples: (senza nome)
     | Example #8 | line: 29] [cucumber-report-nrt-bff-m2mv2.json]'
@@ -1710,10 +1801,23 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementEServiceProducerListingStep.getProducerEServiceListWithName(AgreementEServiceProducerListingStep.java:101)
     	at ✽.l'utente recupera la lista di e-service in erogazione e contiene il nuovo e-service creato(classpath:it/pagopa/pn/cucumber/agreement/agreement-e-service-producer-listing.feature:14)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare i log delle chiamate di listing, verificando i parametri
+    effettivamente trasmessi e la corrispondenza tra le risorse attese e
+    quelle restituite. Confrontare il comportamento atteso dallo scenario
+    con il contratto OpenAPI e l'implementazione attuale del backend,
+    verificando eventuali modifiche ai criteri di visibilità e filtraggio.
+
+  result: |
+    Il KO è riconducibile a un disallineamento tra le aspettative della
+    suite automatizzata e il comportamento attuale della piattaforma.
+    Il listing lato erogatore esclude esplicitamente le richieste di
+    fruizione in stato DRAFT e MISSING_CERTIFIED_ATTRIBUTES e non supporta
+    il filtraggio per stato dell'agreement previsto dagli scenari.
+    Si rende necessario adeguare i test automatizzati, previa conferma
+    dei requisiti funzionali.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-17502
 - id_test: '[AGREEMENT_E_SERVICE_PRODUCER_LISTING_1] Recupera la lista di e-service in erogazione per i quali l''erogatore
     ha almeno una richiesta di fruizione attiva e un filtro può escludere quelle in bozza [Examples: (senza nome)
     | Example #9 | line: 30] [cucumber-report-nrt-bff-m2mv2.json]'
@@ -1722,10 +1826,23 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementEServiceProducerListingStep.getProducerEServiceListWithName(AgreementEServiceProducerListingStep.java:101)
     	at ✽.l'utente recupera la lista di e-service in erogazione e contiene il nuovo e-service creato(classpath:it/pagopa/pn/cucumber/agreement/agreement-e-service-producer-listing.feature:14)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare i log delle chiamate di listing, verificando i parametri
+    effettivamente trasmessi e la corrispondenza tra le risorse attese e
+    quelle restituite. Confrontare il comportamento atteso dallo scenario
+    con il contratto OpenAPI e l'implementazione attuale del backend,
+    verificando eventuali modifiche ai criteri di visibilità e filtraggio.
+
+  result: |
+    Il KO è riconducibile a un disallineamento tra le aspettative della
+    suite automatizzata e il comportamento attuale della piattaforma.
+    Il listing lato erogatore esclude esplicitamente le richieste di
+    fruizione in stato DRAFT e MISSING_CERTIFIED_ATTRIBUTES e non supporta
+    il filtraggio per stato dell'agreement previsto dagli scenari.
+    Si rende necessario adeguare i test automatizzati, previa conferma
+    dei requisiti funzionali.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-17502
 - id_test: '[AGREEMENT_E_SERVICE_PRODUCER_LISTING_1] Recupera la lista di e-service in erogazione per i quali l''erogatore
     ha almeno una richiesta di fruizione attiva e un filtro può escludere quelle in bozza [Examples: (senza nome)
     | Example #10 | line: 31] [cucumber-report-nrt-bff-m2mv2.json]'
@@ -1734,10 +1851,23 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementEServiceProducerListingStep.getProducerEServiceListWithName(AgreementEServiceProducerListingStep.java:101)
     	at ✽.l'utente recupera la lista di e-service in erogazione e contiene il nuovo e-service creato(classpath:it/pagopa/pn/cucumber/agreement/agreement-e-service-producer-listing.feature:14)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare i log delle chiamate di listing, verificando i parametri
+    effettivamente trasmessi e la corrispondenza tra le risorse attese e
+    quelle restituite. Confrontare il comportamento atteso dallo scenario
+    con il contratto OpenAPI e l'implementazione attuale del backend,
+    verificando eventuali modifiche ai criteri di visibilità e filtraggio.
+
+  result: |
+    Il KO è riconducibile a un disallineamento tra le aspettative della
+    suite automatizzata e il comportamento attuale della piattaforma.
+    Il listing lato erogatore esclude esplicitamente le richieste di
+    fruizione in stato DRAFT e MISSING_CERTIFIED_ATTRIBUTES e non supporta
+    il filtraggio per stato dell'agreement previsto dagli scenari.
+    Si rende necessario adeguare i test automatizzati, previa conferma
+    dei requisiti funzionali.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-17502
 - id_test: '[AGREEMENT_E_SERVICE_PRODUCER_LISTING_6] Restituisce gli e-service con ciascun possibile stato nel filtro
     per l''agreement tranne stato requisiti mancanti [Examples: (senza nome) | Example #2 | line: 90] [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
@@ -1745,10 +1875,23 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementEServiceProducerListingStep.getProducerEServiceListWithName(AgreementEServiceProducerListingStep.java:101)
     	at ✽.l'utente recupera la lista di e-service in erogazione e contiene il nuovo e-service creato con filtro:(classpath:it/pagopa/pn/cucumber/agreement/agreement-e-service-producer-listing.feature:80)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare i log delle chiamate di listing, verificando i parametri
+    effettivamente trasmessi e la corrispondenza tra le risorse attese e
+    quelle restituite. Confrontare il comportamento atteso dallo scenario
+    con il contratto OpenAPI e l'implementazione attuale del backend,
+    verificando eventuali modifiche ai criteri di visibilità e filtraggio.
+
+  result: |
+    Il KO è riconducibile a un disallineamento tra le aspettative della
+    suite automatizzata e il comportamento attuale della piattaforma.
+    Il listing lato erogatore esclude esplicitamente le richieste di
+    fruizione in stato DRAFT e MISSING_CERTIFIED_ATTRIBUTES e non supporta
+    il filtraggio per stato dell'agreement previsto dagli scenari.
+    Si rende necessario adeguare i test automatizzati, previa conferma
+    dei requisiti funzionali.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-17502
 - id_test: '[AGREEMENT_E_SERVICE_PRODUCER_LISTING_6] Restituisce gli e-service con ciascun possibile stato nel filtro
     per l''agreement tranne stato requisiti mancanti [Examples: (senza nome) | Example #4 | line: 92] [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
@@ -1756,10 +1899,23 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementEServiceProducerListingStep.getProducerEServiceListWithName(AgreementEServiceProducerListingStep.java:101)
     	at ✽.l'utente recupera la lista di e-service in erogazione e non contiene il vecchio e-service creato con filtro:(classpath:it/pagopa/pn/cucumber/agreement/agreement-e-service-producer-listing.feature:83)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare i log delle chiamate di listing, verificando i parametri
+    effettivamente trasmessi e la corrispondenza tra le risorse attese e
+    quelle restituite. Confrontare il comportamento atteso dallo scenario
+    con il contratto OpenAPI e l'implementazione attuale del backend,
+    verificando eventuali modifiche ai criteri di visibilità e filtraggio.
+
+  result: |
+    Il KO è riconducibile a un disallineamento tra le aspettative della
+    suite automatizzata e il comportamento attuale della piattaforma.
+    Il listing lato erogatore esclude esplicitamente le richieste di
+    fruizione in stato DRAFT e MISSING_CERTIFIED_ATTRIBUTES e non supporta
+    il filtraggio per stato dell'agreement previsto dagli scenari.
+    Si rende necessario adeguare i test automatizzati, previa conferma
+    dei requisiti funzionali.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-17502
 - id_test: '[AGREEMENT_E_SERVICE_PRODUCER_LISTING_6] Restituisce gli e-service con ciascun possibile stato nel filtro
     per l''agreement tranne stato requisiti mancanti [Examples: (senza nome) | Example #5 | line: 93] [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
@@ -1767,10 +1923,23 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementEServiceProducerListingStep.getProducerEServiceListWithName(AgreementEServiceProducerListingStep.java:101)
     	at ✽.l'utente recupera la lista di e-service in erogazione e non contiene il vecchio e-service creato con filtro:(classpath:it/pagopa/pn/cucumber/agreement/agreement-e-service-producer-listing.feature:83)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare i log delle chiamate di listing, verificando i parametri
+    effettivamente trasmessi e la corrispondenza tra le risorse attese e
+    quelle restituite. Confrontare il comportamento atteso dallo scenario
+    con il contratto OpenAPI e l'implementazione attuale del backend,
+    verificando eventuali modifiche ai criteri di visibilità e filtraggio.
+
+  result: |
+    Il KO è riconducibile a un disallineamento tra le aspettative della
+    suite automatizzata e il comportamento attuale della piattaforma.
+    Il listing lato erogatore esclude esplicitamente le richieste di
+    fruizione in stato DRAFT e MISSING_CERTIFIED_ATTRIBUTES e non supporta
+    il filtraggio per stato dell'agreement previsto dagli scenari.
+    Si rende necessario adeguare i test automatizzati, previa conferma
+    dei requisiti funzionali.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-17502
 - id_test: '[AGREEMENT_E_SERVICE_PRODUCER_LISTING_6] Restituisce gli e-service con ciascun possibile stato nel filtro
     per l''agreement tranne stato requisiti mancanti [Examples: (senza nome) | Example #6 | line: 94] [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
@@ -1778,10 +1947,23 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementEServiceProducerListingStep.getProducerEServiceListWithName(AgreementEServiceProducerListingStep.java:101)
     	at ✽.l'utente recupera la lista di e-service in erogazione e non contiene il vecchio e-service creato con filtro:(classpath:it/pagopa/pn/cucumber/agreement/agreement-e-service-producer-listing.feature:83)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare i log delle chiamate di listing, verificando i parametri
+    effettivamente trasmessi e la corrispondenza tra le risorse attese e
+    quelle restituite. Confrontare il comportamento atteso dallo scenario
+    con il contratto OpenAPI e l'implementazione attuale del backend,
+    verificando eventuali modifiche ai criteri di visibilità e filtraggio.
+
+  result: |
+    Il KO è riconducibile a un disallineamento tra le aspettative della
+    suite automatizzata e il comportamento attuale della piattaforma.
+    Il listing lato erogatore esclude esplicitamente le richieste di
+    fruizione in stato DRAFT e MISSING_CERTIFIED_ATTRIBUTES e non supporta
+    il filtraggio per stato dell'agreement previsto dagli scenari.
+    Si rende necessario adeguare i test automatizzati, previa conferma
+    dei requisiti funzionali.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-17502
 - id_test: '[AGREEMENT_E_SERVICE_PRODUCER_LISTING_7] Restituisce gli e-service con lo stato requisiti mancanti nel
     filtro per l''agreement [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
@@ -1789,10 +1971,23 @@ ko:
     	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
     	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementEServiceProducerListingStep.getProducerEServiceListWithName(AgreementEServiceProducerListingStep.java:101)
     	at ✽.l'utente recupera la lista di e-service in erogazione e non contiene il nuovo e-service creato con filtro:(classpath:it/pagopa/pn/cucumber/agreement/agreement-e-service-producer-listing.feature:111)
-  procedure: ''
-  result: ''
+  procedure: |
+    Analizzare i log delle chiamate di listing, verificando i parametri
+    effettivamente trasmessi e la corrispondenza tra le risorse attese e
+    quelle restituite. Confrontare il comportamento atteso dallo scenario
+    con il contratto OpenAPI e l'implementazione attuale del backend,
+    verificando eventuali modifiche ai criteri di visibilità e filtraggio.
+
+  result: |
+    Il KO è riconducibile a un disallineamento tra le aspettative della
+    suite automatizzata e il comportamento attuale della piattaforma.
+    Il listing lato erogatore esclude esplicitamente le richieste di
+    fruizione in stato DRAFT e MISSING_CERTIFIED_ATTRIBUTES e non supporta
+    il filtraggio per stato dell'agreement previsto dagli scenari.
+    Si rende necessario adeguare i test automatizzati, previa conferma
+    dei requisiti funzionali.
   link_prod_bug: ''
-  link_suite_bug: ''
+  link_suite_bug: https://pagopa.atlassian.net/browse/QA-17502
 - id_test: '[AGREEMENT_DOC_ARCHIVE_1] Attivazione richiesta di fruizione - archiviazione PDF firmato [cucumber-report-nrt-bff-m2mv2.json]'
   error_log: |
     java.lang.AssertionError: [Atteso file AGREEMENT_CONTRACT_DOC dopo l'evento AGREEMENT_ACTIVATED nel bucket STANDARD ma non è stato trovato] 
