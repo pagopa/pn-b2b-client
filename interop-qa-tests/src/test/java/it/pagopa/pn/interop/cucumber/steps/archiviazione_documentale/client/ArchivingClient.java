@@ -24,6 +24,7 @@ import software.amazon.awssdk.services.s3.model.*;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -77,39 +78,56 @@ public class ArchivingClient {
         BucketUrl bucket = location.bucketUrl();
 
         AtomicInteger windowEnlargement = new AtomicInteger();
+        // La finestra si allarga a ogni tentativo fallito di un intervallo di polling, cioè quanto tempo è passato
+        int enlargementStepSeconds = Math.toIntExact((spec.getPollIntervalMs() + 999) / 1000);
         Instant center = ArchivingUtils.parse(spec.getCenterTimestamp());
 
         Set<String> checkedKeys = new HashSet<>();
         AtomicReference<ArchivedFileMatched> match = new AtomicReference<>();
+        AtomicInteger attempts = new AtomicInteger();
+        AtomicReference<Instant> lastWindowStart = new AtomicReference<>();
+        AtomicReference<Instant> lastWindowEnd = new AtomicReference<>();
+        Instant pollingStart = Instant.now();
 
         AbstractPolling<S3Client> polling = pollingFactory.apply(s3 -> {
             long deltaSeconds = (long) spec.getDeltaSeconds() + windowEnlargement.get();
             Instant start = center.minusSeconds(deltaSeconds);
             Instant end = center.plusSeconds(deltaSeconds);
+            int attempt = attempts.incrementAndGet();
+            lastWindowStart.set(start);
+            lastWindowEnd.set(end);
 
-            log.info("Ricerco il file all'interno del bucket: {}", bucket.fullPath());
-            List<S3Object> candidates = getLatestNObjects(s3, bucket, 50, start, end).stream()
-                    .filter(obj -> isNotAlreadyChecked(obj.key(), checkedKeys))
-                    .toList();
+            // Il filtro sulle key già controllate è applicato prima del limite, altrimenti
+            // con più di 50 oggetti in finestra i più vecchi non verrebbero mai esaminati
+            log.info("[tentativo {}] Ricerco il file all'interno del bucket: {}", attempt, bucket.fullPath());
+            List<S3Object> candidates = getLatestNObjects(s3, bucket, 50, start, end, checkedKeys);
 
             for (S3Object obj : candidates) {
+                log.info("Verifica del file {} all'interno del bucket {}", obj.key(), bucket.fullPath());
+
                 ArchivedFileMatched result = tryMatchFile(s3, bucket, obj.key(), spec.fileInfo, checkedKeys);
                 if (result != null) {
+                    log.info("Il file è stato trovato all'interno del bucket: {}", bucket.fullPath());
                     match.set(result);
                     return true;
                 }
             }
 
-            int newWindow = windowEnlargement.addAndGet(300);
+            int newWindow = windowEnlargement.addAndGet(enlargementStepSeconds);
             logTimeWindow(spec, newWindow);
+
+            log.info("Il file non è stato trovato all'interno del bucket: {}", bucket.fullPath());
 
             return false;
         });
 
-        polling.executePolling(
-                maxAttempts(spec),
-                spec.getPollIntervalMs()
-        );
+        int maxAttempts = maxAttempts(spec);
+        try {
+            polling.executePolling(maxAttempts, spec.getPollIntervalMs());
+        } finally {
+            logPollingSummary(spec, bucket, center, match.get() != null, attempts.get(), maxAttempts,
+                    checkedKeys.size(), lastWindowStart.get(), lastWindowEnd.get(), pollingStart);
+        }
 
         return match.get();
     }
@@ -134,11 +152,14 @@ public class ArchivingClient {
 
     private int maxAttempts(PollingSpecification spec) {return (int) ((spec.getTimeoutMs() / spec.getPollIntervalMs()) + 1);}
 
-    private List<S3Object> getLatestNObjects(S3Client s3, BucketUrl bucketInfo, int limit, Instant start, Instant end) {
+    private List<S3Object> getLatestNObjects(S3Client s3, BucketUrl bucketInfo, int limit, Instant start, Instant end,
+                                             Set<String> checkedKeys) {
 
         Comparator<S3Object> minHeapComparator = Comparator.comparing(S3Object::lastModified);
         PriorityQueue<S3Object> minHeap = new PriorityQueue<>(limit, minHeapComparator);
         String continuationToken = null;
+        int pageNumber = 0;
+        int listedObjects = 0;
 
         do {
             ListObjectsV2Request.Builder req = ListObjectsV2Request.builder()
@@ -149,13 +170,23 @@ public class ArchivingClient {
                 req.continuationToken(continuationToken);
             }
 
+            pageNumber++;
+            // Chiamate consecutive senza attesa = paginazione della stessa ricerca (max 1000 oggetti per pagina),
+            // non tentativi di polling: l'attesa tra tentativi avviene in AbstractPolling
             ListObjectsV2Response page = s3.listObjectsV2(req.build());
+            listedObjects += page.contents().size();
+            log.debug("Listing {}/{} - pagina {}: {} oggetti", bucketInfo.base(), bucketInfo.prefix(),
+                    pageNumber, page.contents().size());
 
             for (S3Object obj : page.contents()) {
                 Instant ts = obj.lastModified();
                 if (ts == null) continue;
 
                 if (ts.isBefore(start) || ts.isAfter(end)) {
+                    continue;
+                }
+
+                if (!isNotAlreadyChecked(obj.key(), checkedKeys)) {
                     continue;
                 }
 
@@ -170,6 +201,9 @@ public class ArchivingClient {
             continuationToken = page.nextContinuationToken();
 
         } while (continuationToken != null);
+
+        log.info("Listing {}/{} completato: {} pagine, {} oggetti scansionati, {} candidati in finestra [{} - {}]",
+                bucketInfo.base(), bucketInfo.prefix(), pageNumber, listedObjects, minHeap.size(), start, end);
 
         List<S3Object> result = new ArrayList<>(minHeap);
 
@@ -260,6 +294,39 @@ public class ArchivingClient {
         builder.content(content);
 
         return builder.build();
+    }
+
+    private void logPollingSummary(PollingSpecification spec, BucketUrl bucket, Instant center, boolean found,
+                                   int attempts, int maxAttempts, int analyzedFiles,
+                                   Instant windowStart, Instant windowEnd, Instant pollingStart) {
+        var LOG_TS_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneOffset.UTC);
+        long elapsedSeconds = Duration.between(pollingStart, Instant.now()).toSeconds();
+        String window = windowStart == null
+                ? "nessuna (polling non eseguito)"
+                : "%s → %s (±%d s)".formatted(LOG_TS_FORMAT.format(windowStart), LOG_TS_FORMAT.format(windowEnd),
+                Duration.between(center, windowEnd).toSeconds());
+
+        log.info(
+                """
+                S3 polling terminato (UTC)
+                  esito            : {}
+                  file atteso      : {}
+                  bucket           : {}
+                  tentativi        : {} di {}
+                  file analizzati  : {}
+                  ultima finestra  : {}
+                  center           : {}
+                  durata           : {} s (timeout {} s, intervallo {} s)
+                """,
+                found ? "TROVATO" : "NON TROVATO",
+                spec.getFileInfo().type(),
+                bucket.fullPath(),
+                attempts, maxAttempts,
+                analyzedFiles,
+                window,
+                LOG_TS_FORMAT.format(center),
+                elapsedSeconds, spec.getTimeoutMs() / 1000, spec.getPollIntervalMs() / 1000
+        );
     }
 
     private void logTimeWindow(PollingSpecification spec, long windowEnlargementSeconds) {
