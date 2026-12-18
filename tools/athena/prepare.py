@@ -11,7 +11,7 @@ import sys
 import yaml
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
-from release_repositories import repositories
+from release_repositories import repositories, without_branch
 
 
 def git(repo, *args):
@@ -23,8 +23,8 @@ def git(repo, *args):
     return result.stdout
 
 
-def prepare(repo, qa_epic):
-    """Return context and PST text, pinned to the locally available remote ref."""
+def resolve_item(repo, qa_epic):
+    """Resolve the manifest before fetching any QA branch or PST."""
     if not re.fullmatch(r'QA-[1-9][0-9]*', qa_epic):
         raise ValueError('QA Epic non valida: usare QA-<numero positivo>.')
     repo = Path(repo).resolve()
@@ -53,7 +53,15 @@ def prepare(repo, qa_epic):
     if len(matches) != 1:
         paths = ', '.join(str(path.relative_to(repo)) for path, _, _ in matches)
         raise ValueError(f'{qa_epic} ambigua: {len(matches)} occorrenze ({paths}).')
-    path, release, item = matches[0]
+    return matches[0]
+
+
+def prepare(repo, qa_epic):
+    """Return context and PST text, pinned to the locally available remote ref."""
+    repo = Path(repo).resolve()
+    path, release, item = resolve_item(repo, qa_epic)
+    if without_branch(item):
+        raise ValueError(f'{qa_epic}: review non applicabile a una verifica senza branch e senza PST dedicato.')
     product = release.get('product')
     if product is None or product == '':
         product = path.parent.name.upper()
@@ -101,8 +109,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('qa_epic')
     parser.add_argument('--repo', type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument('--check-scope', action='store_true', help='Report whether a PST review applies')
     args = parser.parse_args()
     try:
+        if args.check_scope:
+            _, _, item = resolve_item(args.repo, args.qa_epic)
+            print('applicable=false' if without_branch(item) else 'applicable=true')
+            return 0
         metadata, _ = prepare(args.repo, args.qa_epic)
     except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
         print(f'Errore Athena: {exc}', file=sys.stderr)

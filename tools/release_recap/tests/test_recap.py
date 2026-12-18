@@ -12,6 +12,19 @@ from recap import Recap, main, planning_summary
 
 
 class RecapTest(unittest.TestCase):
+    def test_without_branch_keeps_planning_and_jira_without_technical_alerts(self):
+        recap, item = self.started_recap()
+        item.update(sequence=1, strategies=['NRT TM STANDARD'], priority='Medium', size=2)
+        recap.jira_statuses['QA-123'] = {'name': 'In corso', 'category': 'indeterminate'}
+        release = {'status': 'in-progress', 'version': '1', 'work-items': [item]}
+        with (patch.object(recap, 'pst_summary') as pst, patch.object(recap, 'branch_status') as branch,
+              patch.object(recap, 'progress_warning') as warning, patch.object(recap, 'pr_status') as pr):
+            report = '\n'.join(recap.release_lines('interop', Path('1.yaml'), release))
+        for check in (pst, branch, warning, pr):
+            check.assert_not_called()
+        for value in ('QA-123', 'PIN-1', 'Alice Example', 'In corso', 'Effort previsto', 'senza branch'):
+            self.assertIn(value, report)
+
     def test_two_repos_one_pst_and_one_effort(self):
         path = self.manifest()
         path.write_text(path.read_text().replace('repo: pn-b2b-client', 'repos: [pn-b2b-client, qe_suit]'))

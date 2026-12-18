@@ -18,7 +18,7 @@ import unicodedata
 import yaml
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
-from release_repositories import repositories
+from release_repositories import repositories, without_branch
 
 from branch_activity import BranchActivity
 
@@ -521,9 +521,13 @@ class Recap:
                 names = repositories(item, legacy_default=True) if isinstance(branch, str) else ()
             except ValueError:
                 names = ()
-            pst = self.pst_summary(epic, release['status'])
+            if without_branch(item):
+                block.append('Verifica senza branch · PR e PST non previsti.')
+                pst = None
+            else:
+                pst = self.pst_summary(epic, release['status'])
             missing = []
-            if not names:
+            if not names and pst is not None:
                 block.append(f'repo o branch non valido; {cell(pst)}.')
             for name in names:
                 multi = len(names) > 1
@@ -549,7 +553,9 @@ class Recap:
                         block.append(activity)
             if len(names) > 1:
                 block.append(cell(pst) + '.')
-            warning = self.progress_warning(item, release['status'], 'PR non presente' if missing else '', ambiguous)
+            warning = None
+            if pst is not None:
+                warning = self.progress_warning(item, release['status'], 'PR non presente' if missing else '', ambiguous)
             if warning and missing and len(names) > 1:
                 warning = warning.replace('PR non presente', 'PR non presente in ' + ', '.join(missing))
             if warning:
