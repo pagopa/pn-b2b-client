@@ -20,6 +20,22 @@ class SynchronizationTests(unittest.TestCase):
         self.summary = Path(directory) / "summary.md"
         self.enterContext(patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(self.summary)}))
 
+    def test_branchless_release_skips_authentication_and_writes_even_when_targeted(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        folder = root / "releases/send"
+        folder.mkdir(parents=True)
+        (folder / "test.yaml").write_text(
+            "release:\n  status: in-progress\n  work-items:\n    - id: PN-1\n      sequence: 1\n"
+            "      qa_epic: QA-123\n      strategies: [NRT TM AD-HOC]\n      priority: Medium\n")
+        for args in ([], ["--qa-epic", "QA-123"]):
+            with (patch("sys.argv", ["sync", "--repo", str(root), *args]),
+                  patch("sync.JiraClient") as jira, patch("sync.post") as post,
+                  patch("sync.synchronize") as publish):
+                self.assertEqual(main(), 0)
+                jira.assert_not_called()
+                post.assert_not_called()
+                publish.assert_not_called()
+
     def test_merge_must_be_present_in_pinned_develop(self):
         with patch("sync.find_pull") as pull, patch("sync.subprocess.run") as git:
             pull.return_value = None

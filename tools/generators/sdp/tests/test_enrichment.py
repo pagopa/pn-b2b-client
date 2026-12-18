@@ -30,6 +30,22 @@ class EnrichmentTests(unittest.TestCase):
         return {'fields': {'summary': '<Titolo> & Jira', 'status': {
             'name': 'In lavorazione', 'statusCategory': {'key': 'indeterminate'}}}}
 
+    def test_without_branch_keeps_jira_and_skips_pst_lookup(self):
+        from sdp_generator import validate
+        del self.item['repo'], self.item['branch']
+        self.item['strategies'] = ['NRT TA STANDARD', 'NRT TM AD-HOC']
+        validate(self.release)
+        with (patch.dict(os.environ, JIRA_API_TOKEN='test', JIRA_CLOUD_ID='0' * 32),
+              patch.object(self, 'read', wraps=self.read) as reader):
+            result = enrich(self.release, reader)
+        self.assertEqual(reader.call_count, 2)
+        self.assertEqual(result['work-items'][0]['_qa_status'], 'In lavorazione')
+        for storage in (True, False):
+            output = render(result, storage=storage)
+            self.assertIn('Non applicabile', output)
+            self.assertIn('QA-123', output)
+            self.assertNotIn('Apri PST', output)
+
     def test_details_links_resolve_to_each_activity_with_details(self):
         self.item.update(notes='Nota <1>', risks=None, dependencies=[])
         second = dict(self.item, sequence=self.item['sequence'] + 1, notes=None,

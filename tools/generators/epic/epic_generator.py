@@ -11,8 +11,13 @@ import sys
 
 import yaml
 
+if __package__:
+    from . import nrt_description
+else:
+    import nrt_description
+
 sys.path.append(str(Path(__file__).resolve().parents[2]))
-from release_repositories import repositories
+from release_repositories import repositories, without_branch
 
 
 ISSUE_KEY = re.compile(r"[A-Z][A-Z0-9_]*-[1-9][0-9]*\Z")
@@ -29,7 +34,7 @@ def adf(message: str) -> dict:
     }
 
 
-def preview(path: Path) -> list[dict]:
+def validated_release(path: Path) -> tuple[str, dict]:
     product = PRODUCT_BY_RELEASE_FOLDER.get(path.parent.name.lower())
     if product is None:
         raise ValueError("Release manifest must be under releases/interop or releases/send")
@@ -55,7 +60,7 @@ def preview(path: Path) -> list[dict]:
         if not isinstance(key, str) or not ISSUE_KEY.fullmatch(key):
             raise ValueError(f"Work item {index} must have a Jira issue key in id")
         try:
-            repositories(item)
+            names = repositories(item)
         except ValueError as exc:
             raise ValueError(f"Work item {index}: {exc}") from exc
         sequence = item.get("sequence")
@@ -82,33 +87,68 @@ def preview(path: Path) -> list[dict]:
             seen.add(pair)
         if not epic and item.get("branch") not in (None, ""):
             raise ValueError(f"Work item {index} must leave branch empty until qa_epic is assigned")
-        for field in ("qa_epic", "branch"):
+        for field in (("qa_epic", "branch") if names else ("qa_epic",)):
             if field not in item:
                 raise ValueError(f"Work item {index} must include {field}, even if empty")
 
+    return product, release
+
+
+def branch_target(path: Path, epic: str) -> list[dict]:
+    """Explicitly provision an existing Epic without changing Jira or other items."""
+    _, release = validated_release(path)
+    matches = [item for item in release["work-items"] if item.get("qa_epic") == epic]
+    if not re.fullmatch(r"QA-[1-9][0-9]*", epic) or len(matches) != 1:
+        raise ValueError("branch_for_epic must identify exactly one QE Epic in this release")
+    item = matches[0]
+    names = repositories(item)
+    if not names:
+        raise ValueError(f"{epic}: add repo or repos and an empty branch field first")
+    if item["branch"] not in (None, ""):
+        if item["branch"] == f"feature/{epic}":
+            return []
+        raise ValueError(f"{epic}: branch already configured")
+    return [{"work_item": item["id"], "sequence": item["sequence"], "qa_epic": epic,
+             "source": "manifest", "repositories": list(names)}]
+
+
+def preview(path: Path) -> list[dict]:
+    product, release = validated_release(path)
+    version = release["version"]
     requests = []
-    for index, item in enumerate(items, start=1):
+    template = None
+    for index, item in enumerate(release["work-items"], start=1):
         if item.get("qa_epic"):
             continue
         product_key = item["id"]
         label = f"release-{version}-{product_key}-{item['sequence']}"
         title = item.get("title")
-        summary = f"QA validation for {product_key} - " + (
-            title.strip() if title is not None else f"<JIRA_SUMMARY_OF_{product_key}>")
+        display_title = title.strip() if title is not None else f"<JIRA_SUMMARY_OF_{product_key}>"
+        summary = f"QA validation for {product_key} - {display_title}"
+        description = {}
+        context = None
+        if without_branch(item) and set(item["strategies"]) <= nrt_description.NRT_STRATEGIES:
+            if template is None:
+                template = nrt_description.TEMPLATE.read_text(encoding="utf-8")
+            context = dict(template=template, product=product, release=version, work_item=product_key,
+                           strategies=item["strategies"], resources=nrt_description.resource_names(item))
+            description["description"] = nrt_description.render(**context, work_item_title=display_title)
         placeholder = f"<QA_EPIC_KEY_FROM_CREATE_{index}>"
         requests.append({
             "work_item": product_key,
-            **({"repos": item["repos"]} if "repos" in item else {"repo": item["repo"]}),
+            **{field: item[field] for field in ("repo", "repos") if field in item},
             "sequence": item["sequence"],
             "label": label,
             "release_version": version,
             "title": title.strip() if title is not None else None,
             "size": item.get("size"),
             "position": index,
+            **({"_nrt_context": context} if context and title is None else {}),
             "calls": [
                 {"method": "POST", "path": "/rest/api/3/issue", "body": {
                     "fields": {"project": {"key": "QA"},
                                "issuetype": {"id": QE_EPIC_TYPE_ID}, "summary": summary,
+                               **description,
                                "labels": [label, version],
                                "fixVersions": [{"id": "<QA_PROJECT_VERSION_ID>"}],
                                "customfield_10648": {"value": product},
@@ -168,6 +208,7 @@ def apply(requests: list[dict], client: JiraClient) -> list[dict]:
         raise ValueError(f"Fix version {version_name!r} must already exist in Jira project QA")
     version_id = matches[0]["id"]
     summaries = {}
+    descriptions = {}
     for item in requests:
         issue = client.call("GET", "/rest/api/3/issue/" + parse.quote(item["work_item"])
                             + ("?fields=key" if item["title"] else "?fields=summary"))
@@ -176,6 +217,9 @@ def apply(requests: list[dict], client: JiraClient) -> list[dict]:
             if not isinstance(summary, str) or not summary.strip():
                 raise ValueError(f"Missing Jira summary for {item['work_item']}")
             summaries[item["work_item"]] = summary.strip()
+            if "_nrt_context" in item:
+                descriptions[item["position"]] = nrt_description.render(
+                    **item["_nrt_context"], work_item_title=summary.strip())
         summary = f"QA validation for {item['work_item']} - " \
                   f"{item['title'] or summaries[item['work_item']]}"
         if len(summary) > 255:
@@ -208,6 +252,8 @@ def apply(requests: list[dict], client: JiraClient) -> list[dict]:
                   "fixVersions": [{"id": version_id}],
                   "summary": f"QA validation for {item['work_item']} - "
                              f"{item['title'] or summaries[item['work_item']]}"}
+        if item["position"] in descriptions:
+            fields["description"] = descriptions[item["position"]]
         key = existing.get(item["position"])
         if key:
             issue = client.call("GET", "/rest/api/3/issue/" + parse.quote(key)
@@ -330,6 +376,8 @@ def main() -> None:
                         help="Create or reconcile Jira issues and fill qa_epic in the manifest")
     parser.add_argument("--result-file", type=Path,
                         help="With --apply, save resolved QE Epic keys for the branch step")
+    parser.add_argument("--branch-for-epic", default=os.environ.get("BRANCH_FOR_EPIC", ""),
+                        help="Prepare only the branch for this existing QE Epic, without Jira writes")
     args = parser.parse_args()
     if args.result_file and not args.apply:
         parser.error("--result-file requires --apply")
@@ -338,6 +386,14 @@ def main() -> None:
     if not path.is_file() or releases not in path.parents or path.suffix not in {".yaml", ".yml"}:
         parser.error("Select an existing YAML manifest under releases/")
     try:
+        if args.branch_for_epic:
+            target = branch_target(path, args.branch_for_epic)
+            if args.apply:
+                if not args.result_file:
+                    parser.error("--branch-for-epic --apply requires --result-file for the branch step")
+                args.result_file.write_text(json.dumps(target), encoding="utf-8")
+            print(json.dumps({"branch_only": target}, indent=2))
+            return
         result = preview(path)
     except (OSError, yaml.YAMLError, ValueError) as exc:
         parser.error(str(exc))
@@ -352,6 +408,8 @@ def main() -> None:
             parser.error(str(exc))
         print(json.dumps({"created": created}, ensure_ascii=False, indent=2))
     else:
+        for entry in result:
+            entry.pop("_nrt_context", None)
         print(json.dumps({"manifest": str(path.relative_to(releases.parent)),
                           "requests": result}, ensure_ascii=False, indent=2))
 

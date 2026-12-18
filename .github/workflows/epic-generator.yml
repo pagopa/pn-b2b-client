@@ -11,6 +11,10 @@ on:
         description: "Release name, for example 2.26.0 (without .yaml)"
         required: true
         type: string
+      branch_for_epic:
+        description: "Optional QA key for branch setup only. Leave empty for normal Epic generation."
+        required: false
+        type: string
       apply:
         description: "Create QA Epics in Jira (default: preview only)"
         required: true
@@ -28,6 +32,8 @@ concurrency:
 jobs:
   generate:
     runs-on: ubuntu-latest
+    env:
+      BRANCH_FOR_EPIC: ${{ inputs.branch_for_epic }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -41,7 +47,7 @@ jobs:
           RELEASE_PRODUCT: ${{ inputs.product }}
           RELEASE_NAME: ${{ inputs.release }}
         run: python tools/generators/epic/resolve_release.py "$RELEASE_PRODUCT" "$RELEASE_NAME"
-      - name: Preview Jira requests
+      - name: Preview Epic or branch setup
         if: ${{ !inputs.apply }}
         run: python tools/generators/epic/epic_generator.py "$RELEASE_MANIFEST"
       - name: Check cross-repository access
@@ -50,18 +56,22 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           QE_SUIT_TOKEN: ${{ secrets.QE_SUIT_TOKEN }}
         run: |
-          python tools/generators/epic/epic_generator.py "$RELEASE_MANIFEST" > /dev/null
           python - <<'PY'
           import os
-          import yaml
           from pathlib import Path
           import sys
           sys.path.insert(0, 'tools/generators/epic')
           from create_branches import github_call
+          from epic_generator import branch_target, validated_release
           from release_repositories import repositories
-          manifest = yaml.safe_load(Path(os.environ['RELEASE_MANIFEST']).read_text())
-          repos = {name for item in manifest['release']['work-items']
-                   if not item.get('qa_epic') for name in repositories(item)}
+          path = Path(os.environ['RELEASE_MANIFEST'])
+          target = os.environ.get('BRANCH_FOR_EPIC')
+          if target:
+              repos = {name for row in branch_target(path, target) for name in row['repositories']}
+          else:
+              _, release = validated_release(path)
+              repos = {name for item in release['work-items']
+                       if not item.get('qa_epic') for name in repositories(item)}
           for repo in repos:
               token = os.environ['QE_SUIT_TOKEN'] if repo == 'qe_suit' else os.environ['GITHUB_TOKEN']
               if not token:
@@ -70,7 +80,7 @@ jobs:
               if not ref.get('object', {}).get('sha'):
                   raise SystemExit(f'Cannot access develop in pagopa/{repo}')
           PY
-      - name: Create QA Epics in Jira
+      - name: Resolve QE Epics for the manifest
         if: ${{ inputs.apply }}
         env:
           EPIC_RESULTS: ${{ runner.temp }}/epic-results.json
@@ -95,6 +105,9 @@ jobs:
           fi
           branch_hash=$(printf '%s' "$RELEASE_MANIFEST" | sha256sum | cut -c1-12)
           branch="automation/epic-${branch_hash}"
+          if [[ -n "$BRANCH_FOR_EPIC" ]]; then
+            branch="$branch-$BRANCH_FOR_EPIC"
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
@@ -110,5 +123,5 @@ jobs:
           else
             gh pr create --base develop --head "$branch" \
               --title "Record QA Epic keys for $RELEASE_MANIFEST" \
-              --body "Proposes the QA Epic keys created or reconciled by epic_generator. Principal Lead review required."
+              --body "Proposes QE Epic keys or branch names for this release. Principal Lead review required."
           fi

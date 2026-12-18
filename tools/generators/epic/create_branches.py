@@ -43,6 +43,8 @@ def create_branches(path: Path, results: list[dict], tokens: dict[str, str], cal
         key = result["qa_epic"]
         if not ISSUE_KEY.fullmatch(key) or not key.startswith("QA-"):
             raise ValueError(f"Invalid QA Epic key: {key}")
+        if not names:
+            continue
         branch = f"feature/{key}"
         if item.get("branch"):
             if item["branch"] != branch:

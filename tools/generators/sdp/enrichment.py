@@ -3,10 +3,15 @@ from http.client import HTTPException
 import copy
 import json
 import os
+from pathlib import Path
+import sys
 from urllib import error, request
 from uuid import UUID
 
 from check_confluence import NoRedirect
+
+sys.path.append(str(Path(__file__).resolve().parents[2]))
+from release_repositories import without_branch
 
 PST_REPO = 'pagopa/pn-b2b-client'
 
@@ -62,6 +67,8 @@ def enrich(release, read=read_json):
         item['_qa_status'] = status['name']
         category = status.get('statusCategory')
         item['_qa_category'] = category.get('key') if isinstance(category, dict) else None
+        if without_branch(item):
+            continue
         if epic not in pst:
             data = read(f'https://api.github.com/repos/{PST_REPO}/contents/pst_{epic}.md?ref=pst-output', os.getenv('GITHUB_TOKEN', ''), missing_ok=True)
             pst[epic] = bool(isinstance(data, dict) and data.get('type') == 'file')
