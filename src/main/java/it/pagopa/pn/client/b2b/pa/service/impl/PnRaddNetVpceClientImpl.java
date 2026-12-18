@@ -12,12 +12,10 @@ import it.pagopa.pn.client.b2b.radd.generated.openapi.clients.vpce.api_RaddNetVp
 import it.pagopa.pn.client.b2b.radd.generated.openapi.clients.vpce.model_RaddNetVpce.ActInquiryResponse;
 import it.pagopa.pn.client.b2b.radd.generated.openapi.clients.vpce.model_RaddNetVpce.AorInquiryResponse;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.http.conn.ssl.NoopHostnameVerifier;
 import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.ssl.SSLContexts;
-import org.apache.http.ssl.TrustStrategy;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
@@ -26,7 +24,7 @@ import org.springframework.http.converter.json.MappingJackson2HttpMessageConvert
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
-import javax.net.ssl.SSLContext;
+import javax.net.ssl.HostnameVerifier;
 
 
 @Slf4j
@@ -39,10 +37,11 @@ public class PnRaddNetVpceClientImpl {
     private final DocumentOperationsApi docApi;
 
     public PnRaddNetVpceClientImpl(
-            @Value("${pn.radd-vpc.base-url}") String basePath) throws Exception {
+            @Value("${pn.radd-vpc.base-url}") String basePath,
+            @Value("${pn.radd-vpc.env:test}") String raddVpcEnv) {
 
-        RestTemplate unsafeRestTemplate = buildUnsafeRestTemplate();
-        ApiClient apiClient = new ApiClient(unsafeRestTemplate);
+        RestTemplate restTemplate = buildRestTemplateTls(expectedTlsHostname(raddVpcEnv));
+        ApiClient apiClient = new ApiClient(restTemplate);
         apiClient.setBasePath(basePath);
 
         this.actApi = new ActOperationsApi(apiClient);
@@ -67,11 +66,19 @@ public class PnRaddNetVpceClientImpl {
         }
     }
 
-    private RestTemplate buildUnsafeRestTemplate() throws Exception {
+    // L'URL e' il DNS del VPC endpoint, il certificato e' emesso per api.radd.<env>: si verifica su quel nome
+    private static String expectedTlsHostname(String raddVpcEnv) {
+        return "api.radd." + raddVpcEnv.trim() + ".notifichedigitali.it";
+    }
 
-        TrustStrategy acceptingTrustStrategy = (chain, authType) -> true;
-        SSLContext sslContext = SSLContexts.custom().loadTrustMaterial(null, acceptingTrustStrategy).build();
-        SSLConnectionSocketFactory csf = new SSLConnectionSocketFactory(sslContext, NoopHostnameVerifier.INSTANCE);
+    private RestTemplate buildRestTemplateTls(String expectedHostname) {
+        HostnameVerifier defaultVerifier = SSLConnectionSocketFactory.getDefaultHostnameVerifier();
+        HostnameVerifier expectedHostnameVerifier = (host, session) -> defaultVerifier.verify(expectedHostname, session);
+        SSLConnectionSocketFactory csf = new SSLConnectionSocketFactory(
+                SSLContexts.createDefault(),
+                new String[]{"TLSv1.3", "TLSv1.2"},
+                null,
+                expectedHostnameVerifier);
         CloseableHttpClient httpClient = HttpClients.custom().setSSLSocketFactory(csf).build();
         HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory(httpClient);
         RestTemplate restTemplate = new RestTemplate(requestFactory);
