@@ -1973,7 +1973,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20272
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -2030,7 +2030,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20273
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -2089,7 +2089,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20274
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -2144,7 +2144,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20275
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -2199,7 +2199,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20276
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -2254,7 +2254,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20277
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -2309,7 +2309,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20278
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -2364,7 +2364,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20279
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -2419,7 +2419,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20280
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -2474,7 +2474,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20281
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -2529,7 +2529,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20282
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -2584,7 +2584,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20283
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -2639,7 +2639,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20284
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -2694,7 +2694,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20285
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -2749,7 +2749,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20286
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -2804,7 +2804,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20287
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -2859,7 +2859,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20288
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -2914,7 +2914,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20289
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -2969,7 +2969,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20290
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -3024,7 +3024,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20291
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -3079,7 +3079,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20292
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -3134,7 +3134,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20293
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -3189,7 +3189,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20294
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -3244,7 +3244,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20295
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -3299,7 +3299,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20296
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -3354,7 +3354,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20297
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -3409,7 +3409,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20298
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -3464,7 +3464,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20299
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -3519,7 +3519,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20300
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -3574,7 +3574,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20301
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -3629,7 +3629,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20302
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -3684,7 +3684,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20303
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -3739,7 +3739,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20304
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -3794,7 +3794,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20305
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -3849,7 +3849,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20306
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -3904,7 +3904,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20307
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -3959,7 +3959,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20308
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
@@ -4014,7 +4014,7 @@ release:
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic:
+      qa_epic: QA-20309
       # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
 
