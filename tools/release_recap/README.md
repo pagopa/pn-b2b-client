@@ -75,6 +75,7 @@ consuntivi Jira e non ripartisce la stima tra più persone. Stime mancanti
 sono indicate come da stimare, non come zero; stime non numeriche o negative
 sono segnalate come non valide. La stima riguarda analisi/progettazione e
 implementazione, non l'esecuzione o l'analisi degli esiti.
+Per le [verifiche senza branch](../../releases/README.md#verifica-senza-branch) il Recap mantiene pianificazione e stato Jira e omette i controlli su branch, PR, commit e PST.
 Con `repo`, `PR non presente` indica che non ci sono PR aperte verso `develop`.
 Con `repos`, il Recap mostra effort e PST una sola volta e verifica ogni repository
 separatamente. Se trova una PR integrata verso `develop`, la segnala e omette

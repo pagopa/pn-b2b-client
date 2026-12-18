@@ -19,7 +19,7 @@ from snapshot_store import SNAPSHOT, check_capacity, load_snapshot, save_snapsho
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "epic"))
 from epic_generator import JiraClient
-from release_repositories import repositories
+from release_repositories import repositories, without_branch
 
 
 OWNER_LABEL = "qe-xray-generator"
@@ -362,6 +362,13 @@ def main():
         if args.qa_epic not in items:
             raise ValueError(f"No active release contains {args.qa_epic}")
         items = {args.qa_epic: items[args.qa_epic]}
+    for epic, matches in list(items.items()):
+        selected = [match for match in matches if not without_branch(match[2])]
+        if selected:
+            items[epic] = selected
+        else:
+            print(f"{epic}: no repository configured, skipping Xray synchronization.")
+            del items[epic]
     if not any(release["status"] == "in-progress"
                for matches in items.values() for _, release, _ in matches):
         print("No matching QE Epics in in-progress releases.")
