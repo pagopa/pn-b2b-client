@@ -56,6 +56,7 @@ Feature: Attivazione di un descrittore
 
   @debug
   @adeguamento-analisi-rischio
+  @tmp_adeguamento_analisi_rischio
   Scenario Outline: [DESCRIPTOR_TK_ACTIVATION_1] A seguito del cambiamento di tenant kind si tenta di ri-attivare un proprio e-service sospeso
     Given l'utente è un "admin" di "<ente>"
     And "<ente>" ha già creato un e-service con un descrittore in stato "SUSPENDED"
