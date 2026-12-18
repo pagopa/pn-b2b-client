@@ -12,10 +12,16 @@ from sync import integrated_at, OWNER_LABEL, SNAPSHOT, main, scenario_label, sou
 EPIC_LINKS = [{"type": {"name": "Relates"}, "inwardIssue": {"key": "QA-123"}}]
 
 
+def jira_status(name):
+    ids = {"To Do": "11742", "In Progress": "11743", "Done": "11744",
+           "Rejected": "11842", "Template": "11808"}
+    return {"id": ids[name], "name": name}
+
+
 class SynchronizationTests(unittest.TestCase):
     def setUp(self):
         self.status = self.enterContext(patch("sync.live_status", side_effect=lambda jira, issue:
-            issue["fields"]["status"]["name"]))
+            jira_status(issue["fields"]["status"]["name"])))
         directory = self.enterContext(TemporaryDirectory())
         self.summary = Path(directory) / "summary.md"
         self.enterContext(patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(self.summary)}))
@@ -75,11 +81,13 @@ class SynchronizationTests(unittest.TestCase):
         jira.call.return_value = {"fields": {}}
         self.assertFalse(is_todo(live_status(jira, {"key": "QA-9"})))
         jira.call.assert_called_once_with("GET", "/rest/api/3/issue/QA-9?fields=status")
-        for value in ("To Do", "ToDo", " TODO "):
-            self.assertTrue(is_todo(value))
-        for value in ("Open", "In Progress", "Done", "Rejected", "To Do later"):
-            self.assertFalse(is_todo(value))
-
+        for name in ("To Do", "ToDo", " TODO ", "Da completare"):
+            jira.call.return_value = {"fields": {"status": {"id": "11742", "name": name}}}
+            self.assertTrue(is_todo(live_status(jira, {"key": "QA-9"})))
+        for status in ({"name": "To Do"}, {"name": "To Do", "id": "11808"},
+                       {"id": "99999"}, None, "To Do"):
+            jira.call.return_value = {"fields": {"status": status}}
+            self.assertFalse(is_todo(live_status(jira, {"key": "QA-9"})))
 
     def test_empty_epic_without_test_set_skips_test_search_and_xray(self):
         jira, xray = Mock(), Mock()
@@ -102,6 +110,33 @@ class SynchronizationTests(unittest.TestCase):
         xray = Mock(side_effect=[{"getTestSet": {"tests": {"total": 2, "results": [
             {"issueId": "2"}, {"issueId": "3"}]}}}, {}])
         return jira, xray, group
+
+    def test_existing_set_snapshot_uses_live_id_even_with_localized_name(self):
+        self.status.side_effect = live_status
+        for status_id in ("11742", "11808"):
+            with self.subTest(status_id=status_id):
+                jira, xray, group = self.removal()
+                test = {"scenario_id": "OLD", "summary": "[OLD] Original", "steps": []}
+                group["tests"] = [test]
+                sets, tests, *_ = jira.call.side_effect
+                tests["issues"][0]["fields"]["customfield_10648"] = {"value": "SEND"}
+                live = {"fields": {"status": {"id": status_id, "name": "Da completare"}}}
+                jira.call.side_effect = [sets, tests, live, {}]
+                xray.side_effect = [next(xray.side_effect),
+                                    {"getTest": {"testType": {"name": "Manual"}, "steps": []}}]
+                if status_id == "11742":
+                    synchronize(jira, xray, group, "SEND", False)
+                    method, path, body = jira.call.call_args.args
+                    self.assertEqual((method, path), ("PUT", f"/rest/api/3/issue/1/properties/{SNAPSHOT}"))
+                    self.assertEqual(body["tests"], {"2": source_digest(test, "SEND")})
+                else:
+                    with self.assertRaisesRegex(ValueError, "blocked"):
+                        synchronize(jira, xray, group, "SEND", False)
+                    self.assertEqual(jira.call.call_count, 3)
+                    self.assertIn("SAVE SNAPSHOT | Jira: Test Set Da completare (ID: 11808)",
+                                  self.summary.read_text())
+                self.assertEqual(jira.call.call_args_list[2].args, ("GET", "/rest/api/3/issue/QA-101?fields=status"))
+                self.assertFalse(any("mutation" in c.args[0] for c in xray.call_args_list))
 
     def test_backfill_locked_unchanged_issues_and_retry(self):
         jira, xray, group = self.removal("Done")
@@ -138,7 +173,7 @@ class SynchronizationTests(unittest.TestCase):
         xray = Mock(side_effect=[{"createTest": {"test": {"issueId": "2"}, "warnings": []}},
                                 {"createTestSet": {"testSet": {"issueId": "1"}, "warnings": []}}])
         self.status.side_effect = None
-        self.status.return_value = "To Do"
+        self.status.return_value = {"id": "11742", "name": "Da completare"}
         group = {"qa_epic": "QA-123", "summary": "Manual", "tests": [
             {"scenario_id": "NEW", "summary": "New", "steps": []}]}
         synchronize(jira, xray, group, "SEND", False)
@@ -147,8 +182,8 @@ class SynchronizationTests(unittest.TestCase):
 
     def test_deletion_rejects_by_destination_and_detaches_only_generated_members(self):
         jira, xray, group = self.removal(transitions=[
-            {"id": "4", "name": "Rejected", "to": {"name": "Closed"}},
-            {"id": "7", "name": "Discard", "to": {"name": "REJECTED"}}])
+            {"id": "4", "name": "Rejected", "to": {"id": "11744", "name": "Rejected"}},
+            {"id": "7", "name": "Discard", "to": {"id": "11842", "name": "Rifiutato"}}])
         synchronize(jira, xray, group, "SEND", False)
         path = "/rest/api/3/issue/QA-102/transitions"
         self.assertEqual([c.args for c in jira.call.call_args_list[2:]],
@@ -163,7 +198,7 @@ class SynchronizationTests(unittest.TestCase):
         self.assertIn("removeTestsFromTestSet", xray.call_args.args[0])
 
     def test_protected_test_cannot_be_rejected_or_detached(self):
-        for status in ("Rejected", "In Progress", "Done"):
+        for status in ("Rejected", "In Progress", "Done", "Template"):
             for retained in ([], ["OLD"]):
                 jira, xray, group = self.removal(status, retained=retained)
                 with self.assertRaisesRegex(ValueError, "blocked"):
@@ -175,7 +210,7 @@ class SynchronizationTests(unittest.TestCase):
 
     def test_failed_live_status_lookup_blocks_removal(self):
         jira, xray, group = self.removal()
-        self.status.side_effect = ["To Do", RuntimeError("unavailable")]
+        self.status.side_effect = [jira_status("To Do"), RuntimeError("unavailable")]
         with self.assertRaisesRegex(ValueError, "blocked"):
             synchronize(jira, xray, group, "SEND", False)
         self.assertIn("UNKNOWN", self.summary.read_text())
@@ -184,7 +219,7 @@ class SynchronizationTests(unittest.TestCase):
 
     def test_locked_set_blocks_creation_removal_and_title_changes(self):
         jira, xray, group = self.removal()
-        self.status.side_effect = lambda jira, issue: "Done" if issue["id"] == "1" else "To Do"
+        self.status.side_effect = lambda jira, issue: jira_status("Done" if issue["id"] == "1" else "To Do")
         group["tests"] = [{"scenario_id": "NEW", "summary": "New", "steps": []}]
         with self.assertRaisesRegex(ValueError, "3 Xray operation"):
             synchronize(jira, xray, group, "SEND", True)
@@ -194,7 +229,7 @@ class SynchronizationTests(unittest.TestCase):
             self.assertIn(message, self.summary.read_text())
 
     def test_combined_update_checks_fields_before_mutating_steps(self):
-        for status in ("In Progress", RuntimeError("Jira unavailable")):
+        for status in (jira_status("In Progress"), RuntimeError("Jira unavailable")):
             with self.subTest(status=status):
                 jira, xray, group = self.removal()
                 group["tests"] = [{"scenario_id": "OLD", "summary": "[OLD] Revised",
@@ -206,7 +241,7 @@ class SynchronizationTests(unittest.TestCase):
                                     {"getTest": {"testType": {"name": "Manual"}, "steps": [
                                         {"id": "step-2", "action": "Old", "data": "", "result": "OK"}]}},
                                     {"updateTestStep": {"warnings": []}}]
-                self.status.side_effect = ["To Do", "To Do", "To Do", status]
+                self.status.side_effect = [jira_status("To Do")] * 3 + [status]
                 with self.assertRaisesRegex(ValueError, "1 Xray operation"):
                     synchronize(jira, xray, group, "SEND", False)
                 self.assertEqual(jira.call.call_count, 2)  # Only the two JQL searches.
@@ -221,7 +256,7 @@ class SynchronizationTests(unittest.TestCase):
                     "properties": {SNAPSHOT: {"tests": {"A": "oldA", "B": "oldB"}}}}
         issues = [{"id": sid, "key": f"QA-{idx}", "fields": {**base, "summary": f"[DRAFT] [{sid}] Old",
                    "labels": [OWNER_LABEL, scenario_label(sid)]}} for idx, sid in enumerate("AB", 1)]
-        self.status.side_effect = lambda jira, issue: "In Progress" if issue["id"] == "A" else "To Do"
+        self.status.side_effect = lambda jira, issue: jira_status("In Progress" if issue["id"] == "A" else "To Do")
         jira = Mock()
         jira.call.side_effect = [{"issues": [test_set]}, {"issues": issues}, {}, {}]
         read = {"getTest": {"testType": {"name": "Manual"}, "steps": []}}
@@ -238,14 +273,21 @@ class SynchronizationTests(unittest.TestCase):
 
     def test_unavailable_or_ambiguous_transition_keeps_membership(self):
         for count in (0, 2):
-            jira, xray, group = self.removal(transitions=[{"to": {"name": "Rejected"}}] * count)
+            jira, xray, group = self.removal(transitions=[{"to": jira_status("Rejected")}] * count)
             with self.assertRaisesRegex(ValueError, "QA-102.*Rejected"):
                 synchronize(jira, xray, group, "SEND", False)
             self.assertEqual(jira.call.call_count, 3)
             xray.assert_called_once()
 
-    def test_failed_jira_transition_keeps_membership_and_snapshot(self):
+    def test_rejected_name_without_destination_id_does_not_authorize_transition(self):
         jira, xray, group = self.removal(transitions=[{"id": "7", "to": {"name": "Rejected"}}])
+        with self.assertRaisesRegex(ValueError, "Rejected, found 0"):
+            synchronize(jira, xray, group, "SEND", False)
+        self.assertEqual(jira.call.call_count, 3)
+        xray.assert_called_once()
+
+    def test_failed_jira_transition_keeps_membership_and_snapshot(self):
+        jira, xray, group = self.removal(transitions=[{"id": "7", "to": jira_status("Rejected")}])
         jira.call.side_effect = [*list(jira.call.side_effect)[:3], RuntimeError("Jira unavailable")]
         with self.assertRaisesRegex(RuntimeError, "Jira unavailable"):
             synchronize(jira, xray, group, "SEND", False)

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import io.cucumber.java.en.Then;
 import it.pagopa.interop.authorization.service.utils.JWTUtils;
 import it.pagopa.interop.event.enums.InteropEvent;
+import it.pagopa.interop.purpose.service.IM2MPurposeClient;
 import it.pagopa.pn.interop.cucumber.steps.SharedStepsContext;
 import it.pagopa.pn.interop.cucumber.steps.archiviazione_documentale.client.ArchivingClient;
 import it.pagopa.pn.interop.cucumber.steps.archiviazione_documentale.client.model.ArchivedFileMatched;
@@ -28,6 +29,7 @@ import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.within;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
@@ -39,6 +41,8 @@ public class ArchivingSteps {
     private final AuditTokenContext auditTokenContext;
     private final ArchivingClient client;
     private final FileInfoRegistry fileInfoRegistry;
+    private final SharedStepsContext sharedStepsContext;
+    private final RiskAnalysisArchiveDocumentResolver riskAnalysisDocumentResolver;
     private final long eventPollingTimeoutMs;
     private final long eventPollingIntervalMs;
     private final long auditPollingTimeoutMs;
@@ -56,7 +60,12 @@ public class ArchivingSteps {
                           @Value("${archiving.polling.interval-ms:10000}") long eventPollingIntervalMs,
                           @Value("${archiving.polling.audit.timeout-ms:600000}") long auditPollingTimeoutMs,
                           @Value("${archiving.polling.audit.interval-ms:5000}") long auditPollingIntervalMs,
-                          SharedStepsContext sharedStepsContext) {
+                          SharedStepsContext sharedStepsContext,
+                          IM2MPurposeClient riskAnalysisDocumentClient) {
+        this.sharedStepsContext = sharedStepsContext;
+        // Client V2 prototype dedicato: il token M2M non modifica i client BFF dello scenario.
+        this.riskAnalysisDocumentResolver = new RiskAnalysisArchiveDocumentResolver(
+                riskAnalysisDocumentClient, sharedStepsContext.getIdentityService());
         TokenResolver tokenResolver = new TokenResolver(sharedStepsContext);
 
         this.eventPollingTimeoutMs = eventPollingTimeoutMs;
@@ -74,11 +83,23 @@ public class ArchivingSteps {
 
     @Then("verifica che a fronte dell'evento {interopEvent} venga generato nell'opportuno bucket S3 {bucketRole} un {interopFile}")
     public void checkFileInS3Bucket(InteropEvent event, BucketRole bucketRole, InteropFile fileType) {
+        if (fileType == InteropFile.RISK_ANALYSIS_DOC) {
+            var purposeContext = sharedStepsContext.getPurposeCommonContext();
+            // Il registry risolve entrambe le location STANDARD e WORM.
+            riskAnalysisDocumentResolver.resolve(
+                    sharedStepsContext.getTenantType(),
+                    purposeContext.getPurposeIdAsUUID(),
+                    UUID.fromString(purposeContext.getVersionId()),
+                    sharedStepsContext.getRiskAnalysisCommonContext());
+        }
         FileInfo fileInfo = fileInfoRegistry.getFileInfo(fileType);
 
         ArchivingClient.PollingSpecification pollingSpecification =
                 ArchivingClient.PollingSpecification.builder()
                         .centerTimestamp(context.getCenterTimestamp())
+                        // .timeoutMs(900_000)
+                        // .pollIntervalMs(30_000)
+                        // .deltaSeconds(300)
                         .timeoutMs(eventPollingTimeoutMs)
                         .pollIntervalMs(eventPollingIntervalMs)
                         .deltaSeconds(windowDeltaSeconds(eventPollingTimeoutMs, eventPollingIntervalMs))
@@ -162,6 +183,9 @@ public class ArchivingSteps {
         ArchivingClient.PollingSpecification pollingSpecification =
                 ArchivingClient.PollingSpecification.builder()
                         .centerTimestamp(context.getCenterTimestamp())
+                        //.timeoutMs(600_000)
+                        //.pollIntervalMs(5_000)
+                        //.deltaSeconds(300)
                         .timeoutMs(auditPollingTimeoutMs)
                         .pollIntervalMs(auditPollingIntervalMs)
                         .deltaSeconds(windowDeltaSeconds(auditPollingTimeoutMs, auditPollingIntervalMs))
