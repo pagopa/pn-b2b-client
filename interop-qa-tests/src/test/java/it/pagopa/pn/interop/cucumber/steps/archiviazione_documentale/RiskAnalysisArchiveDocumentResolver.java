@@ -1,5 +1,8 @@
 package it.pagopa.pn.interop.cucumber.steps.archiviazione_documentale;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import it.pagopa.interop.authorization.enums.M2MRole;
 import it.pagopa.interop.authorization.service.identity.IdentityService;
 import it.pagopa.interop.authorization.service.utils.PollingService;
@@ -22,6 +25,9 @@ import java.util.UUID;
 @Slf4j
 @RequiredArgsConstructor
 class RiskAnalysisArchiveDocumentResolver {
+    private static final String DOCUMENT_NOT_READY_ERROR_CODE = "012-0040";
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
     private final IM2MPurposeClient purposeClient;
     private final IdentityService identityService;
 
@@ -54,11 +60,36 @@ class RiskAnalysisArchiveDocumentResolver {
         try {
             return purposeClient.downloadPurposeVersionDocument(purposeId, versionId);
         } catch (HttpClientErrorException e) {
-            // Il documento può non essere ancora visibile nel read model. Gli altri KO sono reali.
-            if (e.getStatusCode().value() == HttpStatus.NOT_FOUND.value()) {
+            // Il read model può non avere ancora il documento; gli altri KO restano errori.
+            if (e.getStatusCode().value() == HttpStatus.NOT_FOUND.value()
+                    || isDocumentNotReadyConflict(e)) {
                 return null;
             }
             throw e;
         }
+    }
+
+    // Il 409 con codice 012-0040 indica che il documento non è ancora pronto: solo quel 409 va ritentato.
+    // Vedi rae\interop\rae_NRTStandard_20261216200120.md, RESULT dei KO 6 e 7
+    // (M2M_PURPOSES_DOCUMENT_1, QA-19763, righe 1084 e 1115).
+    private static boolean isDocumentNotReadyConflict(HttpClientErrorException e) {
+        if (e.getStatusCode().value() != HttpStatus.CONFLICT.value()) {
+            return false;
+        }
+
+        try {
+            JsonNode errorResponse = OBJECT_MAPPER.readTree(e.getResponseBodyAsString());
+            JsonNode errors = errorResponse == null ? null : errorResponse.path("errors");
+            if (errors != null && errors.isArray()) {
+                for (JsonNode error : errors) {
+                    if (DOCUMENT_NOT_READY_ERROR_CODE.equals(error.path("code").asText())) {
+                        return true;
+                    }
+                }
+            }
+        } catch (JsonProcessingException parseException) {
+            log.warn("Unable to parse M2M error response while checking document readiness", parseException);
+        }
+        return false;
     }
 }
