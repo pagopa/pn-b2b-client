@@ -827,6 +827,13 @@ public class PresaInCaricoNoticaBonariaSteps {
         assertNotNull(timelineElement);
     }
 
+    @Then("nella timeline della notifica bonaria è presente un solo elemento {string} con dettagli")
+    public void verifySingleTimelineElementWithDetails(String category, Map<String, String> dataMap) {
+
+        InformalDataTestV1 expected = InformalDataTestV1.convertMap(dataMap);
+        timelineElement = NotificationInformalUtilsWorkFlowV1.waitForSingleTimelineElement(this::getFullInformalNotification, category, expected != null ? expected.getTimelineElement() : null);
+    }
+
     private FullSentInformalNotificationV1 getFullInformalNotification() {
 
         try {

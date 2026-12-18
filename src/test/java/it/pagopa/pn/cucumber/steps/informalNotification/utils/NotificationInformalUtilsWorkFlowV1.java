@@ -6,6 +6,7 @@ import it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpainforma
 import it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpainformal.model.NewInformalNotificationRequestStatusResponseV1;
 import it.pagopa.pn.cucumber.steps.informalNotification.datatest.InformalStatusPollingConfig;
 import it.pagopa.pn.cucumber.steps.informalNotification.datatest.InformalTimelinePollingConfig;
+import it.pagopa.pn.cucumber.utils.ObservationWindow;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Duration;
@@ -14,13 +15,17 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 @Slf4j
 //Per aggiungere nuovi campi aggiornare anche la classe: InformalDataTestV1
 public class NotificationInformalUtilsWorkFlowV1 {
+
+    // Finestra in cui un elemento di timeline, una volta prodotto, non deve comparire una seconda volta.
+    // TODO: valutare se censirla come property (es. pn.informal.timeline.single-element-window).
+    private static final Duration SINGLE_ELEMENT_OBSERVATION_WINDOW = Duration.ofSeconds(30);
 
     public static void checkTimelineElement(InformalTimelineElementV1 actual, InformalTimelineElementV1 expected) {
 
@@ -56,7 +61,12 @@ public class NotificationInformalUtilsWorkFlowV1 {
             assertEquals(expectedDetails.getIsTosAccepted(), actualDetails.getIsTosAccepted());
         }
         if (expectedDetails.getDeliveryDetail() != null && expectedDetails.getDeliveryDetail().getFailureCause() != null) {
+            assertNotNull(actualDetails.getDeliveryDetail());
             assertEquals(expectedDetails.getDeliveryDetail().getFailureCause(), actualDetails.getDeliveryDetail().getFailureCause());
+        }
+        if (expectedDetails.getDeliveryDetail() != null && expectedDetails.getDeliveryDetail().getCode() != null) {
+            assertNotNull(actualDetails.getDeliveryDetail());
+            assertEquals(expectedDetails.getDeliveryDetail().getCode(), actualDetails.getDeliveryDetail().getCode());
         }
         if (expectedDetails.getDigitalAddress() != null) {
 
@@ -74,6 +84,48 @@ public class NotificationInformalUtilsWorkFlowV1 {
             return Collections.emptyList();
         }
         return notification.getTimeline().stream().filter(t -> t.getCategory() != null && category.equals(t.getCategory().getValue())).toList();
+    }
+
+    /**
+     * Esito di {@link #checkTimelineElement} come booleano; senza dettagli attesi ogni elemento corrisponde.
+     */
+    public static boolean matches(InformalTimelineElementV1 actual, InformalTimelineElementV1 expected) {
+        if (expected == null || expected.getDetails() == null) {
+            return true;
+        }
+        try {
+            checkTimelineElement(actual, expected);
+            return true;
+        } catch (AssertionError e) {
+            return false;
+        }
+    }
+
+    public static List<InformalTimelineElementV1> getMatchingTimelineElements(FullSentInformalNotificationV1 notification, String category, InformalTimelineElementV1 expected) {
+        return getTimelineElementsByCategory(notification, category).stream()
+                .filter(actual -> matches(actual, expected))
+                .toList();
+    }
+
+    /**
+     * Attende l'elemento con i dettagli attesi e verifica che, per tutta la finestra di osservazione, nella timeline
+     * ce ne sia uno solo: intercetta i doppioni che arrivano dopo il primo (es. eventi IO ripetuti).
+     */
+    public static InformalTimelineElementV1 waitForSingleTimelineElement(Supplier<FullSentInformalNotificationV1> notificationSupplier, String category, InformalTimelineElementV1 expected) {
+
+        waitForTimelineElement(notificationSupplier, category, expected);
+
+        List<InformalTimelineElementV1> matching = ObservationWindow.assertHoldsFor(
+                SINGLE_ELEMENT_OBSERVATION_WINDOW,
+                getPollingInterval(category),
+                () -> getMatchingTimelineElements(notificationSupplier.get(), category, expected),
+                current -> assertThat(current)
+                        .as("Più di un elemento %s con i dettagli attesi nella timeline della notifica bonaria", category)
+                        .hasSizeLessThanOrEqualTo(1));
+        assertThat(matching)
+                .as("Atteso un solo elemento %s con i dettagli attesi nella timeline della notifica bonaria", category)
+                .hasSize(1);
+        return matching.get(0);
     }
 
     public static List<InformalTimelineElementV1> waitForTimelineElementsByCategory(Supplier<FullSentInformalNotificationV1> notificationSupplier, String category) {
