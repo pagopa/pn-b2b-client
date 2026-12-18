@@ -2063,7 +2063,7 @@ release:
       resources:
         # name: nome della persona; role: TA (automatici) | TM (manuali).
         # OBBLIGATORIO.
-        - name: Stefano Capasso
+        - name: Virginia Ventura
           # OBBLIGATORIO.
           role: TM
 
