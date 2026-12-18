@@ -35,6 +35,7 @@ class TestCase:
     sources: list[dict[str, str]] = field(default_factory=list)
     last_change_authors: list[str] = field(default_factory=list)
     description: str = ""
+    contributors: list[str] = field(default_factory=list)
 
 
 def _semantic_node(value):
@@ -60,7 +61,15 @@ def _table(node: dict[str, Any] | None) -> Table | None:
     return Table(headers=rows[0], rows=rows[1:])
 
 
-def parse_test_cases(source: str, id_pattern: str) -> list[TestCase]:
+def scenario_content(feature, scenario):
+    return _semantic_node({
+        "scenario": scenario,
+        "feature_tags": feature.get("tags", []),
+        "backgrounds": [child["background"] for child in feature["children"] if "background" in child],
+    })
+
+
+def parse_test_cases(source: str, id_pattern: str, *, defer_ids: bool = False) -> list[TestCase]:
     try:
         from gherkin.parser import Parser
         from gherkin.token_scanner import TokenScanner
@@ -113,7 +122,8 @@ def parse_test_cases(source: str, id_pattern: str) -> list[TestCase]:
         if not match:
             if not any(tag.startswith('@work-item:') for tag in tags):
                 continue
-            raise ValueError(f"Scenario title must contain a test ID: {scenario['name']}")
+            if not defer_ids:
+                raise ValueError(f"Scenario title must contain a test ID: {scenario['name']}")
         steps = [
             Step(
                 keyword=step["keyword"].strip(),
@@ -124,7 +134,8 @@ def parse_test_cases(source: str, id_pattern: str) -> list[TestCase]:
             for step in scenario["steps"]
         ]
         title = scenario["name"]
-        title = title[: match.start()] + title[match.end() :]
+        if match:
+            title = title[: match.start()] + title[match.end() :]
         title = title.strip(" \t:-—")
         examples = None
         if scenario.get("examples"):
@@ -132,11 +143,7 @@ def parse_test_cases(source: str, id_pattern: str) -> list[TestCase]:
             headers = [cell["value"] for cell in example["tableHeader"]["cells"]]
             rows = [[cell["value"] for cell in row["cells"]] for row in example.get("tableBody", [])]
             examples = Table(headers=headers, rows=rows)
-        content = _semantic_node({
-            "scenario": scenario,
-            "feature_tags": feature.get("tags", []),
-            "backgrounds": [child["background"] for child in feature["children"] if "background" in child],
-        })
-        cases.append(TestCase(match.group(1), title, tags, steps, examples, content,
+        content = scenario_content(feature, scenario)
+        cases.append(TestCase(match.group(1) if match else "", title, tags, steps, examples, content,
                               description=dedent(scenario.get("description", "")).strip()))
     return cases

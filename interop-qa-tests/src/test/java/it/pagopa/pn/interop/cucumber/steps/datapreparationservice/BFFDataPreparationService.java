@@ -1,5 +1,6 @@
 package it.pagopa.pn.interop.cucumber.steps.datapreparationservice;
 
+import it.pagopa.pn.interop.cucumber.utility.StringGenerator;
 import io.cucumber.datatable.DataTable;
 import it.pagopa.interop.agreement.domain.ClientType;
 import it.pagopa.interop.agreement.domain.EServiceDescriptor;
@@ -487,7 +488,7 @@ public class BFFDataPreparationService {
 
     public EServiceDescriptor createEServiceAndDraftDescriptor(EServiceSeed partialEserviceSeed, UpdateEServiceDescriptorSeed partialDescriptorSeed, String eServicePrefix) {
         EServiceSeed defaultEserviceSeed = new EServiceSeed()
-                .name(String.format("%s-%s", eServicePrefix, RandomStringUtils.insecure().nextAlphanumeric(10)))
+                .name(StringGenerator.randomName(eServicePrefix))
                 .description("Descrizione e-service")
                 .technology(EServiceTechnology.REST)
                 .mode(EServiceMode.DELIVER)
@@ -518,7 +519,7 @@ public class BFFDataPreparationService {
 
     public EServiceDescriptor createEServiceAndDraftDescriptorSpecifyingConsumerDelegationFlags(EServiceSeed partialEserviceSeed, UpdateEServiceDescriptorSeed partialDescriptorSeed, Boolean isConsumerDelegable, Boolean isClientAccessDelegable) {
         EServiceSeed defaultEserviceSeed = new EServiceSeed()
-                .name(String.format("e-service %d", ThreadLocalRandom.current().nextInt(0, Integer.MAX_VALUE)))
+                .name(StringGenerator.randomName("e-service"))
                 .description("Descrizione e-service")
                 .technology(EServiceTechnology.REST)
                 .mode(EServiceMode.DELIVER)
@@ -562,7 +563,7 @@ public class BFFDataPreparationService {
 
     public EServiceDescriptor createEServiceAndDraftDescriptorWithCustomPersonalData(EServiceSeed partialEserviceSeed, UpdateEServiceDescriptorSeed partialDescriptorSeed, Boolean personalData) {
         EServiceSeed defaultEserviceSeed = new EServiceSeed()
-                .name(String.format("e-service %d", ThreadLocalRandom.current().nextInt(0, Integer.MAX_VALUE)))
+                .name(StringGenerator.randomName("e-service"))
                 .description("Descrizione e-service")
                 .technology(EServiceTechnology.REST)
                 .mode(EServiceMode.DELIVER)
@@ -1425,7 +1426,7 @@ public class BFFDataPreparationService {
 
         pollingService.makePolling(
                 () -> tenantsApi.getTenant(tenantId),
-                res -> res.getContactMail().getAddress().equals(mailSeed.getAddress()),
+                res -> res.getContactMail() != null && mailSeed.getAddress().equals(res.getContactMail().getAddress()),
                 "The desired email was not added to tenant!"
         );
     }

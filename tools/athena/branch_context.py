@@ -8,10 +8,16 @@ from prepare import git
 
 
 def collect_branch(repo, metadata):
-    name = metadata.get('qa_repo')
+    names = metadata.get('qa_repos')
+    if names:
+        return [_snapshot(repo, name, metadata.get('qa_branch'), 200000 // len(names))
+                for name in names]
+    return _snapshot(repo, metadata.get('qa_repo'), metadata.get('qa_branch'), 200000)
+
+
+def _snapshot(repo, name, branch, budget):
     if name in (None, ''):
         name = 'pn-b2b-client'
-    branch = metadata.get('qa_branch')
     result = {'repository': name, 'branch': branch, 'status': 'unavailable'}
     if name not in {'qe_suit', 'pn-b2b-client'} or not branch:
         return {**result, 'reason': 'Repository o branch QA non specificati nel manifest.'}
@@ -46,7 +52,6 @@ def collect_branch(repo, metadata):
                       base_commit=base, merge_base=merge_base)
         paths = git(checkout, 'diff', '--name-only', '-z', merge_base, head).decode().split('\0')
         files = []
-        budget = 200000
         for path in filter(None, paths):
             patch = git(checkout, 'diff', '--no-ext-diff', '--no-textconv',
                         '--unified=5', merge_base, head, '--', path).decode('utf-8', errors='replace')

@@ -18,21 +18,21 @@ public class AgreementEServiceConsumerListingStep {
     public void requireEserviceListingOperation() {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
         sharedStepsContext.getHttpCallExecutor().performCall(
-                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceConsumers(0, 50, String.valueOf(sharedStepsContext.getTestSeed()))
+                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceConsumers(0, 50, sharedStepsContext.getEServiceNameSeed())
         );
     }
 
     @When("l'utente richiede una operazione di listing degli e-services per cui ha una richiesta di fruizione limitata a {int}")
     public void requireEserviceListingOperationWithLimit(int limit) {
         sharedStepsContext.getHttpCallExecutor().performCall(
-                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceConsumers(0, limit, String.valueOf(sharedStepsContext.getTestSeed()))
+                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceConsumers(0, limit, sharedStepsContext.getEServiceNameSeed())
         );
     }
 
     @When("l'utente richiede una operazione di listing degli e-services per cui ha una richiesta di fruizione con offset {int}")
     public void requireEserviceListingOperationWithOffset(int offset) {
         sharedStepsContext.getHttpCallExecutor().performCall(
-                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceConsumers(offset, 50, String.valueOf(sharedStepsContext.getTestSeed()))
+                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceConsumers(offset, 50, sharedStepsContext.getEServiceNameSeed())
         );
     }
 
@@ -40,7 +40,7 @@ public class AgreementEServiceConsumerListingStep {
     public void requireEserviceListingOperationWithKeyword(String keyword) {
         sharedStepsContext.getHttpCallExecutor().performCall(
                 () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceConsumers(0, 50,
-                        String.format("e-service-%s-%s", sharedStepsContext.getTestSeed(), keyword))
+                        String.format("e-service-%s-%s", sharedStepsContext.getEServiceNameSeed(), keyword))
         );
     }
 }

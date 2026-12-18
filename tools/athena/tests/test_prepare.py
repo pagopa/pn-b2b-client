@@ -1,6 +1,7 @@
 import importlib.util
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -39,6 +40,26 @@ class PrepareTests(unittest.TestCase):
             'work-items': [{'qa_epic': 'QA-123', 'id': issue,
                             'repo': 'qe_suit', 'branch': 'feature/QA-123'}],
         }}))
+
+    def test_without_branch_rejects_review_even_if_old_pst_exists(self):
+        path = self.repo / 'releases/send/1.yaml'
+        document = yaml.safe_load(path.read_text())
+        item = document['release']['work-items'][0]
+        del item['repo'], item['branch']
+        item.update(sequence=1, strategies=['NRT TA STANDARD'], priority='Medium')
+        path.write_text(yaml.safe_dump(document))
+        result = subprocess.run([sys.executable, module.__file__, 'QA-123', '--check-scope',
+                                 '--repo', str(self.repo)], capture_output=True, text=True, check=True)
+        self.assertEqual(result.stdout.strip(), 'applicable=false')
+        with self.assertRaisesRegex(ValueError, 'review non applicabile'):
+            module.prepare(self.repo, 'QA-123')
+
+    def test_qa_repositories_share_branch(self):
+        path = self.repo / 'releases/send/1.yaml'
+        path.write_text(path.read_text().replace('repo: qe_suit', 'repos: [pn-b2b-client, qe_suit]'))
+        metadata, _ = module.prepare(self.repo, 'QA-123')
+        self.assertEqual(metadata['qa_repos'], ['pn-b2b-client', 'qe_suit'])
+        self.assertEqual(metadata['qa_branch'], 'feature/QA-123')
 
     def test_reads_pinned_snapshot_and_product_issue_even_for_closed_release(self):
         metadata, text = module.prepare(self.repo, 'QA-123')

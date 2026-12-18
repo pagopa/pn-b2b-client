@@ -33,7 +33,7 @@ public class EServiceProducerListingSteps {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
         httpCallExecutor.performCall(
                 () -> clientTokenConfigurator.getProducerClient().getProducerEServices(0, 50,
-                        String.valueOf(sharedStepsContext.getTestSeed()), List.of(), null)
+                        sharedStepsContext.getEServiceNameSeed(), List.of(), null)
         );
     }
 
@@ -42,7 +42,7 @@ public class EServiceProducerListingSteps {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
         httpCallExecutor.performCall(
                 () -> clientTokenConfigurator.getProducerClient().getProducerEServices(0, limit,
-                        String.valueOf(sharedStepsContext.getTestSeed()), List.of(), null)
+                        sharedStepsContext.getEServiceNameSeed(), List.of(), null)
         );
     }
 
@@ -51,7 +51,7 @@ public class EServiceProducerListingSteps {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
         httpCallExecutor.performCall(
                 () -> clientTokenConfigurator.getProducerClient().getProducerEServices(0, limit,
-                        String.valueOf(sharedStepsContext.getTestSeed()), List.of(), null, flagPersonalData.equals("undefined") ? null : flagPersonalData.equalsIgnoreCase("true"))
+                        sharedStepsContext.getEServiceNameSeed(), List.of(), null, flagPersonalData.equals("undefined") ? null : flagPersonalData.equalsIgnoreCase("true"))
         );
     }
 
@@ -60,7 +60,7 @@ public class EServiceProducerListingSteps {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
         httpCallExecutor.performCall(
                 () -> clientTokenConfigurator.getProducerClient().getProducerEServices(offset, 12,
-                        String.valueOf(sharedStepsContext.getTestSeed()), List.of(), null)
+                        sharedStepsContext.getEServiceNameSeed(), List.of(), null)
         );
     }
 
@@ -70,7 +70,7 @@ public class EServiceProducerListingSteps {
         UUID consumerId = identityService.getOrganizationId(tenantType);
         httpCallExecutor.performCall(
                 () -> clientTokenConfigurator.getProducerClient().getProducerEServices(0, 12,
-                        String.valueOf(sharedStepsContext.getTestSeed()), List.of(consumerId), null)
+                        sharedStepsContext.getEServiceNameSeed(), List.of(consumerId), null)
         );
     }
 
@@ -79,7 +79,7 @@ public class EServiceProducerListingSteps {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
         httpCallExecutor.performCall(
                 () -> clientTokenConfigurator.getProducerClient().getProducerEServices(0, 12,
-                        String.format("%s-%s", sharedStepsContext.getTestSeed(), keyword), List.of(), null)
+                        String.format("%s-%s", sharedStepsContext.getEServiceNameSeed(), keyword), List.of(), null)
         );
     }
 

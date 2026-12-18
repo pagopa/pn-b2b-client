@@ -73,7 +73,7 @@ merge e conflitti. Non modificano i branch o i PST del repository di lavoro.
 
 Il workflow [`Generate PST`](../../../.github/workflows/generate-pst.yml) esegue
 il generatore su richiesta (`workflow_dispatch`) da `develop` e quando una PR
-interna verso `develop` viene aperta, riaperta o aggiornata con un push.
+interna verso `develop` viene aperta, riaperta, aggiornata con un push o integrata.
 Sono incluse le PR Draft; le PR da fork non avviano il job di scrittura.
 Le Action usate dal workflow sono fissate a commit specifici.
 Il workflow e il codice devono prima essere integrati in quel branch.
@@ -100,8 +100,10 @@ aggiorna le altre Epic e segnala il fallimento del run.
 - Le release sono definite nei file YAML contenuti nelle sottocartelle di `releases/`, una per prodotto.
 - Sono considerate solo le release con `status: in-progress`.
 - Le QA Epic valide sono i valori `qa_epic` presenti nei relativi `work-items`, nel formato `QA-<numero>`.
-- Per ogni QA Epic si raccolgono i `branch` espliciti dei work-item; se non ne esistono si usa `feature/<qa_epic>`.
-- Un work-item può indicare `repo: qe_suit` accanto a `branch`. Se `repo` manca o vale `pn-b2b-client`, il branch appartiene a `pn-b2b-client`. Sono accettati solo questi due nomi; altri valori producono un errore. Per `qe_suit`, il generatore cerca il checkout in `source-repos/qe_suit/` dentro `pn-b2b-client`, poi in una directory sorella. `--source-repo qe_suit=percorso` consente di indicare un altro percorso locale.
+- Le [verifiche senza branch](../../../releases/README.md#verifica-senza-branch) non ereditano le sorgenti delle altre attività e non generano un PST, neppure con un override locale.
+- Per ogni altra QA Epic si raccolgono i `branch` espliciti dei work-item; se non ne esistono si usa `feature/<qa_epic>`.
+- Con `repos: [pn-b2b-client, qe_suit]` entrambi i repository sono fonti primarie per lo stesso PST. Il nome del branch è comune. La scelta tra PR aperta e `develop` avviene separatamente per ogni repository.
+- Un work-item con una sola sorgente può indicare `repo: qe_suit` accanto a `branch`. Nei manifest storici, se `repo` manca o vale `pn-b2b-client`, il branch appartiene a `pn-b2b-client`. Sono accettati solo questi due nomi; altri valori producono un errore. Per `qe_suit`, il generatore cerca il checkout in `source-repos/qe_suit/` dentro `pn-b2b-client`, poi in una directory sorella. `--source-repo qe_suit=percorso` consente di indicare un altro percorso locale.
 - Tutti i branch così individuati nella stessa release sono fonti comuni per tutte le sue QA Epic, anche quando un tag si trova nel branch associato a un'altra QA Epic. Le release distinte mantengono fonti separate; una QA Epic presente in più release ne unisce le fonti.
 - Gli scenari sono contenuti esclusivamente in file `.feature`.
 - Un tag `@work-item:<qa_epic>` identifica l'associazione tra scenario e QA Epic.
@@ -164,12 +166,33 @@ Modifiche indipendenti producono un conflitto con QA Epic, ID, branch, commit e 
 
 Il Markdown riporta le fonti della versione selezionata. La raccolta considera gli scenari presenti: l'assenza di uno scenario in un branch non viene interpretata come richiesta di cancellarlo dalle altre fonti.
 
+### Persone e fonti del PST
+
+| Campo | Come viene compilato |
+| --- | --- |
+| Responsabile | Nomi in `resources[].name` dei work item associati alla QA Epic nelle release `in-progress`. Se mancano, compare “Da definire”. |
+| Contributor | Autori Git delle versioni degli scenari inclusi nel PST, senza duplicati. La ricerca segue lo stesso ID nello stesso percorso e si ferma quando lo scenario non è più presente nella storia precedente. |
+| Reviewer | Persone che hanno approvato le PR dei branch della QA Epic verso `develop`. Viene usato il nome del profilo GitHub, se disponibile, altrimenti il login. |
+
+Con `--resolve-pr-sources` il generatore cerca per ogni branch la PR aperta o,
+in sua assenza, la PR integrata più recente. Una richiesta di modifiche o una
+revoca annulla l’approvazione precedente dello stesso utente. Un commento
+lascia invariata la decisione. Senza approvazioni compare “In attesa di approvazione”.
+Senza consultare GitHub compare “Non disponibile”.
+
+Il workflow legge le approvazioni a ogni esecuzione, anche se il contenuto
+Gherkin è invariato. La sola review non avvia il workflow. Per aggiornare il PST
+prima del merge si può eseguire manualmente **Generate PST**.
+
+In **Fonti** ogni percorso apre il file su GitHub al commit usato per il PST.
+Per aprirlo in una nuova scheda usare ⌘ + clic su macOS o Ctrl + clic su Windows e Linux.
+
 ### Autori dell'ultima modifica
 
 Nei PST generati dalle release, ogni scenario riporta **Autori dell’ultima modifica**
 in Markdown. Sono i nomi registrati nel campo autore dei commit che hanno
 introdotto la versione selezionata dello scenario. Non vengono riportati indirizzi
-email e non vengono effettuate chiamate a GitHub per cercare profili utente.
+email. Per questi autori il generatore usa solo Git.
 
 L'attribuzione usa il confronto del contenuto Gherkin: comprende anche la rimozione
 di passi, mentre modifiche ad altri scenari nello stesso file, commit estranei e
@@ -188,6 +211,34 @@ stesso repository.
 Per i casi senza conflitti, ricavare gli autori richiede comunque una ricerca
 storica aggiuntiva: il costo dipende dalla storia dei file coinvolti.
 
+### Raccolta trasversale per scenario
+
+PST, validazione e sincronizzazione Xray applicano le stesse regole.
+Il workflow pubblica solo i PST e il relativo stato su `pst-output`.
+Il riepilogo della validazione Xray e gli eventuali errori sono nel Job Summary.
+Nel workflow con risoluzione delle PR, una sorgente può essere primaria per
+un'epica e secondaria per un'altra. Se più work item indicano branch diversi
+per la stessa epica, tutte le sue sorgenti esplicite sono primarie.
+
+- Per ogni epica, acquisire tutti gli scenari associati alla sua sorgente
+  primaria (branch indicato nel manifest con PR aperta, altrimenti `develop`).
+- Per ciascun altro branch della release, confrontare i singoli scenari con
+  quelli del commit comune al branch e a `develop` (`git merge-base`) nello
+  stesso repository. Includere solo gli scenari aggiunti o modificati per
+  l'epica, anche quando il file contiene altri scenari invariati.
+- Escludere le copie ereditate e invariate prima di validare gli ID.
+  La ricerca degli autori nella storia Git deve tollerare gli ID mancanti
+  nelle versioni precedenti di uno scenario corretto.
+- Applicare lo [Stop the Line](../../README.md#stop-the-line) se uno scenario
+  selezionato non è conforme o se due modifiche concorrenti divergono.
+
+**Caso di regressione QA-17502.** La PR #1427 corregge tre ID mancanti.
+La PR #1409 di QA-20019 eredita le tre copie senza ID. Il risultato atteso
+include i tre scenari corretti una sola volta. Se QA-20019 aggiunge nello
+stesso file un quarto scenario valido per QA-17502, anche questo deve
+comparire nel risultato. Se il nuovo scenario è privo di ID, la pipeline
+deve bloccarsi.
+
 ### Approccio di ricerca e aggregazione
 
 Il generatore costruisce indici per ogni coppia QA Epic/repository. Branch
@@ -200,11 +251,13 @@ ripetuti per una QA Epic vengono deduplicati prima della raccolta.
 2. **Risoluzione dei branch.** Ogni branch viene risolto a un commit, cercando
    prima il riferimento locale e poi quello di `origin`. Quel commit resta la
    fonte per tutta l'esecuzione, anche se il riferimento cambia successivamente.
-3. **Una scansione per snapshot.** Per ogni commit distinto, `git grep` individua
+3. **Indice per snapshot e base di confronto.** Per ogni commit distinto, `git grep` individua
    i file `.feature` contenenti `@work-item:`. I file vengono letti in blocco e
    analizzati per costruire un indice `QA Epic → scenari e percorsi`. I tag sono
    confrontati per intero: `QA-123` non corrisponde a `QA-1234`. Branch diversi
-   sullo stesso commit condividono l'indice, mantenendo i propri nomi nelle fonti.
+   sullo stesso commit condividono l'indice solo a parità di base di confronto.
+   Per le sorgenti secondarie, il generatore apre solo i file modificati e
+   confronta i singoli scenari con quelli nello stesso percorso alla base.
 4. **Riuso dei contenuti.** I file sono identificati dal loro oggetto Git (blob).
    Se un contenuto compare in più branch, percorsi o commit, il parsing Gherkin
    viene eseguito una sola volta. Anche le firme usate per confrontare gli scenari
@@ -219,8 +272,8 @@ ripetuti per una QA Epic vengono deduplicati prima della raccolta.
 
 Per esempio, una release può associare `QA-123` a `feature/anna` e `QA-456` a
 `feature/luca`. Uno scenario con
-tag `@work-item:QA-123` trovato su `feature/luca` contribuisce al PST di `QA-123`;
-la raccolta di `QA-456` resta indipendente.
+tag `@work-item:QA-123` contribuisce al PST di `QA-123` se `feature/luca`
+lo aggiunge o lo modifica. La raccolta di `QA-456` resta indipendente.
 
 ### Ricostruzione della storia ed efficienza
 
@@ -270,20 +323,19 @@ lo stato persistente nel branch `pst-output`.
 
 Il branch `pst-output` contiene `pst_QA-123.md` e
 `.state/QA-123.json` nella propria radice. Per ogni Epic il manifest registra
-l'impronta degli input e le impronte dei file prodotti. Sono considerati gli
+l'impronta degli input e le impronte dei file prodotti. Sono considerati i
 commit e snapshot dei file `.feature` sui branch sorgente, i work-item associati,
 configurazione, formati, codice del generatore e dipendenze. Anche un commit su
 file estranei agli scenari invalida il confronto: la storia Git può influenzare
 autori e risoluzione dei conflitti.
 
-Se impronta e file coincidono, l'Epic è `invariata` e il PST conserva la data
-dell'ultima generazione. Se l'impronta cambia, il generatore raccoglie gli
-scenari associati alla QA Epic e ne confronta il contenuto con quello salvato
-nello stato. Se gli scenari, la configurazione, gli ID dei work-item e i file
-prodotti sono invariati, conserva il PST
-e la sua data e aggiorna solo l'impronta degli input. Se gli scenari, la
-configurazione o gli ID cambiano, manca lo stato degli scenari o un file
-prodotto è stato alterato, rigenera.
+Prima di riusare il PST, il generatore verifica anche l’impronta del documento,
+che comprende i responsabili e i reviewer. Una modifica ai nominativi aggiorna
+il PST anche a parità di scenari. Se cambiano i commit, il generatore confronta
+contenuti, autori, repository, branch e percorsi degli scenari con lo stato
+salvato. Un commit estraneo agli scenari conserva il PST, la data e i link
+originali. Un file di output alterato viene rigenerato.
+
 Le generazioni precedenti all'introduzione dello stato degli scenari vengono
 aggiornate una volta per registrarlo. Se mancano branch, il PST viene generato
 dagli scenari trovati nelle fonti disponibili e la sezione **Warning** elenca

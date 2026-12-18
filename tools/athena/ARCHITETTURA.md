@@ -90,7 +90,7 @@ Il manifest fornisce:
 | `release.status` | Metadato riportato al modello |
 | `work-items[].qa_epic` | Associazione alla richiesta |
 | `work-items[].id` | Chiave della card Jira di prodotto |
-| `work-items[].repo` | Repository delle modifiche QA |
+| `work-items[].repo` oppure `work-items[].repos` | Uno o più repository. Per più repository Athena ripartisce il budget dei diff e dei contenuti in parti uguali e riporta ogni sorgente separatamente. |
 | `work-items[].branch` | Branch delle modifiche QA |
 
 Sono supportati SEND e INTEROP. Il prodotto deve coincidere con la cartella del manifest. Per i manifest storici con prodotto assente o vuoto viene usato il nome della cartella.
@@ -114,7 +114,7 @@ La descrizione viene conservata anche quando Jira la restituisce come documento 
 
 ### Branch QA
 
-`branch_context.py` supporta `pn-b2b-client` e `qe_suit`. Se `repo` è assente o vuoto usa `pn-b2b-client` per compatibilità con i manifest precedenti.
+`branch_context.py` supporta `pn-b2b-client` e `qe_suit`. Per le verifiche senza branch il workflow segnala che la review non è applicabile e salta Copilot. Con `repos` acquisisce entrambi i branch. Nei manifest storici privi di entrambi i campi usa `pn-b2b-client` per compatibilità con i manifest precedenti.
 
 Per `qe_suit` cerca il checkout in `source-repos/qe_suit`; nelle esecuzioni locali può usare una cartella sorella del repository. Il branch deve già essere presente nei riferimenti remoti locali.
 

@@ -99,16 +99,18 @@ release:
       # FACOLTATIVO.
       title: Recupero eventi di pagamento da piattaforma pagoPA
 
-      # Valori: pn-b2b-client | qe_suit (repository degli scenari QA).
-      # OBBLIGATORIO.
+      # Per una verifica senza modifiche ai repository omettere repo, repos e branch.
+      # Mantenere sempre qa_epic, anche se vuoto.
+      # Per un repository usare repo (pn-b2b-client o qe_suit).
+      # Per entrambi sostituire la riga repo con la seguente, togliendo il commento.
+      # repos: [pn-b2b-client, qe_suit]
       repo: pn-b2b-client
       # Compilati dalla PR di epic_generator, oppure con riferimenti esistenti.
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
       qa_epic:
-      # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
-      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
+      # Includere branch solo con repo o repos. Lasciarlo vuoto prima della generazione.
       branch:
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
@@ -186,12 +188,13 @@ vincoli sono già verificati automaticamente dai generatori.
 | Ambito | Obbligatori con valore | Facoltativi |
 | --- | --- | --- |
 | Release | `version`, `status`, `description`, `product`, `quarter`, `work-items` | `delivery`, `out_of_scope` |
-| Ogni work item QA | `id`, `sequence`, `repo`, `strategies` (almeno una), `priority` | `title`, `size`, `resources`, `notes`, `risks`, `dependencies` |
+| Ogni work item QA | `id`, `sequence`, `strategies` (almeno una), `priority` | `title`, `size`, `resources`, `notes`, `risks`, `dependencies` |
 | Ogni persona in `resources` | `name`, `role` | — |
 | Ogni esclusione in `out_of_scope` | `id`, `reason` non vuota | — |
 
-**`qa_epic` e `branch` devono essere presenti in ogni work item, ma possono
-avere valore vuoto** prima della generazione o dell'associazione dei riferimenti.
+**La chiave `qa_epic` è sempre obbligatoria.** Se il lavoro richiede modifiche ai file,
+indicare `repo` oppure `repos` e includere `branch`. Prima della generazione lasciare
+vuoti i valori di `qa_epic` e dell'eventuale `branch`.
 `title` è facoltativo perché Epic generator può recuperarlo da Jira.
 Le date di `delivery` sono facoltative e possono restare vuote se da definire.
 Per liste facoltative senza elementi usare `[]` oppure omettere il campo.
@@ -235,8 +238,9 @@ di avvio saranno implementati in futuro.
 | `sequence` | Intero positivo stabile. Se lo stesso `id` richiede più attività QA, usare sequenze diverse. Non rinumerarle quando cambia l'ordine delle righe. |
 | `title` | Descrizione dell'attività. Compilarla per rendere leggibile l'SDP; Epic generator può recuperare il summary Jira quando il campo è assente o nullo. |
 | `repo` | Repository degli scenari: `pn-b2b-client` oppure `qe_suit`. |
+| `repos` | In alternativa a `repo`, lista di almeno due repository ammessi e distinti. |
 | `qa_epic` | Chiave della QA Epic, se già esistente; altrimenti lasciare il campo vuoto, senza rimuoverlo. |
-| `branch` | Branch QA degli scenari, se già esistente; altrimenti lasciare il campo vuoto, senza rimuoverlo. |
+| `branch` | Obbligatorio con `repo` o `repos`, assente per le verifiche senza branch. |
 | `strategies` | Lista delle strategie di test previste; vedere il vocabolario sotto. |
 | `size` | Stima numerica non negativa in giorni uomo, anche frazionaria (`2.5`). Comprende analisi/progettazione e implementazione, esclude esecuzione e analisi esiti. Non usare taglie come `S` o `M`. Zero indica nessun effort aggiuntivo attribuito al work item (ad esempio NRT condivisa); se non stimata, lasciare vuoto. |
 | `resources` | Lista delle persone pianificate, ognuna con `name` e `role`: `TA` per test automatici, `TM` per test manuali. Se non assegnate, usare `[]`. |
@@ -259,6 +263,62 @@ e dovrà poter essere aggiornato anche in `execution` e `closed`.
 La coppia `(id, sequence)` deve essere unica nella release. Anche la coppia
 `(id, qa_epic)`, quando la QA Epic è valorizzata, deve essere unica.
 `sequence` identifica stabilmente l'attività: non rappresenta una priorità.
+
+### Verifica senza branch
+
+Il Principal Lead omette insieme `repo`, `repos` e `branch` se la verifica usa test esistenti.
+La scelta è indipendente dalle strategie. Ad esempio, una NRT ad hoc può richiedere
+solo la selezione di test oppure anche modifiche ai file. Nel secondo caso indicare il repository.
+
+```yaml
+- id: PN-22519
+  sequence: 1
+  qa_epic:
+  strategies: [NRT TA STANDARD, NRT TM AD-HOC]
+  priority: Medium
+  resources:
+    - name: Mario Rossi
+      role: TA
+```
+
+Generate Epic crea o recupera la QE Epic, la collega al work item tramite `tests` e propone
+solo la chiave Jira per questa riga. Il QE registra nella card la copertura valutata, gli esiti e i link
+alle evidenze. Le risorse del manifest rappresentano la pianificazione. L'assegnazione Jira resta separata.
+
+- SDP e Recap mantengono attività, risorse e stato Jira. Il PST è indicato come non applicabile.
+- La Checklist aggrega le NRT standard per ambiente e strategia e mantiene le righe ad hoc.
+- Non sono previsti branch di lavoro, PR di implementazione, PST dedicato, sincronizzazione Xray o review Athena.
+  Gli eventuali artefatti preesistenti restano intatti.
+
+Per aggiungere un branch in seguito, conservare `qa_epic`, aggiungere `repo` o `repos` e
+`branch:` vuoto, integrare il manifest su `develop` e usare [Generate Epic](../tools/generators/epic/README.md)
+con `branch_for_epic` uguale alla chiave Jira.
+
+**Compatibilità.** Per una verifica senza branch servono `id`, `sequence`, `qa_epic`, `strategies` e `priority`.
+Una riga storica con `branch` presente, anche vuoto, mantiene la risoluzione precedente nei lettori.
+Se manca il repository, i lettori storici continuano a usare `pn-b2b-client` anche per le righe incomplete.
+Nei nuovi manifest non usare `repo: null`, `repos: []` o un `branch:` isolato per richiedere una verifica senza branch.
+
+### Una sola attività su entrambi i repository
+
+Usare `repos` quando la validazione richiede un solo PST, una sola QE Epic e una stima complessiva.
+Per attività indipendenti sullo stesso work item di prodotto usare righe con `sequence` diverse.
+
+```yaml
+- id: PN-20853
+  sequence: 1
+  repos: [pn-b2b-client, qe_suit]
+  qa_epic:
+  branch:
+  strategies: [TA VERTICALE]
+  priority: Medium
+```
+
+Generate Epic crea o riusa lo stesso nome di branch in ciascun repository a partire dal rispettivo
+`develop`. Nei due repository usare lo stesso tag `@work-item:QA-<numero>` e ID distinti per scenari diversi.
+Il Recap mostra le PR separatamente. Xray rimuove il prefisso `[DRAFT]` dal Test Set solo dopo
+l’integrazione di una PR in `develop` per ogni repository dichiarato, a condizione che non ci siano
+PR aperte dell’Epic o altre PR aperte che contribuiscono test manuali al Set.
 
 ### Strategie
 
@@ -306,7 +366,7 @@ la loro validazione automatica resta da implementare.
 
 | Generatore | Uso del manifest |
 | --- | --- |
-| [Epic generator](../tools/generators/epic/README.md) | Prepara QA Epic e branch; la Action propone una PR che valorizza `qa_epic` e `branch`. Usa già `id`, `sequence`, `title`, `repo`, `size` e i dati della release previsti dalla sua validazione. |
+| [Epic generator](../tools/generators/epic/README.md) | Prepara QA Epic e branch; la Action propone una PR che valorizza `qa_epic` e `branch`. Usa già `id`, `sequence`, `title`, `repo` o `repos`, `size` e i dati della release previsti dalla sua validazione. |
 | [PST generator](../tools/generators/pst/README.md) | Legge le release attive e gli scenari nei branch QA per produrre il PST per QA Epic. |
 | SDP generator, da realizzare | Userà i dati di release e pianificazione per generare la tabella del Service Delivery Plan. |
 

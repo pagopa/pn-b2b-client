@@ -1,5 +1,6 @@
 package it.pagopa.pn.interop.cucumber.steps.e_service_template.instance;
 
+import it.pagopa.pn.interop.cucumber.utility.StringGenerator;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -14,7 +15,6 @@ import it.pagopa.pn.interop.cucumber.steps.SharedStepsContext;
 import it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.jeasy.random.EasyRandom;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -67,7 +67,7 @@ public class EServiceTemplateInstanceCreateSteps {
 
     @When("l'utente tenta la creazione di un nuovo e-service a partire dal template indicando tutte le specifiche")
     public void createEServiceFromTemplateFullSpec() {
-        instanceLabel = RandomStringUtils.insecure().nextAlphanumeric(12);
+        instanceLabel = StringGenerator.randomLetters(12);
         InstanceEServiceSeed seed = new InstanceEServiceSeed()
                 .isClientAccessDelegable(true)
                 .isConsumerDelegable(true)
@@ -78,7 +78,7 @@ public class EServiceTemplateInstanceCreateSteps {
 
     @When("l'utente tenta la creazione di un nuovo e-service a partire dal template indicando specifiche non permesse")
     public void createEServiceFromTemplateWrongSpec() {
-        instanceLabel = RandomStringUtils.insecure().nextAlphanumeric(12);
+        instanceLabel = StringGenerator.randomLetters(12);
         InstanceEServiceSeed seed = new InstanceEServiceSeed()
                 .isClientAccessDelegable(true)
                 .isConsumerDelegable(false)
@@ -100,7 +100,7 @@ public class EServiceTemplateInstanceCreateSteps {
 
     @When("l'utente tenta la creazione di un nuovo e-service a partire dal template indicando tutte le specifiche e impostando delega amministrativa a {string} e delega tecnica a {string}")
     public void createEServiceFromTemplateFullSpecSpecifyingConsumerDelegationFlags(String isConsumerDelegable, String isClientAccessDelegable) {
-        instanceLabel = RandomStringUtils.insecure().nextAlphanumeric(12);
+        instanceLabel = StringGenerator.randomLetters(12);
 
         InstanceEServiceSeed seed = new InstanceEServiceSeed()
                 .isClientAccessDelegable(nullableBoolean(isClientAccessDelegable))

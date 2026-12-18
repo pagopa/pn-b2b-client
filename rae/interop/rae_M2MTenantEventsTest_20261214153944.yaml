@@ -1,0 +1,14 @@
+rae:
+  release: '2.26.0'
+  scope: PROMO
+  issue_jira: 'https://pagopa.atlassian.net/browse/QA-19839'
+  data_ora: '2026-12-14T15:29:22Z'
+  durata: 00:10:16
+  numero_ko: 0
+  run: https://github.com/pagopa/interop-qa-tests/actions/runs/49321732229/attempts/1
+  suite: M2MTenantEventsTest
+  environment: qa
+  executor: Vincenzo-Massaro
+  source_branch: feature/QA-19839-DPIA
+ko_know: []
+ko: []
