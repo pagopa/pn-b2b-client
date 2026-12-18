@@ -1288,6 +1288,66 @@ release:
       # Lista di descrizioni testuali dei prerequisiti; usare [] se assenti.
       # FACOLTATIVO.
       dependencies:
+    - id: PN-22306
+      # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
+      # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
+      # OBBLIGATORIO.
+      sequence: 21
+      # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
+      # FACOLTATIVO.
+      title:
+
+      # Valori: pn-b2b-client | qe_suit (repository degli scenari QA).
+      # OBBLIGATORIO.
+      repo: pn-b2b-client
+      # Compilati dalla PR di epic_generator, oppure con riferimenti esistenti.
+      # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
+      # La coppia (id, qa_epic) valorizzata deve essere unica.
+      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
+      qa_epic: QA-20174
+      # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
+      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
+      branch: feature/QA-20174
+      # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
+      # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
+
+      # Lista con uno o più dei seguenti valori:
+      # NRT TA STANDARD | TA VERTICALE | NRT TA AD-HOC | NRT TM STANDARD |
+      # TM VERTICALE | TM ESPLORATIVO | NRT TM AD-HOC | DESIGN ONLY |
+      # TEST DI CARICO | TA FE VERTICALE.
+      # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
+      # OBBLIGATORIO.
+      strategies:
+        - TA VERTICALE
+      # Giorni uomo di analisi/progettazione e implementazione.
+      # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
+      # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
+      # FACOLTATIVO.
+      size: 3
+
+      # Lista di persone; usare [] se non ancora assegnate.
+      # FACOLTATIVO.
+      resources:
+        # name: nome della persona; role: TA (automatici) | TM (manuali).
+        # OBBLIGATORIO.
+        - name: Mattia Maiorano
+          # OBBLIGATORIO.
+          role: TA
+
+      # Valori: Critical | High | Medium | Low. Priorità della pianificazione QA.
+      # OBBLIGATORIO.
+      priority: Medium
+
+      # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
+      # e complessità della fase di esecuzione. Usare > per testi su più righe.
+      # FACOLTATIVO.
+      notes:
+      # Testo libero sui rischi noti oppure vuoto.
+      # FACOLTATIVO.
+      risks:
+      # Lista di descrizioni testuali dei prerequisiti; usare [] se assenti.
+      # FACOLTATIVO.
+      dependencies:
     - id: PN-22304
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
@@ -1578,7 +1638,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 27
+      sequence: 29
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -1633,7 +1693,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 28
+      sequence: 30
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -1688,7 +1748,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 29
+      sequence: 31
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -1743,7 +1803,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 30
+      sequence: 32
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -1798,7 +1858,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 31
+      sequence: 33
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -1853,7 +1913,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 32
+      sequence: 34
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -1908,7 +1968,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 33
+      sequence: 35
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -1963,7 +2023,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 34
+      sequence: 36
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -2018,7 +2078,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 35
+      sequence: 37
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -2073,7 +2133,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 36
+      sequence: 38
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -2128,7 +2188,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 37
+      sequence: 39
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -2183,7 +2243,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 38
+      sequence: 41
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -2238,7 +2298,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 39
+      sequence: 42
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -2293,7 +2353,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 40
+      sequence: 43
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -2348,7 +2408,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 41
+      sequence: 44
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -2403,7 +2463,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 42
+      sequence: 45
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -2458,7 +2518,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 43
+      sequence: 46
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -2513,7 +2573,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 44
+      sequence: 47
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -2568,7 +2628,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 45
+      sequence: 48
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -2623,7 +2683,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 46
+      sequence: 49
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -2678,7 +2738,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 47
+      sequence: 50
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -2733,7 +2793,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 48
+      sequence: 51
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -2788,7 +2848,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 49
+      sequence: 52
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -2843,7 +2903,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 50
+      sequence: 53
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -2898,7 +2958,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 51
+      sequence: 54
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -2953,7 +3013,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 52
+      sequence: 55
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -3008,7 +3068,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 53
+      sequence: 56
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -3063,7 +3123,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 54
+      sequence: 57
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -3118,7 +3178,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 55
+      sequence: 58
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -3173,7 +3233,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 56
+      sequence: 59
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -3228,7 +3288,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 57
+      sequence: 60
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -3283,7 +3343,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 58
+      sequence: 61
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -3338,7 +3398,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 59
+      sequence: 62
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -3393,7 +3453,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 60
+      sequence: 63
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -3448,7 +3508,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 61
+      sequence: 64
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -3503,7 +3563,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 62
+      sequence: 65
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -3558,7 +3618,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 63
+      sequence: 66
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -3613,7 +3673,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 64
+      sequence: 67
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -3668,7 +3728,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 65
+      sequence: 68
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -3723,7 +3783,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 66
+      sequence: 69
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -3778,7 +3838,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 67
+      sequence: 70
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -3833,7 +3893,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 68
+      sequence: 71
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -3888,7 +3948,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 69
+      sequence: 72
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -3943,7 +4003,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 70
+      sequence: 73
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -3998,7 +4058,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 71
+      sequence: 74
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -4053,7 +4113,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 72
+      sequence: 75
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -4108,7 +4168,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 73
+      sequence: 76
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -4128,7 +4188,7 @@ release:
       # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
       # OBBLIGATORIO.
       strategies:
-        - NRT TM AD-HOC
+        - NRT TA AD-HOC
 
       # Giorni uomo di analisi/progettazione e implementazione.
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
@@ -4141,9 +4201,9 @@ release:
       resources:
         # name: nome della persona; role: TA (automatici) | TM (manuali).
         # OBBLIGATORIO.
-        - name: Chiara Tomei
+        - name: Matteo Sperati
           # OBBLIGATORIO.
-          role: TM
+          role: TA
 
       # Valori: Critical | High | Medium | Low. Priorità della pianificazione QA.
       # OBBLIGATORIO.
@@ -4163,7 +4223,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 74
+      sequence: 77
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -4218,7 +4278,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 75
+      sequence: 78
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -4273,7 +4333,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 76
+      sequence: 79
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -4328,7 +4388,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 77
+      sequence: 80
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -4383,7 +4443,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 78
+      sequence: 81
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -4438,7 +4498,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 79
+      sequence: 82
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -4493,7 +4553,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 80
+      sequence: 83
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -4548,7 +4608,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 81
+      sequence: 84
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -4603,7 +4663,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 82
+      sequence: 85
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -4658,7 +4718,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 83
+      sequence: 86
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
@@ -4907,6 +4967,3 @@ release:
     - id: PN-21839
       # OBBLIGATORIO.
       reason: Ticket al momento fuori dallo scope QA poiché manchevole di dettagli.
-    - id: PN-22306
-      # OBBLIGATORIO.
-      reason: Ticket portato al di fuori della release GA27Q1.A.
