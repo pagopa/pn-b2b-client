@@ -10,7 +10,6 @@ import it.pagopa.interop.authorization.domain.Tenant;
 import it.pagopa.interop.authorization.service.exception.UnsignedSTSGenerationException;
 import it.pagopa.interop.authorization.service.utils.ConfigFileReader;
 import it.pagopa.interop.authorization.service.utils.KmsKeyResolver;
-import it.pagopa.interop.authorization.service.utils.KmsKeyResolver.ResolvedKey;
 import it.pagopa.interop.conf.InteropClientConfigs;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
@@ -18,9 +17,11 @@ import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.kms.KmsClient;
 import software.amazon.awssdk.services.kms.model.SignRequest;
 import software.amazon.awssdk.services.kms.model.SignResponse;
+import software.amazon.awssdk.services.kms.model.SigningAlgorithmSpec;
 import software.amazon.awssdk.services.kms.model.VerifyRequest;
 import software.amazon.awssdk.services.kms.model.VerifyResponse;
 
+import java.io.IOException;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -96,9 +97,9 @@ public abstract class SessionTokenFactory {
         log.debug("##Step 1. Read session token payload values file ##");
         ObjectMapper objectMapper = new ObjectMapper();
 
-        // Step 2. Resolve the signing key in KMS
-        ResolvedKey signingKey = resolveSigningKey(KmsKeyRole.BFF);
-        log.debug("Resolved KMS signing key for role {} with kid {}", KmsKeyRole.BFF, signingKey.kid());
+        // Step 2. Select the signing key for this session flow
+        SigningKey signingKey = resolveSessionSigningKey();
+        log.debug("Resolved session signing key with kid {}", signingKey.kid());
 
         // Step 3. Generate STs header - Populate Session Token header from template
         log.debug("##Step 3. Generate STs header - Populate Session Token header from template ##");
@@ -119,6 +120,7 @@ public abstract class SessionTokenFactory {
         log.debug("Random UUID: {}", randomUUID);
 
         HashMap<String, Object> stPayloadCompiled = new HashMap<>(SESSION_TOKEN_PAYLOAD_TEMPLATE);
+        stPayloadCompiled.put("aud", sessionAudience());
         stPayloadCompiled.put("nbf", epochTimeSeconds);
         stPayloadCompiled.put("iat", epochTimeSeconds);
         stPayloadCompiled.put("exp", epochTimeExpSeconds);
@@ -155,7 +157,7 @@ public abstract class SessionTokenFactory {
         long exp = Instant.now().plusSeconds(this.interopClientConfigs.getSessionTokenDurationSec()).getEpochSecond();
 
         // 2. Costruzione del Decoded Header
-        ResolvedKey signingKey = resolveSigningKey(KmsKeyRole.MAINTENANCE);
+        SigningKey signingKey = resolveSigningKey(KmsKeyRole.MAINTENANCE);
         Map<String, Object> header = new LinkedHashMap<>();
         header.put("alg", signingKey.jwtAlgorithm());
         header.put("typ", "at+jwt");
@@ -200,8 +202,17 @@ public abstract class SessionTokenFactory {
         return this.lastMaintenanceToken;
     }
 
-    private ResolvedKey resolveSigningKey(KmsKeyRole role) {
-        return kmsKeyResolver.resolve(role, interopClientConfigs.getEnvironment());
+    protected SigningKey resolveSessionSigningKey() throws IOException {
+        return resolveSigningKey(KmsKeyRole.BFF);
+    }
+
+    protected String sessionAudience() {
+        return "{{ENVIRONMENT}}.interop.pagopa.it/ui";
+    }
+
+    private SigningKey resolveSigningKey(KmsKeyRole role) {
+        var key = kmsKeyResolver.resolve(role, interopClientConfigs.getEnvironment());
+        return new SigningKey(key.kmsKeyId(), key.kid(), key.jwtAlgorithm(), key.kmsAlgorithm());
     }
 
 
@@ -286,7 +297,7 @@ public abstract class SessionTokenFactory {
 
     private Map<String, Map<String, List<String>>> signedStsGeneration(
             Map<String, Map<String, List<String>>> unsignedStValues,
-            ResolvedKey signingKey
+            SigningKey signingKey
     ) {
         log.debug("SignedTokenGeneration::START");
         Map<String, Map<String, List<String>>> signedTokens = new HashMap<>();
@@ -329,7 +340,7 @@ public abstract class SessionTokenFactory {
         return gson.fromJson(jsonString, type);
     }
 
-    private SignedToken kmsSign(String serializedToken, ResolvedKey signingKey) {
+    private SignedToken kmsSign(String serializedToken, SigningKey signingKey) {
         if (serializedToken == null) {
             throw new IllegalArgumentException("kmsSign: invalid input - missing");
         }
@@ -349,7 +360,7 @@ public abstract class SessionTokenFactory {
         return new SignedToken(serializedToken + "." + kmsSignature, response);
     }
 
-    private boolean kmsVerify(String unsignedToken, SignResponse signature, ResolvedKey signingKey) {
+    private boolean kmsVerify(String unsignedToken, SignResponse signature, SigningKey signingKey) {
         if (unsignedToken == null || signature == null) {
             throw new IllegalArgumentException("kmsVerify: invalid input - missing");
         }
@@ -370,8 +381,7 @@ public abstract class SessionTokenFactory {
 
     private record SignedToken(String token, SignResponse signature) {}
 
-    public Map<String, Object> getSessionTokenPayloadTemplate() {
-        return SESSION_TOKEN_PAYLOAD_TEMPLATE;
-    }
+    protected record SigningKey(String kmsKeyId, String kid, String jwtAlgorithm,
+                                SigningAlgorithmSpec kmsAlgorithm) {}
 
 }
