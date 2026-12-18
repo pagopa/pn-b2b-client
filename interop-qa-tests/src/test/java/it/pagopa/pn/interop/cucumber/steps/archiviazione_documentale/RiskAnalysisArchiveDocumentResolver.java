@@ -17,7 +17,7 @@ import java.util.UUID;
 
 /**
  * Risolve l'ID del PDF originale, distinto dall'ID del documento firmato restituito dal BFF.
- * Usato solo dalla verifica di archiviazione documentale.
+ * Il prefisso S3 STANDARD usa l'ID del PDF originale; quello firmato serve solo alla diagnostica.
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -46,7 +46,7 @@ class RiskAnalysisArchiveDocumentResolver {
                 "L'API M2M non ha restituito l'ID del documento originale");
         context.setUnsignedRiskAnalysisDocument(new UnsignedRiskAnalysisDocument(purposeId, versionId, documentId));
         log.info("Risk analysis purposeId={}, versionId={}, unsignedDocumentId={}, signedDocumentId={}",
-                purposeId, versionId, documentId, context.getRiskAnalysisId());
+                purposeId, versionId, documentId, context.getSignedRiskAnalysisDocumentId());
         return documentId;
     }
 

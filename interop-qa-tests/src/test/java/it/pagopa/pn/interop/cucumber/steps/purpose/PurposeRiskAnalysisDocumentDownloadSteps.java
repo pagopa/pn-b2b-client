@@ -63,7 +63,7 @@ public class PurposeRiskAnalysisDocumentDownloadSteps {
         commonUtils.assertValidResponse();
         purposeVersions = getPurposeResponse.getVersions();
 
-        UUID riskAnalysisId = Optional.ofNullable(getPurposeResponse.getCurrentVersion())
+        UUID signedDocumentId = Optional.ofNullable(getPurposeResponse.getCurrentVersion())
                 .map(PurposeVersion::getSignedContract)
                 .map(PurposeVersionSignedDocument::getId)
                 .orElseThrow(() -> new IllegalStateException("Alla purpose non è associato alcun documento di analisi del rischio"));
@@ -73,11 +73,11 @@ public class PurposeRiskAnalysisDocumentDownloadSteps {
                 () -> purposeApiClient.getRiskAnalysisDocument(
                         purposeId,
                         getPurposeResponse.getCurrentVersion().getId(),
-                        riskAnalysisId
+                        signedDocumentId
                 )
         );
 
-        sharedStepsContext.getRiskAnalysisCommonContext().setRiskAnalysisId(riskAnalysisId);
+        sharedStepsContext.getRiskAnalysisCommonContext().setSignedRiskAnalysisDocumentId(signedDocumentId);
     }
 
     @Given("l'utente ha già aggiornato finalità rispettando le stime di carico per quell'e-service")

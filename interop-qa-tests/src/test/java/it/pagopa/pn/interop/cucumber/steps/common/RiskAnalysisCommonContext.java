@@ -20,7 +20,8 @@ import java.util.Collections;
 @Setter
 @Component
 public class RiskAnalysisCommonContext {
-    UUID riskAnalysisId; // ID del documento firmato restituito dal BFF
+    UUID riskAnalysisId; // ID dell'analisi del rischio dell'e-service
+    UUID signedRiskAnalysisDocumentId;
     UnsignedRiskAnalysisDocument unsignedRiskAnalysisDocument;
     Integer dailyCalls = 1;
     List<AssignedReviewerActorRef> assignedReviewerActors = new ArrayList<>();
