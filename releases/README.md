@@ -99,8 +99,9 @@ release:
       # FACOLTATIVO.
       title: Recupero eventi di pagamento da piattaforma pagoPA
 
-      # Valori: pn-b2b-client | qe_suit (repository degli scenari QA).
-      # OBBLIGATORIO.
+      # Indicare un solo campo. Per un repository usare repo (pn-b2b-client o qe_suit).
+      # Per entrambi sostituire la riga repo con la seguente, togliendo il commento.
+      # repos: [pn-b2b-client, qe_suit]
       repo: pn-b2b-client
       # Compilati dalla PR di epic_generator, oppure con riferimenti esistenti.
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
@@ -186,7 +187,7 @@ vincoli sono già verificati automaticamente dai generatori.
 | Ambito | Obbligatori con valore | Facoltativi |
 | --- | --- | --- |
 | Release | `version`, `status`, `description`, `product`, `quarter`, `work-items` | `delivery`, `out_of_scope` |
-| Ogni work item QA | `id`, `sequence`, `repo`, `strategies` (almeno una), `priority` | `title`, `size`, `resources`, `notes`, `risks`, `dependencies` |
+| Ogni work item QA | `id`, `sequence`, `repo` oppure `repos`, `strategies` (almeno una), `priority` | `title`, `size`, `resources`, `notes`, `risks`, `dependencies` |
 | Ogni persona in `resources` | `name`, `role` | — |
 | Ogni esclusione in `out_of_scope` | `id`, `reason` non vuota | — |
 
@@ -235,6 +236,7 @@ di avvio saranno implementati in futuro.
 | `sequence` | Intero positivo stabile. Se lo stesso `id` richiede più attività QA, usare sequenze diverse. Non rinumerarle quando cambia l'ordine delle righe. |
 | `title` | Descrizione dell'attività. Compilarla per rendere leggibile l'SDP; Epic generator può recuperare il summary Jira quando il campo è assente o nullo. |
 | `repo` | Repository degli scenari: `pn-b2b-client` oppure `qe_suit`. |
+| `repos` | In alternativa a `repo`, lista di almeno due repository ammessi e distinti. |
 | `qa_epic` | Chiave della QA Epic, se già esistente; altrimenti lasciare il campo vuoto, senza rimuoverlo. |
 | `branch` | Branch QA degli scenari, se già esistente; altrimenti lasciare il campo vuoto, senza rimuoverlo. |
 | `strategies` | Lista delle strategie di test previste; vedere il vocabolario sotto. |
@@ -259,6 +261,27 @@ e dovrà poter essere aggiornato anche in `execution` e `closed`.
 La coppia `(id, sequence)` deve essere unica nella release. Anche la coppia
 `(id, qa_epic)`, quando la QA Epic è valorizzata, deve essere unica.
 `sequence` identifica stabilmente l'attività: non rappresenta una priorità.
+
+### Una sola attività su entrambi i repository
+
+Usare `repos` quando la validazione richiede un solo PST, una sola QE Epic e una stima complessiva.
+Per attività indipendenti sullo stesso work item di prodotto usare righe con `sequence` diverse.
+
+```yaml
+- id: PN-20853
+  sequence: 1
+  repos: [pn-b2b-client, qe_suit]
+  qa_epic:
+  branch:
+  strategies: [TA VERTICALE]
+  priority: Medium
+```
+
+Generate Epic crea o riusa lo stesso nome di branch in ciascun repository a partire dal rispettivo
+`develop`. Nei due repository usare lo stesso tag `@work-item:QA-<numero>` e ID distinti per scenari diversi.
+Il Recap mostra le PR separatamente. Xray rimuove il prefisso `[DRAFT]` dal Test Set solo dopo
+l’integrazione di una PR in `develop` per ogni repository dichiarato, a condizione che non ci siano
+PR aperte dell’Epic o altre PR aperte che contribuiscono test manuali al Set.
 
 ### Strategie
 
@@ -306,7 +329,7 @@ la loro validazione automatica resta da implementare.
 
 | Generatore | Uso del manifest |
 | --- | --- |
-| [Epic generator](../tools/generators/epic/README.md) | Prepara QA Epic e branch; la Action propone una PR che valorizza `qa_epic` e `branch`. Usa già `id`, `sequence`, `title`, `repo`, `size` e i dati della release previsti dalla sua validazione. |
+| [Epic generator](../tools/generators/epic/README.md) | Prepara QA Epic e branch; la Action propone una PR che valorizza `qa_epic` e `branch`. Usa già `id`, `sequence`, `title`, `repo` o `repos`, `size` e i dati della release previsti dalla sua validazione. |
 | [PST generator](../tools/generators/pst/README.md) | Legge le release attive e gli scenari nei branch QA per produrre il PST per QA Epic. |
 | SDP generator, da realizzare | Userà i dati di release e pianificazione per generare la tabella del Service Delivery Plan. |
 

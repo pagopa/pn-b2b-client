@@ -35,6 +35,7 @@ class TestCase:
     sources: list[dict[str, str]] = field(default_factory=list)
     last_change_authors: list[str] = field(default_factory=list)
     description: str = ""
+    contributors: list[str] = field(default_factory=list)
 
 
 def _semantic_node(value):

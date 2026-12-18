@@ -41,9 +41,16 @@ public class EventRequestConfig {
             throw new IllegalArgumentException("Il campo 'field' è obbligatorio");
         }
 
-        String resolvedValue = tokenResolver.resolve(rawValue);
+        String resolvedValue = resolveValue(propertyName, rawValue);
 
         return event -> matchesField(event, propertyName, resolvedValue);
+    }
+
+    private String resolveValue(String propertyName, String rawValue) {
+        if ("tenantId".equals(propertyName) && rawValue != null && rawValue.startsWith(":tenantId")) {
+            return tokenResolver.resolveTenantIdToken(rawValue);
+        }
+        return tokenResolver.resolve(rawValue);
     }
 
     private boolean matchesField(M2MEvent event, String propertyName, String expectedRawValue) {

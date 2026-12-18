@@ -14,6 +14,9 @@ import sys
 
 import yaml
 
+sys.path.append(str(Path(__file__).resolve().parents[2]))
+from release_repositories import repositories
+
 
 STATES = {'draft', 'planned', 'in-progress', 'execution', 'closed'}
 STRATEGIES = {
@@ -86,7 +89,10 @@ def validate(release):
         require(type(sequence) is int and sequence > 0, f'{where}.sequence: intero positivo richiesto')
         require((key, sequence) not in identities, f'{where}: coppia (id, sequence) duplicata')
         identities.add((key, sequence))
-        require(choice(item.get('repo'), {'pn-b2b-client', 'qe_suit'}), f'{where}.repo non valido')
+        try:
+            repositories(item)
+        except ValueError as exc:
+            raise ValueError(f'{where}.repo/repos: {exc}') from exc
         for field in ('qa_epic', 'branch'):
             require(field in item, f'{where}.{field} deve essere presente, anche vuoto')
             require(item[field] is None or isinstance(item[field], str), f'{where}.{field}: testo richiesto')

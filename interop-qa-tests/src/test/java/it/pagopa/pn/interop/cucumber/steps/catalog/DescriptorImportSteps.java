@@ -59,14 +59,14 @@ public class DescriptorImportSteps {
     public void userAddPackageWithOutdatedRiskAnalysis() {
         folderName = "exportedWithOldRiskAnalysis";
         updateAndZipConfig(configJson ->
-                configJson.addProperty("name", "e-service-IMPORTED-" + sharedStepsContext.getTestSeed()), false);
+                configJson.addProperty("name", "e-service-IMPORTED-" + sharedStepsContext.getEServiceNameSeed()), false);
     }
 
     @Given("l'utente ha già un pacchetto correttamente strutturato con un eservice {isAsynchronous} in mode {string}")
     public void userAddPackageWithMode(Boolean isAsync, String eserviceMode) {
         folderName = getFolderName(eserviceMode, isAsync);
         updateAndZipConfig(configJson ->
-                configJson.addProperty("name", "e-service-IMPORTED-" + sharedStepsContext.getTestSeed()), false);
+                configJson.addProperty("name", "e-service-IMPORTED-" + sharedStepsContext.getEServiceNameSeed()), false);
     }
 
     @Given("l'utente ha già un pacchetto correttamente strutturato con un eservice in mode {string}")
@@ -299,7 +299,7 @@ public class DescriptorImportSteps {
     public void verifyIncorrectPackagePresenceWithWrongFile() {
         folderName = "exportedWithDocument";
         updateAndZipConfig(configJson ->
-                configJson.addProperty("name", "e-service-IMPORTED-" + sharedStepsContext.getTestSeed()), true);
+                configJson.addProperty("name", "e-service-IMPORTED-" + sharedStepsContext.getEServiceNameSeed()), true);
     }
 
     @Given("l'utente ha già richiesto una presignedURL per il caricamento del pacchetto")
@@ -428,7 +428,7 @@ public class DescriptorImportSteps {
 
             // Update configJson if necessary
             if (!configJson.has("name") || configJson.get("name").getAsString().isEmpty()) {
-                configJson.addProperty("name", "e-service-IMPORTED-" + sharedStepsContext.getTestSeed());
+                configJson.addProperty("name", "e-service-IMPORTED-" + sharedStepsContext.getEServiceNameSeed());
             }
 
             JsonArray docs = configJson.getAsJsonObject("descriptor").getAsJsonArray("docs");

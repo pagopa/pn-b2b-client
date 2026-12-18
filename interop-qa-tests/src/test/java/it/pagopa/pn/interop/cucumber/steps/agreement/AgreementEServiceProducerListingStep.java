@@ -46,7 +46,7 @@ public class AgreementEServiceProducerListingStep {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
         sharedStepsContext.getHttpCallExecutor().performCall(
                 () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(
-                        offset, 10, String.valueOf(sharedStepsContext.getTestSeed()), List.of()
+                        offset, 10, sharedStepsContext.getEServiceNameSeed(), List.of()
                 )
         );
     }
@@ -54,7 +54,7 @@ public class AgreementEServiceProducerListingStep {
     @When("l'utente richiede una operazione di listing degli e-services che hanno una richiesta di fruizione attiva filtrando per la keyword {string}")
     public void requireEServiceListingOperationWithOffset(String keyword) {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
-        String query = String.format("%s-%s", sharedStepsContext.getTestSeed(), keyword);
+        String query = String.format("%s-%s", sharedStepsContext.getEServiceNameSeed(), keyword);
         sharedStepsContext.getHttpCallExecutor().performCall(
                 () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(0, 10, query, List.of())
         );

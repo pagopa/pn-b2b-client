@@ -68,7 +68,7 @@ public class EServiceCatalogListingSteps {
         List<EServiceDescriptor> eServiceDescriptors = new ArrayList<>();
         for (int i = 0; i < totalEServices; i++) {
             EServiceDescriptor eServiceDescriptor = dataPreparationService.createEServiceInState(
-                    new EServiceSeed().name(String.format("eservice-%s-%d-%d", state, i, sharedStepsContext.getTestSeed())),
+                    new EServiceSeed().name(String.format("eservice-%s-%d-%s", state, i, sharedStepsContext.getEServiceNameSeed())),
                     new UpdateEServiceDescriptorSeed(),
                     state);
             eServiceDescriptors.add(eServiceDescriptor);
@@ -89,7 +89,7 @@ public class EServiceCatalogListingSteps {
         // 1. Create the draft e-services with draft descriptors
         for (int i = 0; i < totalEServices; i++) {
             EServiceDescriptor eServiceDescriptor = dataPreparationService.createEServiceAndDraftDescriptor(
-                    new EServiceSeed().name(String.format("eservice-%d-%d", i, sharedStepsContext.getTestSeed())).personalData(personalData),
+                    new EServiceSeed().name(String.format("eservice-%d-%s", i, sharedStepsContext.getEServiceNameSeed())).personalData(personalData),
                     new UpdateEServiceDescriptorSeed());
             eServiceDescriptors.add(eServiceDescriptor);
         }
@@ -130,7 +130,7 @@ public class EServiceCatalogListingSteps {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
         httpExecutor.performCall(
                 () -> eServiceClient.getEServicesCatalog(
-                        0, 12, String.valueOf(sharedStepsContext.getTestSeed()), List.of(), List.of(),
+                        0, 12, sharedStepsContext.getEServiceNameSeed(), List.of(), List.of(),
                         List.of(EServiceDescriptorState.PUBLISHED, EServiceDescriptorState.SUSPENDED), List.of(AgreementState.ACTIVE),
                         null, null)
         );
@@ -141,7 +141,7 @@ public class EServiceCatalogListingSteps {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
         httpExecutor.performCall(
                 () -> eServiceClient.getEServicesCatalog(
-                        0, 12, String.valueOf(sharedStepsContext.getTestSeed()), List.of(), List.of(),
+                        0, 12, sharedStepsContext.getEServiceNameSeed(), List.of(), List.of(),
                         List.of(EServiceDescriptorState.PUBLISHED, EServiceDescriptorState.SUSPENDED), null,
                         null, null)
         );
@@ -152,7 +152,7 @@ public class EServiceCatalogListingSteps {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
         httpExecutor.performCall(
                 () -> eServiceClient.getEServicesCatalog(
-                        0, limit, String.valueOf(sharedStepsContext.getTestSeed()), List.of(), List.of(),
+                        0, limit, sharedStepsContext.getEServiceNameSeed(), List.of(), List.of(),
                         List.of(EServiceDescriptorState.PUBLISHED, EServiceDescriptorState.SUSPENDED), null,
                         null, null)
         );
@@ -160,56 +160,56 @@ public class EServiceCatalogListingSteps {
 
     @When("l'utente richiede una operazione di listing sul catalogo compatto")
     public void requireCompactEServiceCatalogList() {
-        requireCompactEServiceCatalog(0, 12, String.valueOf(sharedStepsContext.getTestSeed()),
+        requireCompactEServiceCatalog(0, 12, sharedStepsContext.getEServiceNameSeed(),
                 null, null, null, null, null);
     }
 
     @When("l'utente richiede una operazione di listing sul catalogo compatto limitata ai primi {int} e-services")
     public void requireCompactEServiceCatalogListWithLimit(int limit) {
-        requireCompactEServiceCatalog(0, limit, String.valueOf(sharedStepsContext.getTestSeed()),
+        requireCompactEServiceCatalog(0, limit, sharedStepsContext.getEServiceNameSeed(),
                 null, null, null, null, null);
     }
 
     @When("l'utente richiede una operazione di listing sul catalogo compatto con offset {int}")
     public void requireCompactEServiceCatalogListWithOffset(int offset) {
-        requireCompactEServiceCatalog(offset, 12, String.valueOf(sharedStepsContext.getTestSeed()),
+        requireCompactEServiceCatalog(offset, 12, sharedStepsContext.getEServiceNameSeed(),
                 null, null, null, null, null);
     }
 
     @When("l'utente richiede la lista del catalogo compatto per gli e-services per i quali ha almeno un agreement attivo")
     public void requireCompactEServiceListWithActiveAgreement() {
-        requireCompactEServiceCatalog(0, 12, String.valueOf(sharedStepsContext.getTestSeed()),
+        requireCompactEServiceCatalog(0, 12, sharedStepsContext.getEServiceNameSeed(),
                 null, List.of(AgreementState.ACTIVE), null, null, null);
     }
 
     @When("l'utente richiede una operazione di listing sul catalogo compatto filtrando per la keyword {string}")
     public void requireCompactEServiceCatalogListByKeyword(String keyword) {
         requireCompactEServiceCatalog(0, 12,
-                String.format("%s-%s", sharedStepsContext.getTestSeed(), keyword),
+                String.format("%s-%s", sharedStepsContext.getEServiceNameSeed(), keyword),
                 null, null, null, null, null);
     }
 
     @When("l'utente richiede una operazione di listing sul catalogo compatto filtrando per modalità {string}")
     public void requireCompactEServiceCatalogListByMode(String mode) {
-        requireCompactEServiceCatalog(0, 200, String.valueOf(sharedStepsContext.getTestSeed()),
+        requireCompactEServiceCatalog(0, 200, sharedStepsContext.getEServiceNameSeed(),
                 null, null, EServiceMode.valueOf(mode), null, null);
     }
 
     @When("l'utente richiede una operazione di listing sul catalogo compatto filtrando per isConsumerDelegable {string}")
     public void requireCompactEServiceCatalogListByConsumerDelegable(String isConsumerDelegable) {
-        requireCompactEServiceCatalog(0, 200, String.valueOf(sharedStepsContext.getTestSeed()),
+        requireCompactEServiceCatalog(0, 200, sharedStepsContext.getEServiceNameSeed(),
                 null, null, null, Boolean.valueOf(isConsumerDelegable), null);
     }
 
     @When("l'utente recupera una lista di e-service sul catalogo compatto filtrando per flag dati personali {string}")
     public void requireCompactEServiceCatalogListByPersonalData(String personalData) {
-        requireCompactEServiceCatalog(0, 200, String.valueOf(sharedStepsContext.getTestSeed()),
+        requireCompactEServiceCatalog(0, 200, sharedStepsContext.getEServiceNameSeed(),
                 null, null, null, null, PersonalDataFilter.fromValue(personalData));
     }
 
     @When("l'utente richiede una operazione di listing sul catalogo compatto filtrando per stati {string}")
     public void requireCompactEServiceCatalogListByStates(String states) {
-        requireCompactEServiceCatalogListByStates(states, String.valueOf(sharedStepsContext.getTestSeed()));
+        requireCompactEServiceCatalogListByStates(states, sharedStepsContext.getEServiceNameSeed());
     }
 
     /** Filtra il catalogo compatto per stati e nome dell'ultimo e-service creato. */
@@ -317,7 +317,7 @@ public class EServiceCatalogListingSteps {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
         httpExecutor.performCall(
                 () -> eServiceClient.getEServicesCatalog(
-                        offset, 12, String.valueOf(sharedStepsContext.getTestSeed()), List.of(), List.of(),
+                        offset, 12, sharedStepsContext.getEServiceNameSeed(), List.of(), List.of(),
                         List.of(EServiceDescriptorState.PUBLISHED, EServiceDescriptorState.SUSPENDED), null,
                         null, null)
         );
@@ -329,7 +329,7 @@ public class EServiceCatalogListingSteps {
         UUID producerId = identityService.getOrganizationId(producer);
         httpExecutor.performCall(
                 () -> eServiceClient.getEServicesCatalog(
-                        0, 12, String.valueOf(sharedStepsContext.getTestSeed()), List.of(producerId), List.of(),
+                        0, 12, sharedStepsContext.getEServiceNameSeed(), List.of(producerId), List.of(),
                         List.of(EServiceDescriptorState.PUBLISHED, EServiceDescriptorState.SUSPENDED), null,
                         null, null)
         );
@@ -340,7 +340,7 @@ public class EServiceCatalogListingSteps {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
         httpExecutor.performCall(
                 () -> eServiceClient.getEServicesCatalog(
-                        0, 12, String.format("%s-%s", sharedStepsContext.getTestSeed(), keyword), List.of(), List.of(),
+                        0, 12, String.format("%s-%s", sharedStepsContext.getEServiceNameSeed(), keyword), List.of(), List.of(),
                         List.of(EServiceDescriptorState.PUBLISHED, EServiceDescriptorState.SUSPENDED), null,
                         null, null)
         );
@@ -349,7 +349,7 @@ public class EServiceCatalogListingSteps {
     @Given("{string} ha già creato e pubblicato un e-service contenente la keyword {string}")
     public void tenantHasAlreadyCreatedEServiceWithKeyword(String tenantType, String keyword) {
         clientTokenConfigurator.setBearerToken(identityService.getToken(tenantType, null));
-        String eServiceName = String.format("e-service-%s-%s", sharedStepsContext.getTestSeed(), keyword);
+        String eServiceName = String.format("e-service-%s-%s", sharedStepsContext.getEServiceNameSeed(), keyword);
 
         EServiceDescriptor eServiceDescriptor = dataPreparationService.createEServiceAndDraftDescriptor(
                 new EServiceSeed().name(eServiceName),
