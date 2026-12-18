@@ -374,6 +374,15 @@ public class EServiceCatalogListingSteps {
         assertThat(descriptor.getBody().getState()).isEqualTo(EServiceDescriptorState.fromValue(eServiceState));
     }
 
+    @When("lo stato dell'e-service è adesso {string}")
+    public void checkEServiceStateWithPolling(String eServiceState) {
+        pollingService.makePolling(() -> httpExecutor.performCall(() -> eServiceClient.getProducerEServiceDescriptorWithHttpInfo(
+                        sharedStepsContext.getEServicesCommonContext().getEserviceId(),
+                        sharedStepsContext.getEServicesCommonContext().getDescriptorId())),
+                a -> a.is2xxSuccessful() && ((ResponseEntity<ProducerEServiceDescriptor>) httpExecutor.getResponse()).getBody().getState().equals(EServiceDescriptorState.fromValue(eServiceState)),
+                "L'e-service non è stato trovato. Visionare log per maggiori dettagli.");
+    }
+
     @Then("il descrittore con id {string} dell'e-service con id {string} è in stato {string}")
     public void checkDescriptorStateByIds(String descriptorId, String eServiceId, String descriptorState) {
         pollingService.makePolling(() -> httpExecutor.performCall(() -> eServiceClient.getProducerEServiceDescriptorWithHttpInfo(

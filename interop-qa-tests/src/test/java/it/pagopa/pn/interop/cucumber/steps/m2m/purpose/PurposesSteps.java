@@ -1,7 +1,6 @@
 package it.pagopa.pn.interop.cucumber.steps.m2m.purpose;
 
 import io.cucumber.java.ParameterType;
-import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import it.pagopa.interop.authorization.enums.M2MRole;
@@ -361,26 +360,17 @@ public class PurposesSteps {
         });
     }
 
-    // FIXME usato solo per un test locale, rimuovere
-    @Given("vengono settate {string} come purposeId e {string} come versionId")
-    public void setPurposeVersion(String purposeId, String versionId) {
-        sharedStepsContext.getPurposeCommonContext().setPurposesIds(List.of(purposeId));
-        sharedStepsContext.getPurposeCommonContext().setCurrentVersionIds(List.of(versionId));
-    }
-
     @When("l'utente tenta di ottenere il documento dell'analisi del rischio correlato alla finalità")
     public void downloadPurposeDocument() {
         UUID purposeId = sharedStepsContext.getPurposeCommonContext().getLastPurposeId();
         UUID versionId = sharedStepsContext.getPurposeCommonContext().getCurrentVersionIdAsUUID();
         httpCallExecutor.performCall(() -> purposeClient.downloadPurposeVersionDocument(purposeId, versionId));
 
-        PollingService.makePolling(
+        pollingService.makePollingForDocuments(
                 () -> httpCallExecutor.performCall(
                         () -> purposeClient.downloadPurposeVersionDocument(purposeId, versionId)),
                 HttpStatus::is2xxSuccessful,
-                "Errore durante il recupero dell'analisi del rischio",
-                181,
-                1_000L
+                "Errore durante il recupero dell'analisi del rischio"
         );
     }
 
