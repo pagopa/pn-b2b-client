@@ -105,3 +105,115 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     When viene inviata una nuova notifica bonaria e si attende che vada in stato "REFUSED"
     Then l'elemento "NORMALIZE_ADDRESS_FAILURE" della fonte "SPECIAL" riporta l'indirizzo indicato dall'ente
     And non è presente l'elemento "PUBLIC_REGISTRY_VALIDATION_CALL" della notifica bonaria
+
+
+# ***********************************************
+# **** 3 - Campagna con prima l'indirizzo dell'ente, poi i registri nazionali (SENDER_REGISTRIES)
+# ***********************************************
+
+  @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
+  Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_03_1] Come ente mittente invio una notifica bonaria verso PF con un indirizzo fisico valido e il servizio utilizzerà quello senza interrogare i registri nazionali
+    Given l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
+      | campaignId    | CampAnalogicSenderRegistries           |
+      | recipientType | PF                                     |
+      | taxId         | ${Utenza con Indirizzo Valido da ANPR} |
+      | messageId     | ${NEW-IT}                              |
+    When viene inviata una nuova notifica bonaria e si attende che vada in stato "ACCEPTED"
+    Then non è presente l'elemento "PUBLIC_REGISTRY_VALIDATION_CALL" della notifica bonaria
+    And l'elemento "VALIDATE_NORMALIZE_ADDRESSES_REQUEST" della notifica bonaria compare 1 volte
+    And la notifica bonaria è spedita all'indirizzo indicato dall'ente
+    And su data-vault l'indirizzo della notifica bonaria è quello indicato dall'ente
+
+  @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
+  Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_03_2] Come ente mittente invio una notifica bonaria verso PF con un indirizzo fisico non postalizzabile e il servizio utilizzerà quello di ANPR
+    Given l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
+      | campaignId                    | CampAnalogicSenderRegistries           |
+      | recipientType                 | PF                                     |
+      | taxId                         | ${Utenza con Indirizzo Valido da ANPR} |
+      | physical_address_zip          | 80100                                  |
+      | physical_address_municipality | Bologn                                 |
+      | physical_address_province     | RM                                     |
+      | physical_address_state        | Becok                                  |
+      | physical_address_address      | Q1                                     |
+      | physical_address_details      | NULL                                   |
+      | messageId                     | ${NEW-IT}                              |
+    When viene inviata una nuova notifica bonaria e si attende che vada in stato "ACCEPTED"
+    Then l'elemento "NORMALIZE_ADDRESS_FAILURE" della fonte "SPECIAL" riporta l'indirizzo indicato dall'ente
+    And si attende che venga prodotto l'elemento "VALIDATE_NORMALIZE_ADDRESSES_REQUEST" della notifica bonaria con dettagli
+      | details_addressSource | GENERAL |
+    And l'elemento "VALIDATE_NORMALIZE_ADDRESSES_REQUEST" della notifica bonaria compare 2 volte
+    And l'elemento "NORMALIZED_ADDRESS" della notifica bonaria compare 1 volte
+    And la notifica bonaria è spedita all'indirizzo restituito dai registri
+    And su data-vault l'indirizzo della notifica bonaria è quello restituito dai registri
+
+  @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
+  Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PG_03_3] Come ente mittente invio una notifica bonaria verso PG con un indirizzo fisico non postalizzabile e il servizio utilizzerà quello del Registro Imprese
+    Given l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
+      | campaignId                    | CampAnalogicSenderRegistries       |
+      | recipientType                 | PG                                 |
+      | taxId                         | ${PG censita sul Registro Imprese} |
+      | physical_address_zip          | 80100                              |
+      | physical_address_municipality | Bologn                             |
+      | physical_address_province     | RM                                 |
+      | physical_address_state        | Becok                              |
+      | physical_address_address      | Q1                                 |
+      | physical_address_details      | NULL                               |
+      | messageId                     | ${NEW-IT}                          |
+    When viene inviata una nuova notifica bonaria e si attende che vada in stato "ACCEPTED"
+    Then l'elemento "NORMALIZE_ADDRESS_FAILURE" della fonte "SPECIAL" riporta l'indirizzo indicato dall'ente
+    And l'elemento "NORMALIZED_ADDRESS" della notifica bonaria compare 1 volte
+    And la notifica bonaria è spedita all'indirizzo restituito dai registri
+    And su data-vault l'indirizzo della notifica bonaria è quello restituito dai registri
+
+  @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
+  Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_03_4] Come ente mittente invio una notifica bonaria verso PF con un indirizzo fisico non postalizzabile, anche quello dei registri nazionali non è postalizzabile e la notifica viene rifiutata
+    Given l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
+      | campaignId                    | CampAnalogicSenderRegistries |
+      | recipientType                 | PF                           |
+      | taxId                         | ${Utenza con Errore D01}     |
+      | physical_address_zip          | 80100                        |
+      | physical_address_municipality | Bologn                       |
+      | physical_address_province     | RM                           |
+      | physical_address_state        | Becok                        |
+      | physical_address_address      | Q1                           |
+      | physical_address_details      | NULL                         |
+      | messageId                     | ${NEW-IT}                    |
+    When viene inviata una nuova notifica bonaria e si attende che vada in stato "REFUSED"
+    Then l'elemento "NORMALIZE_ADDRESS_FAILURE" della fonte "SPECIAL" riporta l'indirizzo indicato dall'ente
+    And l'elemento "NORMALIZE_ADDRESS_FAILURE" della fonte "GENERAL" riporta l'indirizzo restituito dai registri
+
+  @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
+  Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_03_5] Come ente mittente invio una notifica bonaria verso PF con un indirizzo fisico non postalizzabile, i registri nazionali non hanno un indirizzo e la notifica viene rifiutata
+    Given l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
+      | campaignId                    | CampAnalogicSenderRegistries                     |
+      | recipientType                 | PF                                               |
+      | taxId                         | ${Utenza senza indirizzo sui registri nazionali} |
+      | physical_address_zip          | 80100                                            |
+      | physical_address_municipality | Bologn                                           |
+      | physical_address_province     | RM                                               |
+      | physical_address_state        | Becok                                            |
+      | physical_address_address      | Q1                                               |
+      | physical_address_details      | NULL                                             |
+      | messageId                     | ${NEW-IT}                                        |
+    When viene inviata una nuova notifica bonaria e si attende che vada in stato "REFUSED"
+    Then l'elemento "NORMALIZE_ADDRESS_FAILURE" della fonte "SPECIAL" riporta l'indirizzo indicato dall'ente
+    And si attende che venga prodotto l'elemento "PUBLIC_REGISTRY_VALIDATION_RESPONSE" della notifica bonaria
+    And non è presente l'elemento "VALIDATE_NORMALIZE_ADDRESSES_REQUEST" della notifica bonaria con dettagli
+      | details_addressSource | GENERAL |
+
+  @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
+  Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_03_6] Come ente mittente invio una notifica bonaria verso PF con un indirizzo fisico non postalizzabile, i registri nazionali sono in errore e la notifica viene rifiutata
+    Given l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
+      | campaignId                    | CampAnalogicSenderRegistries |
+      | recipientType                 | PF                           |
+      | taxId                         | ${Utenza con errore di ANPR} |
+      | physical_address_zip          | 80100                        |
+      | physical_address_municipality | Bologn                       |
+      | physical_address_province     | RM                           |
+      | physical_address_state        | Becok                        |
+      | physical_address_address      | Q1                           |
+      | physical_address_details      | NULL                         |
+      | messageId                     | ${NEW-IT}                    |
+    When viene inviata una nuova notifica bonaria e si attende che vada in stato "REFUSED"
+    Then l'elemento "NORMALIZE_ADDRESS_FAILURE" della fonte "SPECIAL" riporta l'indirizzo indicato dall'ente
+    And l'elemento "PUBLIC_REGISTRY_VALIDATION_RESPONSE" della notifica bonaria riporta l'errore dei registri
