@@ -11,6 +11,7 @@ import yaml
 
 from .core import parse_test_cases
 from .collection import ScenarioCollector, CollectionError, active_source_specs, collect_from_sources, secondary_bases, validate_qa_epic
+from release_repositories import without_branch
 from .markdown import render_document
 from .pr_sources import approved_reviewers, branches_for_sources, pinned_commits, resolve_pr_revisions
 from .jira import issue_metadata
@@ -81,12 +82,12 @@ def release_metadata_for_qa_epic(repo: Path, qa_epic: str) -> list[dict]:
     for path in sorted(repo.glob('releases/**/*.yaml')) + sorted(repo.glob('releases/**/*.yml')):
         release = (yaml.safe_load(path.read_text(encoding='utf-8')) or {}).get('release', {})
         if release.get('status') == 'in-progress' and any(
-                item.get('qa_epic') == qa_epic for item in release.get('work-items', [])):
+                item.get('qa_epic') == qa_epic and not without_branch(item) for item in release.get('work-items', [])):
             releases.append({'version': release.get('version') or path.stem,
                              'product': release.get('product') or path.parent.name.upper(),
                              'status': release['status'],
                              'resources': sorted({resource['name'].strip()
-                                for item in release.get('work-items', []) if item.get('qa_epic') == qa_epic
+                                for item in release.get('work-items', []) if item.get('qa_epic') == qa_epic and not without_branch(item)
                                 for resource in item.get('resources') or []
                                 if isinstance(resource, dict) and isinstance(resource.get('name'), str)
                                 and resource['name'].strip()}),
@@ -101,7 +102,7 @@ def work_item_ids_for_qa_epic(repo: Path, qa_epic: str) -> list[str]:
         release = document.get("release", {})
         if release.get("status") != "in-progress":
             continue
-        ids.extend(item["id"] for item in release.get("work-items", []) if item.get("qa_epic") == qa_epic and item.get("id"))
+        ids.extend(item["id"] for item in release.get("work-items", []) if item.get("qa_epic") == qa_epic and item.get("id") and not without_branch(item))
     return sorted(set(ids))
 
 
@@ -225,7 +226,7 @@ def generate_active(repo: Path, config: Path,
             failed = True
             results.append(f"- {epic}: ERRORE\n\n```text\n{exc}\n```\n")
             print(str(exc), file=sys.stderr)
-    summary = "## Generazione PST\n\n" + ("\n".join(results) or "Nessuna QA Epic nelle release in corso.") + "\n"
+    summary = "## Generazione PST\n\n" + ("\n".join(results) or "Nessuna QA Epic con PST previsto nelle release in corso.") + "\n"
     print(summary)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
@@ -280,7 +281,12 @@ def main() -> int:
                             help="Override the local path of a named source repository")
         parser.add_argument("--config", type=Path, default=Path("config.yaml"))
         args = parser.parse_args()
-        specs = [('', args.branch)] if args.branch else active_source_specs(args.repo).get(args.qa_epic, [])
+        skipped = set()
+        configured = active_source_specs(args.repo, skipped=skipped)
+        if args.qa_epic in skipped and args.qa_epic not in configured:
+            print(f'{args.qa_epic}: attività senza branch, PST non previsto.')
+            return 0
+        specs = [('', args.branch)] if args.branch else configured.get(args.qa_epic, [])
         if not specs:
             raise CollectionError(f"No active QA Epic '{args.qa_epic}' was found")
         paths = {}

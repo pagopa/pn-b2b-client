@@ -59,7 +59,9 @@ release:
       # FACOLTATIVO.
       title: Recupero eventi di pagamento da piattaforma pagoPA
 
-      # Indicare un solo campo. Per un repository usare repo (pn-b2b-client o qe_suit).
+      # Per una verifica senza modifiche ai repository omettere repo, repos e branch.
+      # Mantenere sempre qa_epic, anche se vuoto.
+      # Per un repository usare repo (pn-b2b-client o qe_suit).
       # Per entrambi sostituire la riga repo con la seguente, togliendo il commento.
       # repos: [pn-b2b-client, qe_suit]
       repo: pn-b2b-client
@@ -68,8 +70,7 @@ release:
       # La coppia (id, qa_epic) valorizzata deve essere unica.
       # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
       qa_epic:
-      # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
-      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
+      # Includere branch solo con repo o repos. Lasciarlo vuoto prima della generazione.
       branch:
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".

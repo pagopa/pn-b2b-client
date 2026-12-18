@@ -71,6 +71,9 @@ to its dispatch workflow on `qe_suit/develop`. The dispatch must identify
 `qe_suit` as the source and include PR closure events. The previous dispatch
 invokes Generate PST without identifying its source.
 
+Synchronization skips work items planned without a branch (all three Git fields omitted).
+An explicit QA key for such an activity also skips synchronization. Existing Tests and Sets are preserved.
+
 Synchronization processes releases in `in-progress`. Releases in `execution`
 are frozen. It uses the same configured release sources as PST and selects
 scenarios by Epic. A source with an open PR targeting `develop` uses the PR

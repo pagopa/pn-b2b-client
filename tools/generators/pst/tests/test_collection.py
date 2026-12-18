@@ -18,6 +18,25 @@ from pst_generator.state import version_history
 
 
 class CollectionTest(unittest.TestCase):
+    def test_branchless_epic_does_not_inherit_release_sources(self):
+        release = self.repo / 'releases/product/test.yaml'
+        release.parent.mkdir(parents=True)
+        release.write_text('release:\n  status: in-progress\n  work-items:\n'
+                           '    - id: PN-1\n      sequence: 1\n      qa_epic: QA-123\n'
+                           '      strategies: [NRT TA STANDARD]\n      priority: Medium\n'
+                           '    - qa_epic: QA-456\n      branch: base\n'
+                           '    - qa_epic: QA-789\n      repos: [pn-b2b-client, qe_suit]\n      branch: both\n')
+        sources = active_source_specs(self.repo)
+        self.assertEqual(set(sources), {'QA-456', 'QA-789'})
+        self.assertEqual(sources['QA-456'], [('', 'base'), ('', 'both'), ('qe_suit', 'both')])
+        self.assertNotIn('QA-123', active_source_specs(self.repo, primary_only=True))
+        result = subprocess.run([sys.executable, '-m', 'pst_generator.cli', 'generate',
+                                 '--repo', str(self.repo), '--qa-epic', 'QA-123', '--branch', 'base'],
+                                cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('PST non previsto', result.stdout)
+        self.assertFalse((self.repo / 'pst/pst_QA-123.md').exists())
+
     def test_legacy_empty_repo_defaults_to_primary_repository(self):
         release = self.repo / 'releases/product/1.yaml'
         release.parent.mkdir(parents=True)

@@ -2,7 +2,9 @@ import tempfile
 from pathlib import Path
 import unittest
 
-from epic_generator import apply, preview, update_manifest
+from epic_generator import apply, branch_target, preview, update_manifest
+from create_branches import create_branches
+from unittest.mock import Mock
 
 
 class PreviewTest(unittest.TestCase):
@@ -10,6 +12,87 @@ class PreviewTest(unittest.TestCase):
         folder = Path(directory) / product
         folder.mkdir()
         return folder / "release.yaml"
+
+    def test_branchless_epic_preserves_traceability_and_never_touches_git(self):
+        manifest = self.manifest_path(self.enterContext(tempfile.TemporaryDirectory()))
+        text = ("release:\n  version: test\n  status: in-progress\n  work-items:\n"
+                "    - id: PIN-1\n      sequence: 1\n      qa_epic: # pending\n"
+                "      strategies: [NRT TA STANDARD, NRT TM AD-HOC]\n      priority: Medium\n")
+        manifest.write_text(text)
+        requests = preview(manifest)
+        request, = requests
+        self.assertNotIn("repo", request)
+        self.assertNotIn("repos", request)
+        self.assertEqual(request["label"], "release-test-PIN-1-1")
+        client = Mock()
+        client.call.side_effect = [
+            {"issueLinkTypes": [{"name": "Test", "outward": "tests", "inward": "is tested by"}]},
+            [{"id": "42", "name": "test"}], {"fields": {"summary": "Change"}},
+            {"issues": []}, {"key": "QA-123"}, {}, {},
+        ]
+        results = apply(requests, client)
+        link = client.call.call_args_list[5].args[2]
+        self.assertEqual(link["outwardIssue"]["key"], "PIN-1")
+        self.assertEqual(link["inwardIssue"]["key"], "QA-123")
+        update_manifest(manifest, results)
+        github = Mock()
+        self.assertEqual(create_branches(manifest, results, {}, github), [])
+        github.assert_not_called()
+        self.assertEqual(manifest.read_text(), text.replace("qa_epic:", "qa_epic: QA-123"))
+        self.assertEqual(preview(manifest), [])
+        with self.assertRaisesRegex(ValueError, "add repo"):
+            branch_target(manifest, "QA-123")
+
+    def test_provision_only_selected_existing_epic_after_scope_change(self):
+        manifest = self.manifest_path(self.enterContext(tempfile.TemporaryDirectory()))
+        text = ("release:\n  version: test\n  status: in-progress\n  work-items:\n"
+                "    - id: PIN-1\n      sequence: 1\n      qa_epic: QA-123\n"
+                "      strategies: [NRT TA AD-HOC]\n      priority: Medium\n"
+                "      repos: [pn-b2b-client, qe_suit]\n      branch:\n"
+                "    - id: PIN-2\n      sequence: 1\n      qa_epic: QA-124\n      repo: qe_suit\n      branch:\n")
+        manifest.write_text(text)
+        self.assertEqual(preview(manifest), [])
+        with self.assertRaisesRegex(ValueError, "exactly one"):
+            branch_target(manifest, "QA-999")
+        github = Mock(return_value={"object": {"sha": "abc"}})
+        plan = branch_target(manifest, "QA-123")
+        created = create_branches(manifest, plan, {"pn-b2b-client": "a", "qe_suit": "b"}, github)
+        self.assertEqual([row["repo"] for row in created], ["pn-b2b-client", "qe_suit"])
+        self.assertEqual(manifest.read_text(), text.replace("branch:", "branch: feature/QA-123", 1))
+        self.assertEqual(branch_target(manifest, "QA-123"), [])
+        self.assertEqual(preview(manifest), [])
+
+    def test_mixed_release_provisions_only_requested_repositories(self):
+        manifest = self.manifest_path(self.enterContext(tempfile.TemporaryDirectory()))
+        manifest.write_text("release:\n  version: test\n  status: in-progress\n  work-items:\n" +
+            "".join(f"    - id: PIN-{i}\n      sequence: 1\n      qa_epic:\n"
+                    "      strategies: [NRT TA STANDARD]\n      priority: Medium\n" + config
+                    for i, config in enumerate(("", "      repo: qe_suit\n      branch:\n",
+                                                "      repos: [pn-b2b-client, qe_suit]\n      branch:\n"), 1)))
+        results = [{"work_item": row["work_item"], "sequence": 1, "qa_epic": f"QA-{n}"}
+                   for n, row in enumerate(preview(manifest), 1)]
+        self.assertEqual(len(results), 3)
+        update_manifest(manifest, results)
+        github = Mock(return_value={"object": {"sha": "abc"}})
+        branches = create_branches(manifest, results, {"pn-b2b-client": "a", "qe_suit": "b"}, github)
+        self.assertEqual([(r["qa_epic"], r["repo"]) for r in branches],
+                         [("QA-2", "qe_suit"), ("QA-3", "pn-b2b-client"), ("QA-3", "qe_suit")])
+        self.assertEqual(manifest.read_text().count("branch: feature/"), 2)
+        self.assertEqual(preview(manifest), [])
+
+    def test_reject_incomplete_branchless_items_before_writes(self):
+        manifest = self.manifest_path(self.enterContext(tempfile.TemporaryDirectory()))
+        base = ("release:\n  version: test\n  status: in-progress\n  work-items:\n"
+                "    - id: PIN-1\n      sequence: 1\n      qa_epic:\n"
+                "      strategies: [NRT TA STANDARD]\n      priority: Medium\n")
+        for extra in ("repo: null", "repo: qe_suit", "branch:", "branch: feature/foo", "repos: []"):
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                manifest.write_text(base + "      " + extra + "\n")
+                preview(manifest)
+        for old, new in (("      qa_epic:\n", ""), ("Medium", "unknown"), ("NRT TA STANDARD", "bogus")):
+            with self.subTest(old=old), self.assertRaises(ValueError):
+                manifest.write_text(base.replace(old, new))
+                preview(manifest)
 
     def test_one_epic_for_two_repositories(self):
         manifest = self.manifest_path(self.enterContext(tempfile.TemporaryDirectory()))

@@ -19,7 +19,9 @@ def main():
     if not re.fullmatch(r'[CG][A-Z0-9]{8,}', channel) or not token:
         raise ValueError('Configurare canale e SLACK_BOT_TOKEN per Athena.')
     review = Path(os.environ['ATHENA_OUTPUT_DIR']) / 'review.md'
-    if status == 'success' and review.is_file():
+    if status == 'success' and os.environ.get('ATHENA_APPLICABLE') == 'false':
+        text = f'Athena — Review non applicabile per {epic}. Attività senza branch e senza PST dedicato.'
+    elif status == 'success' and review.is_file():
         text = f'Athena — Review completata per {epic}\nLeggi la review: {run_url}'
     else:
         text = f'Athena — Review non completata per {epic}. Esito: {status}\nDettagli: {run_url}'
