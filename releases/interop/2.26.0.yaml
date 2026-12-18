@@ -3400,7 +3400,7 @@ release:
       # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
       # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
       # OBBLIGATORIO.
-      sequence: 63
+      sequence: 99
       # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
       # FACOLTATIVO.
       title:
