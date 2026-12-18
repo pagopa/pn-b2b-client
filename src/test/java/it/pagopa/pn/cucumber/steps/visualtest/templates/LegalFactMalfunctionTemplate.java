@@ -8,11 +8,11 @@ import it.pagopa.pn.cucumber.steps.visualtest.SendFieldLocators;
 import it.pagopa.pn.cucumber.steps.visualtest.SendFieldValidators;
 
 /** Attestazione di malfunzionamento e ripristino: la descrizione del disservizio ha lunghezza variabile, quindi il corpo dopo "ATTESTA CHE:" fino al footer è escluso dal confronto visivo. */
-public final class MalfunctionTemplate {
+public final class LegalFactMalfunctionTemplate {
 
-    public static final String KEY = "MALFUNCTION";
+    public static final String KEY = "LEGAL_FACT_MALFUNCTION";
 
-    private MalfunctionTemplate() {
+    private LegalFactMalfunctionTemplate() {
     }
 
     public static PdfDocumentTemplate build() {
