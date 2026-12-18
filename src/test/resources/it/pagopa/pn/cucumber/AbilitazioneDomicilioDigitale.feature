@@ -895,6 +895,61 @@ Feature: Abilitazione domicilio digitale
 
 
 
+  @informalSercqDisabled @addressBook1 @cleanAddressBook @work-item:QA-20161
+  Scenario: [ABILITAZIONE_DOMICILIO_DIGITALE_PF_83] Creazione notifica bonaria verso PF con servizio SERCQ attivo e senza indirizzo speciale, in una campagna con SERCQ disabilitato. SERCQ viene ignorato e la ricerca prosegue nei registri
+    Given si predispone addressbook per l'utente "Galileo Galilei"
+    And l'utente "Galileo Galilei" "ACCETTA" i termini di servizio di tipo: TOS_SERCQ
+    And l'utente "Galileo Galilei" controlla l'accettazione "positiva" dei tos per sercq v2
+    And vengono rimossi eventuali recapiti presenti per l'utente
+    And viene inserita l'email di cortesia "provaemail@test.it" per il comune "default"
+    And viene verificata la presenza di 1 recapiti di cortesia inseriti per l'utente "Galileo Galilei"
+    And viene attivato il servizio SERCQ SEND per recapito principale
+    And viene verificato che Sercq sia "abilitato" per la PA "default"
+    And l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
+      | campaignId      | BonarieSercqDisabled |
+      | messageId       | ${NEW-IT}            |
+      | subject         | Test Serch Contact   |
+      | recipientType   | PF                   |
+      | taxId           | GLLGLL64B15G702I     |
+      | denomination    | GALILEO GALILEI      |
+      | email           | NULL                 |
+      | digitalDomicile | NULL                 |
+    When viene inviata una nuova notifica bonaria e si attende che vada in stato "ACCEPTED"
+    Then si attende che venga prodotto l'elemento "GET_ADDRESS" della notifica bonaria con dettagli
+      | details_channel              | PEC      |
+      | details_digitalAddressSource | PLATFORM |
+      | details_isAvailable          | false    |
+      | details_isTosAccepted        | true     |
+    And si attende che venga prodotto l'elemento "PUBLIC_REGISTRY_CALL" della notifica bonaria
+
+  @informalSercqDisabled @addressBook1 @cleanAddressBook @work-item:QA-20161
+  Scenario: [ABILITAZIONE_DOMICILIO_DIGITALE_PF_84] Creazione notifica bonaria verso PF con servizio SERCQ attivo e senza indirizzo speciale, in una campagna con SERCQ disabilitato e ricerca solo in piattaforma. SERCQ viene ignorato e il canale PEC viene saltato
+    Given si predispone addressbook per l'utente "Galileo Galilei"
+    And l'utente "Galileo Galilei" "ACCETTA" i termini di servizio di tipo: TOS_SERCQ
+    And l'utente "Galileo Galilei" controlla l'accettazione "positiva" dei tos per sercq v2
+    And vengono rimossi eventuali recapiti presenti per l'utente
+    And viene inserita l'email di cortesia "provaemail@test.it" per il comune "default"
+    And viene verificata la presenza di 1 recapiti di cortesia inseriti per l'utente "Galileo Galilei"
+    And viene attivato il servizio SERCQ SEND per recapito principale
+    And viene verificato che Sercq sia "abilitato" per la PA "default"
+    And l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
+      | campaignId      | BonarieSercqDisabledOnlyPlatform |
+      | messageId       | ${NEW-IT}                        |
+      | subject         | Test Serch Contact               |
+      | recipientType   | PF                               |
+      | taxId           | GLLGLL64B15G702I                 |
+      | denomination    | GALILEO GALILEI                  |
+      | email           | NULL                             |
+      | digitalDomicile | NULL                             |
+    When viene inviata una nuova notifica bonaria e si attende che vada in stato "ACCEPTED"
+    Then si attende che venga prodotto l'elemento "GET_ADDRESS" della notifica bonaria con dettagli
+      | details_channel              | PEC      |
+      | details_digitalAddressSource | PLATFORM |
+      | details_isAvailable          | false    |
+      | details_isTosAccepted        | true     |
+    And si attende che venga prodotto l'elemento "SEND_DIGITAL_MESSAGE_SKIP" della notifica bonaria con dettagli
+      | details_channel | PEC |
+
     #    SERCQ FASE 2
 
   @sercqF2 @sercq @addressBook3
