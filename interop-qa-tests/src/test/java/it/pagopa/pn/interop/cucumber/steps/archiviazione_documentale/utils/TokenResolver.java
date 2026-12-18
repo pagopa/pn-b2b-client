@@ -39,6 +39,9 @@ public class TokenResolver {
                     Map.entry(":purposeId", ctx -> safe(c -> c.getPurposeCommonContext().getLastPurposeId(), ctx)),
                     Map.entry(":purposeVersionId", ctx -> safe(c -> c.getPurposeCommonContext().getCurrentVersionId(), ctx)),
                     Map.entry(":riskAnalysisId", ctx -> safe(c -> c.getRiskAnalysisCommonContext().getRiskAnalysisId(), ctx)),
+                    Map.entry(":unsignedRiskAnalysisId", ctx -> Objects.requireNonNull(
+                            ctx.getRiskAnalysisCommonContext().getUnsignedRiskAnalysisId(),
+                            "ID dell'analisi del rischio originale non valorizzato").toString()),
                     Map.entry(":riskAnalysisDailyCalls", ctx -> safe(c -> c.getRiskAnalysisCommonContext().getDailyCalls(), ctx)),
                     Map.entry(":eServiceName", ctx -> safe(c -> c.getEServicesCommonContext().getName(), ctx)),
                     Map.entry(":eserviceId", ctx -> safe(c -> c.getEServicesCommonContext().getEserviceId(), ctx)),

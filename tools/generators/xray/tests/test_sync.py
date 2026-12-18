@@ -9,13 +9,38 @@ from unittest.mock import ANY, Mock, patch
 from sync import integrated_at, OWNER_LABEL, SNAPSHOT, main, scenario_label, source_digest, synchronize, live_status, is_todo
 
 
+EPIC_LINKS = [{"type": {"name": "Relates"}, "inwardIssue": {"key": "QA-123"}}]
+
+
+def jira_status(name):
+    ids = {"To Do": "11742", "In Progress": "11743", "Done": "11744",
+           "Rejected": "11842", "Template": "11808"}
+    return {"id": ids[name], "name": name}
+
+
 class SynchronizationTests(unittest.TestCase):
     def setUp(self):
         self.status = self.enterContext(patch("sync.live_status", side_effect=lambda jira, issue:
-            issue["fields"]["status"]["name"]))
+            jira_status(issue["fields"]["status"]["name"])))
         directory = self.enterContext(TemporaryDirectory())
         self.summary = Path(directory) / "summary.md"
         self.enterContext(patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(self.summary)}))
+
+    def test_branchless_release_skips_authentication_and_writes_even_when_targeted(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        folder = root / "releases/send"
+        folder.mkdir(parents=True)
+        (folder / "test.yaml").write_text(
+            "release:\n  status: in-progress\n  work-items:\n    - id: PN-1\n      sequence: 1\n"
+            "      qa_epic: QA-123\n      strategies: [NRT TM AD-HOC]\n      priority: Medium\n")
+        for args in ([], ["--qa-epic", "QA-123"]):
+            with (patch("sys.argv", ["sync", "--repo", str(root), *args]),
+                  patch("sync.JiraClient") as jira, patch("sync.post") as post,
+                  patch("sync.synchronize") as publish):
+                self.assertEqual(main(), 0)
+                jira.assert_not_called()
+                post.assert_not_called()
+                publish.assert_not_called()
 
     def test_merge_must_be_present_in_pinned_develop(self):
         with patch("sync.find_pull") as pull, patch("sync.subprocess.run") as git:
@@ -56,11 +81,13 @@ class SynchronizationTests(unittest.TestCase):
         jira.call.return_value = {"fields": {}}
         self.assertFalse(is_todo(live_status(jira, {"key": "QA-9"})))
         jira.call.assert_called_once_with("GET", "/rest/api/3/issue/QA-9?fields=status")
-        for value in ("To Do", "ToDo", " TODO "):
-            self.assertTrue(is_todo(value))
-        for value in ("Open", "In Progress", "Done", "Rejected", "To Do later"):
-            self.assertFalse(is_todo(value))
-
+        for name in ("To Do", "ToDo", " TODO ", "Da completare"):
+            jira.call.return_value = {"fields": {"status": {"id": "11742", "name": name}}}
+            self.assertTrue(is_todo(live_status(jira, {"key": "QA-9"})))
+        for status in ({"name": "To Do"}, {"name": "To Do", "id": "11808"},
+                       {"id": "99999"}, None, "To Do"):
+            jira.call.return_value = {"fields": {"status": status}}
+            self.assertFalse(is_todo(live_status(jira, {"key": "QA-9"})))
 
     def test_empty_epic_without_test_set_skips_test_search_and_xray(self):
         jira, xray = Mock(), Mock()
@@ -74,9 +101,9 @@ class SynchronizationTests(unittest.TestCase):
         group = {"qa_epic": "QA-123", "summary": "Test manuali QA-123",
                  "tests": [], "non_manual_ids": retained}
         test_set = {"id": "1", "key": "QA-101", "fields": {
-            "status": {"name": "To Do"}, "summary": group["summary"], "customfield_10648": {"value": "SEND"}}}
+            "issuelinks": EPIC_LINKS, "status": {"name": "To Do"}, "summary": group["summary"], "customfield_10648": {"value": "SEND"}}}
         test = {"id": "2", "key": "QA-102", "fields": {
-            "summary": "[OLD] Original", "status": {"name": status}, "labels": [OWNER_LABEL, scenario_label("OLD")]}}
+            "summary": "[OLD] Original", "issuelinks": EPIC_LINKS, "status": {"name": status}, "labels": [OWNER_LABEL, scenario_label("OLD")]}}
         jira = Mock()
         jira.call.side_effect = [{"issues": [test_set]}, {"issues": [test]},
                                  {"transitions": transitions}, {}]
@@ -84,10 +111,79 @@ class SynchronizationTests(unittest.TestCase):
             {"issueId": "2"}, {"issueId": "3"}]}}}, {}])
         return jira, xray, group
 
+    def test_existing_set_snapshot_uses_live_id_even_with_localized_name(self):
+        self.status.side_effect = live_status
+        for status_id in ("11742", "11808"):
+            with self.subTest(status_id=status_id):
+                jira, xray, group = self.removal()
+                test = {"scenario_id": "OLD", "summary": "[OLD] Original", "steps": []}
+                group["tests"] = [test]
+                sets, tests, *_ = jira.call.side_effect
+                tests["issues"][0]["fields"]["customfield_10648"] = {"value": "SEND"}
+                live = {"fields": {"status": {"id": status_id, "name": "Da completare"}}}
+                jira.call.side_effect = [sets, tests, live, {}]
+                xray.side_effect = [next(xray.side_effect),
+                                    {"getTest": {"testType": {"name": "Manual"}, "steps": []}}]
+                if status_id == "11742":
+                    synchronize(jira, xray, group, "SEND", False)
+                    method, path, body = jira.call.call_args.args
+                    self.assertEqual((method, path), ("PUT", f"/rest/api/3/issue/1/properties/{SNAPSHOT}"))
+                    self.assertEqual(body["tests"], {"2": source_digest(test, "SEND")})
+                else:
+                    with self.assertRaisesRegex(ValueError, "blocked"):
+                        synchronize(jira, xray, group, "SEND", False)
+                    self.assertEqual(jira.call.call_count, 3)
+                    self.assertIn("SAVE SNAPSHOT | Jira: Test Set Da completare (ID: 11808)",
+                                  self.summary.read_text())
+                self.assertEqual(jira.call.call_args_list[2].args, ("GET", "/rest/api/3/issue/QA-101?fields=status"))
+                self.assertFalse(any("mutation" in c.args[0] for c in xray.call_args_list))
+
+    def test_backfill_locked_unchanged_issues_and_retry(self):
+        jira, xray, group = self.removal("Done")
+        test = {"scenario_id": "OLD", "summary": "[OLD] Original", "steps": []}
+        group["tests"] = [test]
+        sets, tests, *_ = jira.call.side_effect
+        test_set = sets["issues"][0]
+        test_set["properties"] = {SNAPSHOT: {"tests": {"2": source_digest(test, "SEND")}}}
+        test_set["fields"]["status"]["name"] = "Done"
+        test_set["fields"]["issuelinks"] = []
+        links = [{"type": {"name": "Tests"}, "outwardIssue": {"key": "PN-1"}},
+                 {"type": {"name": "Relates"}, "inwardIssue": {"key": "QA-99"}}]
+        tests["issues"][0]["fields"]["issuelinks"] = links
+        members = next(xray.side_effect)
+        xray.side_effect = [members, members]
+        jira.call.side_effect = [sets, tests, {}, {}, sets, tests]
+        synchronize(jira, xray, group, "SEND", False)
+        for request in jira.call.call_args_list[:2]:
+            self.assertIn("issuelinks", request.args[2]["fields"])
+        self.assertEqual([c.args for c in jira.call.call_args_list[2:]], [
+            ("POST", "/rest/api/3/issueLink", {"type": {"name": "Relates"},
+             "inwardIssue": {"id": issue_id}, "outwardIssue": {"key": "QA-123"}})
+            for issue_id in ("1", "2")])
+        test_set["fields"]["issuelinks"] = EPIC_LINKS
+        links.append({"type": {"name": "Relates"}, "outwardIssue": {"key": "QA-123"}})
+        synchronize(jira, xray, group, "SEND", False)
+        self.assertEqual(jira.call.call_count, 6)
+        self.assertTrue(all("getTestSet" in c.args[0] for c in xray.call_args_list))
+        self.status.assert_not_called()
+
+    def test_new_test_and_set_link_by_jira_id(self):
+        jira = Mock()
+        jira.call.side_effect = [{"issues": []}, {"issues": []}, {}, {}, {}]
+        xray = Mock(side_effect=[{"createTest": {"test": {"issueId": "2"}, "warnings": []}},
+                                {"createTestSet": {"testSet": {"issueId": "1"}, "warnings": []}}])
+        self.status.side_effect = None
+        self.status.return_value = {"id": "11742", "name": "Da completare"}
+        group = {"qa_epic": "QA-123", "summary": "Manual", "tests": [
+            {"scenario_id": "NEW", "summary": "New", "steps": []}]}
+        synchronize(jira, xray, group, "SEND", False)
+        self.assertEqual([c.args[2]["inwardIssue"]["id"] for c in jira.call.call_args_list
+                          if c.args[1] == "/rest/api/3/issueLink"], ["2", "1"])
+
     def test_deletion_rejects_by_destination_and_detaches_only_generated_members(self):
         jira, xray, group = self.removal(transitions=[
-            {"id": "4", "name": "Rejected", "to": {"name": "Closed"}},
-            {"id": "7", "name": "Discard", "to": {"name": "REJECTED"}}])
+            {"id": "4", "name": "Rejected", "to": {"id": "11744", "name": "Rejected"}},
+            {"id": "7", "name": "Discard", "to": {"id": "11842", "name": "Rifiutato"}}])
         synchronize(jira, xray, group, "SEND", False)
         path = "/rest/api/3/issue/QA-102/transitions"
         self.assertEqual([c.args for c in jira.call.call_args_list[2:]],
@@ -102,7 +198,7 @@ class SynchronizationTests(unittest.TestCase):
         self.assertIn("removeTestsFromTestSet", xray.call_args.args[0])
 
     def test_protected_test_cannot_be_rejected_or_detached(self):
-        for status in ("Rejected", "In Progress", "Done"):
+        for status in ("Rejected", "In Progress", "Done", "Template"):
             for retained in ([], ["OLD"]):
                 jira, xray, group = self.removal(status, retained=retained)
                 with self.assertRaisesRegex(ValueError, "blocked"):
@@ -114,7 +210,7 @@ class SynchronizationTests(unittest.TestCase):
 
     def test_failed_live_status_lookup_blocks_removal(self):
         jira, xray, group = self.removal()
-        self.status.side_effect = ["To Do", RuntimeError("unavailable")]
+        self.status.side_effect = [jira_status("To Do"), RuntimeError("unavailable")]
         with self.assertRaisesRegex(ValueError, "blocked"):
             synchronize(jira, xray, group, "SEND", False)
         self.assertIn("UNKNOWN", self.summary.read_text())
@@ -123,7 +219,7 @@ class SynchronizationTests(unittest.TestCase):
 
     def test_locked_set_blocks_creation_removal_and_title_changes(self):
         jira, xray, group = self.removal()
-        self.status.side_effect = lambda jira, issue: "Done" if issue["id"] == "1" else "To Do"
+        self.status.side_effect = lambda jira, issue: jira_status("Done" if issue["id"] == "1" else "To Do")
         group["tests"] = [{"scenario_id": "NEW", "summary": "New", "steps": []}]
         with self.assertRaisesRegex(ValueError, "3 Xray operation"):
             synchronize(jira, xray, group, "SEND", True)
@@ -133,7 +229,7 @@ class SynchronizationTests(unittest.TestCase):
             self.assertIn(message, self.summary.read_text())
 
     def test_combined_update_checks_fields_before_mutating_steps(self):
-        for status in ("In Progress", RuntimeError("Jira unavailable")):
+        for status in (jira_status("In Progress"), RuntimeError("Jira unavailable")):
             with self.subTest(status=status):
                 jira, xray, group = self.removal()
                 group["tests"] = [{"scenario_id": "OLD", "summary": "[OLD] Revised",
@@ -145,7 +241,7 @@ class SynchronizationTests(unittest.TestCase):
                                     {"getTest": {"testType": {"name": "Manual"}, "steps": [
                                         {"id": "step-2", "action": "Old", "data": "", "result": "OK"}]}},
                                     {"updateTestStep": {"warnings": []}}]
-                self.status.side_effect = ["To Do", "To Do", "To Do", status]
+                self.status.side_effect = [jira_status("To Do")] * 3 + [status]
                 with self.assertRaisesRegex(ValueError, "1 Xray operation"):
                     synchronize(jira, xray, group, "SEND", False)
                 self.assertEqual(jira.call.call_count, 2)  # Only the two JQL searches.
@@ -155,12 +251,12 @@ class SynchronizationTests(unittest.TestCase):
     def test_blocked_member_keeps_fingerprint_and_next_member_updates(self):
         group = {"qa_epic": "QA-123", "summary": "Manual", "tests": [
             {"scenario_id": sid, "summary": f"[{sid}] New", "steps": []} for sid in ("A", "B")]}
-        base = {"status": {"name": "To Do"}, "customfield_10648": {"value": "SEND"}}
+        base = {"issuelinks": EPIC_LINKS, "status": {"name": "To Do"}, "customfield_10648": {"value": "SEND"}}
         test_set = {"id": "10", "key": "QA-10", "fields": {**base, "summary": "Manual"},
                     "properties": {SNAPSHOT: {"tests": {"A": "oldA", "B": "oldB"}}}}
         issues = [{"id": sid, "key": f"QA-{idx}", "fields": {**base, "summary": f"[DRAFT] [{sid}] Old",
                    "labels": [OWNER_LABEL, scenario_label(sid)]}} for idx, sid in enumerate("AB", 1)]
-        self.status.side_effect = lambda jira, issue: "In Progress" if issue["id"] == "A" else "To Do"
+        self.status.side_effect = lambda jira, issue: jira_status("In Progress" if issue["id"] == "A" else "To Do")
         jira = Mock()
         jira.call.side_effect = [{"issues": [test_set]}, {"issues": issues}, {}, {}]
         read = {"getTest": {"testType": {"name": "Manual"}, "steps": []}}
@@ -177,14 +273,21 @@ class SynchronizationTests(unittest.TestCase):
 
     def test_unavailable_or_ambiguous_transition_keeps_membership(self):
         for count in (0, 2):
-            jira, xray, group = self.removal(transitions=[{"to": {"name": "Rejected"}}] * count)
+            jira, xray, group = self.removal(transitions=[{"to": jira_status("Rejected")}] * count)
             with self.assertRaisesRegex(ValueError, "QA-102.*Rejected"):
                 synchronize(jira, xray, group, "SEND", False)
             self.assertEqual(jira.call.call_count, 3)
             xray.assert_called_once()
 
-    def test_failed_jira_transition_keeps_membership_and_snapshot(self):
+    def test_rejected_name_without_destination_id_does_not_authorize_transition(self):
         jira, xray, group = self.removal(transitions=[{"id": "7", "to": {"name": "Rejected"}}])
+        with self.assertRaisesRegex(ValueError, "Rejected, found 0"):
+            synchronize(jira, xray, group, "SEND", False)
+        self.assertEqual(jira.call.call_count, 3)
+        xray.assert_called_once()
+
+    def test_failed_jira_transition_keeps_membership_and_snapshot(self):
+        jira, xray, group = self.removal(transitions=[{"id": "7", "to": jira_status("Rejected")}])
         jira.call.side_effect = [*list(jira.call.side_effect)[:3], RuntimeError("Jira unavailable")]
         with self.assertRaisesRegex(RuntimeError, "Jira unavailable"):
             synchronize(jira, xray, group, "SEND", False)
@@ -202,11 +305,11 @@ class SynchronizationTests(unittest.TestCase):
     def test_merge_removes_draft_from_existing_issues_without_rewriting_steps(self):
         identity = "qe-xray-scenario-" + sha256(b"MANUAL_1").hexdigest()
         test_set = {"id": "1", "key": "QA-101", "fields": {
-            "status": {"name": "To Do"}, "summary": "[DRAFT] Test manuali QA-123", "labels": ["QA-123"],
+            "issuelinks": EPIC_LINKS, "status": {"name": "To Do"}, "summary": "[DRAFT] Test manuali QA-123", "labels": ["QA-123"],
             "customfield_10648": {"value": "SEND"},
         }}
         test = {"id": "2", "key": "QA-102", "fields": {
-            "summary": "[DRAFT] [MANUAL_1] Manual test", "status": {"name": "To Do"},
+            "summary": "[DRAFT] [MANUAL_1] Manual test", "issuelinks": EPIC_LINKS, "status": {"name": "To Do"},
             "labels": ["QA-123", OWNER_LABEL, identity],
             "customfield_10648": {"value": "SEND"},
         }}
@@ -239,11 +342,11 @@ class SynchronizationTests(unittest.TestCase):
                          for sid in ("A", "B", "C")]
                 group = {"qa_epic": "QA-123", "summary": "Manual", "tests": tests}
                 issues = [{"id": t["scenario_id"], "key": f"QA-{idx}", "fields": {
-                    "summary": t["summary"], "status": {"name": "To Do"},
+                    "summary": t["summary"], "issuelinks": EPIC_LINKS, "status": {"name": "To Do"},
                     "labels": [OWNER_LABEL, scenario_label(t["scenario_id"])],
                     "customfield_10648": {"value": "SEND"}}} for idx, t in enumerate(tests, 1)]
                 test_set = {"id": "10", "key": "QA-10", "fields": {
-                    "status": {"name": "To Do"}, "summary": "Manual", "customfield_10648": {"value": "SEND"}}, "properties": {}}
+                    "issuelinks": EPIC_LINKS, "status": {"name": "To Do"}, "summary": "Manual", "customfield_10648": {"value": "SEND"}}, "properties": {}}
                 if not bootstrap:
                     test_set["properties"][SNAPSHOT] = {"tests": {
                         t["scenario_id"]: source_digest(t, "SEND") for t in tests}}

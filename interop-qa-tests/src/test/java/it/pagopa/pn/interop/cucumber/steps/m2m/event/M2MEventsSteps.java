@@ -30,12 +30,14 @@ public class M2MEventsSteps {
     private final M2MAuthSteps m2mAuthSteps;
     private final EventContext eventContext;
     private final IM2MEventClient m2mEventClient;
+    private final PollingService pollingService;
     private Instant eventBaseline;
 
     public M2MEventsSteps(M2MAuthSteps m2mAuthSteps, EventContext eventContext, ClientTokenConfigurator clientTokenConfigurator, SharedStepsContext sharedStepsContext) {
         this.m2mAuthSteps = m2mAuthSteps;
         this.eventContext = eventContext;
         this.m2mEventClient = clientTokenConfigurator.getM2mEventClient();
+        this.pollingService = sharedStepsContext.getPollingService();
         IHttpExecutor httpCallExecutor = sharedStepsContext.getHttpCallExecutor();
         m2mEventClient.setHttpCallExecutor(httpCallExecutor);
     }
@@ -67,6 +69,13 @@ public class M2MEventsSteps {
 
         long startTime = System.currentTimeMillis();
 
+        int pollingAttempts = this.isDocumentEvent(event)
+                ? pollingService.getDocumentsPollingMaxTries()
+                : POLLING_ATTEMPTS;
+        int pollingInterval = this.isDocumentEvent(event)
+                ? pollingService.getDocumentsPollingSleepMs()
+                : POLLING_INTERVAL_SECONDS;
+
         PollingService.makePolling(
                 () -> {
                     Optional<M2MEvent> foundEvent = m2mEventClient.findEvent(eventRequest);
@@ -97,8 +106,8 @@ public class M2MEventsSteps {
                     }
                 },
                 "L'evento " + event + " doveva essere " + (isVisible ? "visibile" : "non visibile"),
-                POLLING_ATTEMPTS,
-                POLLING_INTERVAL_SECONDS
+                pollingAttempts,
+                pollingInterval
         );
     }
 
@@ -127,5 +136,12 @@ public class M2MEventsSteps {
         predicates.add(filter);
 
         checkEventPresence(tenantType, isVisible, event, predicates);
+    }
+
+    private boolean isDocumentEvent(InteropEvent event) {
+        return EnumSet.of(
+                InteropEvent.RISK_ANALYSIS_TEMPLATE_DOCUMENT_GENERATED,
+                InteropEvent.PURPOSE_RISK_ANALYSIS_SIGNED
+        ).contains(event);
     }
 }

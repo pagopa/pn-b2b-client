@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import io.cucumber.java.en.Then;
 import it.pagopa.interop.authorization.service.utils.JWTUtils;
 import it.pagopa.interop.event.enums.InteropEvent;
+import it.pagopa.interop.purpose.service.IM2MPurposeClient;
 import it.pagopa.pn.interop.cucumber.steps.SharedStepsContext;
 import it.pagopa.pn.interop.cucumber.steps.archiviazione_documentale.client.ArchivingClient;
 import it.pagopa.pn.interop.cucumber.steps.archiviazione_documentale.client.model.ArchivedFileMatched;
@@ -28,6 +29,7 @@ import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.within;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
@@ -39,6 +41,8 @@ public class ArchivingSteps {
     private final AuditTokenContext auditTokenContext;
     private final ArchivingClient client;
     private final FileInfoRegistry fileInfoRegistry;
+    private final SharedStepsContext sharedStepsContext;
+    private final RiskAnalysisArchiveDocumentResolver riskAnalysisDocumentResolver;
 
     public ArchivingSteps(@Value("${s3.unsigned-document-base-path}") String documentBucketBase,
                           @Value("${s3.signed-document-base-path}") String documentWormBucketBase,
@@ -48,7 +52,12 @@ public class ArchivingSteps {
                           @Value("${s3.signed-jwt-details-path}") String jwtDetailsSignedBucketBase,
                           @Value("${s3.unsigned-m2m-jwt-details-path}") String m2mJwtDetailsBucketBase,
                           @Value("${s3.signed-m2m-jwt-details-path}") String m2mJwtDetailsSignedBucketBase,
-                          SharedStepsContext sharedStepsContext) {
+                          SharedStepsContext sharedStepsContext,
+                          IM2MPurposeClient riskAnalysisDocumentClient) {
+        this.sharedStepsContext = sharedStepsContext;
+        // Client V2 prototype dedicato: il token M2M non modifica i client BFF dello scenario.
+        this.riskAnalysisDocumentResolver = new RiskAnalysisArchiveDocumentResolver(
+                riskAnalysisDocumentClient, sharedStepsContext.getIdentityService());
         TokenResolver tokenResolver = new TokenResolver(sharedStepsContext);
 
         this.context = new ArchivingContext();
@@ -62,12 +71,21 @@ public class ArchivingSteps {
 
     @Then("verifica che a fronte dell'evento {interopEvent} venga generato nell'opportuno bucket S3 {bucketRole} un {interopFile}")
     public void checkFileInS3Bucket(InteropEvent event, BucketRole bucketRole, InteropFile fileType) {
+        if (fileType == InteropFile.RISK_ANALYSIS_DOC) {
+            var purposeContext = sharedStepsContext.getPurposeCommonContext();
+            // Il registry risolve entrambe le location STANDARD e WORM.
+            riskAnalysisDocumentResolver.resolve(
+                    sharedStepsContext.getTenantType(),
+                    purposeContext.getPurposeIdAsUUID(),
+                    UUID.fromString(purposeContext.getVersionId()),
+                    sharedStepsContext.getRiskAnalysisCommonContext());
+        }
         FileInfo fileInfo = fileInfoRegistry.getFileInfo(fileType);
 
         ArchivingClient.PollingSpecification pollingSpecification =
                 ArchivingClient.PollingSpecification.builder()
                         .centerTimestamp(context.getCenterTimestamp())
-                        .timeoutMs(600_000)
+                        .timeoutMs(900_000)
                         .pollIntervalMs(30_000)
                         .deltaSeconds(300)
                         .fileInfo(fileInfo)

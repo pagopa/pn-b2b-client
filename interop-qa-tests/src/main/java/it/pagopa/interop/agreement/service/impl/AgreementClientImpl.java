@@ -206,8 +206,7 @@ public class AgreementClientImpl implements IAgreementClient {
     }
 
     @Override
-    public ResponseEntity<CompactEServicesLight> getAgreementEServiceProducers(Integer offset, Integer limit, String q, List<AgreementState> states) {
-        // TODO inserire 4° parametro: ', states' appena OpenAPI sarà aggiornato
+    public ResponseEntity<CompactEServicesLight> getAgreementEServiceProducers(Integer offset, Integer limit, String q) {
         return agreementsApi.getAgreementsProducerEServicesWithHttpInfo(offset, limit, q);
     }
 

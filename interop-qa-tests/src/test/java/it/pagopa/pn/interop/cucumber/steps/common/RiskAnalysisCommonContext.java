@@ -20,7 +20,9 @@ import java.util.Collections;
 @Setter
 @Component
 public class RiskAnalysisCommonContext {
-    UUID riskAnalysisId;
+    UUID riskAnalysisId; // ID dell'analisi del rischio dell'e-service
+    UUID signedRiskAnalysisDocumentId;
+    UnsignedRiskAnalysisDocument unsignedRiskAnalysisDocument;
     Integer dailyCalls = 1;
     List<AssignedReviewerActorRef> assignedReviewerActors = new ArrayList<>();
     List<AssignedReviewerActorRef> initialReviewerActors;
@@ -31,6 +33,13 @@ public class RiskAnalysisCommonContext {
     // nel body della richiesta di assegnazione RA (RiskAnalysisAssignmentRequest, endpoint assign).
     // Nei test cross-ente mantiene i reviewer del proprietario anche se il client autenticato è di un altro ente.
     ReviewerPayloadOwner reviewerPayloadOwner;
+
+    public UUID getUnsignedRiskAnalysisId() {
+        return unsignedRiskAnalysisDocument == null ? null : unsignedRiskAnalysisDocument.id();
+    }
+
+    public record UnsignedRiskAnalysisDocument(UUID purposeId, UUID versionId, UUID id) {
+    }
 
     public record ReviewerPayloadOwner(UUID purposeId, String tenantType) {
     }

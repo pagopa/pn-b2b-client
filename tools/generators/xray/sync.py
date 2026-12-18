@@ -19,9 +19,12 @@ from snapshot_store import SNAPSHOT, check_capacity, load_snapshot, save_snapsho
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "epic"))
 from epic_generator import JiraClient
-from release_repositories import repositories
+from release_repositories import repositories, without_branch
 
 
+# Jira QA project status IDs shared by Test and Test Set.
+JIRA_TODO_STATUS_ID = "11742"
+JIRA_REJECTED_STATUS_ID = "11842"
 OWNER_LABEL = "qe-xray-generator"
 STEP_FIELDS = ("action", "data", "result")
 
@@ -59,7 +62,7 @@ def active_items(repo):
 
 def search(jira, jql, *, properties=()):
     issues = []
-    body = {"jql": jql, "fields": ["summary", "labels", "status", "customfield_10648"], "maxResults": 100}
+    body = {"jql": jql, "fields": ["summary", "labels", "status", "issuelinks", "customfield_10648"], "maxResults": 100}
     if properties:
         body["properties"] = list(properties)
     while True:
@@ -139,18 +142,19 @@ def scenario_label(scenario_id):
 
 def live_status(jira, issue):
     response = jira.call("GET", f"/rest/api/3/issue/{issue['key']}?fields=status")
-    return ((response.get("fields") or {}).get("status") or {}).get("name") or "UNKNOWN"
+    status = (response.get("fields") or {}).get("status")
+    return status if isinstance(status, dict) else {}
 
 
 def is_todo(status):
-    return status.strip().casefold() in {"to do", "todo"}
+    return str(status.get("id")) == JIRA_TODO_STATUS_ID
 
 
 def report_block(epic, test_set, issue, scenario, operation, status):
     set_key = test_set["key"] if test_set else "new"
     key = issue["key"] if issue else ("new" if operation == "CREATE" else "-")
     message = (f"XRAY BLOCKED | Epic {epic} | Test Set {set_key} | Test {key} | "
-               f"Scenario {scenario} | {operation} | Jira: {status} | Required: To Do")
+               f"Scenario {scenario} | {operation} | Jira: {status} | Required: To Do ({JIRA_TODO_STATUS_ID})")
     message = " ".join(message.split()).replace("`", "'")
     print(message, flush=True)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
@@ -163,7 +167,7 @@ def reject_deleted_test(jira, issue):
     key = issue["key"]
     path = f"/rest/api/3/issue/{key}/transitions"
     transitions = jira.call("GET", path)["transitions"]
-    targets = [t for t in transitions if t["to"]["name"].strip().casefold() == "rejected"]
+    targets = [t for t in transitions if str((t.get("to") or {}).get("id")) == JIRA_REJECTED_STATUS_ID]
     if len(targets) != 1:
         raise ValueError(f"{key}: expected one Jira transition to Rejected, found {len(targets)}")
     jira.call("POST", path, {"transition": {"id": targets[0]["id"]}})
@@ -173,6 +177,19 @@ def reject_deleted_test(jira, issue):
 def source_digest(test, product):
     payload = [test["scenario_id"], test["summary"], test["steps"], product, test.get("draft", False)]
     return sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:32]
+
+
+def ensure_epic_link(jira, epic, issue_id, links):
+    for link in links:
+        if link["type"]["name"].casefold() == "relates" and any(
+            link.get(side, {}).get("key") == epic for side in ("inwardIssue", "outwardIssue")
+        ):
+            return
+    jira.call("POST", "/rest/api/3/issueLink", {
+        "type": {"name": "Relates"},
+        "inwardIssue": {"id": issue_id},
+        "outwardIssue": {"key": epic},
+    })
 
 
 def synchronize(jira, xray, group, product, draft):
@@ -201,6 +218,9 @@ def synchronize(jira, xray, group, product, draft):
         by_label[label] = issue
 
     current = members(xray, test_set["id"]) if test_set else set()
+    # Traceability is independent of content changes, fingerprints and workflow status.
+    if test_set:
+        ensure_epic_link(jira, epic, test_set["id"], test_set["fields"]["issuelinks"])
     desired = set()
     blocked = 0
 
@@ -214,10 +234,11 @@ def synchronize(jira, xray, group, product, draft):
             try:
                 status = live_status(jira, card)
             except (RuntimeError, OSError, ValueError) as exc:
-                status = f"UNKNOWN (status lookup failed: {type(exc).__name__})"
+                status = {"name": f"UNKNOWN (status lookup failed: {type(exc).__name__})"}
             if not is_todo(status):
                 target = "Test Set" if card is test_set else "Test"
-                report_block(epic, test_set, issue, scenario, operation, f"{target} {status}")
+                detail = f"{target} {status.get('name') or 'UNKNOWN'} (ID: {status.get('id') or 'UNKNOWN'})"
+                report_block(epic, test_set, issue, scenario, operation, detail)
                 blocked += 1
                 return False
         return True
@@ -236,6 +257,7 @@ def synchronize(jira, xray, group, product, draft):
         issue = by_label.get(identity)
         if issue:
             issue_id = issue["id"]
+            ensure_epic_link(jira, epic, issue_id, issue["fields"]["issuelinks"])
             member = issue_id in current
             was_draft = issue["fields"]["summary"].startswith("[DRAFT] ")
             unchanged = previous.get(issue_id) == digest and was_draft == test_draft
@@ -248,7 +270,7 @@ def synchronize(jira, xray, group, product, draft):
             same_steps = [{k: step[k] or "" for k in STEP_FIELDS} for step in old_steps] == steps
             changes = field_changes(issue, summary, product)
             if not member or not same_steps or changes:
-                # Complete all status checks before either system receives a write.
+                # Complete all status checks before changing steps or fields.
                 operations = ["UPDATE" if member else "ATTACH"]
                 if changes and not same_steps:
                     operations.append("UPDATE FIELDS")
@@ -273,6 +295,7 @@ def synchronize(jira, xray, group, product, draft):
             if created["warnings"]:
                 raise ValueError(created["warnings"])
             issue_id = created["test"]["issueId"]
+            ensure_epic_link(jira, epic, issue_id, [])
             desired.add(issue_id)
             snapshot[issue_id] = digest
 
@@ -287,6 +310,7 @@ def synchronize(jira, xray, group, product, draft):
         if created["warnings"]:
             raise ValueError(created["warnings"])
         set_id = created["testSet"]["issueId"]
+        ensure_epic_link(jira, epic, set_id, [])
         test_set = {"id": set_id, "key": set_id}
         if allowed(None, "-", "SAVE SNAPSHOT"):
             save_snapshot(jira, set_id, previous, snapshot, previous_slot)
@@ -343,6 +367,13 @@ def main():
         if args.qa_epic not in items:
             raise ValueError(f"No active release contains {args.qa_epic}")
         items = {args.qa_epic: items[args.qa_epic]}
+    for epic, matches in list(items.items()):
+        selected = [match for match in matches if not without_branch(match[2])]
+        if selected:
+            items[epic] = selected
+        else:
+            print(f"{epic}: no repository configured, skipping Xray synchronization.")
+            del items[epic]
     if not any(release["status"] == "in-progress"
                for matches in items.values() for _, release, _ in matches):
         print("No matching QE Epics in in-progress releases.")

@@ -28,6 +28,17 @@ class WorkflowTests(unittest.TestCase):
     def sync(self, body):
         return reconcile(body, build_gates(self.release), {i["id"]: i["title"] for i in self.items})
 
+    def test_branchless_standard_and_ad_hoc_keep_their_checks(self):
+        from tools.generators.sdp.sdp_generator import validate
+        self.release.update(description='Release', quarter='2027-Q1')
+        for i, item in enumerate(self.items, 1):
+            item.update(sequence=i, qa_epic=f'QA-{i}', priority='Medium')
+        self.items[0]['strategies'] = ['NRT TA STANDARD', 'NRT TM AD-HOC']
+        validate(self.release)
+        gate, = build_gates(self.release)
+        self.assertEqual([(c.strategy, c.items) for c in gate.checks], [
+            ('NRT TA STANDARD', ('PIN-1', 'PIN-2')), ('NRT TM AD-HOC', ('PIN-1',))])
+
     def test_strategy_is_literal_text_in_cell_and_anchor(self):
         strategy = "R&D <B>CHECK</B>"
         self.items[0]["strategies"] = [strategy]

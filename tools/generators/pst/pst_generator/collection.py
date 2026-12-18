@@ -42,7 +42,8 @@ def source_path(repo: Path, name: str, overrides: dict[str, Path] | None) -> Pat
     return (overrides or {}).get(name, embedded if embedded.is_dir() else repo.parent / name)
 
 
-def active_source_specs(repo: Path, *, primary_only: bool = False) -> dict[str, list[tuple[str, str]]]:
+def active_source_specs(repo: Path, *, primary_only: bool = False,
+                        skipped: set[str] | None = None) -> dict[str, list[tuple[str, str]]]:
     """Return (repository, branch) sources; empty repository means this repo."""
     sources: dict[str, set[tuple[str, str]]] = {}
     for path in sorted((repo / 'releases').rglob('*')):
@@ -61,6 +62,10 @@ def active_source_specs(repo: Path, *, primary_only: bool = False) -> dict[str, 
                     names = repositories(item, legacy_default=True)
                 except ValueError as exc:
                     raise CollectionError(f'{path}: {epic}: {exc}') from exc
+                if not names:
+                    if skipped is not None:
+                        skipped.add(epic)
+                    continue
                 own.setdefault(epic, set())
                 for repository in names:
                     name = source_repo_name(repository)

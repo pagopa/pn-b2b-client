@@ -100,9 +100,10 @@ aggiorna le altre Epic e segnala il fallimento del run.
 - Le release sono definite nei file YAML contenuti nelle sottocartelle di `releases/`, una per prodotto.
 - Sono considerate solo le release con `status: in-progress`.
 - Le QA Epic valide sono i valori `qa_epic` presenti nei relativi `work-items`, nel formato `QA-<numero>`.
-- Per ogni QA Epic si raccolgono i `branch` espliciti dei work-item; se non ne esistono si usa `feature/<qa_epic>`.
+- Le [verifiche senza branch](../../../releases/README.md#verifica-senza-branch) non ereditano le sorgenti delle altre attività e non generano un PST, neppure con un override locale.
+- Per ogni altra QA Epic si raccolgono i `branch` espliciti dei work-item; se non ne esistono si usa `feature/<qa_epic>`.
 - Con `repos: [pn-b2b-client, qe_suit]` entrambi i repository sono fonti primarie per lo stesso PST. Il nome del branch è comune. La scelta tra PR aperta e `develop` avviene separatamente per ogni repository.
-- Un work-item con una sola sorgente può indicare `repo: qe_suit` accanto a `branch`. Se `repo` manca o vale `pn-b2b-client`, il branch appartiene a `pn-b2b-client`. Sono accettati solo questi due nomi; altri valori producono un errore. Per `qe_suit`, il generatore cerca il checkout in `source-repos/qe_suit/` dentro `pn-b2b-client`, poi in una directory sorella. `--source-repo qe_suit=percorso` consente di indicare un altro percorso locale.
+- Un work-item con una sola sorgente può indicare `repo: qe_suit` accanto a `branch`. Nei manifest storici, se `repo` manca o vale `pn-b2b-client`, il branch appartiene a `pn-b2b-client`. Sono accettati solo questi due nomi; altri valori producono un errore. Per `qe_suit`, il generatore cerca il checkout in `source-repos/qe_suit/` dentro `pn-b2b-client`, poi in una directory sorella. `--source-repo qe_suit=percorso` consente di indicare un altro percorso locale.
 - Tutti i branch così individuati nella stessa release sono fonti comuni per tutte le sue QA Epic, anche quando un tag si trova nel branch associato a un'altra QA Epic. Le release distinte mantengono fonti separate; una QA Epic presente in più release ne unisce le fonti.
 - Gli scenari sono contenuti esclusivamente in file `.feature`.
 - Un tag `@work-item:<qa_epic>` identifica l'associazione tra scenario e QA Epic.

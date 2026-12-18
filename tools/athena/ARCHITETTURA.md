@@ -114,7 +114,7 @@ La descrizione viene conservata anche quando Jira la restituisce come documento 
 
 ### Branch QA
 
-`branch_context.py` supporta `pn-b2b-client` e `qe_suit`. Con `repos` acquisisce entrambi i branch. Nei manifest storici privi di entrambi i campi usa `pn-b2b-client` per compatibilità con i manifest precedenti.
+`branch_context.py` supporta `pn-b2b-client` e `qe_suit`. Per le verifiche senza branch il workflow segnala che la review non è applicabile e salta Copilot. Con `repos` acquisisce entrambi i branch. Nei manifest storici privi di entrambi i campi usa `pn-b2b-client` per compatibilità con i manifest precedenti.
 
 Per `qe_suit` cerca il checkout in `source-repos/qe_suit`; nelle esecuzioni locali può usare una cartella sorella del repository. Il branch deve già essere presente nei riferimenti remoti locali.
 
