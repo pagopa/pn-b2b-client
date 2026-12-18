@@ -1,7 +1,6 @@
 package it.pagopa.pn.interop.cucumber.utility;
 
 import it.pagopa.interop.common.IHttpExecutor;
-import it.pagopa.interop.utils.HttpCallExecutor;
 import it.pagopa.pn.interop.cucumber.steps.SharedStepsContext;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
@@ -17,6 +16,6 @@ public class CommonUtils {
 
     public void assertValidResponse() {
         Assertions.assertFalse(httpCallExecutor.getResponseStatus().isError(),
-            "Something went wrong: " + httpCallExecutor.getResponseStatus().getReasonPhrase());
+                "Something went wrong: " + httpCallExecutor.getResponseStatus().getReasonPhrase());
     }
 }
