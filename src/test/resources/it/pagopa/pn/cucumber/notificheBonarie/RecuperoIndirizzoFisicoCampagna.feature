@@ -69,3 +69,39 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     Then non è presente l'elemento "PUBLIC_REGISTRY_VALIDATION_CALL" della notifica bonaria
     And non è presente l'elemento "VALIDATE_NORMALIZE_ADDRESSES_REQUEST" della notifica bonaria
     And non è presente l'elemento "NORMALIZE_ADDRESS_FAILURE" della notifica bonaria
+
+
+# ***********************************************
+# **** 2 - Campagna con indirizzo fisico solo dall'ente (ONLY_SENDER)
+# ***********************************************
+
+  @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
+  Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_02_1] Come ente mittente invio una notifica bonaria verso PF con un indirizzo fisico valido e il servizio utilizzerà quello senza interrogare i registri nazionali
+    Given l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
+      | campaignId    | CampAnalogicOnlySender                 |
+      | recipientType | PF                                     |
+      | taxId         | ${Utenza con Indirizzo Valido da ANPR} |
+      | messageId     | ${NEW-IT}                              |
+    When viene inviata una nuova notifica bonaria e si attende che vada in stato "ACCEPTED"
+    Then si attende che venga prodotto l'elemento "VALIDATE_NORMALIZE_ADDRESSES_REQUEST" della notifica bonaria con dettagli
+      | details_addressSource | SPECIAL |
+    And non è presente l'elemento "PUBLIC_REGISTRY_VALIDATION_CALL" della notifica bonaria
+    And la notifica bonaria è spedita all'indirizzo indicato dall'ente
+    And su data-vault l'indirizzo della notifica bonaria è quello indicato dall'ente
+
+  @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
+  Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_02_2] Come ente mittente invio una notifica bonaria verso PF con un indirizzo fisico non postalizzabile e la notifica viene rifiutata senza interrogare i registri nazionali
+    Given l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
+      | campaignId                    | CampAnalogicOnlySender                 |
+      | recipientType                 | PF                                     |
+      | taxId                         | ${Utenza con Indirizzo Valido da ANPR} |
+      | physical_address_zip          | 80100                                  |
+      | physical_address_municipality | Bologn                                 |
+      | physical_address_province     | RM                                     |
+      | physical_address_state        | Becok                                  |
+      | physical_address_address      | Q1                                     |
+      | physical_address_details      | NULL                                   |
+      | messageId                     | ${NEW-IT}                              |
+    When viene inviata una nuova notifica bonaria e si attende che vada in stato "REFUSED"
+    Then l'elemento "NORMALIZE_ADDRESS_FAILURE" della fonte "SPECIAL" riporta l'indirizzo indicato dall'ente
+    And non è presente l'elemento "PUBLIC_REGISTRY_VALIDATION_CALL" della notifica bonaria
