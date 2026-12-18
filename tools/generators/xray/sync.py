@@ -22,6 +22,9 @@ from epic_generator import JiraClient
 from release_repositories import repositories, without_branch
 
 
+# Jira QA project status IDs shared by Test and Test Set.
+JIRA_TODO_STATUS_ID = "11742"
+JIRA_REJECTED_STATUS_ID = "11842"
 OWNER_LABEL = "qe-xray-generator"
 STEP_FIELDS = ("action", "data", "result")
 
@@ -139,18 +142,19 @@ def scenario_label(scenario_id):
 
 def live_status(jira, issue):
     response = jira.call("GET", f"/rest/api/3/issue/{issue['key']}?fields=status")
-    return ((response.get("fields") or {}).get("status") or {}).get("name") or "UNKNOWN"
+    status = (response.get("fields") or {}).get("status")
+    return status if isinstance(status, dict) else {}
 
 
 def is_todo(status):
-    return status.strip().casefold() in {"to do", "todo"}
+    return str(status.get("id")) == JIRA_TODO_STATUS_ID
 
 
 def report_block(epic, test_set, issue, scenario, operation, status):
     set_key = test_set["key"] if test_set else "new"
     key = issue["key"] if issue else ("new" if operation == "CREATE" else "-")
     message = (f"XRAY BLOCKED | Epic {epic} | Test Set {set_key} | Test {key} | "
-               f"Scenario {scenario} | {operation} | Jira: {status} | Required: To Do")
+               f"Scenario {scenario} | {operation} | Jira: {status} | Required: To Do ({JIRA_TODO_STATUS_ID})")
     message = " ".join(message.split()).replace("`", "'")
     print(message, flush=True)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
@@ -163,7 +167,7 @@ def reject_deleted_test(jira, issue):
     key = issue["key"]
     path = f"/rest/api/3/issue/{key}/transitions"
     transitions = jira.call("GET", path)["transitions"]
-    targets = [t for t in transitions if t["to"]["name"].strip().casefold() == "rejected"]
+    targets = [t for t in transitions if str((t.get("to") or {}).get("id")) == JIRA_REJECTED_STATUS_ID]
     if len(targets) != 1:
         raise ValueError(f"{key}: expected one Jira transition to Rejected, found {len(targets)}")
     jira.call("POST", path, {"transition": {"id": targets[0]["id"]}})
@@ -230,10 +234,11 @@ def synchronize(jira, xray, group, product, draft):
             try:
                 status = live_status(jira, card)
             except (RuntimeError, OSError, ValueError) as exc:
-                status = f"UNKNOWN (status lookup failed: {type(exc).__name__})"
+                status = {"name": f"UNKNOWN (status lookup failed: {type(exc).__name__})"}
             if not is_todo(status):
                 target = "Test Set" if card is test_set else "Test"
-                report_block(epic, test_set, issue, scenario, operation, f"{target} {status}")
+                detail = f"{target} {status.get('name') or 'UNKNOWN'} (ID: {status.get('id') or 'UNKNOWN'})"
+                report_block(epic, test_set, issue, scenario, operation, detail)
                 blocked += 1
                 return False
         return True

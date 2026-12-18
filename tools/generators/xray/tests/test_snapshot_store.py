@@ -85,7 +85,7 @@ class SnapshotStoreTests(unittest.TestCase):
         group = {"qa_epic": "QA-1", "summary": "Manual", "tests": [
             {"scenario_id": i, "summary": f"[{i}] Test", "steps": [
                 {"action": "Check", "data": [], "expected_result": "Old"}]} for i in ids]}
-        fields = {"status": {"name": "To Do"}, "customfield_10648": {"value": "SEND"}}
+        fields = {"status": {"id": "11742", "name": "Da completare"}, "customfield_10648": {"value": "SEND"}}
         fields["issuelinks"] = [{"type": {"name": "Relates"}, "outwardIssue": {"key": "QA-1"}}]
         issues = [{"id": i, "key": f"QA-{i}", "fields": {
             **fields, "summary": f"[{i}] Test", "labels": [scenario_label(i)]}} for i in ids]

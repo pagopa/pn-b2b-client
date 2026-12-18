@@ -134,7 +134,9 @@ selected by the sources and frozen releases are outside this backfill.
 
 Edit the Test definition in Gherkin. Use Xray to review, execute and record
 evidence. Before changing content or membership, the generator reads
-its live Jira status. Only `To Do` or `ToDo` (case insensitive) is writable.
+its live Jira status. Both Test and Test Set require status ID `11742`
+(`To Do` in project QA). Localized names are for diagnostics only. A missing
+ID blocks writes even when the name is `To Do`.
 This covers steps, titles including the draft prefix, Product, membership,
 fingerprints and rejection. An unknown status blocks the operation. A locked
 Test Set also blocks changes to its Tests because it owns their fingerprints.
@@ -146,7 +148,9 @@ The job exits with failure if any operation was blocked. Review the discrepancy
 before retrying. The workflow never automatically reopens a Test.
 
 Deletion requires transition permission and one available transition from
-To Do to Rejected. The transition and detachment are separate API calls.
+To Do to Rejected (destination status ID `11842`). The generator selects the
+transition by destination ID and submits the transition's own ID. Both status
+IDs are defined in `sync.py`. The transition and detachment are separate API calls.
 If detachment fails after rejection, the next run protects the now Rejected
 Test. Verify its membership and resolve the partial update before retrying.
 Status checks and writes across Jira and Xray are not atomic.
