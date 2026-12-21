@@ -1,0 +1,242 @@
+rae:
+  release: ''
+  scope: NIGHTLY
+  issue_jira: ''
+  data_ora: '2026-12-21T11:28:09Z'
+  durata: 00:13:28
+  numero_ko: 18
+  run: https://github.com/pagopa/interop-qa-tests/actions/runs/50790179656/attempts/1
+  suite: M2MTenantEventsTest
+  environment: qa
+  executor: Vincenzo-Massaro
+  source_branch: develop
+ko_know: []
+ko:
+- id_test: '[M2M_TENANT_EVENTS_03] L''assegnazione di un attributo certificato discreto genera un evento per il
+    tenant destinatario [cucumber-report-m2m-tenant-events.json]'
+  error_log: |
+    it.pagopa.interop.authorization.service.utils.PollingPredicateException: Eventual consistency error: There was an error while retrieving the attributes
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:35)
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:29)
+    	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createAttribute(BFFDataPreparationService.java:398)
+    	at it.pagopa.pn.interop.cucumber.steps.attribute.AttributeCommonSteps.createAttributes(AttributeCommonSteps.java:70)
+    	at ✽.GSP ha già creato 1 attributo CERTIFIED_DISCRETE(classpath:it/pagopa/pn/cucumber/m2mgateway/tenant-discrete-attribute-events.feature:6)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[M2M_TENANT_EVENTS_04] La revoca di un attributo certificato discreto genera un evento per il tenant
+    destinatario [cucumber-report-m2m-tenant-events.json]'
+  error_log: |
+    it.pagopa.interop.authorization.service.utils.PollingPredicateException: Eventual consistency error: There was an error while retrieving the attributes
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:35)
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:29)
+    	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createAttribute(BFFDataPreparationService.java:398)
+    	at it.pagopa.pn.interop.cucumber.steps.attribute.AttributeCommonSteps.createAttributes(AttributeCommonSteps.java:70)
+    	at ✽.GSP ha già creato 1 attributo CERTIFIED_DISCRETE(classpath:it/pagopa/pn/cucumber/m2mgateway/tenant-discrete-attribute-events.feature:17)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[M2M_TENANT_EVENTS_05] La modifica del valore certificato discreto genera un evento per il tenant destinatario
+    [cucumber-report-m2m-tenant-events.json]'
+  error_log: |
+    it.pagopa.interop.authorization.service.utils.PollingPredicateException: Eventual consistency error: There was an error while retrieving the attributes
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:35)
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:29)
+    	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createAttribute(BFFDataPreparationService.java:398)
+    	at it.pagopa.pn.interop.cucumber.steps.attribute.AttributeCommonSteps.createAttributes(AttributeCommonSteps.java:70)
+    	at ✽.GSP ha già creato 1 attributo CERTIFIED_DISCRETE(classpath:it/pagopa/pn/cucumber/m2mgateway/tenant-discrete-attribute-events.feature:30)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[M2M_TENANT_EVENTS_01] L''assegnazione di un attributo certificato genera un evento per il tenant destinatario
+    [cucumber-report-m2m-tenant-events.json]'
+  error_log: |
+    it.pagopa.interop.authorization.service.utils.PollingPredicateException: Eventual consistency error: There was an error while retrieving the attributes
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:35)
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:29)
+    	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createAttribute(BFFDataPreparationService.java:398)
+    	at it.pagopa.pn.interop.cucumber.steps.attribute.AttributeCommonSteps.createAttributes(AttributeCommonSteps.java:70)
+    	at ✽.PA2 ha già creato 1 attributo CERTIFIED(classpath:it/pagopa/pn/cucumber/m2mgateway/tenant-events.feature:7)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[M2M_TENANT_EVENTS_02] La revoca di un attributo certificato genera un evento per il tenant destinatario
+    [cucumber-report-m2m-tenant-events.json]'
+  error_log: |
+    it.pagopa.interop.authorization.service.utils.PollingPredicateException: Eventual consistency error: There was an error while retrieving the attributes
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:35)
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:29)
+    	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createAttribute(BFFDataPreparationService.java:398)
+    	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantHasCreatedCertifiedAttribute(AgreementCommonSteps.java:100)
+    	at ✽."PA2" ha creato un attributo certificato e lo ha assegnato a "PA1"(classpath:it/pagopa/pn/cucumber/m2mgateway/tenant-events.feature:19)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[M2M_TENANT_EVENTS_06] L''autodichiarazione genera l''evento di assegnazione di un attributo dichiarato
+    [cucumber-report-m2m-tenant-events.json]'
+  error_log: |
+    it.pagopa.interop.authorization.service.utils.PollingPredicateException: Eventual consistency error: There was an error while retrieving the attributes
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:35)
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:29)
+    	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createAttribute(BFFDataPreparationService.java:398)
+    	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantDeclaresAnAttribute(AgreementCommonSteps.java:265)
+    	at ✽."PA1" ha già dichiarato un attributo(classpath:it/pagopa/pn/cucumber/m2mgateway/tenant-events.feature:32)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[M2M_TENANT_EVENTS_07] La revoca di un attributo dichiarato genera un evento per il tenant [cucumber-report-m2m-tenant-events.json]'
+  error_log: |
+    it.pagopa.interop.authorization.service.utils.PollingPredicateException: Eventual consistency error: There was an error while retrieving the attributes
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:35)
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:29)
+    	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createAttribute(BFFDataPreparationService.java:398)
+    	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementCommonSteps.tenantDeclaresAnAttribute(AgreementCommonSteps.java:265)
+    	at ✽."PA1" ha già dichiarato un attributo(classpath:it/pagopa/pn/cucumber/m2mgateway/tenant-events.feature:41)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[M2M_TENANT_EVENTS_08] Il tenant rende disponibile la ricezione di deleghe in fruizione [Examples: (senza
+    nome) | Example #1 | line: 64] [cucumber-report-m2m-tenant-events.json]'
+  error_log: |
+    it.pagopa.interop.authorization.service.utils.PollingPredicateException: Eventual consistency error: There was an error while providing the delegation availability!
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:35)
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:29)
+    	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.setDelegationAvailability(DelegationCreateStep.java:266)
+    	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.setDelegationAvailability(DelegationCreateStep.java:240)
+    	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.tenantGrantsConsumerDelegationAvailability(DelegationCreateStep.java:202)
+    	at ✽.l'ente "PA2" concede la disponibilità a ricevere deleghe in fruizione(classpath:it/pagopa/pn/cucumber/m2mgateway/tenant-events.feature:55)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[M2M_TENANT_EVENTS_10] Il tenant rende disponibile la ricezione di deleghe in erogazione [Examples:
+    (senza nome) | Example #2 | line: 65] [cucumber-report-m2m-tenant-events.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
+    	at it.pagopa.pn.interop.cucumber.steps.authorization.ClientCommonSteps.verifyStatusCode(ClientCommonSteps.java:106)
+    	at ✽.si ottiene status code 204(classpath:it/pagopa/pn/cucumber/m2mgateway/tenant-events.feature:56)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[M2M_TENANT_EVENTS_09] Il tenant rimuove la disponibilità a ricevere deleghe in fruizione [Examples:
+    (senza nome) | Example #1 | line: 82] [cucumber-report-m2m-tenant-events.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
+    	at it.pagopa.pn.interop.cucumber.steps.authorization.ClientCommonSteps.verifyStatusCode(ClientCommonSteps.java:106)
+    	at ✽.si ottiene status code 204(classpath:it/pagopa/pn/cucumber/m2mgateway/tenant-events.feature:72)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[M2M_TENANT_EVENTS_11] Il tenant rimuove la disponibilità a ricevere deleghe in erogazione [Examples:
+    (senza nome) | Example #2 | line: 83] [cucumber-report-m2m-tenant-events.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
+    	at it.pagopa.pn.interop.cucumber.steps.authorization.ClientCommonSteps.verifyStatusCode(ClientCommonSteps.java:106)
+    	at ✽.si ottiene status code 204(classpath:it/pagopa/pn/cucumber/m2mgateway/tenant-events.feature:72)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[M2M_TENANT_EVENTS_12] L''inserimento di una mail di contatto genera un evento per il tenant [cucumber-report-m2m-tenant-events.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: Something went wrong: Conflict ==> expected: <false> but was: <true>
+    	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.assertValidResponse(BFFDataPreparationService.java:1452)
+    	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.addEmailToTenant(BFFDataPreparationService.java:1442)
+    	at it.pagopa.pn.interop.cucumber.steps.tenant.TenantMailUpsertSteps.addContactEmailWithoutDescription(TenantMailUpsertSteps.java:73)
+    	at ✽.l'utente richiede una operazione di aggiunta di una mail di contatto senza description(classpath:it/pagopa/pn/cucumber/m2mgateway/tenant-events.feature:90)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[M2M_TENANT_EVENTS_13] L''eliminazione della mail di contatto di test genera un evento per il tenant
+    [cucumber-report-m2m-tenant-events.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: Something went wrong: Conflict ==> expected: <false> but was: <true>
+    	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.assertValidResponse(BFFDataPreparationService.java:1452)
+    	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.addEmailToTenant(BFFDataPreparationService.java:1442)
+    	at it.pagopa.pn.interop.cucumber.steps.tenant.TenantMailUpsertSteps.addContactEmailWithoutDescription(TenantMailUpsertSteps.java:73)
+    	at ✽.l'utente richiede una operazione di aggiunta di una mail di contatto senza description(classpath:it/pagopa/pn/cucumber/m2mgateway/tenant-events.feature:101)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[M2M_TENANT_EVENTS_17] L''aggiunta di una mail non rende visibile l''evento TenantContactAdded [cucumber-report-m2m-tenant-events.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: Something went wrong: Conflict ==> expected: <false> but was: <true>
+    	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.assertValidResponse(BFFDataPreparationService.java:1452)
+    	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.addEmailToTenant(BFFDataPreparationService.java:1442)
+    	at it.pagopa.pn.interop.cucumber.steps.tenant.TenantMailUpsertSteps.addContactEmailWithoutDescription(TenantMailUpsertSteps.java:73)
+    	at ✽.l'utente richiede una operazione di aggiunta di una mail di contatto senza description(classpath:it/pagopa/pn/cucumber/m2mgateway/tenant-events.feature:116)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[M2M_TENANT_EVENTS_18] La cancellazione di una mail non rende visibile l''evento TenantContactDeleted
+    [cucumber-report-m2m-tenant-events.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: Something went wrong: Conflict ==> expected: <false> but was: <true>
+    	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.assertValidResponse(BFFDataPreparationService.java:1452)
+    	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.addEmailToTenant(BFFDataPreparationService.java:1442)
+    	at it.pagopa.pn.interop.cucumber.steps.tenant.TenantMailUpsertSteps.addContactEmailWithoutDescription(TenantMailUpsertSteps.java:73)
+    	at ✽.l'utente richiede una operazione di aggiunta di una mail di contatto senza description(classpath:it/pagopa/pn/cucumber/m2mgateway/tenant-events.feature:129)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[M2M_TENANT_EVENTS_14] L''assegnazione di un attributo verificato genera un evento per il fruitore [cucumber-report-m2m-tenant-events.json]'
+  error_log: |
+    it.pagopa.interop.authorization.service.utils.PollingPredicateException: Eventual consistency error: There was an error while retrieving the attributes
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:35)
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:29)
+    	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createAttribute(BFFDataPreparationService.java:398)
+    	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementActivateSteps.tenantHasAlreadyCreatedVerifiedAttribute(AgreementActivateSteps.java:208)
+    	at ✽."PA1" ha già creato un attributo verificato(classpath:it/pagopa/pn/cucumber/m2mgateway/tenant-events.feature:144)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[M2M_TENANT_EVENTS_15] L''impostazione della scadenza di un attributo verificato genera un evento per
+    il fruitore [cucumber-report-m2m-tenant-events.json]'
+  error_log: |
+    it.pagopa.interop.authorization.service.utils.PollingPredicateException: Eventual consistency error: There was an error while retrieving the attributes
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:35)
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:29)
+    	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createAttribute(BFFDataPreparationService.java:398)
+    	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementActivateSteps.tenantHasAlreadyCreatedVerifiedAttribute(AgreementActivateSteps.java:208)
+    	at ✽."PA1" ha già creato un attributo verificato(classpath:it/pagopa/pn/cucumber/m2mgateway/tenant-events.feature:158)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[M2M_TENANT_EVENTS_16] La revoca di un attributo verificato genera un evento per il fruitore [cucumber-report-m2m-tenant-events.json]'
+  error_log: |
+    it.pagopa.interop.authorization.service.utils.PollingPredicateException: Eventual consistency error: There was an error while retrieving the attributes
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:68)
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:35)
+    	at it.pagopa.interop.authorization.service.utils.PollingService.makePolling(PollingService.java:29)
+    	at it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPreparationService.createAttribute(BFFDataPreparationService.java:398)
+    	at it.pagopa.pn.interop.cucumber.steps.agreement.AgreementActivateSteps.tenantHasAlreadyCreatedVerifiedAttribute(AgreementActivateSteps.java:208)
+    	at ✽."PA1" ha già creato un attributo verificato(classpath:it/pagopa/pn/cucumber/m2mgateway/tenant-events.feature:173)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
