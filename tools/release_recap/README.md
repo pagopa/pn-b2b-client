@@ -194,7 +194,7 @@ release attive di entrambi i prodotti, legge il calendario e invia i thread
 nel canale configurato. La schedulazione usa il branch predefinito del repository;
 le modifiche devono essere integrate lì per diventare attive.
 Resta disponibile l'esecuzione manuale con gli input descritti sotto. Usa il
-`SLACK_BOT_TOKEN` già impiegato da Dev Activity Report. Il bot deve poter
+`SLACK_BOT_TOKEN` già impiegato da Generate Contribution Report. Il bot deve poter
 pubblicare nel canale indicato dalla variabile repository
 `RELEASE_RECAP_SLACK_CHANNEL_ID` (attualmente il canale di prova `C0CNVGFFP8T`).
 Se la variabile manca, lo step di invio termina con un errore esplicito.
