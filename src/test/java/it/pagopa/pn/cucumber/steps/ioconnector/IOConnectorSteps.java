@@ -1,4 +1,4 @@
-package it.pagopa.pn.cucumber.steps;
+package it.pagopa.pn.cucumber.steps.ioconnector;
 
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
@@ -10,6 +10,9 @@ import it.pagopa.pn.client.b2b.generated.openapi.clients.io.connector.model.*;
 import it.pagopa.pn.client.b2b.pa.domain.DynamoTableName;
 import it.pagopa.pn.client.b2b.pa.service.DynamoDbService;
 import it.pagopa.pn.client.b2b.pa.service.IPnIOConnectorClient;
+import it.pagopa.pn.cucumber.steps.SendSharedContext;
+import it.pagopa.pn.cucumber.steps.SharedSteps;
+import it.pagopa.pn.cucumber.steps.ioconnector.service.IOConnectorRequestService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Assertions;
@@ -28,6 +31,7 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.QueryResponse;
 
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -49,6 +53,10 @@ public class IOConnectorSteps {
 
     @Value("${pn.IOConnector.recipient-tax-id}")
     public String recipientTaxId;
+
+    private final IOConnectorRequestService ioConnectorRequestService;
+    private final SendSharedContext sendSharedContext;
+    private String ioConnectorRequestId;
 
     //scenario 5 va richiesta data-preparation. si deve richiedere un requestId e un recipientTaxId
     //di un messaggio censito e dotato di allegati. il recipientTaxId viene passato allo step parametrico dal file feature
@@ -249,8 +257,8 @@ public class IOConnectorSteps {
     private void ensureMessageWithAttachmentExists(String recipientTaxId) {
         String resolvedRecipient = StringUtils.resolveValue(recipientTaxId);
         boolean isInvalidTest = (resolvedRecipient == null || resolvedRecipient.contains("non-valid"));
-        String creationRecipient = isInvalidTest 
-                ? this.recipientTaxId 
+        String creationRecipient = isInvalidTest
+                ? this.recipientTaxId
                 : resolvedRecipient;
 
         if (messageRequest != null && messageRequest.getRequestId() != null) {
@@ -446,5 +454,85 @@ public class IOConnectorSteps {
         } else {
             log.warn("RestTemplate non iniettato, skip verifica download HTTP allegato");
         }
+    }
+
+    //------- WEBHOOK IO: esiti della richiesta IO
+
+    /**
+     * Il requestId della richiesta IO e' l'elementId del SEND_DIGITAL_MESSAGE della bonaria sul canale IO.
+     */
+    @And("io-connector ha registrato la richiesta di invio su App IO della comunicazione bonaria del {string}")
+    public void ioConnectorRegisteredInformalRequest(String paName) {
+        String iun = sendSharedContext.getInformalNotificationContext().getIun();
+        ioConnectorRequestId = ioConnectorRequestService.findIoRequestId(iun, sharedSteps.getSenderInfoProvider().getApiKeyType(paName));
+        ioConnectorRequestService.waitForRecord(ioConnectorRequestId);
+    }
+
+    /**
+     * outcomeSource su pn-IOConnectorRequests: WEBHOOK o POLLING (assente = POLLING).
+     */
+    @And("gli esiti della richiesta IO arrivano dal {string}")
+    public void ioRequestOutcomeSource(String outcomeSource) {
+        ioConnectorRequestService.assertOutcomeSource(currentRequestId(), outcomeSource);
+    }
+
+    /**
+     * reachedTypes su pn-IOConnectorRequests, es. "DELIVERED_TO_USER,READ".
+     */
+    @And("la richiesta IO ha acquisito gli esiti {string}")
+    public void ioRequestReachedTypes(String expectedCsv) {
+        List<String> expected = Arrays.stream(expectedCsv.split(",")).map(String::trim).toList();
+        ioConnectorRequestService.assertReachedTypes(currentRequestId(), expected);
+    }
+
+    /**
+     * pendingTypes vuoto o assente: ogni esito acquisito e' stato pubblicato su EventBridge.
+     */
+    @And("tutti gli esiti della richiesta IO sono stati pubblicati all'orchestratore")
+    public void ioRequestNoPendingTypes() {
+        ioConnectorRequestService.assertNoPendingTypes(currentRequestId());
+    }
+
+    /**
+     * Lo stato compare una sola volta in eventList, anche con eventi IO ripetuti.
+     */
+    @And("la richiesta IO ha acquisito una sola volta l'esito {string}")
+    public void ioRequestSingleEvent(String status) {
+        ioConnectorRequestService.assertSingleEvent(currentRequestId(), status);
+    }
+
+    /**
+     * Lo status non cambia per la finestra di osservazione.
+     */
+    @And("la richiesta IO resta nello stato {string}")
+    public void ioRequestStatusHolds(String status) {
+        ioConnectorRequestService.assertStatusHolds(currentRequestId(), status);
+    }
+
+    /**
+     * reachedTypes vuoto per la finestra di osservazione (eventi IO senza esito).
+     */
+    @And("la richiesta IO non ha acquisito alcun esito")
+    public void ioRequestNoReachedTypes() {
+        ioConnectorRequestService.assertNoReachedTypes(currentRequestId());
+    }
+
+    /**
+     * Con sorgente WEBHOOK non viene accodata la richiesta di polling verso IO.
+     */
+    @And("per la richiesta IO non viene attivato il polling")
+    public void ioRequestPollingNotScheduled() {
+        ioConnectorRequestService.assertPollingNotScheduled(currentRequestId());
+    }
+
+    /**
+     * requestId recuperato dalla bonaria, altrimenti quello della richiesta inviata direttamente come orchestratore.
+     */
+    private String currentRequestId() {
+        if (ioConnectorRequestId != null) {
+            return ioConnectorRequestId;
+        }
+        Assertions.assertNotNull(messageRequest, "Nessuna richiesta IO nel contesto");
+        return messageRequest.getRequestId();
     }
 }
