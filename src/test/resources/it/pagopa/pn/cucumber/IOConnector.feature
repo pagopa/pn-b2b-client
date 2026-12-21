@@ -6,7 +6,7 @@ Feature: connettore app IO per invio messaggi di cortesia per comunicazioni bona
   # =====================================================================================================================
   # SCENARIO 1 - E2E dalla POST /messages con marker @io:<sequenza> (flag acceso)
   # =====================================================================================================================
-  # TODO-DEV: codici details_deliveryDetailCode dei SEND_DIGITAL_MESSAGE_PROGRESS IO (consegna/lettura) e
+
   # elemento di timeline della lettura su IO.
 
   @ricezione-asincrona-io @work-item:QA-20157

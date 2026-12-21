@@ -61,6 +61,20 @@ public class IOConnectorRequestService {
                 .orElseThrow();
     }
 
+    /** serviceId del servizio IO del mittente: e' il {serviceId} del path del webhook e va ripetuto nel body. */
+    public String getSenderServiceId(String requestId) {
+        return waitForStringAttribute(requestId, "senderServiceId");
+    }
+
+    /**
+     * Id del messaggio restituito da IO, da mettere negli eventi del webhook. Viene scritto dopo la risposta di IO,
+     * quindi si attende l'attributo e non solo il record.
+     * TODO-DEV: confermare il nome dell'attributo (chiave del GSI ioMessageIdIndex).
+     */
+    public String getIoMessageId(String requestId) {
+        return waitForStringAttribute(requestId, "ioMessageId");
+    }
+
     // ---------------------------------------------------------------------------------------------------------
     // Verifiche
     // ---------------------------------------------------------------------------------------------------------
@@ -125,6 +139,15 @@ public class IOConnectorRequestService {
         QueryResponse response = dynamoDbService.call(DynamoTableName.IO_CONNECTOR_REQUESTS,
                 Map.of(":v_requestId", AttributeValue.builder().s(requestId).build()));
         return response.items().stream().findFirst();
+    }
+
+    private String waitForStringAttribute(String requestId, String attribute) {
+        try {
+            return await().atMost(TIMEOUT).pollInterval(POLL_INTERVAL).ignoreExceptions()
+                    .until(() -> stringOrDefault(waitForRecord(requestId), attribute, null), value -> value != null && !value.isBlank());
+        } catch (org.awaitility.core.ConditionTimeoutException e) {
+            throw new AssertionError(attribute + " assente sulla richiesta " + requestId + " in pn-IOConnectorRequests", e);
+        }
     }
 
     private static String stringOrDefault(Map<String, AttributeValue> item, String attribute, String defaultValue) {
