@@ -2204,6 +2204,7 @@ Feature: Test API of e-service template
       | PUBLISHED |
       | SUSPENDED |
 
+  @work-item:QA-20019
   @e-service-template-version-create
   Scenario Outline: [ESERVICE_TEMPLATE_CREATE_VERSION_DESCRIPTION_2] La creazione di un e-service template non va a buon fine se la descrizione della sua versione contiene meno di 10 caratteri
     Given l'utente è un "admin" di "PA1"

@@ -18,6 +18,50 @@ from pst_generator.state import version_history
 
 
 class CollectionTest(unittest.TestCase):
+    def test_branchless_epic_does_not_inherit_release_sources(self):
+        release = self.repo / 'releases/product/test.yaml'
+        release.parent.mkdir(parents=True)
+        release.write_text('release:\n  status: in-progress\n  work-items:\n'
+                           '    - id: PN-1\n      sequence: 1\n      qa_epic: QA-123\n'
+                           '      strategies: [NRT TA STANDARD]\n      priority: Medium\n'
+                           '    - qa_epic: QA-456\n      branch: base\n'
+                           '    - qa_epic: QA-789\n      repos: [pn-b2b-client, qe_suit]\n      branch: both\n')
+        sources = active_source_specs(self.repo)
+        self.assertEqual(set(sources), {'QA-456', 'QA-789'})
+        self.assertEqual(sources['QA-456'], [('', 'base'), ('', 'both'), ('qe_suit', 'both')])
+        self.assertNotIn('QA-123', active_source_specs(self.repo, primary_only=True))
+        result = subprocess.run([sys.executable, '-m', 'pst_generator.cli', 'generate',
+                                 '--repo', str(self.repo), '--qa-epic', 'QA-123', '--branch', 'base'],
+                                cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('PST non previsto', result.stdout)
+        self.assertFalse((self.repo / 'pst/pst_QA-123.md').exists())
+
+    def test_legacy_empty_repo_defaults_to_primary_repository(self):
+        release = self.repo / 'releases/product/1.yaml'
+        release.parent.mkdir(parents=True)
+        for field in ('', 'repo:', 'repo: null', 'repo: ""'):
+            with self.subTest(field=field):
+                release.write_text('release:\n  status: in-progress\n  work-items:\n'
+                                   f'    - qa_epic: QA-123\n      {field}\n')
+                self.assertEqual(active_source_specs(self.repo), {'QA-123': [('', 'feature/QA-123')]})
+
+    def test_two_primary_repositories_one_epic(self):
+        external = self.repo / 'source-repos/qe_suit'
+        external.parent.mkdir()
+        self.git('clone', '-q', str(self.repo), str(external))
+        self.write_scenario('case.feature', 'CASE_2', 'local')
+        self.git('add', 'case.feature')
+        self.git('commit', '-qm', 'local')
+        release = self.repo / 'releases/product/1.yaml'
+        release.parent.mkdir(parents=True)
+        release.write_text('release:\n  status: in-progress\n  work-items:\n'
+                           '    - qa_epic: QA-123\n      repos: [pn-b2b-client, qe_suit]\n      branch: base\n')
+        specs = active_source_specs(self.repo, primary_only=True)['QA-123']
+        self.assertEqual(specs, [('', 'base'), ('qe_suit', 'base')])
+        cases = collect_from_sources(self.repo, 'QA-123', specs, r'\[([^\]]+)\]')
+        self.assertEqual({case.test_id for case in cases}, {'CASE_1', 'CASE_2'})
+
     def test_release_header_and_metadata_changes_invalidate_state(self):
         release = self.repo / 'releases/interop/1.yaml'
         release.parent.mkdir(parents=True)
@@ -39,6 +83,22 @@ class CollectionTest(unittest.TestCase):
         self.assertEqual(generate_active(self.repo, config, output, use_state=True), 0)
         self.assertIn('Fix Version: release-updated', pst.read_text())
         self.assertEqual(len(version_history(output, 'QA-123')), 3)
+
+    def test_epic_without_scenarios_does_not_block_the_batch(self):
+        config = self.repo / 'config.yaml'
+        config.write_text('{}')
+        output = self.repo / 'pst'
+        sources = {'QA-456': [('', 'base')], 'QA-123': [('', 'base')]}
+        commit = subprocess.check_output(['git', '-C', str(self.repo), 'rev-parse', 'base'],
+                                         text=True).strip()
+
+        with contextlib.redirect_stdout(io.StringIO()) as log:
+            self.assertEqual(generate_active(self.repo, config, output, selected_sources=sources,
+                                             commits={('', 'base'): commit}), 0)
+
+        self.assertIn('QA-456: PST non ancora disponibile', log.getvalue())
+        self.assertFalse((output / 'pst_QA-456.md').exists())
+        self.assertTrue((output / 'pst_QA-123.md').exists())
 
     def test_missing_other_branch_warns_and_recovery_updates_pst(self):
         release = self.repo / 'releases/product/1.yaml'
@@ -231,6 +291,7 @@ class CollectionTest(unittest.TestCase):
         self.git('config', 'user.name', 'PST test')
         self.write_scenario('case.feature', 'CASE_1', 'base')
         self.commit('initial')
+        self.git('branch', 'develop')
 
     def git(self, *args):
         return subprocess.run(['git', '-C', str(self.repo), *args], check=True,
@@ -254,6 +315,117 @@ class CollectionTest(unittest.TestCase):
         path.write_text('release:\n  status: in-progress\n  work-items:\n'
                         '    - qa_epic: QA-123\n      branch: feature/anna\n'
                         '    - qa_epic: QA-456\n      branch: feature/luca\n', encoding='utf-8')
+
+    def test_recap_matches_generated_state_then_detects_secondary_change(self):
+        import json
+        with patch.object(sys, 'path', [str(Path(__file__).resolve().parents[3] / 'release_recap'), *sys.path]):
+            from recap import Recap
+
+        self.release()
+        self.git('branch', 'feature/anna')
+        self.git('checkout', '-b', 'feature/luca')
+        self.write_scenario('second.feature', 'CASE_2', 'new')
+        self.commit('secondary contribution')
+        config = self.repo / 'tools/generators/pst/config.yaml'
+        config.parent.mkdir(parents=True)
+        config.write_text('{}')
+        output = self.repo / 'pst'
+        specs = active_source_specs(self.repo)['QA-123']
+
+        def generate(sources, commits=None):
+            with patch('pst_generator.cli.issue_metadata', return_value=('', {}, None)):
+                self.assertEqual(generate_active(self.repo, config, output, use_state=True,
+                                                 selected_sources={'QA-123': sources}, commits=commits), 0)
+            return json.loads((output / '.state/QA-123.json').read_text())
+
+        offline = Recap(self.repo, check_inputs=True)
+        state = generate(specs)
+        self.assertIn('input allineati', offline.input_status('QA-123', state))
+        self.write_scenario('second.feature', 'CASE_2', 'updated')
+        self.commit('change secondary contribution')
+        self.assertIn('input cambiati', offline.input_status('QA-123', state))
+
+        # Closed primary PR, open secondary PR. The deleted local primary
+        # must not be reported as missing when the workflow used develop.
+        self.git('branch', '-d', 'feature/anna')
+        commits = {('', branch): self.git('rev-parse', branch) for branch in ('develop', 'feature/luca')}
+        for (_, branch), sha in commits.items():
+            self.git('update-ref', 'refs/remotes/origin/' + branch, sha)
+        state = generate(sorted(commits), commits)
+        online = Recap(self.repo, github=True, check_inputs=True)
+        head = {'headRefOid': commits['', 'feature/luca']}
+        online.pr_indexes['pn-b2b-client'] = ({'feature/luca': [head]}, False, None)
+        self.assertIn('input allineati', online.input_status('QA-123', state))
+        head['headRefOid'] = '0' * 40
+        self.assertIn('NON DISPONIBILE', online.input_status('QA-123', state))
+        online.pr_indexes['pn-b2b-client'] = ({}, True, None)
+        self.assertIn('elenco PR limitato', online.input_status('QA-123', state))
+
+    def test_cross_branch_correction_and_new_contribution_in_same_file(self):
+        path = self.repo / 'case.feature'
+        self.git('checkout', 'develop')
+        original = path.read_text().replace('[CASE_1] ', '')
+        path.write_text(original)
+        self.commit('legacy missing ID')
+        self.git('checkout', '-b', 'feature/anna')
+        self.write_scenario('case.feature', 'CASE_1', 'base')
+        self.commit('restore ID')
+        self.git('checkout', '-b', 'feature/luca', 'develop')
+        extra = '  @work-item:QA-123\n  Scenario: [CASE_2] New\n    Then ok\n'
+        path.write_text(original + extra)
+        self.commit('add a contribution while retaining the legacy scenario')
+        self.release()
+        specs = active_source_specs(self.repo)['QA-123']
+
+        def collect():
+            return collect_from_sources(self.repo, 'QA-123', specs, r'\[([^\]]+)\]')
+
+        cases = collect()
+        self.assertEqual([(case.test_id, case.sources[0]['branch']) for case in cases],
+                         [('CASE_1', 'feature/anna'), ('CASE_2', 'feature/luca')])
+        self.assertEqual(cases[0].last_change_authors, ['PST test'])
+        path.write_text(original + extra.replace('[CASE_2] ', ''))
+        self.commit('remove ID from new contribution')
+        with self.assertRaisesRegex(CollectionError, 'test ID: New'):
+            collect()
+        path.write_text(original.replace('Then base', 'Then changed'))
+        self.commit('change legacy scenario without fixing ID')
+        with self.assertRaisesRegex(CollectionError, 'test ID: Example'):
+            collect()
+
+    def test_secondary_update_then_merge_and_branch_deletion(self):
+        self.release()
+        self.git('branch', 'feature/anna')
+        self.git('checkout', '-b', 'feature/luca')
+        self.write_scenario('case.feature', 'CASE_1', 'updated')
+        self.commit('contribute from secondary PR')
+        specs = active_source_specs(self.repo)['QA-123']
+        cases = collect_from_sources(self.repo, 'QA-123', specs, r'\[([^\]]+)\]')
+        self.assertEqual(cases[0].steps[-1].text, 'updated')
+        self.assertEqual(cases[0].sources[0]['branch'], 'feature/luca')
+        self.git('checkout', 'develop')
+        self.git('merge', '--ff-only', 'feature/luca')
+        self.git('branch', '-d', 'feature/luca', 'feature/anna')
+        commits = {('', 'develop'): self.git('rev-parse', 'develop')}
+        cases = collect_from_sources(self.repo, 'QA-123', list(commits), r'\[([^\]]+)\]', commits=commits)
+        self.assertEqual(cases[0].steps[-1].text, 'updated')
+        self.assertEqual(cases[0].sources[0]['branch'], 'develop')
+
+    def test_secondary_inherited_copy_has_no_provenance_and_new_conflicts_still_fail(self):
+        self.release()
+        self.git('branch', 'feature/anna')
+        self.git('checkout', '-b', 'feature/luca')
+        self.write_scenario('other.feature', 'OTHER', 'another epic', 'QA-456')
+        self.commit('unrelated change')
+        specs = active_source_specs(self.repo)['QA-123']
+        cases = collect_from_sources(self.repo, 'QA-123', specs, r'\[([^\]]+)\]')
+        self.assertEqual([s['branch'] for s in cases[0].sources], ['feature/anna'])
+        for branch in ['feature/luca', 'feature/anna']:
+            self.git('checkout', branch)
+            self.write_scenario('case.feature', 'CASE_1', branch)
+            self.commit('change same scenario')
+        with self.assertRaisesRegex(CollectionError, 'divergent scenario versions'):
+            collect_from_sources(self.repo, 'QA-123', specs, r'\[([^\]]+)\]')
 
     def test_cross_epic_branch_pool_and_identical_deduplication(self):
         self.git('checkout', '-b', 'feature/anna')
@@ -488,6 +660,51 @@ class CollectionTest(unittest.TestCase):
         with self.assertRaisesRegex(CollectionError, 'Cannot parse'):
             collector.collect('QA-456', ['base'])
 
+    def test_people_links_and_review_only_updates(self):
+        release = self.repo / 'releases/interop/1.yaml'
+        release.parent.mkdir(parents=True)
+        release.write_text("""release:
+  status: in-progress
+  work-items:
+    - id: PIN-1
+      qa_epic: QA-123
+      branch: base
+      resources: [{name: Anna}, {name: Luca}, {name: Anna}]
+    - id: PIN-2
+      qa_epic: QA-456
+      branch: develop
+      resources: [{name: Other}]
+""")
+        self.write_scenario('a #1.feature', 'CASE_2', 'new')
+        self.commit('add scenario')
+        config = self.repo / 'config.yaml'
+        config.write_text('{}')
+        output = self.repo / 'pst'
+        pst = output / 'pst_QA-123.md'
+        pull = ('pn-b2b-client', 42)
+
+        def generate(names):
+            with patch('pst_generator.cli.approved_reviewers', return_value=names) as lookup:
+                self.assertEqual(generate_active(
+                    self.repo, config, output, use_state=True,
+                    selected_sources={'QA-123': [('', 'base')]},
+                    commits={('', 'base'): self.git('rev-parse', 'base')},
+                    pulls={('', 'base'): pull, ('', 'develop'): ('pn-b2b-client', 99)}), 0)
+                lookup.assert_called_once_with(pull, {})
+            return pst.read_text()
+
+        first = generate([])
+        self.assertIn('| Responsabile | Anna, Luca |', first)
+        self.assertIn('| Contributor | PST test |', first)
+        self.assertIn('| Reviewer | In attesa di approvazione |', first)
+        sha = self.git('rev-parse', 'base')
+        self.assertIn(f'https://github.com/pagopa/pn-b2b-client/blob/{sha}/a%20%231.feature)', first)
+        self.assertIn('| Reviewer | Lia |', generate(['Lia']))
+        self.assertIn('| Reviewer | In attesa di approvazione |', generate([]))
+        release.write_text(release.read_text().replace('Luca', 'Maria'))
+        self.assertIn('| Responsabile | Anna, Maria |', generate([]))
+        self.assertEqual(len(version_history(output, 'QA-123')), 4)
+
     def test_last_author_ignores_committer_unrelated_changes_and_merge(self):
         self.git('checkout', '-b', 'feature/anna')
         self.write_scenario('case.feature', 'CASE_1', 'updated')
@@ -496,12 +713,14 @@ class CollectionTest(unittest.TestCase):
         # Another scenario in the same file must not change CASE_1 attribution.
         path = self.repo / 'case.feature'
         path.write_text(path.read_text() + '\n  @work-item:QA-456\n  Scenario: [CASE_2] Other\n    Then ok\n')
-        self.commit('another scenario')
+        self.git('add', '.')
+        self.git('commit', '--author=Other <other@example.invalid>', '-m', 'another scenario')
         self.git('checkout', '-b', 'feature/merged', 'base')
         self.git('merge', '--no-ff', '--no-edit', 'feature/anna')
         collector = self.collector()
         cases = collector.with_last_change_authors(collector.collect('QA-123', ['feature/merged']))
         self.assertEqual(cases[0].last_change_authors, ['Anna Example'])
+        self.assertIn('| Contributor | Anna Example, PST test |', render_document(cases))
         self.assertIn('**Autori dell’ultima modifica:** Anna Example', render_document(cases))
         with patch.object(collector, 'git', wraps=collector.git) as git_calls:
             collector.with_last_change_authors(cases)

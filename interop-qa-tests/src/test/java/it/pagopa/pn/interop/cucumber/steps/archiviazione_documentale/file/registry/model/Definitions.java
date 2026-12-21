@@ -51,7 +51,7 @@ public class Definitions {
                         RISK_ANALYSIS_DOC,
                         MapFileTokenSource.of("E-Service", ":eServiceName", "Numero chiamate API/giorno", ":riskAnalysisDailyCalls"),
                         ListFileTokenSource.of("Analisi del rischio"),
-                        List.of(new LocationDefinition(STANDARD, documentBucketBase + "risk-analysis/:riskAnalysisId", FilenameFormat.PDF_DOC),
+                        List.of(new LocationDefinition(STANDARD, documentBucketBase + "risk-analysis/:unsignedRiskAnalysisId", FilenameFormat.PDF_DOC),
                                 new LocationDefinition(WORM, documentWormBucketBase, FilenameFormat.PDF_SIGNED_DOC)
                         )
                 ),

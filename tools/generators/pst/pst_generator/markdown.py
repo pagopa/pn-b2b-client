@@ -52,6 +52,7 @@ def render_document(
     jira_statuses: dict[str, str] | None = None,
     versions: list[dict] | None = None,
     releases: list[dict] | None = None,
+    reviewers: list[str] | None = None,
 ) -> str:
     business_terms = business_terms or {}
     value_terms = value_terms or {}
@@ -68,11 +69,21 @@ def render_document(
     if technical_details not in {"none", "compact", "full"}:
         raise ValueError(f"Unsupported technical_details mode: {technical_details}")
     title = f"PST — {qa_epic}" if qa_epic else "PST — Casi di test"
+    def people(names, fallback="Da definire"):
+        unique = sorted({name.strip() for name in names if name.strip()}, key=str.casefold)
+        return ", ".join(escape(" ".join(name.split())).replace("|", "&#124;")
+                         .replace("[", "&#91;").replace("]", "&#93;") for name in unique) or fallback
+
+    owners = people(name for release in releases or [] for name in release.get("resources", []))
+    contributors = people(name for test in tests for name in test.contributors)
+    approvals = people(reviewers or [], "In attesa di approvazione" if reviewers is not None else "Non disponibile")
     lines = [f"# {title}", "", "## Informazioni generali", "",
              "| Campo | Valore | Note |", "| --- | --- | --- |",
              f"| Work-item | {', '.join(issue_label(key, jira_base_url, jira_statuses) for key in work_item_ids) if work_item_ids and show_jira_status else ', '.join(work_item_ids or []) or 'Da definire'} | Work-item associati |",
              f"| QA Epic | {issue_label(qa_epic, jira_base_url, jira_statuses) if qa_epic and show_jira_status else qa_epic or 'Da definire'} | Epic associata |",
-             "| Responsabile | Da definire | Fonte da definire |",
+             f"| Responsabile | {owners} | Manifest di release |",
+             f"| Contributor | {contributors} | Autori degli scenari |",
+             f"| Reviewer | {approvals} | Approvazione PR |",
              f"| Data aggiornamento | {(updated_on or date.today()).strftime('%d/%m/%Y')} | Generata automaticamente |",
              f"| Scenari | {len(tests)} | |", ""]
     for release in releases or []:

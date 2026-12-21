@@ -9,6 +9,36 @@ from create_branches import create_branches, github_call
 
 
 class CreateBranchesTest(unittest.TestCase):
+    def test_retry_after_second_repo_failure_updates_one_manifest_row(self):
+        path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "release.yaml"
+        original = ("release:\n  work-items:\n    - id: PN-1\n      sequence: 1\n"
+                    "      repos: [pn-b2b-client, qe_suit]\n      qa_epic: QA-123\n      branch:\n")
+        path.write_text(original)
+        results = [{"work_item": "PN-1", "sequence": 1, "qa_epic": "QA-123"}]
+        tokens = {"pn-b2b-client": "own", "qe_suit": "other"}
+        created = {}
+
+        def call(token, method, url, body=None):
+            if url.endswith("/heads/develop"):
+                return {"object": {"sha": token}}
+            if method == "GET":
+                return {"missing": token not in created}
+            if token == "other" and not retry:
+                raise RuntimeError("second repo")
+            self.assertNotIn(token, created)
+            created[token] = body
+            return body
+
+        retry = False
+        with self.assertRaisesRegex(RuntimeError, "second repo"):
+            create_branches(path, results, tokens, call)
+        self.assertEqual(path.read_text(), original)
+        retry = True
+        create_branches(path, results, tokens, call)
+        self.assertEqual(path.read_text(), original.replace("branch:", "branch: feature/QA-123"))
+        self.assertEqual(created, {t: {"ref": "refs/heads/feature/QA-123", "sha": t}
+                                   for t in tokens.values()})
+
     def test_creates_in_selected_repos_and_updates_only_branches(self):
         with tempfile.TemporaryDirectory() as directory:
             manifest = Path(directory) / "release.yaml"

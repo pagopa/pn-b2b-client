@@ -10,11 +10,11 @@ Feature: Recupero degli eventi di pagamento pagoPA
   # - DUPLICATE: stesso avviso pagato da più canali o usato da più notifiche
   # - DATA: eventi malformati scartati senza bloccare i successivi
   # - ENDED_FLOW: pagamento su legale annullata o bonaria conclusa
-  # - FORMAT: formati della data di pagamento e dell'importo accettati da SEND
+  # - FORMAT: formati della data di pagamento, dell'importo e del canale di pagamento accettati da SEND
   #
   # Limiti non coperti:
   # - notifiche con più destinatari o più avvisi
-  # - eventi non JSON o con campi diversi da avviso, ente, data e importo
+  # - eventi non JSON o con campi diversi da avviso, ente, data, importo e canale
   # - enti creditori con codice fiscale che inizia con 0
   # - date di pagamento senza decimali o con fuso orario: il mock di pagoPA non le pubblica
   # - creazione delle campagne: gli scenari verificano solo che la campagna nominata abbia la configurazione attesa
@@ -302,3 +302,19 @@ Feature: Recupero degli eventi di pagamento pagoPA
       | A        | 100     |
       | B        | 100.5   |
       | C        | 100.50  |
+
+  @ingestionPagamentiPagoPA @work-item:QA-18499
+  Scenario: [PAYMENT_EVENTS_FORMAT_06_4_A] Il pagamento pagoPA senza canale di pagamento viene registrato con il canale predefinito del Nodo pagoPA
+    Given il "Comune_Multi" ha inviato una comunicazione bonaria con avviso pagoPA nella campagna "FattOrd"
+    When pagoPA comunica il pagamento dell'avviso senza canale di pagamento
+    Then SEND registra il pagamento pagoPA nella timeline della notifica
+    And la comunicazione bonaria risulta pagata
+    And la comunicazione bonaria riporta il canale di pagamento predefinito del Nodo pagoPA
+
+  @ingestionPagamentiPagoPA @work-item:QA-18499
+  Scenario: [PAYMENT_EVENTS_FORMAT_06_4_B] Il pagamento pagoPA con il canale di pagamento viene registrato con il canale comunicato
+    Given il "Comune_Multi" ha inviato una comunicazione bonaria con avviso pagoPA nella campagna "FattOrd"
+    When pagoPA comunica il pagamento dell'avviso con il canale di pagamento "frontOffice"
+    Then SEND registra il pagamento pagoPA nella timeline della notifica
+    And la comunicazione bonaria risulta pagata
+    And la comunicazione bonaria riporta il canale di pagamento comunicato da pagoPA

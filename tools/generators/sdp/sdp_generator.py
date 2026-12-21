@@ -14,13 +14,11 @@ import sys
 
 import yaml
 
+sys.path.append(str(Path(__file__).resolve().parents[2]))
+from release_repositories import PRIORITIES, STRATEGIES, repositories, without_branch
+
 
 STATES = {'draft', 'planned', 'in-progress', 'execution', 'closed'}
-STRATEGIES = {
-    'NRT TA STANDARD', 'TA VERTICALE', 'NRT TA AD-HOC', 'NRT TM STANDARD',
-    'TM VERTICALE', 'TM ESPLORATIVO', 'NRT TM AD-HOC', 'DESIGN ONLY',
-    'TEST DI CARICO', 'TA FE VERTICALE',
-}
 ISSUE = re.compile(r'[A-Z][A-Z0-9]*-\d+')
 
 
@@ -86,8 +84,11 @@ def validate(release):
         require(type(sequence) is int and sequence > 0, f'{where}.sequence: intero positivo richiesto')
         require((key, sequence) not in identities, f'{where}: coppia (id, sequence) duplicata')
         identities.add((key, sequence))
-        require(choice(item.get('repo'), {'pn-b2b-client', 'qe_suit'}), f'{where}.repo non valido')
-        for field in ('qa_epic', 'branch'):
+        try:
+            names = repositories(item)
+        except ValueError as exc:
+            raise ValueError(f'{where}.repo/repos: {exc}') from exc
+        for field in (('qa_epic', 'branch') if names else ('qa_epic',)):
             require(field in item, f'{where}.{field} deve essere presente, anche vuoto')
             require(item[field] is None or isinstance(item[field], str), f'{where}.{field}: testo richiesto')
         epic = item['qa_epic']
@@ -99,7 +100,7 @@ def validate(release):
         strategies = item.get('strategies')
         require(isinstance(strategies, list) and bool(strategies), f'{where}.strategies: lista non vuota richiesta')
         require(all(choice(s, STRATEGIES) for s in strategies), f'{where}.strategies: strategia non valida')
-        require(choice(item.get('priority'), {'Critical', 'High', 'Medium', 'Low'}), f'{where}.priority non valida')
+        require(choice(item.get('priority'), PRIORITIES), f'{where}.priority non valida')
         size = item.get('size')
         require(size is None or (type(size) in (int, float) and math.isfinite(size) and size >= 0), f'{where}.size: numero non negativo richiesto')
         for field in ('title', 'notes', 'risks'):
@@ -297,10 +298,15 @@ def render(release, storage=False, manifest_url=None, generated_at=None):
             details.append('')
         resources = InlineGroup(tuple(InlineGroup((person['name'], Badge(person['role'], ROLE_COLORS[person['role']])))
                                       for person in item.get('resources', [])), '\n')
+        pst = 'Non applicabile'
+        if not without_branch(item):
+            pst = ('Non disponibile' if release.get('_jira_synced') else 'Non verificato (anteprima offline)')
+            if item.get('_pst_url'):
+                pst = Link('Apri PST', item['_pst_url'])
         rows.append([work_item_cell,
                      issue(item['qa_epic']) if item.get('qa_epic') else 'QA Epic da creare', InlineGroup(tuple(Badge(strategy, STRATEGY_COLORS[strategy]) for strategy in item['strategies']), '\n'),
                      effort_badge(item.get('size')), resources if resources.parts else 'Da assegnare', item['priority'],
-                     Link('Apri PST', item['_pst_url']) if item.get('_pst_url') else ('Non disponibile' if release.get('_jira_synced') else 'Non verificato (anteprima offline)')])
+                     pst])
     if rows:
         lines += [make_table(['Work item Prodotto', 'QA Epic', 'Strategia', 'Effort (gg/uomo)',
                          'Risorse', 'Priorità', 'PST'], rows)]
