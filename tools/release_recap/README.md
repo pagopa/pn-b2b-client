@@ -11,8 +11,8 @@ Un'intestazione per assegnatario separa i gruppi di attività, anche nel thread
 Slack. Le attività condivise da più persone mantengono un gruppo distinto.
 Su Slack si usano blocchi nativi: intestazione grande `👤 Nome Cognome`,
 divider tra persone e sezioni di testo per le attività. Il nome non viene
-ripetuto nel titolo di ciascuna attività del gruppo e gli avvisi di avanzamento
-hanno il simbolo `⚠️`. Il testo completo resta come fallback accessibile.
+ripetuto nel titolo di ciascuna attività del gruppo e le segnalazioni distinguono
+criticità 🔴 e warning 🟠. Il testo completo resta come fallback accessibile.
 Le segnalazioni non fanno fallire il comando e non costituiscono approvazioni.
 
 ## Esecuzione locale
@@ -134,24 +134,36 @@ appropriato se lo stesso riferimento Prodotto viene riutilizzato nel tempo.
 Riferimenti condivisi da più attività delle release attive sono segnalati
 come ambigui e non attribuiti automaticamente alla singola QA Epic.
 
-Il termine pianificato vicino (entro tre giorni di calendario) o superato
-produce un invito alla verifica. Per convenzione del processo, un'allocazione
-di preparazione su una data passata, riferita alla risorsa assegnata, attesta
-che il lavoro è iniziato. Non ne determina il completamento. Stato Jira e
-consuntivi non sono ancora integrati. Mancanza di accesso, date o persone
-riconoscibili rende il confronto non disponibile, non pari a zero.
+### Avvisi per la Daily
 
-Nelle release `in-progress`, se la prima allocazione di preparazione sulle
-risorse assegnate precede oggi di almeno un giorno di calendario, l'attività
-è considerata iniziata. La mancanza
-di una PR aperta o del PST produce un avviso in evidenza. È un segnale per
-i Principal Lead; l'avviso indica la data di inizio e i giorni trascorsi. Un dato
-non accessibile non viene trattato come assente. Le allocazioni ambigue e
-quelle delle altre persone non innescano questo avviso.
+Il riepilogo Slack distingue pianificazione e avanzamento. I conteggi
+indicano segnalazioni, quindi uno stesso work item può contribuire a più voci.
+Il dettaglio rimane nel thread, sotto l’assegnatario.
 
-I termini prossimi o superati sono evidenziati in grassetto; un'allocazione
-di una sola data è mostrata come `il 09/12`. Le altre allocazioni sono
-richiamate nel blocco principale e dettagliate in una sezione separata.
+| Controllo | Quando scatta | Livello |
+| --- | --- | --- |
+| Pianificazione assente | Nessuna allocazione del riferimento prodotto nel periodo letto | 🟠 in `planned`, 🔴 in `in-progress` |
+| Scostamento | Preparazione assegnata oltre il 20% in più o in meno della stima positiva | 🟠 |
+| Finestra di validazione | Ultimo giorno di preparazione successivo alla data del primo ambiente tra `dev` e `prod` in `delivery` | 🔴 |
+| Termine superato | Ultimo giorno di preparazione passato e categoria Jira `new` o `indeterminate` | 🔴 |
+| Evidenze mancanti | Trascorso almeno un giorno di calendario dal primo giorno di preparazione, ove siano previsti PR e PST | 🔴 se manca il PST, 🟠 se manca solo la PR |
+
+I primi tre controlli si applicano in `planned` e `in-progress`, gli ultimi due
+solo in `in-progress`. Le attività completate (categoria Jira `done`) e i
+riferimenti ambigui sono esclusi. Le allocazioni di esecuzione e di persone
+diverse dagli assegnatari rimangono separate dalla preparazione.
+Una PR già integrata verso `develop` è considerata presente. Se mancano sia
+PR sia PST, compare una sola criticità. Le letture fallite di GitHub non sono
+prova di assenza. Se il calendario è disattivato o illeggibile, il messaggio
+principale indica che i controlli non sono stati eseguiti.
+
+Lo scostamento resta visibile anche al 20% esatto. Con filtri di periodo
+il recap non genera warning percentuali. Con una data finale esplicita
+non segnala come critica una scadenza che potrebbe essere troncata dal filtro.
+Se la preparazione copre solo parte degli assegnatari, il confronto con la stima
+è incompleto e il termine non genera una criticità. Il primo ambiente di
+validazione è normalmente `test` per SEND e `qa` per INTEROP. Se manca la sua
+data il controllo della finestra viene omesso.
 
 Per la Action, attivare `include_schedule` e configurare il secret
 `GOOGLE_SERVICE_ACCOUNT_JSON` con il JSON del service account. Sono disponibili
@@ -173,8 +185,8 @@ Non passare token negli argomenti del comando e non inserirli nel repository.
 
 Il canale predefinito è `C0CNVGFFP8T`; `--slack-channel` consente di specificarne
 un altro. Ogni esecuzione con `--send-slack` apre un nuovo thread per release:
-il messaggio principale contiene release, stato e numero di avvisi di
-avanzamento. Un'unica risposta contiene tutte le attività, i dettagli delle
+il messaggio principale contiene release, stato, work item per categoria Jira e conteggi
+per severità e area. Un'unica risposta contiene tutte le attività, i dettagli delle
 altre allocazioni e il contesto/generatori. Solo se il dettaglio supera
 38.000 caratteri nel formato Slack o 50 blocchi nativi, viene diviso in più risposte ai confini
 dei paragrafi o delle righe, senza scartare contenuti. Una singola riga troppo
@@ -244,6 +256,6 @@ dai generatori. Il token non va passato nella riga di comando o salvato nel repo
 Il workflow usa la variabile GitHub `JIRA_CLOUD_ID` e il secret `JIRA_API_TOKEN`.
 
 Senza credenziali o in caso di errore viene mostrato “Stato Jira non disponibile”.
-Le attività nella categoria Jira `done` non ricevono l'avviso “Da attenzionare”
-per PR/PST mancanti dopo l'avvio. Gli altri dati rimangono visibili; il nome dello
+Le attività nella categoria Jira `done` non ricevono avvisi di pianificazione
+o avanzamento. Gli altri dati rimangono visibili; il nome dello
 stato da solo non determina che l'attività sia conclusa.

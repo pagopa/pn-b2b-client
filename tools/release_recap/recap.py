@@ -28,6 +28,21 @@ EPIC = re.compile(r'QA-[1-9][0-9]*')
 ISSUE = re.compile(r'[A-Z][A-Z0-9]*-[1-9][0-9]*')
 
 
+def validation_start(release):
+    """Use the first gate between dev and prod, in checklist order."""
+    delivery = release.get('delivery')
+    if not isinstance(delivery, dict) or 'dev' not in delivery or 'prod' not in delivery:
+        return None
+    environments = list(delivery)
+    gates = environments[environments.index('dev') + 1:environments.index('prod')]
+    if gates and delivery[gates[0]]:
+        try:
+            return date.fromisoformat(str(delivery[gates[0]]))
+        except ValueError:
+            return None
+    return None
+
+
 def run(*args):
     result = subprocess.run(args, capture_output=True, text=True, timeout=30)
     if result.returncode:
@@ -226,13 +241,15 @@ class Recap:
         missing = []
         if pr_text == 'PR non presente':
             missing.append('PR non presente')
-        if self.pst_presence(item['qa_epic']) is False:
+        missing_pst = self.pst_presence(item['qa_epic']) is False
+        if missing_pst:
             missing.append('PST non disponibile')
         if not missing:
             return None
         elapsed = (schedule.today - first).days
         duration = 'un giorno' if elapsed == 1 else f'{elapsed} giorni'
-        return (f'**Da attenzionare: attività iniziata il {first:%d/%m}, da {duration}; '
+        severity = '🔴' if missing_pst else '🟠'
+        return (f'**{severity} Avanzamento · attività iniziata il {first:%d/%m}, da {duration}; '
                 + ' e '.join(missing) + '. Verificare avanzamento ed evidenze.**')
 
     def input_status(self, epic, state):
@@ -450,9 +467,12 @@ class Recap:
         lines = [f'**{product.upper()} {cell(version)} — elementi da verificare**', '',
                  f'Stato: {cell(release["status"])}.', '',
                  sdp_link(product.upper(), version), '']
+        summary_index = len(lines)
         schedule, warning, source = self.calendar(product)
         if source:
             lines += [source, '']
+        if not schedule and not warning:
+            lines += ['Calendario non richiesto.', '']
         if warning:
             lines += [f'Calendario NON DISPONIBILE: {cell(warning)}', '']
         if schedule:
@@ -474,6 +494,20 @@ class Recap:
             keys = {item.get('qa_epic') for item in items if isinstance(item, dict)
                     and isinstance(item.get('qa_epic'), str)}
             self.jira_statuses.update(read_statuses(keys - self.jira_statuses.keys()))
+        categories = Counter()
+        for item in items:
+            if isinstance(item, dict):
+                key = item.get('qa_epic')
+                status = self.jira_statuses.get(key) if isinstance(key, str) else None
+                categories[(status or {}).get('category')] += 1
+        total = sum(categories.values())
+        unknown = total - sum(categories[k] for k in ('done', 'indeterminate', 'new'))
+        summary = (f'Work item: **{total}** · Completati {categories["done"]} · '
+                   f'In corso {categories["indeterminate"]} · To Do {categories["new"]}')
+        if unknown:
+            summary += f' · Stato non disponibile {unknown}'
+        lines[summary_index:summary_index] = [summary, '']
+        validation = validation_start(release)
         identities = Counter((item.get('id'), item.get('qa_epic')) for item in items
                              if isinstance(item, dict) and isinstance(item.get('id'), str)
                              and isinstance(item.get('qa_epic'), str) and item['qa_epic'])
@@ -495,10 +529,12 @@ class Recap:
             if assignee != last_assignee:
                 lines.extend([f'### Assegnatario: {cell(people)}', ''])
                 last_assignee = assignee
+            ambiguous = isinstance(issue, str) and self.schedule_counts[product, issue.upper()] > 1
             if not isinstance(epic, str) or not EPIC.fullmatch(epic):
-                extra = schedule.summary(item, self.schedule_counts[product, issue.upper()] > 1) if schedule and isinstance(issue, str) else ''
-                lines.append(f'- **{cell(issue_text)}:** {cell(planning_summary(item))}; QA Epic da definire o non valida' +
-                             (f'; {cell(extra)}' if extra else '') + '.')
+                extra = schedule.summary(item, ambiguous, formatted=True, phase=release['status'],
+                                         validation=validation) if schedule else ''
+                lines.append(f'- **{cell(issue_text)}:** {cell(planning_summary(item))}; QA Epic da definire o non valida.')
+                lines.extend(cell(value) for value in extra.splitlines())
                 continue
             effort = re.sub(r'^effort previsto: (.+)$', r'Effort previsto: **\1**', effort)
             effort = effort[:1].upper() + effort[1:]
@@ -506,9 +542,9 @@ class Recap:
             jira_status = self.jira_statuses.get(epic)
             block.append(f'Stato Jira: **{cell(jira_status["name"])}**.' if jira_status
                          else 'Stato Jira non disponibile.')
-            ambiguous = self.schedule_counts[product, issue.upper()] > 1 if isinstance(issue, str) else False
             if schedule:
-                detail = schedule.summary(item, ambiguous, formatted=True)
+                detail = schedule.summary(item, ambiguous, formatted=True, phase=release['status'],
+                                          category=(jira_status or {}).get('category'), validation=validation)
                 detail_lines = detail.splitlines()
                 if detail_lines and detail_lines[0].startswith('pianificato '):
                     block.append(f'{cell(effort)} · {cell(detail_lines.pop(0))}')
@@ -534,10 +570,13 @@ class Recap:
             missing = []
             if not names and pst is not None:
                 block.append(f'repo o branch non valido; {cell(pst)}.')
+            started = (schedule and not ambiguous and release['status'] == 'in-progress'
+                       and (jira_status or {}).get('category') != 'done'
+                       and (schedule.preparation_start(item) or schedule.today) < schedule.today)
             for name in names:
                 multi = len(names) > 1
                 pr_text = self.pr_status(name, branch) if self.github else ''
-                if multi and pr_text == 'PR non presente':
+                if pr_text == 'PR non presente' and (multi or started):
                     pr_text = self.merged_status(name, branch)
                 if pr_text == 'PR non presente':
                     missing.append(name)
