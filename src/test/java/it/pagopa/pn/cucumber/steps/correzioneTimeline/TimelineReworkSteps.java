@@ -411,6 +411,35 @@ public class TimelineReworkSteps {
         );
     }
 
+    @Then("verifica che l'elemento di timeline {string} non sia nella lista di quelli invalidati")
+    public void verifyTimelineElementNotInvalidated(String category) {
+        try {
+            List<String> invalidatedElementIds = getInvalidatedHistoryFailFast().stream()
+                    .flatMap(h -> h.getRelatedTimelineElements().stream())
+                    .filter(e -> e.getCategory() != null && category.equals(e.getCategory().getValue()))
+                    .map(TimelineElementV28::getElementId)
+                    .toList();
+            assertTrue(
+                    invalidatedElementIds.isEmpty(),
+                    "L'elemento " + category + " non dovrebbe essere tra quelli invalidati: " + invalidatedElementIds
+            );
+        } catch (AssertionError assertionError) {
+            sharedSteps.throwAssertionErrorWithIUN(assertionError);
+        }
+    }
+
+    @Then("lo stato della notifica resta {string}")
+    public void verifyNotificationStatusIs(String expectedStatus) {
+        FullSentNotificationV29 fsn = sharedSteps.getSentNotificationLastVersion();
+        try {
+            assertThat(fsn.getNotificationStatus().getValue())
+                    .as("Lo stato della notifica dovrebbe essere %s", expectedStatus)
+                    .isEqualTo(expectedStatus);
+        } catch (AssertionError assertionError) {
+            sharedSteps.throwAssertionErrorWithIUN(assertionError);
+        }
+    }
+
     private List<NotificationStatusHistoryInvalidatedElement> getInvalidatedHistoryFailFast() {
         FullSentNotificationV29 fullSentNotification = sharedSteps.getSentNotificationLastVersion();
         List<TimelineElementV28> timeline = fullSentNotification.getTimeline();
