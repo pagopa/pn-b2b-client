@@ -381,8 +381,7 @@ public class IOConnectorSteps {
 
     @And("verifico che su DynamoDB la richiesta evolva nello stato {string}")
     public void verifyRequestEvolvesToStatusInDynamoDB(String expectedStatus) {
-        Assertions.assertNotNull(messageRequest, "messageRequest non deve essere null");
-        String requestId = messageRequest.getRequestId();
+        String requestId = currentRequestId();
         log.info("Verifica evoluzione stato su DynamoDB per requestId: {} verso {}", requestId, expectedStatus);
 
         await().atMost(Duration.ofMinutes(2))
