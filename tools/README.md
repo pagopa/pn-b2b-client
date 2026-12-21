@@ -14,6 +14,7 @@ repository che eseguono le suite.
 | Pianificazione dei test | [pst_generator](generators/pst/README.md) in `pn-b2b-client` | Manifest, branch QA e scenari Gherkin | PST per QA Epic nel branch `pst-output` |
 | Analisi degli esiti NRT | [RAE generator](https://github.com/pagopa/qe_suit/tree/develop/tools/rae-generator) in `qe_suit` | Report delle suite e analisi del QA | YAML RAE e Markdown, tramite Draft PR e revisione |
 | Quadro della release | [sdp_generator](generators/sdp/README.md) in `pn-b2b-client` | Manifest della release | Pagina SDP su Confluence; anteprima Markdown con `--dry-run` |
+| Contributi giornalieri | [Contribution Report](generators/contribution/README.md) in `pn-b2b-client` | Git e GitHub di `pn-b2b-client` e `qe_suit`, manifest e Jira | Report per persona delle attività dentro e fuori release |
 
 La tabella descrive gli strumenti esistenti, inclusa la pubblicazione manuale SDP. Il catalogo tecnico dei generatori di questo repository è in
 [generators/README.md](generators/README.md).
