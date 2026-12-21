@@ -125,6 +125,75 @@ class RecapTest(unittest.TestCase):
         self.assertEqual(text.count('allocazioni non attribuite alla singola QA Epic'), 2)
         self.assertNotIn('preparazione pianificata: 2', text)
 
+    def send_manifest(self):
+        path = self.repo / 'releases/send/GA27Q1.A.yaml'
+        path.write_text("""release:
+  version: GA27Q1.A
+  product: SEND
+  status: in-progress
+  work-items:
+    - id: PN-22516
+      qa_epic: QA-20157
+      repos: [pn-b2b-client, qe_suit]
+      resources: [{name: Tullio Ranieri, role: TA}]
+      size: 10
+""")
+        return path
+
+    def calendar_report(self, responses, *args):
+        with (patch('schedule.read_rows', side_effect=responses) as read,
+              patch('recap.sdp_link', return_value='SDP: non disponibile.'),
+              patch('builtins.print') as output):
+            self.assertEqual(main(['--repo', str(self.repo), '--schedule', *args]), 0)
+        return read, output.call_args.args[0]
+
+    def test_separate_calendars_and_threads(self):
+        from slack_payload import release_threads
+        self.send_manifest()
+        self.manifest(name='2.yaml').write_text('release: {version: "2", status: planned, work-items: []}')
+        header = ['Risorsa', '21/12/26', '22/12/26']
+        read, text = self.calendar_report([
+            [header, ['Tullio Ranieri', 'PN-22516', 'PN-22516']],
+            [header, ['Tullio Ranieri', 'PN-22516', '']],
+        ])
+        interop = '1_-IBpQp31oOWhu9NLKD-Z7tEwTemR9z2ac1P2wCu1EE'
+        send = '1h7MANsnZb33BxX7YlyU-wP5Q2OgqkZBOvQuLL18sHXI'
+        self.assertEqual([call.args for call in read.call_args_list],
+                         [(None, key, '2026 Allocazione risorse') for key in (interop, send)])
+        threads = release_threads(text)
+        self.assertEqual(len(threads), 3)
+        for thread in threads:
+            detail = '\n'.join(thread['replies'])
+            if 'SEND' in thread['root']:
+                self.assertIn(send, detail)
+                self.assertNotIn(interop, detail)
+                self.assertIn('QA-20157 · PN-22516', detail)
+                self.assertIn('pianificato sulla risorsa assegnata: **1 gg/uomo**', detail)
+            else:
+                self.assertIn(interop, detail)
+                self.assertNotIn(send, detail)
+
+    def test_send_error_is_local_and_cached(self):
+        from slack_payload import release_threads
+        self.send_manifest()
+        (self.repo / 'releases/send/2.yaml').write_text('release: {version: "2", status: planned}')
+        rows = [['Risorsa', '21/12/26', '22/12/26'], ['Alice', 'PIN-1', '']]
+        read, text = self.calendar_report([rows, ValueError('Errore SEND')])
+        self.assertEqual(read.call_count, 2)
+        for thread in release_threads(text):
+            detail = '\n'.join(thread['replies'])
+            self.assertEqual('Calendario NON DISPONIBILE: Errore SEND' in detail, 'SEND' in thread['root'])
+            self.assertEqual('Calendario letto:' in detail, 'INTEROP' in thread['root'])
+
+    def test_send_only_with_override(self):
+        self.send_manifest()
+        rows = [['Risorsa', '21/12/26', '22/12/26'], ['Tullio Ranieri', 'PN-22516', '']]
+        read, text = self.calendar_report([rows], '--product', 'send', '--spreadsheet', 'alternate',
+                                          '--sheet', 'Test')
+        read.assert_called_once_with(None, 'alternate', 'Test')
+        self.assertIn('spreadsheets/d/alternate/edit', text)
+        self.assertNotIn('INTEROP', text)
+
     def test_calendar_access_failure_does_not_stop_recap(self):
         with patch('schedule.read_rows', side_effect=ValueError('Permessi mancanti')), patch('builtins.print') as output:
             self.assertEqual(main(['--repo', str(self.repo), '--schedule']), 0)

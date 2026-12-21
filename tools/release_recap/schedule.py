@@ -12,6 +12,10 @@ import unicodedata
 from urllib.parse import quote
 
 DEFAULT_SPREADSHEET = '1_-IBpQp31oOWhu9NLKD-Z7tEwTemR9z2ac1P2wCu1EE'
+SPREADSHEETS = {
+    'interop': DEFAULT_SPREADSHEET,
+    'send': '1h7MANsnZb33BxX7YlyU-wP5Q2OgqkZBOvQuLL18sHXI',
+}
 DEFAULT_SHEET = '2026 Allocazione risorse'
 REFERENCE = re.compile(r'(?<![A-Z0-9_-])(?P<execution>EX-)?(?P<reference>[A-Z][A-Z0-9]*-[0-9]+)(?![A-Z0-9_-])', re.I)
 

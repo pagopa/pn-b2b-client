@@ -103,7 +103,9 @@ python3 tools/release_recap/recap.py \
 `--schedule-credentials` accetta il JSON del service account o il file
 `drive-….env` di Gateboard. Non ne stampa il contenuto. In alternativa,
 `--schedule` legge il secret `GOOGLE_SERVICE_ACCOUNT_JSON` dall'ambiente.
-`--spreadsheet` e `--sheet` consentono di scegliere altre sorgenti.
+Per sostituire il documento indicare `--spreadsheet ID` insieme a `--product send`
+o `--product interop`. L’opzione `--sheet` cambia il nome della scheda per tutti
+i prodotti selezionati.
 
 Il report mostra periodo effettivamente letto, effort di preparazione
 pianificato sulle sole risorse assegnate nel manifest, prima/ultima data e
