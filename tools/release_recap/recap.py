@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 from datetime import datetime
 from datetime import date
+from functools import cache
 import hashlib
 import json
 import math
@@ -97,7 +98,7 @@ def sdp_link(product, version):
 
 class Recap:
     def __init__(self, repo, source_paths=None, github=False, check_inputs=False,
-                 schedule=None, schedule_warning=None, jira=False):
+                 schedule=None, schedule_warning=None, jira=False, load_calendar=None):
         self.repo = repo.resolve()
         self.source_paths = source_paths or {}
         self.github = github
@@ -105,8 +106,8 @@ class Recap:
         self.check_inputs = check_inputs
         self.cache = {}
         self.pr_indexes = {}
-        self.schedule = schedule
-        self.schedule_warning = schedule_warning
+        self.has_schedule = schedule is not None or load_calendar is not None
+        self.calendar = load_calendar or (lambda product: (schedule, schedule_warning, None))
         self.schedule_counts = Counter()
         self.branch_cards = {}
         self.jira = jira
@@ -213,13 +214,14 @@ class Recap:
                 self.cache[key] = None
         return self.cache[key]
 
-    def progress_warning(self, item, release_status, pr_text, ambiguous=False):
+    def progress_warning(self, item, release_status, pr_text, ambiguous=False, product=None):
+        schedule, _, _ = self.calendar(product)
         if (self.jira_statuses.get(item.get('qa_epic')) or {}).get('category') == 'done':
             return None
-        if not self.schedule or ambiguous or release_status != 'in-progress':
+        if not schedule or ambiguous or release_status != 'in-progress':
             return None
-        first = self.schedule.preparation_start(item)
-        if first is None or (self.schedule.today - first).days < 1:
+        first = schedule.preparation_start(item)
+        if first is None or (schedule.today - first).days < 1:
             return None
         missing = []
         if pr_text == 'PR non presente':
@@ -228,7 +230,7 @@ class Recap:
             missing.append('PST non disponibile')
         if not missing:
             return None
-        elapsed = (self.schedule.today - first).days
+        elapsed = (schedule.today - first).days
         duration = 'un giorno' if elapsed == 1 else f'{elapsed} giorni'
         return (f'**Da attenzionare: attività iniziata il {first:%d/%m}, da {duration}; '
                 + ' e '.join(missing) + '. Verificare avanzamento ed evidenze.**')
@@ -370,20 +372,9 @@ class Recap:
     def render_report(self, product, version):
         lines = ['# Release Recap', '',
                  f'Generato: {datetime.now().astimezone().isoformat(timespec="seconds")}.', '']
-        if self.schedule_warning:
-            lines += [f'Calendario NON DISPONIBILE: {cell(self.schedule_warning)}', '']
-        if self.schedule:
-            lines += [f'Calendario letto: {self.schedule.covered[0]:%d/%m/%Y}–{self.schedule.covered[-1]:%d/%m/%Y}. '
-                      'Un’allocazione di preparazione su una data passata attesta l’avvio dell’attività; '
-                      'non ne determina il completamento.', '']
-            if not self.schedule.start and not self.schedule.end:
-                lines += ['Periodo non limitato: il confronto include tutte le allocazioni del foglio, anche storiche. '
-                          'Usare i filtri di periodo se il riferimento Prodotto è riutilizzato.', '']
-            lines += [f'- Calendario: {cell(warning)}' for warning in dict.fromkeys(self.schedule.warnings)]
-            lines.append('')
         self.schedule_counts.clear()
         self.branch_cards.clear()
-        if self.schedule or self.branch_activity:
+        if self.has_schedule or self.branch_activity:
             for path in sorted((self.repo / 'releases').glob('*/*.y*ml')):
                 try:
                     data = yaml.safe_load(path.read_text(encoding='utf-8'))
@@ -394,8 +385,8 @@ class Recap:
                     for item in release.get('work-items', []):
                         if not isinstance(item, dict):
                             continue
-                        if self.schedule and isinstance(item.get('id'), str):
-                            self.schedule_counts[item['id'].upper()] += 1
+                        if self.has_schedule and isinstance(item.get('id'), str):
+                            self.schedule_counts[path.parent.name, item['id'].upper()] += 1
                         epic = item.get('qa_epic')
                         if self.branch_activity and isinstance(epic, str) and EPIC.fullmatch(epic):
                             branch = item.get('branch') or f'feature/{epic}'
@@ -459,6 +450,20 @@ class Recap:
         lines = [f'**{product.upper()} {cell(version)} — elementi da verificare**', '',
                  f'Stato: {cell(release["status"])}.', '',
                  sdp_link(product.upper(), version), '']
+        schedule, warning, source = self.calendar(product)
+        if source:
+            lines += [source, '']
+        if warning:
+            lines += [f'Calendario NON DISPONIBILE: {cell(warning)}', '']
+        if schedule:
+            lines += [f'Calendario letto: {schedule.covered[0]:%d/%m/%Y}–{schedule.covered[-1]:%d/%m/%Y}. '
+                      'Un’allocazione di preparazione su una data passata attesta l’avvio dell’attività; '
+                      'non ne determina il completamento.', '']
+            if not schedule.start and not schedule.end:
+                lines += ['Periodo non limitato: il confronto include tutte le allocazioni del foglio, anche storiche. '
+                          'Usare i filtri di periodo se il riferimento Prodotto è riutilizzato.', '']
+            lines += [f'- Calendario: {cell(warning)}' for warning in dict.fromkeys(schedule.warnings)]
+            lines.append('')
         if release.get('product') and release['product'] != product.upper():
             lines += ['ATTENZIONE: product del manifest diverso dalla cartella.', '']
         items = release.get('work-items', [])
@@ -491,7 +496,7 @@ class Recap:
                 lines.extend([f'### Assegnatario: {cell(people)}', ''])
                 last_assignee = assignee
             if not isinstance(epic, str) or not EPIC.fullmatch(epic):
-                extra = self.schedule.summary(item, self.schedule_counts[issue.upper()] > 1) if self.schedule and isinstance(issue, str) else ''
+                extra = schedule.summary(item, self.schedule_counts[product, issue.upper()] > 1) if schedule and isinstance(issue, str) else ''
                 lines.append(f'- **{cell(issue_text)}:** {cell(planning_summary(item))}; QA Epic da definire o non valida' +
                              (f'; {cell(extra)}' if extra else '') + '.')
                 continue
@@ -501,9 +506,9 @@ class Recap:
             jira_status = self.jira_statuses.get(epic)
             block.append(f'Stato Jira: **{cell(jira_status["name"])}**.' if jira_status
                          else 'Stato Jira non disponibile.')
-            ambiguous = self.schedule_counts[issue.upper()] > 1 if isinstance(issue, str) else False
-            if self.schedule:
-                detail = self.schedule.summary(item, ambiguous, formatted=True)
+            ambiguous = self.schedule_counts[product, issue.upper()] > 1 if isinstance(issue, str) else False
+            if schedule:
+                detail = schedule.summary(item, ambiguous, formatted=True)
                 detail_lines = detail.splitlines()
                 if detail_lines and detail_lines[0].startswith('pianificato '):
                     block.append(f'{cell(effort)} · {cell(detail_lines.pop(0))}')
@@ -511,7 +516,7 @@ class Recap:
                     block.append(cell(effort) + '.')
                 block.extend(cell(value) for value in detail_lines)
                 if not ambiguous:
-                    extra = self.schedule.other_details(item)
+                    extra = schedule.other_details(item)
                     if extra:
                         other_allocations[f'{epic} · {issue_text}'] = extra
             else:
@@ -555,7 +560,7 @@ class Recap:
                 block.append(cell(pst) + '.')
             warning = None
             if pst is not None:
-                warning = self.progress_warning(item, release['status'], 'PR non presente' if missing else '', ambiguous)
+                warning = self.progress_warning(item, release['status'], 'PR non presente' if missing else '', ambiguous, product)
             if warning and missing and len(names) > 1:
                 warning = warning.replace('PR non presente', 'PR non presente in ' + ', '.join(missing))
             if warning:
@@ -588,11 +593,13 @@ def main(argv=None):
     parser.add_argument('--slack-channel', default='C0CNVGFFP8T', help='ID canale Slack (default: canale di prova)')
     parser.add_argument('--schedule', action='store_true', help='Legge anche il calendario Google Sheets in sola lettura')
     parser.add_argument('--schedule-credentials', type=Path, help='JSON service account o drive-….env Gateboard (abilita il calendario)')
-    parser.add_argument('--spreadsheet', default='1_-IBpQp31oOWhu9NLKD-Z7tEwTemR9z2ac1P2wCu1EE')
-    parser.add_argument('--sheet', default='2026 Allocazione risorse')
+    parser.add_argument('--spreadsheet', help='Documento alternativo per il prodotto selezionato')
+    parser.add_argument('--sheet', help='Nome alternativo della scheda di allocazione')
     parser.add_argument('--schedule-from', type=date.fromisoformat, help='Limita il calendario da AAAA-MM-GG')
     parser.add_argument('--schedule-to', type=date.fromisoformat, help='Limita il calendario fino a AAAA-MM-GG')
     args = parser.parse_args(argv)
+    if args.spreadsheet and not args.product:
+        parser.error('--spreadsheet richiede --product per evitare di condividere il calendario fra prodotti')
     if args.release and (not args.product or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', args.release)):
         parser.error('--release richiede --product e un nome manifest valido')
     if args.schedule_from and args.schedule_to and args.schedule_from > args.schedule_to:
@@ -615,14 +622,19 @@ def main(argv=None):
             if not sys.stdin.isatty():
                 parser.error('--send-slack richiede SLACK_BOT_TOKEN o un terminale interattivo')
             token = getpass.getpass('Token del bot Slack (input nascosto): ')
-    schedule_data, schedule_warning = None, None
+    load_calendar = None
     if args.schedule or args.schedule_credentials:
-        from schedule import read_rows, Schedule
+        from schedule import DEFAULT_SHEET, SPREADSHEETS, read_rows, Schedule
         from zoneinfo import ZoneInfo
-        try:
+        today = datetime.now(ZoneInfo('Europe/Rome')).date()
+        sheet = args.sheet or DEFAULT_SHEET
+
+        @cache
+        def load_calendar(product):
+            spreadsheet = args.spreadsheet or SPREADSHEETS[product]
             people = []
             prefixes = {'PN', 'PIN'}
-            for path in sorted((repo / 'releases').glob('*/*.y*ml')):
+            for path in sorted((repo / 'releases' / product).glob('*.y*ml')):
                 try:
                     data = yaml.safe_load(path.read_text(encoding='utf-8'))
                     release = data.get('release', {}) if isinstance(data, dict) else {}
@@ -634,13 +646,17 @@ def main(argv=None):
                                 people.append(person['name'])
                 except (ValueError, AttributeError, TypeError, OSError, yaml.YAMLError):
                     continue
-            rows = read_rows(args.schedule_credentials, args.spreadsheet, args.sheet)
-            schedule_data = Schedule(rows, people, args.schedule_from, args.schedule_to,
-                                     datetime.now(ZoneInfo('Europe/Rome')).date(), prefixes)
-        except ValueError as exc:
-            schedule_warning = str(exc)
+            try:
+                rows = read_rows(args.schedule_credentials, spreadsheet, sheet)
+                schedule = Schedule(rows, people, args.schedule_from, args.schedule_to, today, prefixes)
+            except ValueError as exc:
+                return None, str(exc), None
+            source = (f'Calendario: [Allocazioni {product.upper()}]'
+                      f'(https://docs.google.com/spreadsheets/d/{spreadsheet}/edit) · {cell(sheet)}')
+            return schedule, None, source
+
     report = Recap(repo, paths, args.github, args.check_inputs,
-                   schedule_data, schedule_warning,
+                   load_calendar=load_calendar,
                    jira=args.jira or bool(os.getenv('JIRA_CLOUD_ID') and os.getenv('JIRA_API_TOKEN'))).render(args.product, args.release)
     print(report)
     if args.send_slack:
