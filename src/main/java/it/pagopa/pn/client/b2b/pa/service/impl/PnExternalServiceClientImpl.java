@@ -11,9 +11,13 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.http.config.Registry;
+import org.apache.http.config.RegistryBuilder;
+import org.apache.http.conn.socket.ConnectionSocketFactory;
 import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
+import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
 import org.apache.http.ssl.SSLContexts;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
@@ -144,8 +148,12 @@ public class PnExternalServiceClientImpl {
                 new String[]{"TLSv1.3", "TLSv1.2"},
                 null,
                 SSLConnectionSocketFactory.getDefaultHostnameVerifier());
+        // solo https: un URL o un redirect in http viene rifiutato
+        Registry<ConnectionSocketFactory> httpsOnly = RegistryBuilder.<ConnectionSocketFactory>create()
+                .register("https", csf)
+                .build();
         CloseableHttpClient httpClient = HttpClients.custom()
-                .setSSLSocketFactory(csf)
+                .setConnectionManager(new PoolingHttpClientConnectionManager(httpsOnly))
                 .build();
         HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory(httpClient);
         return new RestTemplate(requestFactory);
