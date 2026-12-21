@@ -60,6 +60,7 @@ public class PaymentEventsAssertionSteps {
     private static final String IO_PAYMENT_PROGRESS = "SEND_DIGITAL_MESSAGE_PROGRESS";
     private static final String IO_PAYMENT_PROGRESS_CODE = "PAID";
     private static final String APP_IO_PAYMENT_SOURCE_CHANNEL = "IO";
+    private static final String PAGOPA_DEFAULT_PAYMENT_SOURCE_CHANNEL = "NODO";
     private static final String COST_VALIDATION_REQUEST = "NOTIFICATION_COST_VALIDATION_REQUEST";
     private static final String COST_VALIDATION_RESPONSE = "NOTIFICATION_COST_VALIDATION_RESPONSE";
     private static final String COST_VALIDATION_ELEMENT_PREFIX = "NOTIFICATION_COST_VALIDATION";
@@ -286,9 +287,33 @@ public class PaymentEventsAssertionSteps {
         informalPaymentWrittenBy("pagoPA");
     }
 
+    @Then("la comunicazione bonaria riporta il canale di pagamento predefinito del Nodo pagoPA")
+    public void informalPaymentDefaultChannel() {
+        assertThat(context.getPagoPaPaymentChannel()).as("Il pagamento pagoPA dello scenario riportava un canale").isNull();
+        assertInformalPaymentSourceChannel(PAGOPA_DEFAULT_PAYMENT_SOURCE_CHANNEL);
+    }
+
+    @Then("la comunicazione bonaria riporta il canale di pagamento comunicato da pagoPA")
+    public void informalPaymentChannelFromPagoPa() {
+        assertThat(context.getPagoPaPaymentChannel()).as("Il pagamento pagoPA dello scenario non riportava un canale").isNotNull();
+        assertInformalPaymentSourceChannel(context.getPagoPaPaymentChannel());
+    }
+
     /**
-     * Il paymentSourceChannel non distingue i canali (vedi {@link PaymentChannel}): solo il PAYMENT scritto da pagoPA
-     * ha come eventTimestamp la data di pagamento pubblicata dal test.
+     * Verifica prima che il PAYMENT sia stato scritto dal pagamento pagoPA, così il canale letto è il suo.
+     */
+    private void assertInformalPaymentSourceChannel(String expectedChannel) {
+        informalPaymentWrittenBy("pagoPA");
+        InformalTimelineElementDetailsV1 details = elementsOf(sharedSteps.getSentInformalSentNotificationLastVersion().getTimeline(), INFORMAL_PAYMENT)
+                .get(0).getDetails();
+        assertThat(details.getPaymentSourceChannel())
+                .as("Canale di pagamento del %s della comunicazione bonaria %s", INFORMAL_PAYMENT, sharedSteps.getNotificationIun())
+                .isEqualTo(expectedChannel);
+    }
+
+    /**
+     * Il PAYMENT scritto da pagoPA si riconosce dalla data di pagamento pubblicata dal test: il canale dipende da
+     * quello riportato nell'evento.
      */
     @Then("l'elemento PAYMENT della comunicazione bonaria è stato scritto dal pagamento comunicato da {string}")
     public void informalPaymentWrittenBy(String channel) {

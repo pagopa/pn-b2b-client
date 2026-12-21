@@ -39,9 +39,24 @@ public class PagoPaPaymentEventService {
         publishPaymentOf(notice, PaymentDateTime.now(), amount);
     }
 
+    /**
+     * Pubblica il pagamento dell'avviso con il canale indicato; null pubblica l'evento senza canale.
+     */
+    public void publishPaymentWithChannelOf(PaymentNotice notice, String paymentChannel) {
+        PaymentDateTime paymentDateTime = PaymentDateTime.now();
+        NoticePaymentRequest request = paymentRequestOf(notice, paymentDateTime, euros(notice.amount()))
+                .paymentChannel(paymentChannel);
+        publish(notice, request, paymentDateTime);
+    }
+
     private void publishPaymentOf(PaymentNotice notice, PaymentDateTime paymentDateTime, String amount) {
-        nodoPagoPaMockClient.publishPaymentEvent(paymentRequestOf(notice, paymentDateTime, amount));
+        publish(notice, paymentRequestOf(notice, paymentDateTime, amount), paymentDateTime);
+    }
+
+    private void publish(PaymentNotice notice, NoticePaymentRequest request, PaymentDateTime paymentDateTime) {
+        nodoPagoPaMockClient.publishPaymentEvent(request);
         context.setPagoPaPaymentDateTime(paymentDateTime.instant());
+        context.setPagoPaPaymentChannel(request.getPaymentChannel());
         trackPublishedEvent(notice.noticeCode());
     }
 
