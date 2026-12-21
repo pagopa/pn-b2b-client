@@ -3,8 +3,7 @@ package it.pagopa.pn.cucumber.steps.ingestionPagamenti.dto;
 import java.util.Arrays;
 
 /**
- * Canali da cui SEND riceve il pagamento di una comunicazione bonaria. Il paymentSourceChannel del PAYMENT non li
- * distingue: il mock del Nodo pagoPA pubblica anch'esso il canale "IO".
+ * Canali da cui SEND riceve il pagamento di una comunicazione bonaria.
  */
 public enum PaymentChannel {
     APP_IO("App IO"),

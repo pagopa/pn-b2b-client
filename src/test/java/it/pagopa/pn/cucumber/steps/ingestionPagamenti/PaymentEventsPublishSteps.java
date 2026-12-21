@@ -58,6 +58,18 @@ public class PaymentEventsPublishSteps {
         paymentEventService.publishPaymentOf(context.getNotice(), amount);
     }
 
+    @When("pagoPA comunica il pagamento dell'avviso senza canale di pagamento")
+    public void pagoPaNotifiesPaymentWithoutChannel() {
+        assertThat(context.getNotice()).as("Nessun avviso pagoPA preparato nello scenario").isNotNull();
+        paymentEventService.publishPaymentWithChannelOf(context.getNotice(), null);
+    }
+
+    @When("pagoPA comunica il pagamento dell'avviso con il canale di pagamento {string}")
+    public void pagoPaNotifiesPaymentWithChannel(String paymentChannel) {
+        assertThat(context.getNotice()).as("Nessun avviso pagoPA preparato nello scenario").isNotNull();
+        paymentEventService.publishPaymentWithChannelOf(context.getNotice(), paymentChannel);
+    }
+
     @When("pagoPA comunica il pagamento di un avviso sconosciuto a SEND")
     public void pagoPaNotifiesUnknownNoticePayment() {
         context.setNotice(PaymentNotice.unknownToSend());
