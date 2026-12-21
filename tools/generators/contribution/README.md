@@ -11,6 +11,9 @@ fotografa il giorno italiano fino alla run. I contributi successivi si possono
 recuperare rilanciando il report per quella data. Da **Run workflow** indicare
 facoltativamente `report_date` (AAAA-MM-GG). Il riepilogo è visibile nella run.
 Solo la schedulazione e le run manuali con `send_slack` inviano su Slack.
+Nel canale compaiono solo il titolo e i totali giornalieri. Gli avvisi e i
+dettagli per persona compaiono in una risposta al messaggio principale.
+Se il report è lungo, le risposte successive rimangono nello stesso thread.
 
 In locale servono Python 3.13, Git, gh autenticato con accesso a entrambi
 i repository e due checkout completi con i riferimenti di origin aggiornati.

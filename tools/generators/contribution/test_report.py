@@ -122,7 +122,31 @@ release:
             start, end = r.bounds(day)
             self.assertEqual(end.timestamp() - start.timestamp(), hours * 3600)
 
+    @patch('notify.time.sleep')
     @patch('notify.send', return_value='1.001')
-    def test_slack_preview(self, send):
+    def test_slack_thread(self, send, sleep):
+        events = [r.Event(A, 'alice', 'commit', 'sha', ()), r.Event(B, 'bob', 'Review', '7', ())]
+        markdown = r.render(DAY, events, {}, {}, {'Chiavi Jira non verificabili': 1})
+        notify.publish(markdown, 'C12345678', 'fake')
+        root, reply = send.call_args_list
+        self.assertEqual(root.args[0], '# Generate Contribution Report · 2026-12-17 · Europe/Rome\n\n'
+                         'pn-b2b-client + qe_suit · Contributor 2 · Commit 1 · '
+                         'PR aperte nel giorno 0 · PR integrate 0 · Review 1')
+        self.assertNotIn('thread_ts', root.kwargs)
+        self.assertEqual(reply.kwargs['thread_ts'], '1.001')
+        self.assertEqual(root.args[0] + '\n\n' + reply.args[0], markdown)
+
+    @patch('notify.time.sleep')
+    @patch('notify.send', side_effect=['1.001', '1.002', '1.003'])
+    def test_long_report_replies_share_root(self, send, sleep):
+        markdown = r.render(DAY, [], {}, {}, {}) + ('\n\n' + 'x' * 2000) * 20
+        notify.publish(markdown, 'C12345678', 'fake')
+        self.assertEqual([c.kwargs.get('thread_ts') for c in send.call_args_list], [None, '1.001', '1.001'])
+        self.assertEqual('\n\n'.join(c.args[0] for c in send.call_args_list), markdown)
+
+    @patch('notify.time.sleep')
+    @patch('notify.send', return_value='1.001')
+    def test_empty_day_thread(self, send, sleep):
         notify.publish(r.render(DAY, [], {}, {}, {}), 'C12345678', 'fake')
-        send.assert_called_once()
+        send.assert_called_with('Nessuna attività rilevata nei due repository.', 'C12345678', 'fake',
+                                thread_ts='1.001')

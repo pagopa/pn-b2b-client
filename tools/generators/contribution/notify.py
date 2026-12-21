@@ -1,4 +1,4 @@
-"""Publish the previewed report, splitting long messages into a single thread."""
+"""Post only the report title and totals in the channel, with details in a thread."""
 import os
 from pathlib import Path
 import sys
@@ -9,15 +9,17 @@ from release_recap.slack_payload import compact_replies, payload, send
 
 
 def publish(markdown, channel, token):
-    parts = compact_replies(markdown.strip().split('\n\n'))
-    for part in parts:
+    title, totals, *details = markdown.strip().split('\n\n')
+    if not title.startswith('# Generate Contribution Report · ') or not totals.startswith('pn-b2b-client + qe_suit · '):
+        raise ValueError('Intestazione del report non riconosciuta. Nessun invio eseguito.')
+    summary = f'{title}\n\n{totals}'
+    replies = compact_replies(details)
+    for part in [summary, *replies]:
         payload(part, channel)
-    root = None
-    for part in parts:
-        if root:
-            time.sleep(1.1)
-        ts = send(part, channel, token, thread_ts=root)
-        root = root or ts
+    root = send(summary, channel, token)
+    for reply in replies:
+        time.sleep(1.1)
+        send(reply, channel, token, thread_ts=root)
 
 
 if __name__ == '__main__':
