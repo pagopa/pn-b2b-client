@@ -1489,36 +1489,45 @@ public class SharedSteps {
     /**
      * Step precedentemente adibito unicamente al recupero di una notifica vecchia 120 giorni, ora il range temporale è impostabile a piacimento
      */
+
     @And("{string} recupera lato web PA una notifica perfezionata inviata tra {int} e {int} giorni fa con destinatario {destinatario}")
     public void retrieveNotification120DaysOldByIunWebPaSide(String paName, int limitA, int limitB, Destinatario recipient) {
         retrieveOldNotification(new OldNotificationSearchService.SearchCriteria(
-                paName, "EFFECTIVE_DATE", limitA, limitB, recipient.getTaxId(), false, null, null));
+                paName, "EFFECTIVE_DATE", limitA, limitB, recipient.getTaxId(), false, null, null), true);
     }
 
     @And("{string} recupera lato web PA una notifica {monodest} in stato {string} inviata tra {int} e {int} giorni fa con destinatario {destinatario} {with} allegati disponibili")
     public void retrieveNotificationWithFilters(String paName, boolean isMonoDest, String status, int limitA, int limitB, Destinatario recipient, boolean withAttachments) {
         retrieveOldNotification(new OldNotificationSearchService.SearchCriteria(
-                paName, status, limitA, limitB, recipient.getTaxId(), !isMonoDest, withAttachments, null));
+                paName, status, limitA, limitB, recipient.getTaxId(), !isMonoDest, withAttachments, null), false);
     }
 
     @And("Il {string} recupera una notifica destinata a {destinatario} vecchia tra i {int} e i {int} giorni perfezionata come deceduto")
     public void retrieveNotificationWithFiltersDeceded(String paName, Destinatario recipient, int limitA, int limitB) {
         retrieveOldNotification(new OldNotificationSearchService.SearchCriteria(
-                paName, "RETURNED_TO_SENDER", limitA, limitB, recipient.getTaxId(), false, false, false));
+                paName, "RETURNED_TO_SENDER", limitA, limitB, recipient.getTaxId(), false, false, false), false);
     }
 
     @And("recupero lato web di una notifica con le seguenti caratteristiche:")
     public void retrieveNotificationWithCriteria(Map<String, String> table) {
-        retrieveOldNotification(oldNotificationSearchService.parseCriteria(table));
+        retrieveOldNotification(oldNotificationSearchService.parseCriteria(table), false);
     }
 
-    private void retrieveOldNotification(OldNotificationSearchService.SearchCriteria criteria) {
+    /**
+     * @param required true: se non c'è una notifica che soddisfa i criteri, il test fallisce;
+     *                 false: lo scenario viene saltato (dati storici assenti nell'ambiente)
+     */
+    private void retrieveOldNotification(OldNotificationSearchService.SearchCriteria criteria, boolean required) {
         setPA(criteria.paName());
 
         Optional<FullSentNotificationV29> found = oldNotificationSearchService.findOldNotification(
                 criteria, this::getSentNotificationLastVersionByIun);
 
-        assertThat(found).as("Nessuna notifica trovata per [%s]", criteria).isPresent();
+        if (required) {
+            assertThat(found).as("Nessuna notifica trovata per [%s]", criteria).isPresent();
+        } else {
+            assumeThat(found).as("Nessuna notifica storica disponibile per [%s], scenario saltato", criteria).isPresent();
+        }
 
         FullSentNotificationV29 oldNotification = found.get();
         notificationIun = oldNotification.getIun();

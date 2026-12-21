@@ -137,12 +137,18 @@ import it.pagopa.pn.client.b2b.generated.openapi.clients.external.generate.model
                 BffLegalNotificationsResponse response = webPaClient.searchSentNotification(
                         from, to, taxId, status, null, null, PAGE_SIZE, nextPagesKey);
 
-                if (response == null || response.getResultsPage() == null || response.getResultsPage().isEmpty()) {
-                    log.info("[RICERCA NOTIFICA] pagina {}: nessuna notifica restituita", page);
+                if (response == null) {
+                    log.info("[RICERCA NOTIFICA] pagina {}: risposta nulla, ricerca interrotta", page);
                     break;
                 }
+                List<BffLegalNotificationSearchRow> rows =
+                        response.getResultsPage() == null ? List.of() : response.getResultsPage();
 
-                List<BffLegalNotificationSearchRow> rows = response.getResultsPage();
+                if (rows.isEmpty()) {
+                    log.info("[RICERCA NOTIFICA] pagina {}: nessuna notifica restituita (moreResult: {})",
+                            page, response.getMoreResult());
+                }
+
                 total += rows.size();
                 log.info("[RICERCA NOTIFICA] pagina {}: notifiche restituite: {} - IUN: {}",
                         page, rows.size(), rows.stream().map(BffLegalNotificationSearchRow::getIun).toList());
@@ -157,7 +163,6 @@ import it.pagopa.pn.client.b2b.generated.openapi.clients.external.generate.model
                                 row.getIun(), recipients, c.multiDest());
                         continue;
                     }
-
                     FullSentNotificationV29 fsn = detailLoader.apply(row.getIun());
                     boolean documentsAvailable = Boolean.TRUE.equals(fsn.getDocumentsAvailable());
                     boolean viewed = isViewed(fsn);
