@@ -277,3 +277,50 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     Then i registri nazionali vengono interrogati e il loro indirizzo fisico viene scartato perché non postalizzabile
     And l'indirizzo fisico indicato dall'ente viene scartato perché non postalizzabile
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
+
+
+# ***********************************************
+# **** 5 - Campagna senza configurazione dell'indirizzo fisico
+# ***********************************************
+
+  @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
+  Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_05_1] Come ente mittente invio una notifica bonaria verso PF con un indirizzo fisico non postalizzabile su una campagna senza configurazione e il servizio utilizzerà quello dei registri nazionali
+    Given la campagna "CampAnalogic" del "Comune_Multi" non specifica dove cercare l'indirizzo fisico
+    And l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
+      | campaignId       | CampAnalogic                           |
+      | recipientType    | PF                                     |
+      | taxId            | ${Utenza con Indirizzo Valido da ANPR} |
+      | physical_address | ${PHYSICAL_ADDRESS_UNDELIVERABLE}      |
+      | messageId        | ${NEW-IT}                              |
+    When viene inviata una nuova notifica bonaria e si attende che vada in stato "ACCEPTED"
+    Then l'indirizzo fisico indicato dall'ente viene scartato perché non postalizzabile
+    And i registri nazionali vengono interrogati e il loro indirizzo fisico viene usato
+    And non ci sono altri tentativi di recupero dell'indirizzo fisico
+    And la notifica bonaria è spedita all'indirizzo restituito dai registri nazionali
+    And su data-vault l'indirizzo della notifica bonaria è quello restituito dai registri nazionali
+
+
+# ***********************************************
+# **** 6 - Eventi dello stream
+# ***********************************************
+
+  @recuperoIndirizzoFisicoCampagna @cleanWebhook @webhook3 @work-item:QA-20160
+  Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_06_1] Come ente mittente invio una notifica bonaria verso PF con un indirizzo fisico non postalizzabile e ricevo sullo stream gli eventi della sostituzione con l'indirizzo dei registri nazionali
+    Given la campagna "CampAnalogicSenderRegistries" del "Comune_Multi" cerca l'indirizzo fisico prima tra quelli dell'ente, poi nei registri nazionali
+    And si predispone 1 nuovo stream denominato "stream-test" con eventType "TIMELINE" con versione "V30"
+    And allo stream versione "V30" si setta il campo communicationType a "INFORMAL"
+    And Viene creata una nuova apiKey per il comune "Comune_Multi" senza gruppo
+    And viene impostata l'apikey appena generata
+    And viene aggiornata la apiKey utilizzata per gli stream
+    And si crea il nuovo stream per il "Comune_Multi" con versione "V30"
+    And l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
+      | campaignId       | CampAnalogicSenderRegistries           |
+      | recipientType    | PF                                     |
+      | taxId            | ${Utenza con Indirizzo Valido da ANPR} |
+      | physical_address | ${PHYSICAL_ADDRESS_UNDELIVERABLE}      |
+      | messageId        | ${NEW-IT}                              |
+    When viene inviata una nuova notifica bonaria e si attende che vada in stato "ACCEPTED"
+    Then vengono letti gli eventi dello stream del "Comune_Multi" fino all'elemento di timeline "NORMALIZE_ADDRESS_FAILURE" con la versione "V30"
+    And vengono letti gli eventi dello stream del "Comune_Multi" fino all'elemento di timeline "NORMALIZED_ADDRESS" con la versione "V30"
+    And viene modificato lo stato dell'apiKey in "BLOCK"
+    And l'apiKey viene cancellata
