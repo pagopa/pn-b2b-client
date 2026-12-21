@@ -54,6 +54,44 @@ class ScheduleTest(unittest.TestCase):
     def item(self, size=1):
         return {'id': 'PIN-1', 'size': size, 'resources': [{'name': 'Alice Example'}]}
 
+    def test_missing_allocation_severity_and_exclusions(self):
+        schedule = Schedule(self.rows('', ''))
+        for phase, marker in [('planned', '🟠'), ('in-progress', '🔴')]:
+            self.assertIn(marker + ' Pianificazione', schedule.summary(self.item(), phase=phase))
+        for options in [dict(phase='execution'), dict(phase='in-progress', category='done'),
+                        dict(phase='planned', ambiguous=True)]:
+            self.assertNotIn('Pianificazione ·', schedule.summary(self.item(), **options))
+
+    def test_threshold_is_strict_and_uses_preparation_only(self):
+        schedule = Schedule(self.rows('PIN-1', 'EX-PIN-1'), today=date(2026, 12, 3))
+        for size in (1, 1.25, 0, None):
+            self.assertNotIn('🟠', schedule.summary(self.item(size), phase='in-progress'))
+        for size, percent in [(2, '-50.0%'), (0.5, '+100.0%')]:
+            text = schedule.summary(self.item(size), phase='planned')
+            self.assertIn('🟠 Pianificazione', text)
+            self.assertIn(percent, text)
+
+    def test_deadline_requires_open_jira_and_complete_period(self):
+        schedule = Schedule(self.rows(), today=date(2026, 12, 5))
+        for status in ('new', 'indeterminate', 'done', None):
+            text = schedule.summary(self.item(2), phase='in-progress', category=status)
+            self.assertEqual('🔴 Avanzamento' in text, status in ('new', 'indeterminate'))
+        partial = Schedule(self.rows(), end=date(2026, 12, 3), today=date(2026, 12, 5))
+        text = partial.summary(self.item(2), phase='in-progress', category='new')
+        self.assertNotIn('🔴', text)
+        self.assertNotIn('🟠', text)
+
+    def test_gate_conflict_only_after_validation_start(self):
+        schedule = Schedule(self.rows(), today=date(2026, 12, 3))
+        for gate in (None, date(2026, 12, 4), date(2026, 12, 5)):
+            self.assertNotIn('🔴', schedule.summary(self.item(2), phase='planned', validation=gate))
+        self.assertIn('🔴 Pianificazione', schedule.summary(self.item(2), phase='planned',
+                                                           validation=date(2026, 12, 3)))
+        for phase, category in [('execution', 'new'), ('in-progress', 'done')]:
+            text = schedule.summary(self.item(1), phase=phase, category=category, validation=date(2026, 12, 3))
+            self.assertNotIn('🔴', text)
+            self.assertNotIn('🟠', text)
+
     def test_calendar_effort_is_compared_to_estimate_without_actuals(self):
         schedule = Schedule(self.rows(), today=date(2026, 12, 3))
         text = schedule.summary(self.item())

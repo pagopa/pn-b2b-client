@@ -182,15 +182,20 @@ class Schedule:
             details.append(f'{entries[0][0]}: {days:g} gg/uomo {phase} ({first:%d/%m/%Y}–{last:%d/%m/%Y})')
         return details
 
-    def summary(self, item, ambiguous=False, formatted=False):
+    def summary(self, item, ambiguous=False, formatted=False, *, phase=None, category=None, validation=None):
         reference = item.get('id')
-        if not isinstance(reference, str):
+        if not isinstance(reference, str) or not re.fullmatch(r'[A-Z][A-Z0-9]*-[1-9][0-9]*', reference, re.I):
             return 'calendario non associabile: riferimento Prodotto non valido'
         if ambiguous:
             return f'calendario {reference} condiviso da più attività: allocazioni non attribuite alla singola QA Epic'
         allocations = self.allocations.get(reference.upper(), [])
+        active = phase in ('planned', 'in-progress') and category != 'done'
         if not allocations:
-            return 'nessuna allocazione trovata nel periodo del foglio'
+            message = 'nessuna allocazione trovata nel periodo del foglio'
+            if active:
+                severity = '🔴' if phase == 'in-progress' else '🟠'
+                return f'**{severity} Pianificazione · {message}.**'
+            return message
         planned, current, other = self.assigned_allocations(item)
         preparation = [entry for entry in current if not entry[3]]
         execution = [entry for entry in current if entry[3]]
@@ -217,15 +222,24 @@ class Schedule:
                     parts.append(f'**Scostamento dalla stima: {delta:+g} gg/uomo.**' if delta else '**Allocazione coerente con la stima.**')
                 else:
                     parts.append(f'scostamento dal previsto: {delta:+g} gg/uomo' if delta else 'effort pianificato coerente con la stima')
-            if last < self.today:
-                parts.append('**Termine pianificato superato: completamento da verificare.**' if formatted else
-                             'termine pianificato superato: completamento da verificare')
-            elif (last - self.today).days <= 3:
-                days = (last - self.today).days
-                message = ('termine pianificato oggi' if days == 0 else
-                           'termine pianificato domani' if days == 1 else
-                           f'termine pianificato tra {days} giorni')
-                parts.append(f'**{message.capitalize()}.**' if formatted else message)
+                if active and not (self.start or self.end) and estimate > 0 and abs(delta) > estimate * 0.2:
+                    parts.append(f'**🟠 Pianificazione · scostamento oltre il 20% ({delta / estimate:+.1%}).**')
+            if active and validation and last > validation:
+                parts.append(f'**🔴 Pianificazione · fine preparazione il {last:%d/%m/%Y}, '
+                             f'dopo l’inizio della validazione del {validation:%d/%m/%Y}.**')
+            if phase is None or active:
+                if (last < self.today and phase == 'in-progress' and not missing
+                      and category in ('new', 'indeterminate') and not self.end):
+                    parts.append(f'**🔴 Avanzamento · termine del {last:%d/%m/%Y} superato con QE Epic aperta.**')
+                elif last < self.today:
+                    parts.append('**Termine pianificato superato: completamento da verificare.**' if formatted else
+                                 'termine pianificato superato: completamento da verificare')
+                elif (last - self.today).days <= 3:
+                    days = (last - self.today).days
+                    message = ('termine pianificato oggi' if days == 0 else
+                               'termine pianificato domani' if days == 1 else
+                               f'termine pianificato tra {days} giorni')
+                    parts.append(f'**{message.capitalize()}.**' if formatted else message)
         elif planned:
             parts.append('nessuna preparazione pianificata sulle risorse assegnate nel periodo')
         if execution:
