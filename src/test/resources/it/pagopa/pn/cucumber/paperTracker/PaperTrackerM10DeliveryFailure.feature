@@ -17,7 +17,7 @@ Feature: SEND - Recapito FASE 2: Gestione causale di mancato recapito M10 (Indir
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "SEND_SIMPLE_REGISTERED_LETTER"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "REFINEMENT"
-    And si verifica che la risposta tracking per la sequence "OK-Retry_RS_M10" contenga tutti gli elementi attesi e che sia strutturalmente valida
+    And si verifica che la risposta tracking per la sequence "OK-Retry_RS_M10" certifichi il mancato recapito M10 e il corretto avvio del retry
     And si verifica che non ci siano errori per i trackingId richiesti
 
   @paperTrackerM10 @paperTrackerARRunMode

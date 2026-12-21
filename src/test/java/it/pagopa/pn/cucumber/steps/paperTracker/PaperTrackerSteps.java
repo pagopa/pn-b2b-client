@@ -6,6 +6,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
+import it.pagopa.common.polling.Poller;
+import it.pagopa.common.polling.PollingConfig;
 import it.pagopa.pn.client.b2b.generated.openapi.clients.papertracker.model.Attachment;
 import it.pagopa.pn.client.b2b.generated.openapi.clients.papertracker.model.OcrRequest;
 import it.pagopa.pn.client.b2b.generated.openapi.clients.papertracker.model.PaperEvent;
@@ -43,16 +45,19 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
@@ -63,6 +68,7 @@ import java.util.stream.Stream;
 import static it.pagopa.pn.client.b2b.pa.domain.Costanti.PREPARE_ANALOG_DOMICILE;
 import static it.pagopa.pn.client.b2b.pa.domain.Costanti.PREPARE_SIMPLE_REGISTERED_LETTER;
 import static it.pagopa.pn.client.b2b.pa.domain.Costanti.REFINEMENT;
+import static it.pagopa.pn.client.b2b.pa.domain.Costanti.REQUEST_ACCEPTED;
 import static it.pagopa.pn.client.b2b.pa.domain.Costanti.SEND_ANALOG_FEEDBACK;
 import static it.pagopa.pn.client.b2b.pa.domain.Costanti.SEND_ANALOG_PROGRESS;
 import static it.pagopa.pn.client.b2b.pa.domain.Costanti.SEND_SIMPLE_REGISTERED_LETTER_PROGRESS;
@@ -75,6 +81,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class PaperTrackerSteps {
     private static final String TRACKINGS_ELEMENT_NOT_FOUND = "La risposta di /trackings non contiene tutti gli elementi presenti in timeline!";
     private static final String RECAG012 = "RECAG012";
+    private static final Duration TRACKINGS_WAIT_PER_ATTEMPT = Duration.ofMinutes(5);
+    // I cinque tentativi M10 richiedono circa mezz'ora: in TEST il quinto RECRN002C è arrivato ~28 min dopo il primo
+    private static final Duration MAX_RETRY_BLOCK_WAIT = Duration.ofMinutes(40);
+    private static final PollingConfig TIMELINE_SEQUENCE_POLLING = PollingConfig.of(Duration.ofMinutes(10), Duration.ofSeconds(30));
     private static final String OUTPUTS_RESPONSE_ELEMENT_NOT_FOUND = "La risposta di /outputs non contiene tutti gli elementi previsti che sono presenti in timeline!";
     private static final Map<String, AdditionalDetailsValidator> VALIDATORS = Map.of(
             "ocrDataResultPayload", new OcrDataResultPayloadValidator(),
@@ -155,7 +165,7 @@ public class PaperTrackerSteps {
         TrackingsRequest request = new TrackingsRequest().trackingIds(trackingKeys);
         Map<Integer, List<NotificationEvent>> expectedEvents = eventTimelineParser.parse(PaperTrackerTrackingSequence.getByName(sequenceName).getEvents());
 
-        await().atMost(Duration.ofMinutes(5))
+        await().atMost(trackingsWaitFor(expectedEvents))
                 .pollInterval(Duration.ofSeconds(30))
                 .untilAsserted(() -> {
                     responseTracking = paperTrackerClient.retrieveTrackerEvents(request);
@@ -174,7 +184,7 @@ public class PaperTrackerSteps {
                                         }
                                         return 0;
                                     },
-                                    t -> t.getEvents().stream()
+                                    t -> withoutRepeatedEvents(t.getEvents()).stream()
                                             .map(pe -> new NotificationEvent(pe.getStatusCode(), createAttachmentUrls(pe.getAttachments(), Attachment::getUri), pe.getDeliveryFailureCause()))
                                             .collect(Collectors.toList()),
                                     (existing, newList) -> {
@@ -241,7 +251,7 @@ public class PaperTrackerSteps {
 
                     // 3. Verifica degli eventi del tentativo 0 (M10 failure)
                     List<NotificationEvent> actualAttempt0Events = initialAttempt.getEvents() != null
-                            ? initialAttempt.getEvents().stream()
+                            ? withoutRepeatedEvents(initialAttempt.getEvents()).stream()
                             .map(pe -> new NotificationEvent(pe.getStatusCode(), createAttachmentUrls(pe.getAttachments(), Attachment::getUri), pe.getDeliveryFailureCause()))
                             .collect(Collectors.toList())
                             : Collections.emptyList();
@@ -437,6 +447,33 @@ public class PaperTrackerSteps {
         return list.stream().filter(item -> !deliveryDetailsList.contains(item.getDeliveryDetailCode())).collect(Collectors.toCollection(ArrayList::new));
     }
 
+    // Ogni P000 atteso è un tentativo verso il consolidatore e i nuovi tentativi PCRETRY partono a distanza di alcuni minuti
+    private static Duration trackingsWaitFor(Map<Integer, List<NotificationEvent>> expectedEvents) {
+        long attempts = expectedEvents.values().stream()
+                .flatMap(List::stream)
+                .filter(event -> "P000".equals(event.getDeliveryDetailCode()))
+                .count();
+        return TRACKINGS_WAIT_PER_ATTEMPT.multipliedBy(Math.max(1, attempts));
+    }
+
+    // Lo stesso evento può comparire più volte (ripetuto dal mock o rielaborato dal tracker): si confronta una sola copia
+    private static List<PaperEvent> withoutRepeatedEvents(List<PaperEvent> events) {
+        Map<List<Object>, PaperEvent> uniqueEvents = new LinkedHashMap<>();
+        events.forEach(event -> uniqueEvents.putIfAbsent(repeatedEventKey(event), event));
+        return new ArrayList<>(uniqueEvents.values());
+    }
+
+    // Lo statusTimestamp da solo non basta: gli eventi A/B/C di una tripletta lo condividono
+    private static List<Object> repeatedEventKey(PaperEvent event) {
+        List<String> documentTypes = Optional.ofNullable(event.getAttachments()).orElse(List.of()).stream()
+                .map(Attachment::getDocumentType)
+                .filter(Objects::nonNull)
+                .sorted()
+                .toList();
+        Instant statusTimestamp = event.getStatusTimestamp() != null ? toInstant(event.getStatusTimestamp()) : null;
+        return Arrays.asList(event.getStatusCode(), statusTimestamp, event.getDeliveryFailureCause(), documentTypes);
+    }
+
     private <T> List<String> createAttachmentUrls(List<T> attachments, Function<T, String> extractor) {
         return Optional.ofNullable(attachments)
                 .orElse(List.of())
@@ -462,6 +499,20 @@ public class PaperTrackerSteps {
             }
             default -> throw new IllegalArgumentException("Tipo sconosciuto: " + type);
         }
+    }
+
+    // I WARNING (ad esempio un evento duplicato o arrivato dopo la chiusura del tracking) non bloccano il tracking
+    @And("si verifica che non ci siano errori bloccanti per i trackingId richiesti")
+    public void checkNoBlockingErrors() {
+        TrackingsRequest request = new TrackingsRequest();
+        request.setTrackingIds(trackingKeys);
+        List<TrackingError> blockingErrors = paperTrackerClient.retrieveTrackerErrors(request).getResults().stream()
+                .map(result -> result.getErrors())
+                .filter(Objects::nonNull)
+                .flatMap(List::stream)
+                .filter(error -> error.getType() != TrackingError.TypeEnum.WARNING)
+                .toList();
+        assertThat(blockingErrors).as("Non ci devono essere errori bloccanti per i trackingId richiesti").isEmpty();
     }
 
     private <T, R> void assertNoData(List<T> results, Function<T, List<R>> extractor, String message) {
@@ -636,15 +687,23 @@ public class PaperTrackerSteps {
         log.info("Creata notifica con " + sequenceName + "e IUN: " + sharedSteps.getNotificationIun());
         TimelineSequence timelineSequence = TimelineSequence.getByName(sequenceName);
         assertThat(timelineSequence).as("Sequence inesistente: " + sequenceName).isNotNull();
-        for (String eventString : timelineSequence.getEvents()) {
-            Map<String, String> data = buildDataMap(eventString);
-            Matcher m = Pattern.compile("_COUNT_(\\d+)").matcher(eventString);
-            if (m.find()) {
-                b2bSteps.checkNumberOfTimelineElementsWithCategoryFromMap(data.get("eventCategory"), Integer.parseInt(m.group(1)), data);
-            } else {
-                b2bSteps.checkIfTimelineElementExists(data.get("eventCategory"), true, data);
+        // Gli esiti cartacei possono arrivare dopo l'elemento di timeline atteso dallo scenario (per RS anche dopo il REFINEMENT)
+        Consumer<TimelineSequence> allEventsPresent = sequence -> {
+            for (String eventString : sequence.getEvents()) {
+                Map<String, String> data = buildDataMap(eventString);
+                Matcher m = Pattern.compile("_COUNT_(\\d+)").matcher(eventString);
+                if (m.find()) {
+                    b2bSteps.checkNumberOfTimelineElementsWithCategoryFromMap(data.get("eventCategory"), Integer.parseInt(m.group(1)), data);
+                } else {
+                    b2bSteps.checkIfTimelineElementExists(data.get("eventCategory"), true, data);
+                }
             }
-        }
+        };
+        Poller.pollUntil(() -> {
+            // REQUEST_ACCEPTED è già in timeline: la lettura torna subito e aggiorna la timeline usata dai controlli
+            b2bSteps.readEventUpToTimelineElement(REQUEST_ACCEPTED);
+            return timelineSequence;
+        }, allEventsPresent, TIMELINE_SEQUENCE_POLLING);
     }
 
     private Map<String, String> buildDataMap(String eventString) {
@@ -718,7 +777,7 @@ public class PaperTrackerSteps {
     @Then("si verifica che la notifica rimanga bloccata in stato DELIVERING al superamento del max retry")
     public void verifyNotificationBlockedInDeliveringOnMaxRetry() {
         ensureTrackingKeys();
-        await().atMost(Duration.ofMinutes(25))
+        await().atMost(MAX_RETRY_BLOCK_WAIT)
                 .pollInterval(Duration.ofSeconds(15))
                 .ignoreExceptionsMatching(e -> e instanceof org.springframework.web.client.RestClientException)
                 .untilAsserted(() -> {
