@@ -19,11 +19,11 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
 
 
 # ***********************************************
-# **** 1 - Controlli all'invio della notifica bonaria
+# **** 1 - Notifica bonaria senza indirizzo fisico dell'ente
 # ***********************************************
 
   @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
-  Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_01_1] Come ente mittente invio una notifica bonaria verso PF senza indirizzo fisico su una campagna che usa solo l'indirizzo dell'ente e ricevo errore
+  Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_01_1] Come ente mittente invio una notifica bonaria verso PF senza indirizzo fisico su una campagna che usa solo l'indirizzo dell'ente e la notifica viene rifiutata senza interrogare i registri nazionali
     Given la campagna "CampAnalogicOnlySender" del "Comune_Multi" cerca l'indirizzo fisico solo tra quelli dell'ente
     And l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
       | campaignId       | CampAnalogicOnlySender                 |
@@ -31,8 +31,9 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
       | taxId            | ${Utenza con Indirizzo Valido da ANPR} |
       | physical_address | ${PHYSICAL_ADDRESS_NULL}               |
       | messageId        | ${NEW-IT}                              |
-    When l'invio della notifica bonaria fallisce
-    Then si riceve errore 400
+    When viene inviata una nuova notifica bonaria e si attende che vada in stato "REFUSED"
+    Then non c'è nessun tentativo di recupero dell'indirizzo fisico
+    And la notifica bonaria è stata rifiutata per l'errore: "PHYSICAL_ADDRESS_VALIDATION"
 
   @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
   Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_01_2] Come ente mittente invio una notifica bonaria verso PF senza indirizzo fisico su una campagna che usa prima l'indirizzo dell'ente e il servizio utilizzerà quello dei registri nazionali
@@ -47,6 +48,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     Then i registri nazionali vengono interrogati e il loro indirizzo fisico viene usato
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
     And la notifica bonaria è spedita all'indirizzo restituito dai registri nazionali
+    And l'invio cartaceo della comunicazione bonaria del destinatario 0 riporta come fonte dell'indirizzo "ANPR"
     And su data-vault l'indirizzo della notifica bonaria è quello restituito dai registri nazionali
 
   @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
@@ -79,6 +81,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     Then l'indirizzo fisico indicato dall'ente viene usato
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
     And la notifica bonaria è spedita all'indirizzo indicato dall'ente
+    And l'invio cartaceo della comunicazione bonaria del destinatario 0 riporta come fonte dell'indirizzo "MITTENTE"
     And su data-vault l'indirizzo della notifica bonaria è quello indicato dall'ente
 
   @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
@@ -93,6 +96,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     When viene inviata una nuova notifica bonaria e si attende che vada in stato "REFUSED"
     Then l'indirizzo fisico indicato dall'ente viene scartato perché non postalizzabile
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
+    And la notifica bonaria è stata rifiutata per l'errore: "PHYSICAL_ADDRESS_VALIDATION"
 
 
 # ***********************************************
@@ -111,6 +115,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     Then l'indirizzo fisico indicato dall'ente viene usato
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
     And la notifica bonaria è spedita all'indirizzo indicato dall'ente
+    And l'invio cartaceo della comunicazione bonaria del destinatario 0 riporta come fonte dell'indirizzo "MITTENTE"
     And su data-vault l'indirizzo della notifica bonaria è quello indicato dall'ente
 
   @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
@@ -127,6 +132,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     And i registri nazionali vengono interrogati e il loro indirizzo fisico viene usato
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
     And la notifica bonaria è spedita all'indirizzo restituito dai registri nazionali
+    And l'invio cartaceo della comunicazione bonaria del destinatario 0 riporta come fonte dell'indirizzo "ANPR"
     And su data-vault l'indirizzo della notifica bonaria è quello restituito dai registri nazionali
 
   @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
@@ -143,6 +149,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     And i registri nazionali vengono interrogati e il loro indirizzo fisico viene usato
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
     And la notifica bonaria è spedita all'indirizzo restituito dai registri nazionali
+    And l'invio cartaceo della comunicazione bonaria del destinatario 0 riporta come fonte dell'indirizzo "REGISTRO_IMPRESE"
     And su data-vault l'indirizzo della notifica bonaria è quello restituito dai registri nazionali
 
   @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
@@ -158,6 +165,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     Then l'indirizzo fisico indicato dall'ente viene scartato perché non postalizzabile
     And i registri nazionali vengono interrogati e il loro indirizzo fisico viene scartato perché non postalizzabile
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
+    And la notifica bonaria è stata rifiutata per l'errore: "PHYSICAL_ADDRESS_VALIDATION"
 
   @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
   Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_03_5] Come ente mittente invio una notifica bonaria verso PF con un indirizzo fisico non postalizzabile, i registri nazionali non hanno un indirizzo e la notifica viene rifiutata
@@ -172,6 +180,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     Then l'indirizzo fisico indicato dall'ente viene scartato perché non postalizzabile
     And i registri nazionali vengono interrogati ma non hanno un indirizzo fisico
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
+    And la notifica bonaria è stata rifiutata per l'errore: "PHYSICAL_ADDRESS_VALIDATION"
 
   @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
   Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_03_6] Come ente mittente invio una notifica bonaria verso PF con un indirizzo fisico non postalizzabile, i registri nazionali sono in errore e la notifica viene rifiutata
@@ -186,6 +195,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     Then l'indirizzo fisico indicato dall'ente viene scartato perché non postalizzabile
     And i registri nazionali vengono interrogati ma rispondono con un errore
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
+    And la notifica bonaria è stata rifiutata per l'errore: "PHYSICAL_ADDRESS_VALIDATION"
 
 
 # ***********************************************
@@ -204,6 +214,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     Then i registri nazionali vengono interrogati e il loro indirizzo fisico viene usato
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
     And la notifica bonaria è spedita all'indirizzo restituito dai registri nazionali
+    And l'invio cartaceo della comunicazione bonaria del destinatario 0 riporta come fonte dell'indirizzo "ANPR"
     And su data-vault l'indirizzo della notifica bonaria è quello restituito dai registri nazionali
 
   @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
@@ -219,6 +230,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     And l'indirizzo fisico indicato dall'ente viene usato
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
     And la notifica bonaria è spedita all'indirizzo indicato dall'ente
+    And l'invio cartaceo della comunicazione bonaria del destinatario 0 riporta come fonte dell'indirizzo "MITTENTE"
     And su data-vault l'indirizzo della notifica bonaria è quello indicato dall'ente
 
   @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
@@ -234,6 +246,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     And l'indirizzo fisico indicato dall'ente viene usato
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
     And la notifica bonaria è spedita all'indirizzo indicato dall'ente
+    And l'invio cartaceo della comunicazione bonaria del destinatario 0 riporta come fonte dell'indirizzo "MITTENTE"
     And su data-vault l'indirizzo della notifica bonaria è quello indicato dall'ente
 
   @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
@@ -249,6 +262,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     And l'indirizzo fisico indicato dall'ente viene usato
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
     And la notifica bonaria è spedita all'indirizzo indicato dall'ente
+    And l'invio cartaceo della comunicazione bonaria del destinatario 0 riporta come fonte dell'indirizzo "MITTENTE"
     And su data-vault l'indirizzo della notifica bonaria è quello indicato dall'ente
 
   @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
@@ -263,6 +277,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     When viene inviata una nuova notifica bonaria e si attende che vada in stato "REFUSED"
     Then i registri nazionali vengono interrogati ma non hanno un indirizzo fisico
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
+    And la notifica bonaria è stata rifiutata per l'errore: "PHYSICAL_ADDRESS_VALIDATION"
 
   @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
   Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_04_6] Come ente mittente invio una notifica bonaria verso PF con un indirizzo fisico non postalizzabile, anche quello dei registri nazionali non è postalizzabile e la notifica viene rifiutata
@@ -277,6 +292,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     Then i registri nazionali vengono interrogati e il loro indirizzo fisico viene scartato perché non postalizzabile
     And l'indirizzo fisico indicato dall'ente viene scartato perché non postalizzabile
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
+    And la notifica bonaria è stata rifiutata per l'errore: "PHYSICAL_ADDRESS_VALIDATION"
 
 
 # ***********************************************
@@ -297,6 +313,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     And i registri nazionali vengono interrogati e il loro indirizzo fisico viene usato
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
     And la notifica bonaria è spedita all'indirizzo restituito dai registri nazionali
+    And l'invio cartaceo della comunicazione bonaria del destinatario 0 riporta come fonte dell'indirizzo "ANPR"
     And su data-vault l'indirizzo della notifica bonaria è quello restituito dai registri nazionali
 
 
@@ -324,3 +341,24 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     And vengono letti gli eventi dello stream del "Comune_Multi" fino all'elemento di timeline "NORMALIZED_ADDRESS" con la versione "V30"
     And viene modificato lo stato dell'apiKey in "BLOCK"
     And l'apiKey viene cancellata
+
+
+# ***********************************************
+# **** 7 - Ente non abilitato in precedenza alla ricerca sui registri nazionali
+# ***********************************************
+
+  @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
+  Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_07_1] Come ente mittente non abilitato in precedenza alla ricerca sui registri nazionali invio una notifica bonaria verso PF senza indirizzo fisico e il servizio utilizzerà quello dei registri nazionali
+    Given la campagna "CampAnalogic" del "Comune_Root" non specifica dove cercare l'indirizzo fisico
+    And l'ente mittente "Comune_Root" compila una notifica bonaria con i seguenti dati:
+      | campaignId       | CampAnalogic                           |
+      | recipientType    | PF                                     |
+      | taxId            | ${Utenza con Indirizzo Valido da ANPR} |
+      | physical_address | ${PHYSICAL_ADDRESS_NULL}               |
+      | messageId        | ${NEW-IT}                              |
+    When viene inviata una nuova notifica bonaria e si attende che vada in stato "ACCEPTED"
+    Then i registri nazionali vengono interrogati e il loro indirizzo fisico viene usato
+    And non ci sono altri tentativi di recupero dell'indirizzo fisico
+    And la notifica bonaria è spedita all'indirizzo restituito dai registri nazionali
+    And l'invio cartaceo della comunicazione bonaria del destinatario 0 riporta come fonte dell'indirizzo "ANPR"
+    And su data-vault l'indirizzo della notifica bonaria è quello restituito dai registri nazionali
