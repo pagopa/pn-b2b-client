@@ -2,7 +2,7 @@ package it.pagopa.pn.interop.cucumber.steps.purpose;
 
 import it.pagopa.interop.generated.openapi.clients.bff.model.Purpose;
 import it.pagopa.interop.generated.openapi.clients.bff.model.PurposeVersion;
-import it.pagopa.interop.generated.openapi.clients.bff.model.PurposeVersionDocument;
+import it.pagopa.interop.generated.openapi.clients.bff.model.PurposeVersionSignedDocument;
 import it.pagopa.interop.generated.openapi.clients.bff.model.PurposeVersionState;
 import it.pagopa.interop.purpose.service.IPurposeApiClient;
 import it.pagopa.pn.interop.cucumber.steps.ClientTokenConfigurator;
@@ -55,10 +55,10 @@ class PurposeRiskAnalysisAssignmentDeniedStepsTest {
         PurposeRiskAnalysisAssignmentDeniedSteps steps = new PurposeRiskAnalysisAssignmentDeniedSteps(context, configurator);
         steps.rememberAssignment();
 
-        PurposeVersionDocument generatedDoc = new PurposeVersionDocument().id(UUID.randomUUID());
+        PurposeVersionSignedDocument generatedDoc = new PurposeVersionSignedDocument().id(UUID.randomUUID());
         Purpose afterAsyncDoc = new Purpose().id(purposeId).title("Originale")
-                .currentVersion(new PurposeVersion().id(versionId).state(PurposeVersionState.ACTIVE).riskAnalysisDocument(generatedDoc))
-                .versions(List.of(new PurposeVersion().id(versionId).state(PurposeVersionState.ACTIVE).riskAnalysisDocument(generatedDoc)));
+                .currentVersion(new PurposeVersion().id(versionId).state(PurposeVersionState.ACTIVE).signedContract(generatedDoc))
+                .versions(List.of(new PurposeVersion().id(versionId).state(PurposeVersionState.ACTIVE).signedContract(generatedDoc)));
         when(client.getPurpose(purposeId)).thenReturn(afterAsyncDoc);
         when(client.getPurposeMetadataVersion(purposeId)).thenReturn(4);
 

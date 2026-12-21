@@ -76,6 +76,7 @@ Feature: Archiviazione documentale e verifica firma/marca temporale
     When l'utente aggiorna la stima di carico per quella finalità restando entro la soglia
     And si ottiene status code 200 e la nuova versione della finalità è stata creata in stato "ACTIVE" con la nuova stima di carico
     When l'utente scarica il documento di analisi del rischio
+    Then si ottiene status code 200
     And verifica che a fronte dell'evento NewPurposeVersionActivated venga generato nell'opportuno bucket S3 STANDARD un RISK_ANALYSIS_DOC
     And verifica che il file contenga le opportune informazioni
     And verifica che a fronte dell'evento NewPurposeVersionActivated venga generato nell'opportuno bucket S3 WORM un RISK_ANALYSIS_DOC

@@ -12,6 +12,33 @@ from recap import Recap, main, planning_summary
 
 
 class RecapTest(unittest.TestCase):
+    def test_without_branch_keeps_planning_and_jira_without_technical_alerts(self):
+        recap, item = self.started_recap()
+        item.update(sequence=1, strategies=['NRT TM STANDARD'], priority='Medium', size=2)
+        recap.jira_statuses['QA-123'] = {'name': 'In corso', 'category': 'indeterminate'}
+        release = {'status': 'in-progress', 'version': '1', 'work-items': [item]}
+        with (patch.object(recap, 'pst_summary') as pst, patch.object(recap, 'branch_status') as branch,
+              patch.object(recap, 'progress_warning') as warning, patch.object(recap, 'pr_status') as pr):
+            report = '\n'.join(recap.release_lines('interop', Path('1.yaml'), release))
+        for check in (pst, branch, warning, pr):
+            check.assert_not_called()
+        for value in ('QA-123', 'PIN-1', 'Alice Example', 'In corso', 'Effort previsto', 'senza branch'):
+            self.assertIn(value, report)
+
+    def test_two_repos_one_pst_and_one_effort(self):
+        path = self.manifest()
+        path.write_text(path.read_text().replace('repo: pn-b2b-client', 'repos: [pn-b2b-client, qe_suit]'))
+        recap = Recap(self.repo, github=True)
+        with (patch.object(recap, 'workflow_status', return_value=[]),
+              patch.object(recap, 'pr_status', side_effect=['PR in Draft', 'PR non presente']),
+              patch.object(recap, 'merged_status', return_value='PR integrata'),
+              patch.object(recap, 'pst_summary', return_value='PST disponibile') as pst):
+            text = recap.render()
+        pst.assert_called_once()
+        self.assertEqual(text.count('**QA-123 · PIN-1'), 1)
+        self.assertIn('`pn-b2b-client` · branch presente; PR in Draft', text)
+        self.assertIn('`qe_suit` · PR integrata', text)
+
     def test_non_string_status_warns_without_blocking_valid_releases(self):
         for status in ('[in-progress]', '{state: in-progress}', 'null', '123'):
             with self.subTest(status=status):

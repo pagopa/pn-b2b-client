@@ -2,7 +2,7 @@ name: Generate Recap
 
 on:
   schedule:
-    - cron: '20 17 * * *'
+    - cron: '10 17 * * *'
       timezone: Europe/Rome
   workflow_dispatch:
     inputs:

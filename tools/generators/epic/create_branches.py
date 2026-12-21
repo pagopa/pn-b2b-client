@@ -9,6 +9,7 @@ from urllib import error, parse, request
 import yaml
 
 from epic_generator import ISSUE_KEY, fill_manifest_field
+from release_repositories import repositories
 
 
 def github_call(token: str, method: str, path: str, body: dict | None = None) -> dict:
@@ -32,23 +33,26 @@ def create_branches(path: Path, results: list[dict], tokens: dict[str, str], cal
     items = {(item["id"], item["sequence"]): item
              for item in document["release"]["work-items"]}
     requested = []
+    updates = []
     for result in results:
         identity = (result["work_item"], result["sequence"])
         item = items.get(identity)
         if item is None or item.get("qa_epic") != result["qa_epic"]:
             raise ValueError(f"Manifest and Jira result differ for {identity}")
-        repo = item.get("repo")
-        if repo not in ("qe_suit", "pn-b2b-client"):
-            raise ValueError(f"Missing or invalid repo for {identity}")
+        names = repositories(item)
         key = result["qa_epic"]
         if not ISSUE_KEY.fullmatch(key) or not key.startswith("QA-"):
             raise ValueError(f"Invalid QA Epic key: {key}")
+        if not names:
+            continue
         branch = f"feature/{key}"
         if item.get("branch"):
             if item["branch"] != branch:
                 raise ValueError(f"Existing branch differs from {branch} for {identity}")
             continue
-        requested.append({**result, "repo": repo, "branch": branch})
+        updates.append({**result, "branch": branch})
+        for repo in names:
+            requested.append({**result, "repo": repo, "branch": branch})
 
     if not requested:
         return []
@@ -71,7 +75,7 @@ def create_branches(path: Path, results: list[dict], tokens: dict[str, str], cal
             print(f"Created {repo}:{item['branch']}", flush=True)
         else:
             print(f"Reused {repo}:{item['branch']}", flush=True)
-    fill_manifest_field(path, requested, "branch")
+    fill_manifest_field(path, updates, "branch")
     return requested
 
 

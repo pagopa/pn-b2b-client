@@ -25,10 +25,15 @@ import static io.cucumber.junit.platform.engine.Constants.*;
         @ConfigurationParameter(key = "junit.jupiter.execution.parallel.enabled", value = "true"),
         @ConfigurationParameter(key = "junit.jupiter.execution.parallel.mode.default", value = "concurrent"),
 
-        // abilita parallelismo Cucumber
+        // Parallelismo Cucumber proporzionale ai processori disponibili alla JVM.
+        @ConfigurationParameter(key = PARALLEL_EXECUTION_ENABLED_PROPERTY_NAME, value = "true"),
+        @ConfigurationParameter(key = PARALLEL_CONFIG_STRATEGY_PROPERTY_NAME, value = "dynamic"),
+        @ConfigurationParameter(key = PARALLEL_CONFIG_DYNAMIC_FACTOR_PROPERTY_NAME, value = "5"),
+        // Limita i worker compensativi a due volte il parallelismo desiderato.
+        @ConfigurationParameter(key = "cucumber.execution.parallel.config.dynamic.max-pool-size-factor", value = "2"),
         @ConfigurationParameter(key = EXECUTION_MODE_FEATURE_PROPERTY_NAME, value = "concurrent"),
 })
-@ExcludeTags({"wait_for_fix", "ignore", "adeguamento-analisi-rischio", "certifiedDiscreteAttributeFlagOn", "nuovi-operatori-off", "data-pagination", "m2m-ra-review", "m2m-ra-events"})
+@ExcludeTags({"wait_for_fix", "ignore", "adeguamento-analisi-rischio", "certifiedDiscreteAttributeFlagOff", "nuovi-operatori-off", "data-pagination", "m2m-ra-review", "m2m-ra-events"})
 @IncludeTags({
         // BFF
         "agreement", "attribute", "descriptor", "document", "eservice", "purpose", "daily_calls_update_request",

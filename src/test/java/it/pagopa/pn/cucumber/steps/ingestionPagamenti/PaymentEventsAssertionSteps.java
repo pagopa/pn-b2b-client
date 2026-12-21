@@ -30,6 +30,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -59,6 +60,7 @@ public class PaymentEventsAssertionSteps {
     private static final String IO_PAYMENT_PROGRESS = "SEND_DIGITAL_MESSAGE_PROGRESS";
     private static final String IO_PAYMENT_PROGRESS_CODE = "PAID";
     private static final String APP_IO_PAYMENT_SOURCE_CHANNEL = "IO";
+    private static final String PAGOPA_DEFAULT_PAYMENT_SOURCE_CHANNEL = "NODO";
     private static final String COST_VALIDATION_REQUEST = "NOTIFICATION_COST_VALIDATION_REQUEST";
     private static final String COST_VALIDATION_RESPONSE = "NOTIFICATION_COST_VALIDATION_RESPONSE";
     private static final String COST_VALIDATION_ELEMENT_PREFIX = "NOTIFICATION_COST_VALIDATION";
@@ -184,18 +186,23 @@ public class PaymentEventsAssertionSteps {
     }
 
     /**
-     * Lo stream viene riletto dall'inizio per tutto il tempo di propagazione verso pn-stream. Deve contenere eventi
-     * della notifica, altrimenti l'assenza dell'elemento non sarebbe significativa.
+     * Lo stream viene letto per tutto il tempo di propagazione verso pn-stream. Ogni lettura oltre la prima pagina
+     * conferma gli eventi letti, che non vengono più restituiti: si accumulano quindi gli eventi visti in tutte le
+     * letture. Devono esserci eventi della notifica, altrimenti l'assenza dell'elemento non sarebbe significativa.
      */
     private void assertElementNotStreamed(String elementIdPrefix) {
         UUID streamId = webhookSteps.getStreamId(STREAM_VERSION);
         String iun = sharedSteps.getNotificationIun();
-        List<ProgressResponseElementV30> events = assertHoldsFor(settings.getStreamPropagationDelay(), STREAM_POLL_INTERVAL,
-                () -> streamEventsOf(streamId, iun),
+        Map<String, ProgressResponseElementV30> seen = new LinkedHashMap<>();
+        assertHoldsFor(settings.getStreamPropagationDelay(), STREAM_POLL_INTERVAL,
+                () -> {
+                    streamEventsOf(streamId, iun).forEach(event -> seen.putIfAbsent(event.getEventId(), event));
+                    return List.copyOf(seen.values());
+                },
                 streamed -> assertThat(streamed.stream().map(this::streamedElementId).toList())
                         .as("Lo stream dell'ente non deve esporre elementi %s della notifica %s", elementIdPrefix, iun)
                         .noneMatch(elementId -> elementId != null && elementId.startsWith(elementIdPrefix)));
-        assertThat(events).as("Lo stream dell'ente non contiene eventi della notifica %s", iun).isNotEmpty();
+        assertThat(seen).as("Lo stream dell'ente non contiene eventi della notifica %s", iun).isNotEmpty();
     }
 
     private String streamedElementId(ProgressResponseElementV30 event) {
@@ -275,9 +282,38 @@ public class PaymentEventsAssertionSteps {
                 .isEqualTo(1);
     }
 
+    @Then("la comunicazione bonaria riporta la data di pagamento comunicata da pagoPA")
+    public void informalPaymentDateFromPagoPa() {
+        informalPaymentWrittenBy("pagoPA");
+    }
+
+    @Then("la comunicazione bonaria riporta il canale di pagamento predefinito del Nodo pagoPA")
+    public void informalPaymentDefaultChannel() {
+        assertThat(context.getPagoPaPaymentChannel()).as("Il pagamento pagoPA dello scenario riportava un canale").isNull();
+        assertInformalPaymentSourceChannel(PAGOPA_DEFAULT_PAYMENT_SOURCE_CHANNEL);
+    }
+
+    @Then("la comunicazione bonaria riporta il canale di pagamento comunicato da pagoPA")
+    public void informalPaymentChannelFromPagoPa() {
+        assertThat(context.getPagoPaPaymentChannel()).as("Il pagamento pagoPA dello scenario non riportava un canale").isNotNull();
+        assertInformalPaymentSourceChannel(context.getPagoPaPaymentChannel());
+    }
+
     /**
-     * Il paymentSourceChannel non distingue i canali (vedi {@link PaymentChannel}): solo il PAYMENT scritto da pagoPA
-     * ha come eventTimestamp la data di pagamento pubblicata dal test.
+     * Verifica prima che il PAYMENT sia stato scritto dal pagamento pagoPA, così il canale letto è il suo.
+     */
+    private void assertInformalPaymentSourceChannel(String expectedChannel) {
+        informalPaymentWrittenBy("pagoPA");
+        InformalTimelineElementDetailsV1 details = elementsOf(sharedSteps.getSentInformalSentNotificationLastVersion().getTimeline(), INFORMAL_PAYMENT)
+                .get(0).getDetails();
+        assertThat(details.getPaymentSourceChannel())
+                .as("Canale di pagamento del %s della comunicazione bonaria %s", INFORMAL_PAYMENT, sharedSteps.getNotificationIun())
+                .isEqualTo(expectedChannel);
+    }
+
+    /**
+     * Il PAYMENT scritto da pagoPA si riconosce dalla data di pagamento pubblicata dal test: il canale dipende da
+     * quello riportato nell'evento.
      */
     @Then("l'elemento PAYMENT della comunicazione bonaria è stato scritto dal pagamento comunicato da {string}")
     public void informalPaymentWrittenBy(String channel) {

@@ -30,14 +30,14 @@ public class AgreementEServiceProducerListingStep {
     public void requireEServiceListingOperation() {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
         sharedStepsContext.getHttpCallExecutor().performCall(
-                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(0, 50, null, List.of())
+                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(0, 50, null)
         );
     }
 
     @When("l'utente richiede una operazione di listing degli e-services che hanno una richiesta di fruizione attiva limitata ai primi {int} e-services")
     public void requireEServiceListingOperationWithLimit(int limit) {
         sharedStepsContext.getHttpCallExecutor().performCall(
-                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(0, limit, null, List.of())
+                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(0, limit, null)
         );
     }
 
@@ -46,7 +46,7 @@ public class AgreementEServiceProducerListingStep {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
         sharedStepsContext.getHttpCallExecutor().performCall(
                 () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(
-                        offset, 10, String.valueOf(sharedStepsContext.getTestSeed()), List.of()
+                        offset, 10, String.valueOf(sharedStepsContext.getEServiceNameSeed())
                 )
         );
     }
@@ -54,9 +54,9 @@ public class AgreementEServiceProducerListingStep {
     @When("l'utente richiede una operazione di listing degli e-services che hanno una richiesta di fruizione attiva filtrando per la keyword {string}")
     public void requireEServiceListingOperationWithOffset(String keyword) {
         clientTokenConfigurator.setBearerToken(sharedStepsContext.getUserToken());
-        String query = String.format("%s-%s", sharedStepsContext.getTestSeed(), keyword);
+        String query = String.format("%s-%s", sharedStepsContext.getEServiceNameSeed(), keyword);
         sharedStepsContext.getHttpCallExecutor().performCall(
-                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(0, 10, query, List.of())
+                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(0, 10, query)
         );
     }
 
@@ -67,16 +67,11 @@ public class AgreementEServiceProducerListingStep {
 
     @Then("^l'utente recupera la lista di e-service in erogazione e (non |)contiene il (vecchio|nuovo) e-service creato con filtro:$")
     public void getProducerEServiceListWithName(String operation, String eServiceRef, DataTable data) {
-        List<AgreementState> stateFilterList;
         String namePart;
         if (data != null) {
             Map<String, String> filterMap = data.asMap(String.class, String.class);
-            stateFilterList = Arrays.stream(filterMap.get("agreementState").split(","))
-                    .map(AgreementState::valueOf)
-                    .toList();
             namePart = filterMap.getOrDefault("namePart", null);
         } else {
-            stateFilterList = new ArrayList<>();
             namePart = null;
         }
 
@@ -86,18 +81,20 @@ public class AgreementEServiceProducerListingStep {
 
         IHttpExecutor httpCallExecutor = sharedStepsContext.getHttpCallExecutor();
 
-        // Recupera il conteggio degli e-service da controllare basato sul filtro scelto
-        // offset avrà uno scarto di 10 e-service, tra max limit 50 e -40 al conteggio totale
-        // perché facendo più tentativo, se viene creato qualche nuovo e-service, non si perderà
+        // Recupera il conteggio degli e-service da controllare basato sul filtro scelto.
+        // Si considera che nel corso del test massimo 10 e-service potrebbero essere creati da altri test.
+        // I più recenti sono all'ultimo, quindi si prende il conteggio totale e si retrocede di 40,
+        // poi si imposta il limite massimo di 50 e potrebbe leggere dai 40 ai 50 e-service in base a
+        // quelli eventualmente nuovi arrivati. Facendo più tentativi dovrebbe catturare quello atteso.
         httpCallExecutor.performCall(
-                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(0, 1, namePart, stateFilterList)
+                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(0, 1, namePart)
         );
         Assertions.assertEquals(HttpStatus.valueOf(200), httpCallExecutor.getResponseStatus());
         int count = ((ResponseEntity<CompactEServicesLight>) httpCallExecutor.getResponse()).getBody().getPagination().getTotalCount();
         int offset = Math.max((count - 40), 0);
 
         PollingService.makePolling(
-                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(offset, 50, namePart, stateFilterList),
+                () -> clientTokenConfigurator.getAgreementClient().getAgreementEServiceProducers(offset, 50, namePart),
                 res -> {
                     List<CompactEServiceLight> list = res.getBody().getResults();
                     boolean found = false;

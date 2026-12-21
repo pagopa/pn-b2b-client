@@ -4,7 +4,6 @@ import it.pagopa.interop.conf.InteropClientConfigs;
 import it.pagopa.interop.generated.openapi.clients.bff.ApiClient;
 import it.pagopa.interop.generated.openapi.clients.bff.api.TenantsApi;
 import it.pagopa.interop.generated.openapi.clients.bff.model.*;
-import it.pagopa.interop.generated.openapi.clients.tenant_process.model.RevokeVerifiedAttributeRequest;
 import it.pagopa.interop.tenant.service.ITenantsApi;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
@@ -144,6 +143,12 @@ public class TenantsApiClientImpl implements ITenantsApi {
     @Override
     public ResponseEntity<Void> addTenantMailWithHttpInfo(UUID tenantId, MailSeed mailSeed) {
         return tenantsApi.addTenantMailWithHttpInfo(tenantId, mailSeed);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public ResponseEntity<Void> deleteTenantMailWithHttpInfo(UUID tenantId, String mailId) {
+        return tenantsApi.deleteTenantMailWithHttpInfo(tenantId, mailId);
     }
 
     @Override

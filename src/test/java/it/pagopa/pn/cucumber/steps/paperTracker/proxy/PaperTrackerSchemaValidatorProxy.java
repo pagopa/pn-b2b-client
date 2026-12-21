@@ -16,6 +16,7 @@ public class PaperTrackerSchemaValidatorProxy {
         return switch (sequenceName) {
             case "OK_AR_INVALID_DATETIME",
                  "OK_AR_TIMESTAMP_ERR",
+                 "OK_AR-EventAfterC",
                  "OK_RIR_INVALID_DATETIME",
                  "OK_RIR_TIMESTAMP_ERR" -> new SchemaValidator(OCR_ATTACHMENTS_VALIDATOR, OCR_REQUEST_VALIDATOR);
             default -> new SchemaValidator(OCR_ATTACHMENTS_VALIDATOR, OCR_REQUEST_VALIDATOR, EVENTS_TIMESTAMP_VALIDATOR);

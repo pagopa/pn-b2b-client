@@ -64,17 +64,16 @@ public class PurposeRiskAnalysisAssignmentDeniedSteps {
                 && actualCurrent != null
                 && initialCurrent.getState() == PurposeVersionState.ACTIVE
                 && actualCurrent.getState() == PurposeVersionState.ACTIVE
-                && initialCurrent.getRiskAnalysisDocument() == null
-                && actualCurrent.getRiskAnalysisDocument() != null;
+                && initialCurrent.getSignedContract() == null
+                && actualCurrent.getSignedContract() != null;
     }
 
     private void clearRiskAnalysisDocument(Purpose purpose) {
         if (purpose.getCurrentVersion() != null) {
-            purpose.getCurrentVersion().setRiskAnalysisDocument(null);
+            purpose.getCurrentVersion().setSignedContract(null);
         }
         if (purpose.getVersions() != null) {
-            purpose.getVersions().forEach(v -> v.setRiskAnalysisDocument(null));
+            purpose.getVersions().forEach(v -> v.setSignedContract(null));
         }
     }
 }
-

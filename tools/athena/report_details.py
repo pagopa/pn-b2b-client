@@ -14,14 +14,15 @@ def source_inventory(context):
     model = context.get('semantic_layer')
     lines.append(f"- Layer semantico — {model['file']} · SHA-256 {model['sha256']}" if model else
                  '- Layer semantico — non disponibile')
-    branch = context.get('qa_branch_context', {})
-    files = branch.get('files', [])
-    lines.append(f"- Branch QA — {branch.get('repository')} / {branch.get('branch')} · "
-                 f"{branch.get('status', 'unavailable')} · commit {branch.get('commit', 'non disponibile')}")
-    for file in files:
-        lines.append(f"  - {file['path']} — " + ('escluso: ' + file['omitted'] if 'omitted' in file else 'contenuto e diff forniti'))
-    if branch.get('reason'):
-        lines.append(f"  - Motivo — {branch['reason']}")
+    branches = context.get('qa_branch_context', {})
+    for branch in branches if isinstance(branches, list) else [branches]:
+        files = branch.get('files', [])
+        lines.append(f"- Branch QA — {branch.get('repository')} / {branch.get('branch')} · "
+                     f"{branch.get('status', 'unavailable')} · commit {branch.get('commit', 'non disponibile')}")
+        for file in files:
+            lines.append(f"  - {file['path']} — " + ('escluso: ' + file['omitted'] if 'omitted' in file else 'contenuto e diff forniti'))
+        if branch.get('reason'):
+            lines.append(f"  - Motivo — {branch['reason']}")
     for page in context.get('confluence_pages', []):
         lines.append(f"- Confluence — {page.get('title', page.get('url', 'pagina'))} · "
                      f"{page['status']} · versione {page.get('version', 'non disponibile')}"

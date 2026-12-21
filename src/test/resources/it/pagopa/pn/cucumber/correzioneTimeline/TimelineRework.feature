@@ -265,8 +265,8 @@ Feature: Test relativi al SRS di correzione timeline
       | physicalAddress_address | Via@FAIL-DISCOVERYIRREPERIBILEBADCAP_890 |
       | digitalDomicile         | NULL                                     |
     And destinatario Cucumber Analogic e:
-      | digitalDomicile         | NULL                                     |
-      | physicalAddress_address | Via@FAIL-DISCOVERYIRREPERIBILEBADCAP_890 |
+      | digitalDomicile         | NULL                               |
+      | physicalAddress_address | Via@FAIL-DiscoveryIrreperibile_890 |
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     When vengono letti gli eventi fino all'elemento di timeline della notifica "COMPLETELY_UNREACHABLE"
     Then viene invocata una richiesta di rework per la notifica appena creata con i seguenti parametri:
@@ -325,8 +325,8 @@ Feature: Test relativi al SRS di correzione timeline
       | physicalAddress_address | Via@OK_AR |
       | digitalDomicile         | NULL      |
     And destinatario Cucumber Analogic e:
-      | digitalDomicile         | NULL      |
-      | physicalAddress_address | Via@ok_AR |
+      | digitalDomicile         | NULL            |
+      | physicalAddress_address | Via@OK-Retry_AR |
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     Then vengono letti gli eventi fino all'elemento di timeline della notifica "SEND_ANALOG_FEEDBACK" al tentativo "ATTEMPT_0"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "ANALOG_SUCCESS_WORKFLOW"
@@ -347,8 +347,8 @@ Feature: Test relativi al SRS di correzione timeline
       | physicalAddress_address | Via@OK_AR |
       | digitalDomicile         | NULL      |
     And destinatario Cucumber Analogic e:
-      | digitalDomicile         | NULL      |
-      | physicalAddress_address | Via@ok_AR |
+      | digitalDomicile         | NULL            |
+      | physicalAddress_address | Via@OK-Retry_AR |
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     Then vengono letti gli eventi fino all'elemento di timeline della notifica "SEND_ANALOG_FEEDBACK" al tentativo "ATTEMPT_0"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "ANALOG_SUCCESS_WORKFLOW"
@@ -397,8 +397,8 @@ Feature: Test relativi al SRS di correzione timeline
       | physicalAddress_address | Via@FAIL_DECEDUTO_AR |
       | digitalDomicile         | NULL                 |
     And destinatario Cucumber Analogic e:
-      | digitalDomicile         | NULL                 |
-      | physicalAddress_address | Via@FAIL_DECEDUTO_AR |
+      | digitalDomicile         | NULL                      |
+      | physicalAddress_address | Via@FAIL_DECEDUTO_SLOW_AR |
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     Then vengono letti gli eventi fino all'elemento di timeline della notifica "SEND_ANALOG_FEEDBACK" al tentativo "ATTEMPT_0"
     Then vengono letti gli eventi fino allo stato della notifica "RETURNED_TO_SENDER"
@@ -884,8 +884,8 @@ Feature: Test relativi al SRS di correzione timeline
       | physicalAddress_address | Via@OK_AR |
       | digitalDomicile         | NULL      |
     And destinatario Cucumber Analogic e:
-      | digitalDomicile         | NULL      |
-      | physicalAddress_address | Via@ok_AR |
+      | digitalDomicile         | NULL            |
+      | physicalAddress_address | Via@OK-Retry_AR |
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And esiste l'elemento di timeline della notifica "ANALOG_SUCCESS_WORKFLOW" per l'utente 0
     And esiste l'elemento di timeline della notifica "ANALOG_SUCCESS_WORKFLOW" per l'utente 1
@@ -981,8 +981,8 @@ Feature: Test relativi al SRS di correzione timeline
       | physicalAddress_address | Via@OK_AR |
       | digitalDomicile         | NULL      |
     And destinatario Cucumber Analogic e:
-      | digitalDomicile         | NULL      |
-      | physicalAddress_address | Via@ok_AR |
+      | digitalDomicile         | NULL            |
+      | physicalAddress_address | Via@OK-Retry_AR |
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And esiste l'elemento di timeline della notifica "ANALOG_SUCCESS_WORKFLOW" per l'utente 0
     And esiste l'elemento di timeline della notifica "ANALOG_SUCCESS_WORKFLOW" per l'utente 1

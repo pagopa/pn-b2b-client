@@ -13,6 +13,7 @@ import it.pagopa.pn.interop.cucumber.steps.datapreparationservice.BFFDataPrepara
 import it.pagopa.pn.interop.cucumber.steps.SharedStepsContext;
 import org.junit.jupiter.api.Assertions;
 
+import java.util.ArrayList;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -83,6 +84,7 @@ public class PurposeVersionCreateSteps {
     public void verifyStatusCodeAndNewPurposeVersion(String desiredState) {
         PurposeVersionResource purposeVersionResource = (PurposeVersionResource) httpCallExecutor.getResponse();
         AtomicReference<PurposeVersion> version = new AtomicReference<>();
+        boolean activeVersionExpected = "ACTIVE".equals(desiredState);
         sharedStepsContext.getPollingService().makePolling(
                 () -> clientTokenConfigurator.getPurposeApiClient().getPurpose(
                         UUID.fromString(sharedStepsContext.getPurposeCommonContext().getPurposeId())
@@ -91,12 +93,29 @@ public class PurposeVersionCreateSteps {
                     PurposeVersion purposeVersion = res.getVersions().stream()
                             .filter(v -> v.getId().equals(purposeVersionResource.getVersionId())).findAny().orElse(null);
                     version.set(purposeVersion);
-                    return purposeVersion != null;
+                    return purposeVersion != null && (!activeVersionExpected ||
+                            (res.getCurrentVersion() != null &&
+                                    purposeVersionResource.getVersionId().equals(res.getCurrentVersion().getId())));
                 },
                 "The desired purpose version was not found!"
         );
         Assertions.assertEquals(200, httpCallExecutor.getResponseStatus().value());
         Assertions.assertEquals(newDailyCalls, version.get().getDailyCalls());
         Assertions.assertEquals(desiredState, version.get().getState().getValue());
+
+        // Solo una versione attiva sostituisce la versione corrente. Una versione in
+        // WAITING_FOR_APPROVAL non deve cambiare il riferimento usato per il download.
+        if (activeVersionExpected) {
+            var purposeContext = sharedStepsContext.getPurposeCommonContext();
+            String previousVersionId = purposeContext.getVersionId();
+            String newVersionId = version.get().getId().toString();
+            var currentVersionIds = new ArrayList<>(purposeContext.getCurrentVersionIds());
+            int previousIndex = currentVersionIds.lastIndexOf(previousVersionId);
+            if (previousIndex >= 0) {
+                currentVersionIds.set(previousIndex, newVersionId);
+                purposeContext.setCurrentVersionIds(currentVersionIds);
+            }
+            purposeContext.setVersionId(newVersionId);
+        }
     }
 }

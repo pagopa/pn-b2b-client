@@ -2,7 +2,7 @@
 
 La GitHub Action manuale **Generate Epic** legge il manifest di una release da
 `develop` e prepara una QE Epic per ogni work item che non ne ha ancora una.
-Collega le Epic ai work item di prodotto, crea i branch QA e propone le chiavi
+Collega le Epic ai work item di prodotto, crea gli eventuali branch QA e propone le chiavi
 e i branch nel manifest tramite una PR da revisionare.
 
 ## Uso
@@ -13,6 +13,7 @@ Da GitHub: **Actions → Generate Epic → Run workflow → develop**. Compilare
 | --- | --- | --- |
 | `product` | `interop` | Sottocartella di `releases/` |
 | `release` | `2.26.0` | Nome del file senza `.yaml` |
+| `branch_for_epic` | `QA-123` | Facoltativo. Predispone solo i branch di questa Epic esistente, senza operazioni Jira. |
 | `apply` | Disattivato | Mostra l'anteprima senza creare nulla |
 
 Con `apply` attivato la Action esegue le modifiche in Jira e GitHub. Cerca il
@@ -24,43 +25,59 @@ ferma se non lo trova. Due prodotti possono avere release con lo stesso nome.
 Il manifest deve avere `release.status: in-progress`, una versione e almeno un
 work item. Ogni work item deve avere `id` come chiave Jira e `sequence` come
 intero positivo stabile. La coppia `(id, sequence)` deve essere unica nella
-release. Ogni work item deve indicare `repo: pn-b2b-client` oppure
-`repo: qe_suit`, cioè il repository fisico degli scenari QA. Le righe
-`qa_epic:` e `branch:` devono sempre essere presenti, anche quando sono vuote
-prima della generazione. Questa regola si applica ai manifest usati con
-`epic_generator` per le nuove release; i manifest già avviati restano intatti.
-La validazione avviene prima di qualsiasi chiamata Jira. Una `qa_epic` già
-valorizzata viene saltata. La coppia `(id, qa_epic)` valorizzata deve essere
-unica nel file. Il campo `branch` non serve alla creazione della QE Epic.
+release. Per un repository usare `repo: pn-b2b-client` o `repo: qe_suit`.
+Per una sola QE Epic su entrambi usare esclusivamente `repos: [pn-b2b-client, qe_suit]`. Il campo `branch` deve essere presente con `repo` o `repos`.
+Mantenere sempre `qa_epic`, anche vuoto. La coppia `(id, qa_epic)` valorizzata deve essere unica.
+La validazione precede le chiamate Jira.
 
-## Se `qa_epic` è già valorizzato
+Per una [verifica senza branch](../../../releases/README.md#verifica-senza-branch)
+omettere tutte e tre le chiavi Git e indicare strategie e priorità. La scelta vale per qualsiasi strategia.
+La PR di aggiornamento del manifest resta prevista anche quando si compila solo `qa_epic`.
 
-**Il generatore salta l'intero work item, incluso il setup del branch QA.**
-Questo permette di mantenere nel manifest Epic già associate e di elaborare
-soltanto i work item con `qa_epic` vuoto.
+### Descrizione Jira per le attività di sola regressione
 
-| Situazione nel manifest | Comportamento |
+Modificare [nrt-only.md](templates/nrt-only.md) per aggiornare il testo delle prossime QE Epic.
+Il generatore usa il template solo quando mancano `repo`, `repos` e `branch` e tutte le strategie
+rientrano fra `NRT TA STANDARD`, `NRT TM STANDARD`, `NRT TA AD-HOC` e `NRT TM AD-HOC`.
+Basta una strategia diversa o un repository dichiarato per mantenere la creazione ordinaria.
+
+| Segnaposto | Origine |
 | --- | --- |
-| `qa_epic` valorizzato e `branch` valorizzato | Salta il work item e lascia invariati entrambi i campi |
-| `qa_epic` valorizzato e `branch` vuoto | Salta il work item: non crea né compila il branch |
-| `qa_epic` vuoto e `branch` vuoto | In modalità `apply`, crea o recupera la QE Epic; la Action crea o riusa il branch e propone l'aggiornamento del manifest in PR |
-| `qa_epic` vuoto e `branch` valorizzato | Errore di validazione: il branch deve restare vuoto finché non viene assegnata la QE Epic |
+| `{{product}}` | Prodotto Jira ricavato dalla cartella della release |
+| `{{release}}` | Versione del manifest |
+| `{{work_item}}` | Chiave Jira del work item di prodotto |
+| `{{work_item_title}}` | Titolo dal manifest oppure summary Jira in fase di creazione |
+| `{{strategies}}` | Strategie in ordine di manifest |
+| `{{resources}}` | Nomi delle risorse pianificate oppure “Da assegnare”. L'assegnatario Jira resta invariato. |
 
-Per una `qa_epic` già valorizzata:
+Il template supporta un sottoinsieme di Markdown. Scrivere un paragrafo per riga, usare
+`#` fino a `######` per i titoli, `**testo**` per il grassetto e `- ` per le voci di elenco.
+La riga `- {{strategies}}` genera una voce per strategia. La sintassi `- [ ]` produce
+una casella testuale ☐ che il QE può modificare nel testo della descrizione.
 
-- Non crea una nuova Epic e non aggiorna quella indicata: niente modifiche a
-  label, Fix Version, stima, link o commenti.
-- Controlla il formato della chiave (per esempio `QA-19720`) e l'unicità della
-  coppia `(id, qa_epic)` nel manifest, ma **non verifica che l'Epic esista su Jira**.
-  Restano applicabili anche le altre regole di validazione del manifest.
-- Non verifica né ripristina il branch QA. Se `branch` è vuoto, occorre
-  predisporre il branch e compilare il campo manualmente.
+La preview mostra il documento ADF in `calls[0].body.fields.description`. Se manca il titolo,
+compare un segnaposto che il generatore sostituisce con il summary Jira prima della creazione.
+Un template necessario ma assente, vuoto o con segnaposto sconosciuti blocca il lotto prima delle scritture.
+Il generatore conserva la descrizione delle Epic già presenti, anche quando le recupera tramite label.
 
-**Se tutte le `qa_epic` sono già valorizzate, la Action non crea branch né apre PR.**
+### Esecuzione ordinaria
 
-Il recupero di un'Epic tramite label, descritto sotto, riguarda invece i work
-item con `qa_epic` ancora vuoto: non viene eseguito per le chiavi già inserite
-nel manifest.
+| Manifest | Comportamento con `apply` |
+| --- | --- |
+| `qa_epic` vuoto, nessuna chiave Git | Crea o recupera la QE Epic con link e commento. Compila solo `qa_epic`. |
+| `qa_epic` e `branch` vuoti, repository indicati | Crea o recupera la QE Epic, crea o riusa i branch e compila i due campi. |
+| `qa_epic` vuoto e `branch` valorizzato | Errore di validazione. |
+| `qa_epic` valorizzato | Salta l'attività, anche se `branch` è vuoto. |
+
+### Aggiungere i branch a una QE Epic esistente
+
+1. Mantenere `id`, `sequence` e `qa_epic`. Aggiungere `repo` o `repos` e la riga `branch:` vuota nel manifest su `develop`.
+2. Avviare Generate Epic con `branch_for_epic` impostato alla chiave esistente. Controllare l'anteprima.
+3. Con `apply` la Action crea o riusa `feature/<chiave>` nei repository indicati e propone una PR separata per il solo campo `branch`.
+
+La chiave deve identificare una sola riga nella release. La modalità mirata non interroga Jira,
+non elabora altre Epic e non sovrascrive un branch personalizzato. Se il nome convenzionale è
+già compilato il rilancio non modifica nulla. Per la normale generazione lasciare `branch_for_epic` vuoto.
 
 ## Funzionamento
 
@@ -112,15 +129,16 @@ file locale; branch e PR vengono creati soltanto dalla Action. Le chiavi
 create o recuperate compaiono nei log. La Action
 apre o aggiorna una singola PR per manifest usando il token GitHub del workflow;
 il repository deve consentire a GitHub Actions di creare pull request. La
-Action crea o riusa `feature/<QA-Epic-Key>` nel repository indicato da `repo`,
-partendo da `develop`, e propone anche il campo `branch` nella stessa PR.
+Action crea o riusa `feature/<QA-Epic-Key>` in ogni repository indicato, partendo dal relativo
+`develop`. Compila `branch` una sola volta dopo il successo su tutti i repository.
+Se il secondo setup fallisce, il primo branch resta disponibile per il rilancio.
 Per `pn-b2b-client` usa `GITHUB_TOKEN`; per `qe_suit` occorre configurare
 `QE_SUIT_TOKEN` come secret con permesso Contents: write su `pagopa/qe_suit`.
-I manifest storici con `repo` assente devono essere aggiornati prima di usarli
+I manifest storici con `branch` ma senza repository devono essere aggiornati prima di usarli
 con questo generatore. La ricerca Jira può non vedere immediatamente una issue
 appena creata: dopo un errore, verificare i log e Jira prima del rilancio.
 
-## Flowchart
+## Flusso ordinario
 
 ```mermaid
 flowchart TD
@@ -139,12 +157,14 @@ flowchart TD
     H -- "Ambigua o incoerente" --> K["Errore: verifica manuale"]
     I --> L["Compila qa_epic nello YAML"]
     J --> L
-    L --> M["Crea o riusa branch QA; compila branch"]
+    L --> P{"Repository indicati?"}
+    P -- "Sì" --> M["Crea o riusa i branch QA"]
+    P -- "No" --> N
     M --> N["Apre o aggiorna la PR verso develop"]
 ```
 
 Il controllo si ripete per ogni work item. La PR non è draft e richiede la
-revisione del Principal Lead. Se tutte le `qa_epic` sono già compilate, non
+revisione del Principal Lead. Nel flusso ordinario, se tutte le `qa_epic` sono già compilate, non
 vengono creati branch né aperte PR. Dopo un'interruzione, una Epic già creata
 può essere recuperata tramite la label e inserita nella PR al rilancio; un
 risultato ambiguo richiede invece una verifica manuale.

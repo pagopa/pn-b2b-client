@@ -9,6 +9,12 @@ import requests
 
 def read_statuses(keys):
     keys = sorted({key for key in keys if isinstance(key, str) and re.fullmatch(r'QA-[1-9][0-9]*', key)})
+    return read_issue_statuses(keys)
+
+
+def read_issue_statuses(keys):
+    """Also accept product issues for the contribution report."""
+    keys = sorted({key for key in keys if isinstance(key, str) and re.fullmatch(r'[A-Z][A-Z0-9]*-[1-9][0-9]*', key)})
     cloud = os.getenv('JIRA_CLOUD_ID', '').strip()
     token = os.getenv('JIRA_API_TOKEN', '').strip()
     try:

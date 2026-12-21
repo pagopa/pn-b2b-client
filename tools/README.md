@@ -14,6 +14,7 @@ repository che eseguono le suite.
 | Pianificazione dei test | [pst_generator](generators/pst/README.md) in `pn-b2b-client` | Manifest, branch QA e scenari Gherkin | PST per QA Epic nel branch `pst-output` |
 | Analisi degli esiti NRT | [RAE generator](https://github.com/pagopa/qe_suit/tree/develop/tools/rae-generator) in `qe_suit` | Report delle suite e analisi del QA | YAML RAE e Markdown, tramite Draft PR e revisione |
 | Quadro della release | [sdp_generator](generators/sdp/README.md) in `pn-b2b-client` | Manifest della release | Pagina SDP su Confluence; anteprima Markdown con `--dry-run` |
+| Contributi giornalieri | [Contribution Report](generators/contribution/README.md) in `pn-b2b-client` | Git e GitHub di `pn-b2b-client` e `qe_suit`, manifest e Jira | Report per persona delle attività dentro e fuori release |
 
 La tabella descrive gli strumenti esistenti, inclusa la pubblicazione manuale SDP. Il catalogo tecnico dei generatori di questo repository è in
 [generators/README.md](generators/README.md).
@@ -32,6 +33,33 @@ La tabella descrive gli strumenti esistenti, inclusa la pubblicazione manuale SD
 4. `sdp_generator` pubblica su Confluence la vista della release, con calendario,
    piano QA ed esclusioni. La lettura degli stati Jira e la pianificazione
    giornaliera saranno introdotte successivamente.
+
+## Stop the Line
+
+**Decisione del 14 dicembre 2026 per il processo QE 2027.** Se una non
+conformità blocca la pipeline condivisa, il ripristino ha precedenza sul
+lavoro ordinario. Chi ha introdotto la modifica interviene subito per
+correggerla. L'assegnatario della QE Epic coordina la risoluzione e verifica
+con il team che la pipeline sia tornata operativa.
+
+**Blocco globale confermato.** Se la generazione dei PST o la validazione della conversione
+Xray fallisce anche per una sola QE Epic, il workflow **Generate PST**
+conserva gli artefatti prodotti con successo e termina in errore. La
+sincronizzazione automatica Xray resta bloccata per tutte le release attive
+di quella esecuzione. Dopo la correzione, il team verifica che la nuova
+esecuzione superi la validazione e completi la sincronizzazione prevista.
+
+### Migliorie da implementare
+
+- **Job Summary** — Riportare la fase fallita, la release, la QE Epic,
+  il repository, il file, le righe interessate e la causa. Indicare
+  l'impatto globale e collegare il file, l'epica e l'esecuzione.
+- **Avviso Slack immediato** — Informare il canale del team senza attendere
+  il recap. Menzionare l'assegnatario come referente e indicare separatamente
+  l'autore della modifica solo quando è identificabile con certezza.
+- **Avviso Slack di ripristino** — Alla prima esecuzione che conferma il
+  ripristino, comunicare nello stesso canale quali anomalie sono state
+  risolte e l'esito della sincronizzazione Xray.
 
 ## Responsabilità dei dati
 
