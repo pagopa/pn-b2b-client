@@ -186,3 +186,94 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     Then l'indirizzo fisico indicato dall'ente viene scartato perché non postalizzabile
     And i registri nazionali vengono interrogati ma rispondono con un errore
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
+
+
+# ***********************************************
+# **** 4 - Campagna con prima i registri nazionali, poi l'indirizzo dell'ente
+# ***********************************************
+
+  @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
+  Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_04_1] Come ente mittente invio una notifica bonaria verso PF con un indirizzo fisico e il servizio utilizzerà quello dei registri nazionali senza verificare quello dell'ente
+    Given la campagna "CampAnalogicRegistriesSender" del "Comune_Multi" cerca l'indirizzo fisico prima nei registri nazionali, poi tra quelli dell'ente
+    And l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
+      | campaignId    | CampAnalogicRegistriesSender           |
+      | recipientType | PF                                     |
+      | taxId         | ${Utenza con Indirizzo Valido da ANPR} |
+      | messageId     | ${NEW-IT}                              |
+    When viene inviata una nuova notifica bonaria e si attende che vada in stato "ACCEPTED"
+    Then i registri nazionali vengono interrogati e il loro indirizzo fisico viene usato
+    And non ci sono altri tentativi di recupero dell'indirizzo fisico
+    And la notifica bonaria è spedita all'indirizzo restituito dai registri nazionali
+    And su data-vault l'indirizzo della notifica bonaria è quello restituito dai registri nazionali
+
+  @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
+  Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_04_2] Come ente mittente invio una notifica bonaria verso PF con un indirizzo fisico, i registri nazionali non hanno un indirizzo e il servizio utilizzerà quello dell'ente
+    Given la campagna "CampAnalogicRegistriesSender" del "Comune_Multi" cerca l'indirizzo fisico prima nei registri nazionali, poi tra quelli dell'ente
+    And l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
+      | campaignId    | CampAnalogicRegistriesSender                     |
+      | recipientType | PF                                               |
+      | taxId         | ${Utenza senza indirizzo sui registri nazionali} |
+      | messageId     | ${NEW-IT}                                        |
+    When viene inviata una nuova notifica bonaria e si attende che vada in stato "ACCEPTED"
+    Then i registri nazionali vengono interrogati ma non hanno un indirizzo fisico
+    And l'indirizzo fisico indicato dall'ente viene usato
+    And non ci sono altri tentativi di recupero dell'indirizzo fisico
+    And la notifica bonaria è spedita all'indirizzo indicato dall'ente
+    And su data-vault l'indirizzo della notifica bonaria è quello indicato dall'ente
+
+  @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
+  Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_04_3] Come ente mittente invio una notifica bonaria verso PF con un indirizzo fisico, quello dei registri nazionali non è postalizzabile e il servizio utilizzerà quello dell'ente
+    Given la campagna "CampAnalogicRegistriesSender" del "Comune_Multi" cerca l'indirizzo fisico prima nei registri nazionali, poi tra quelli dell'ente
+    And l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
+      | campaignId    | CampAnalogicRegistriesSender |
+      | recipientType | PF                           |
+      | taxId         | ${Utenza con Errore D01}     |
+      | messageId     | ${NEW-IT}                    |
+    When viene inviata una nuova notifica bonaria e si attende che vada in stato "ACCEPTED"
+    Then i registri nazionali vengono interrogati e il loro indirizzo fisico viene scartato perché non postalizzabile
+    And l'indirizzo fisico indicato dall'ente viene usato
+    And non ci sono altri tentativi di recupero dell'indirizzo fisico
+    And la notifica bonaria è spedita all'indirizzo indicato dall'ente
+    And su data-vault l'indirizzo della notifica bonaria è quello indicato dall'ente
+
+  @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
+  Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_04_4] Come ente mittente invio una notifica bonaria verso PF con un indirizzo fisico, i registri nazionali sono in errore e il servizio utilizzerà quello dell'ente
+    Given la campagna "CampAnalogicRegistriesSender" del "Comune_Multi" cerca l'indirizzo fisico prima nei registri nazionali, poi tra quelli dell'ente
+    And l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
+      | campaignId    | CampAnalogicRegistriesSender |
+      | recipientType | PF                           |
+      | taxId         | ${Utenza con errore di ANPR} |
+      | messageId     | ${NEW-IT}                    |
+    When viene inviata una nuova notifica bonaria e si attende che vada in stato "ACCEPTED"
+    Then i registri nazionali vengono interrogati ma rispondono con un errore
+    And l'indirizzo fisico indicato dall'ente viene usato
+    And non ci sono altri tentativi di recupero dell'indirizzo fisico
+    And la notifica bonaria è spedita all'indirizzo indicato dall'ente
+    And su data-vault l'indirizzo della notifica bonaria è quello indicato dall'ente
+
+  @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
+  Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_04_5] Come ente mittente invio una notifica bonaria verso PF senza indirizzo fisico, i registri nazionali non hanno un indirizzo e la notifica viene rifiutata
+    Given la campagna "CampAnalogicRegistriesSender" del "Comune_Multi" cerca l'indirizzo fisico prima nei registri nazionali, poi tra quelli dell'ente
+    And l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
+      | campaignId       | CampAnalogicRegistriesSender                     |
+      | recipientType    | PF                                               |
+      | taxId            | ${Utenza senza indirizzo sui registri nazionali} |
+      | physical_address | ${PHYSICAL_ADDRESS_NULL}                         |
+      | messageId        | ${NEW-IT}                                        |
+    When viene inviata una nuova notifica bonaria e si attende che vada in stato "REFUSED"
+    Then i registri nazionali vengono interrogati ma non hanno un indirizzo fisico
+    And non ci sono altri tentativi di recupero dell'indirizzo fisico
+
+  @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
+  Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_04_6] Come ente mittente invio una notifica bonaria verso PF con un indirizzo fisico non postalizzabile, anche quello dei registri nazionali non è postalizzabile e la notifica viene rifiutata
+    Given la campagna "CampAnalogicRegistriesSender" del "Comune_Multi" cerca l'indirizzo fisico prima nei registri nazionali, poi tra quelli dell'ente
+    And l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
+      | campaignId       | CampAnalogicRegistriesSender      |
+      | recipientType    | PF                                |
+      | taxId            | ${Utenza con Errore D01}          |
+      | physical_address | ${PHYSICAL_ADDRESS_UNDELIVERABLE} |
+      | messageId        | ${NEW-IT}                         |
+    When viene inviata una nuova notifica bonaria e si attende che vada in stato "REFUSED"
+    Then i registri nazionali vengono interrogati e il loro indirizzo fisico viene scartato perché non postalizzabile
+    And l'indirizzo fisico indicato dall'ente viene scartato perché non postalizzabile
+    And non ci sono altri tentativi di recupero dell'indirizzo fisico
