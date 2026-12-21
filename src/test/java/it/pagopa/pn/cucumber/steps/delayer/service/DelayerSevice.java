@@ -7,6 +7,7 @@ import it.pagopa.pn.cucumber.steps.delayer.client.PortfatLambdaClient;
 import it.pagopa.pn.cucumber.steps.delayer.loader.DelayerCsvLoader;
 import it.pagopa.pn.cucumber.steps.delayer.model.*;
 import it.pagopa.pn.cucumber.steps.delayer.model.enums.WorkflowSteps;
+import it.pagopa.pn.cucumber.steps.delayer.utils.DelayerPoolUtils;
 import it.pagopa.pn.cucumber.steps.delayer.utils.SenderOrderCheckResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,7 +29,9 @@ public class DelayerSevice {
     public static final int POLLING_MAX_MINUTES = 90;
     public static final String[] CSV_FILES = new String[]{"tcRankingMerged.csv", "tcSenderUnknow.csv", "tcSplitSender.csv", "tcZeroDriver.csv", "tcProvCapNonCensite.csv",
             "spedizioni_3000.csv", "tcWeeklyPrintCapacity.csv", "tcSenderUnknow_5010.csv", "notificationCancelled.csv", "tcSenderPriority.csv", "tcSenderPriorityFrozenW1.csv", "tcSenderPriorityFrozenW2.csv",
-            "tcResiduoBuonoRitardo.csv", "tcSenderPriorityDelayedNuova.csv", "tcSenderPriorityDelayedElaborata.csv", "tcSpedizioniRitardate.csv"};
+            "tcResiduoBuonoRitardo.csv", "tcSenderPriorityDelayedNuova.csv", "tcSenderPriorityDelayedElaborata.csv", "tcSpedizioniRitardate.csv",
+            "tcPoolIbrido890.csv", "tcPoolIbridoARRS.csv", "tcPoolEsclusivo.csv", "tcPoolCapSaturo.csv", "tcPoolTuttiZero.csv",
+            "tcPool890Zero.csv", "tcPoolSoloAR.csv", "tcPoolCondiviso.csv", "tcPoolProdottoNonCoperto.csv", "tcPoolSenderLimit.csv"};
 
     private final DelayerLambdaClient lambdaClient;
     private final PortfatLambdaClient portfatLambdaClient;
@@ -91,7 +94,36 @@ public class DelayerSevice {
     }
 
     public Integer getUsedCapacity(String unifiedDeliveryDriver, String geoKey, String deliveryDate) {
-        return lambdaClient.getUsedCapacity(unifiedDeliveryDriver, geoKey, deliveryDate).map(DelayerUsedCapacity::getUsedCapacity).orElse(-1);
+        return getUsedCapacity(unifiedDeliveryDriver, geoKey, deliveryDate, null);
+    }
+
+    /**
+     * Capacità usata del pool che contiene {@code product}; senza prodotto vale per il recapitista con pool unico
+     * (modalità condivisa, AS-IS). Restituisce -1 se non esiste capacità usata.
+     */
+    public Integer getUsedCapacity(String unifiedDeliveryDriver, String geoKey, String deliveryDate, String product) {
+        return getSinglePool(unifiedDeliveryDriver, geoKey, deliveryDate, product)
+                .map(DelayerUsedCapacity::getUsedCapacity)
+                .orElse(-1);
+    }
+
+    public List<DelayerUsedCapacity> getUsedCapacityPools(String unifiedDeliveryDriver, String geoKey, String deliveryDate) {
+        return lambdaClient.getUsedCapacity(unifiedDeliveryDriver, geoKey, deliveryDate);
+    }
+
+    public Optional<DelayerUsedCapacity> getUsedCapacityByPool(String unifiedDeliveryDriver, String geoKey, String deliveryDate, String product) {
+        return getSinglePool(unifiedDeliveryDriver, geoKey, deliveryDate, product);
+    }
+
+    // Senza prodotto il recapitista deve avere un solo pool: più item indicano che la chiamata va fatta per prodotto
+    private Optional<DelayerUsedCapacity> getSinglePool(String unifiedDeliveryDriver, String geoKey, String deliveryDate, String product) {
+        var items = lambdaClient.getUsedCapacity(unifiedDeliveryDriver, geoKey, deliveryDate, product);
+        if (items.size() > 1) {
+            throw new IllegalStateException(
+                    "GET_USED_CAPACITY per %s~%s (prodotto=%s) ha restituito %d pool: specificare il prodotto"
+                            .formatted(unifiedDeliveryDriver, geoKey, product, items.size()));
+        }
+        return items.stream().findFirst();
     }
 
     public Integer getCountersPrintSize(String deliveryDate) {
@@ -127,17 +159,22 @@ public class DelayerSevice {
     }
 
     public int getAvailableCapacity(String entityId, String deliveryDate) {
+        return getAvailableCapacity(entityId, deliveryDate, null);
+    }
+
+    public int getAvailableCapacity(String entityId, String deliveryDate, String product) {
         var driver = entityId.split("~")[0];
         var province = entityId.split("~")[1];
-        return getAvailableCapacity(driver, province, deliveryDate);
-
+        return getAvailableCapacity(driver, province, deliveryDate, product);
     }
 
     public int getAvailableCapacity(String driver, String province, String deliveryDate) {
-        //TODO da correggere perché sembra questo il punto del vecchio test che adesso non funziona
-        String expectedKey = driver + "~" + province;
+        return getAvailableCapacity(driver, province, deliveryDate, null);
+    }
 
-        var usedCapacity = lambdaClient.getUsedCapacity(driver, province, deliveryDate);
+    public int getAvailableCapacity(String driver, String province, String deliveryDate, String product) {
+        //TODO da correggere perché sembra questo il punto del vecchio test che adesso non funziona
+        var usedCapacity = getSinglePool(driver, province, deliveryDate, product);
 
         int declared = usedCapacity
                 .map(DelayerUsedCapacity::getDeclaredCapacity)
@@ -401,6 +438,18 @@ public class DelayerSevice {
         }
     }
 
+    public List<DelayerDeclaredCapacityItem> getDeclaredCapacityItems(String province, String deliveryDate, String product) {
+        var response = lambdaClient.getDeclaredCapacity(province, deliveryDate, product);
+        if (response == null || response.getItems() == null)
+            throw new IllegalStateException("GET_DECLARED_CAPACITY returned no items list for province " + province);
+        return response.getItems();
+    }
+
+    /**
+     * Capacità dichiarata del gruppo di prodotti che contiene {@code product}: GET_DECLARED_CAPACITY restituisce
+     * un item per pool, quindi la capacità di un pool condiviso (es. AR,RS) è contata una sola volta.
+     * In {@code foundProducts} finiscono i soli prodotti del gruppo, sui quali vanno sottratti gli EXCLUDE.
+     */
     private int extractTotalCapacityForProduct(DelayerDeclaredCapacity declaredCapacityRespons, String product, Set<String> foundProducts) {
         try {
 
@@ -409,22 +458,12 @@ public class DelayerSevice {
             int totalCapacity = 0;
 
             for (var item : items) {
-                var productsNode = item.getProducts();
-
-                // Check if products list contains the given product
-//                boolean hasProduct = false;
-                for (var foundProduct : productsNode) {
-                    foundProducts.add(foundProduct);
-
-                    if (foundProduct.equals(product)) {
-//                        hasProduct = true;
-                        totalCapacity += Optional.ofNullable(item.getCapacity()).orElse(0);
-                    }
+                if (!DelayerPoolUtils.poolContains(item.getProducts(), product)) {
+                    continue;
                 }
 
-//                if (hasProduct) {
-//                    totalCapacity += Optional.ofNullable(item.getCapacity()).orElse(0);
-//                }
+                foundProducts.addAll(DelayerPoolUtils.toProductList(item.getProducts()));
+                totalCapacity += Optional.ofNullable(item.getCapacity()).orElse(0);
             }
 
             return totalCapacity;

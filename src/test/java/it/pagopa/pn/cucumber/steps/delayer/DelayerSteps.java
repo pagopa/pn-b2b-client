@@ -19,6 +19,7 @@ import it.pagopa.pn.cucumber.steps.delayer.planner.DelayerPlanner;
 import it.pagopa.pn.cucumber.steps.delayer.service.DelayerSevice;
 import it.pagopa.pn.cucumber.steps.delayer.service.DelayerSkipSenderLimitService;
 import it.pagopa.pn.cucumber.steps.delayer.utils.DelayerPaperDeliveryUtils;
+import it.pagopa.pn.cucumber.steps.delayer.utils.DelayerPoolUtils;
 import it.pagopa.pn.cucumber.steps.delayer.validator.DelayerValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -61,6 +62,8 @@ public class DelayerSteps {
     private final DelayerPaperDeliveryUtils utils;
     private final DelayerSkipSenderLimitService skipSenderLimitService;
     private final Map<String, Integer> availableCapacityByDriver = new HashMap<>();
+
+    private static final String PRODUCTS_COLUMN = "products";
 
     private String parallelScenarioId;
 
@@ -125,9 +128,18 @@ public class DelayerSteps {
 
         List<Map<String, String>> rows = dataTable.asMaps(String.class, String.class);
 
+        // Con la colonna products le capacità sono per pool di prodotti (driver~geoKey~products),
+        // senza colonna resta il pool unico 890,AR,RS dell'AS-IS (driver~geoKey)
+        boolean poolMode = hasProductsColumn(dataTable);
+        if (poolMode) {
+            utils.registerPools(rows);
+        }
+
         for (Map<String, String> row : rows) {
             String idKey = "unifiedDeliveryDriverId";
-            String driverKey = row.get(idKey);
+            String driverKey = poolMode
+                    ? DelayerPaperDeliveryUtils.capacityKey(row.get(idKey), row.get(PRODUCTS_COLUMN))
+                    : row.get(idKey);
             String comparative = row.get("comparative");
             int rawLimit = Integer.parseInt(row.get("limit"));
 
@@ -147,12 +159,13 @@ public class DelayerSteps {
         // Per ogni provincia (driver~provincia) inizializza le capacità disponibili
         context.driverCapacityMap.forEach((provinceDriverKey, capMap) -> {
             String[] parts = provinceDriverKey.split("~");
-            if (parts.length != 2) {
-                throw new IllegalArgumentException("Formato driverId non valido. Atteso 'driver~location': " + provinceDriverKey);
+            if (parts.length != 2 && parts.length != 3) {
+                throw new IllegalArgumentException("Formato driverId non valido. Atteso 'driver~location[~products]': " + provinceDriverKey);
             }
 
             final String driver = parts[0];
             final String location = parts[1];
+            final boolean poolKey = parts.length == 3;
 
             // 1) Riporto tutte le capacità in avaiable
             capMap.forEach(utils::setAvailableDriverCapacity);
@@ -166,6 +179,10 @@ public class DelayerSteps {
 
                 if (!capMap.get(provinceDriverKey).equals(totalProvinceCapacity))
                     throw new RuntimeException("Driver province capacity " + provinceDriverKey + " is wrong");
+
+                // Per pool di prodotti ogni CAP mantiene la propria capacità dichiarata: le spedizioni rimandate
+                // per CAP saturo non devono consumare la capacità degli altri CAP né della provincia
+                if (poolKey) return;
 
                 long distinctSenders = context.actualCsv.stream()
                         .filter(d -> driver.equals(d.getUnifiedDeliveryDriver()))
@@ -195,6 +212,7 @@ public class DelayerSteps {
     public void checkDriverAvailableCapacity(DataTable dataTable) {
 
         List<Map<String, String>> rows = dataTable.asMaps(String.class, String.class);
+        boolean poolMode = hasProductsColumn(dataTable);
 
         for (Map<String, String> row : rows) {
             String idKey = "unifiedDeliveryDriverId";
@@ -202,8 +220,12 @@ public class DelayerSteps {
             String comparative = row.get("comparative");
             int rawLimit = Integer.parseInt(row.get("limit"));
 
-            int actual = service.getAvailableCapacity(entityId, context.expectedDeliveryDate);
-            availableCapacityByDriver.put(entityId, actual);
+            // Per pool di prodotti la GET_USED_CAPACITY è filtrata con un prodotto del pool
+            String products = poolMode ? row.get(PRODUCTS_COLUMN) : null;
+            String product = poolMode ? DelayerPoolUtils.toProductList(products).get(0) : null;
+
+            int actual = service.getAvailableCapacity(entityId, context.expectedDeliveryDate, product);
+            availableCapacityByDriver.put(DelayerPaperDeliveryUtils.capacityKey(entityId, products), actual);
             // TODO verficare perché nella prima fase del test la capacità non è disponibile e viene mockata con quella passata dal test stesso
             if (actual == -1) actual = rawLimit;
 
@@ -227,6 +249,10 @@ public class DelayerSteps {
             }
 
         }
+    }
+
+    private static boolean hasProductsColumn(DataTable dataTable) {
+        return dataTable.row(0).contains(PRODUCTS_COLUMN);
     }
 
     @And("viene verificata che la capacità disponibile per i seguenti driver sia decrementata di: {int}")
