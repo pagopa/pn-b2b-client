@@ -3688,7 +3688,7 @@ release:
       # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
       # OBBLIGATORIO.
       strategies:
-        - NRT TA AD-HOC
+        - NRT TM AD-HOC
 
       # Giorni uomo di analisi/progettazione e implementazione.
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
@@ -3701,9 +3701,9 @@ release:
       resources:
         # name: nome della persona; role: TA (automatici) | TM (manuali).
         # OBBLIGATORIO.
-        - name: Matteo Sperati
+        - name: Chiara Tomei
           # OBBLIGATORIO.
-          role: TA
+          role: TM
 
       # Valori: Critical | High | Medium | Low. Priorità della pianificazione QA.
       # OBBLIGATORIO.
