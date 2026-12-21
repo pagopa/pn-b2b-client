@@ -895,6 +895,115 @@ Feature: Abilitazione domicilio digitale
 
 
 
+  # Cosa verifichiamo: il destinatario ha SERCQ attivo, la notifica non indica un indirizzo speciale
+  # e la campagna consulta la piattaforma.
+  # SERCQ abilitato: SEND usa SERCQ. SERCQ disabilitato: SEND lo ignora (piattaforma non disponibile
+  # anche con TOS accettati) e passa alla fonte successiva: registri se c'è G, altrimenti salta la PEC.
+  @informalSercqDisabled @addressBook1 @cleanAddressBook @work-item:QA-20161
+  Scenario Outline: [ABILITAZIONE_DOMICILIO_DIGITALE_83] Notifica bonaria verso <tipo> con SERCQ attivo: in una campagna con piattaforma (fonti <fonti>) e SERCQ <sercq>, la piattaforma è disponibile solo se SERCQ è abilitato
+    Given si predispone addressbook per l'utente "<utente>"
+    And l'utente "<utente>" "ACCETTA" i termini di servizio di tipo: TOS_SERCQ
+    And l'utente "<utente>" controlla l'accettazione "positiva" dei tos per sercq v2
+    And vengono rimossi eventuali recapiti presenti per l'utente
+    And viene inserita l'email di cortesia "provaemail@test.it" per il comune "default"
+    And viene verificata la presenza di 1 recapiti di cortesia inseriti per l'utente "<utente>"
+    And viene attivato il servizio SERCQ SEND per recapito principale
+    And viene verificato che Sercq sia "abilitato" per la PA "default"
+    And l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
+      | campaignId      | <campagna>         |
+      | messageId       | ${NEW-IT}          |
+      | subject         | Test Serch Contact |
+      | recipientType   | <tipo>             |
+      | taxId           | <codiceFiscale>    |
+      | denomination    | <utente>           |
+      | email           | NULL               |
+      | digitalDomicile | NULL               |
+    When viene inviata una nuova notifica bonaria e si attende che vada in stato "ACCEPTED"
+    Then si attende che venga prodotto l'elemento "GET_ADDRESS" della notifica bonaria con dettagli
+      | details_channel              | PEC           |
+      | details_digitalAddressSource | PLATFORM      |
+      | details_isAvailable          | <disponibile> |
+      | details_isTosAccepted        | true          |
+    And si attende che venga prodotto l'elemento "<elemento>" della notifica bonaria con dettagli
+      | <dettaglio> | <valore> |
+
+    # Fonti della campagna in ordine: S = speciale, P = piattaforma, G = generale.
+    # La notifica non ha PEC speciale, quindi S non trova nulla e si passa alla fonte successiva.
+    # Le campagne sono le stesse per PF e PG.
+    # Con SERCQ disabilitato la piattaforma (SERCQ del destinatario) viene ignorata anche se i TOS sono accettati.
+    Examples: PF
+      | utente          | tipo | codiceFiscale    | fonti | sercq        | campagna             | disponibile | elemento                  | dettaglio                    | valore   |
+      | Galileo Galilei | PF   | GLLGLL64B15G702I | S P G | abilitato    | BonarieSercq_SPG_On  | true        | SEND_DIGITAL_MESSAGE      | details_digitalAddressSource | PLATFORM |
+      | Galileo Galilei | PF   | GLLGLL64B15G702I | S P G | disabilitato | BonarieSercq_SPG_Off | false       | PUBLIC_REGISTRY_CALL      | NULL                         | NULL     |
+      | Galileo Galilei | PF   | GLLGLL64B15G702I | S P   | abilitato    | BonarieSercq_SP_On   | true        | SEND_DIGITAL_MESSAGE      | details_digitalAddressSource | PLATFORM |
+      | Galileo Galilei | PF   | GLLGLL64B15G702I | S P   | disabilitato | BonarieSercq_SP_Off  | false       | SEND_DIGITAL_MESSAGE_SKIP | details_channel              | PEC      |
+      | Galileo Galilei | PF   | GLLGLL64B15G702I | P G   | abilitato    | BonarieSercq_PG_On   | true        | SEND_DIGITAL_MESSAGE      | details_digitalAddressSource | PLATFORM |
+      | Galileo Galilei | PF   | GLLGLL64B15G702I | P G   | disabilitato | BonarieSercq_PG_Off  | false       | PUBLIC_REGISTRY_CALL      | NULL                         | NULL     |
+      | Galileo Galilei | PF   | GLLGLL64B15G702I | P     | abilitato    | BonarieSercq_P_On    | true        | SEND_DIGITAL_MESSAGE      | details_digitalAddressSource | PLATFORM |
+      | Galileo Galilei | PF   | GLLGLL64B15G702I | P     | disabilitato | BonarieSercq_P_Off   | false       | SEND_DIGITAL_MESSAGE_SKIP | details_channel              | PEC      |
+
+    Examples: PG
+      | utente      | tipo | codiceFiscale | fonti | sercq        | campagna             | disponibile | elemento                  | dettaglio                    | valore   |
+      | CucumberSpa | PG   | 20517490320   | S P G | abilitato    | BonarieSercq_SPG_On  | true        | SEND_DIGITAL_MESSAGE      | details_digitalAddressSource | PLATFORM |
+      | CucumberSpa | PG   | 20517490320   | S P G | disabilitato | BonarieSercq_SPG_Off | false       | PUBLIC_REGISTRY_CALL      | NULL                         | NULL     |
+      | CucumberSpa | PG   | 20517490320   | S P   | abilitato    | BonarieSercq_SP_On   | true        | SEND_DIGITAL_MESSAGE      | details_digitalAddressSource | PLATFORM |
+      | CucumberSpa | PG   | 20517490320   | S P   | disabilitato | BonarieSercq_SP_Off  | false       | SEND_DIGITAL_MESSAGE_SKIP | details_channel              | PEC      |
+      | CucumberSpa | PG   | 20517490320   | P G   | abilitato    | BonarieSercq_PG_On   | true        | SEND_DIGITAL_MESSAGE      | details_digitalAddressSource | PLATFORM |
+      | CucumberSpa | PG   | 20517490320   | P G   | disabilitato | BonarieSercq_PG_Off  | false       | PUBLIC_REGISTRY_CALL      | NULL                         | NULL     |
+      | CucumberSpa | PG   | 20517490320   | P     | abilitato    | BonarieSercq_P_On    | true        | SEND_DIGITAL_MESSAGE      | details_digitalAddressSource | PLATFORM |
+      | CucumberSpa | PG   | 20517490320   | P     | disabilitato | BonarieSercq_P_Off   | false       | SEND_DIGITAL_MESSAGE_SKIP | details_channel              | PEC      |
+
+  # Controprova: il destinatario ha SERCQ attivo, la notifica non indica un indirizzo speciale
+  # e la campagna non consulta la piattaforma, quindi SERCQ abilitato o disabilitato
+  # deve dare lo stesso risultato: registri se c'è G, altrimenti salta la PEC.
+  @informalSercqDisabled @addressBook1 @cleanAddressBook @work-item:QA-20161
+  Scenario Outline: [ABILITAZIONE_DOMICILIO_DIGITALE_84] Notifica bonaria verso <tipo> con SERCQ attivo: in una campagna senza piattaforma (fonti <fonti>) il flag SERCQ <sercq> non cambia il risultato
+    Given si predispone addressbook per l'utente "<utente>"
+    And l'utente "<utente>" "ACCETTA" i termini di servizio di tipo: TOS_SERCQ
+    And l'utente "<utente>" controlla l'accettazione "positiva" dei tos per sercq v2
+    And vengono rimossi eventuali recapiti presenti per l'utente
+    And viene inserita l'email di cortesia "provaemail@test.it" per il comune "default"
+    And viene verificata la presenza di 1 recapiti di cortesia inseriti per l'utente "<utente>"
+    And viene attivato il servizio SERCQ SEND per recapito principale
+    And viene verificato che Sercq sia "abilitato" per la PA "default"
+    And l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
+      | campaignId      | <campagna>         |
+      | messageId       | ${NEW-IT}          |
+      | subject         | Test Serch Contact |
+      | recipientType   | <tipo>             |
+      | taxId           | <codiceFiscale>    |
+      | denomination    | <utente>           |
+      | email           | NULL               |
+      | digitalDomicile | NULL               |
+    When viene inviata una nuova notifica bonaria e si attende che vada in stato "ACCEPTED"
+    Then si attende che venga prodotto l'elemento "<elemento>" della notifica bonaria con dettagli
+      | <dettaglio> | <valore> |
+
+    # Fonti della campagna in ordine: S = speciale, P = piattaforma, G = generale.
+    # La notifica non ha PEC speciale, quindi S non trova nulla e si passa alla fonte successiva.
+    # Le campagne sono le stesse per PF e PG.
+    Examples: PF
+      | utente          | tipo | codiceFiscale    | fonti   | sercq        | campagna              | elemento                  | dettaglio       | valore |
+      | Galileo Galilei | PF   | GLLGLL64B15G702I | S G     | abilitato    | BonarieSercq_SG_On    | PUBLIC_REGISTRY_CALL      | NULL            | NULL   |
+      | Galileo Galilei | PF   | GLLGLL64B15G702I | S G     | disabilitato | BonarieSercq_SG_Off   | PUBLIC_REGISTRY_CALL      | NULL            | NULL   |
+      | Galileo Galilei | PF   | GLLGLL64B15G702I | S       | abilitato    | BonarieSercq_S_On     | SEND_DIGITAL_MESSAGE_SKIP | details_channel | PEC    |
+      | Galileo Galilei | PF   | GLLGLL64B15G702I | S       | disabilitato | BonarieSercq_S_Off    | SEND_DIGITAL_MESSAGE_SKIP | details_channel | PEC    |
+      | Galileo Galilei | PF   | GLLGLL64B15G702I | G       | abilitato    | BonarieSercq_G_On     | PUBLIC_REGISTRY_CALL      | NULL            | NULL   |
+      | Galileo Galilei | PF   | GLLGLL64B15G702I | G       | disabilitato | BonarieSercq_G_Off    | PUBLIC_REGISTRY_CALL      | NULL            | NULL   |
+      | Galileo Galilei | PF   | GLLGLL64B15G702I | nessuna | abilitato    | BonarieSercq_None_On  | SEND_DIGITAL_MESSAGE_SKIP | details_channel | PEC    |
+      | Galileo Galilei | PF   | GLLGLL64B15G702I | nessuna | disabilitato | BonarieSercq_None_Off | SEND_DIGITAL_MESSAGE_SKIP | details_channel | PEC    |
+
+    Examples: PG
+      | utente      | tipo | codiceFiscale | fonti   | sercq        | campagna              | elemento                  | dettaglio       | valore |
+      | CucumberSpa | PG   | 20517490320   | S G     | abilitato    | BonarieSercq_SG_On    | PUBLIC_REGISTRY_CALL      | NULL            | NULL   |
+      | CucumberSpa | PG   | 20517490320   | S G     | disabilitato | BonarieSercq_SG_Off   | PUBLIC_REGISTRY_CALL      | NULL            | NULL   |
+      | CucumberSpa | PG   | 20517490320   | S       | abilitato    | BonarieSercq_S_On     | SEND_DIGITAL_MESSAGE_SKIP | details_channel | PEC    |
+      | CucumberSpa | PG   | 20517490320   | S       | disabilitato | BonarieSercq_S_Off    | SEND_DIGITAL_MESSAGE_SKIP | details_channel | PEC    |
+      | CucumberSpa | PG   | 20517490320   | G       | abilitato    | BonarieSercq_G_On     | PUBLIC_REGISTRY_CALL      | NULL            | NULL   |
+      | CucumberSpa | PG   | 20517490320   | G       | disabilitato | BonarieSercq_G_Off    | PUBLIC_REGISTRY_CALL      | NULL            | NULL   |
+      | CucumberSpa | PG   | 20517490320   | nessuna | abilitato    | BonarieSercq_None_On  | SEND_DIGITAL_MESSAGE_SKIP | details_channel | PEC    |
+      | CucumberSpa | PG   | 20517490320   | nessuna | disabilitato | BonarieSercq_None_Off | SEND_DIGITAL_MESSAGE_SKIP | details_channel | PEC    |
+
     #    SERCQ FASE 2
 
   @sercqF2 @sercq @addressBook3
