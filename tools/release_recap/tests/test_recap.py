@@ -59,6 +59,28 @@ class RecapTest(unittest.TestCase):
         self.assertTrue(any(block['type'] == 'header' and 'Principal Lead' in block['text']['text']
                             for block in visual_blocks(report)))
 
+    def test_unestimated_preparation_is_visible_and_excluded_from_execution_count(self):
+        from datetime import date
+        from schedule import Schedule
+        from slack_payload import release_threads
+        schedule = Schedule([['Risorsa', '22/12/26', '23/12/26'],
+                             ['Alice Example', 'PIN-1', 'Ex-PIN-1 PIN-2']],
+                            today=date(2026, 12, 22))
+        items = [dict(id=f'PIN-{n}', qa_epic=f'QA-{n}', resources=[{'name': 'Alice Example'}],
+                      sequence=n, strategies=['TM VERTICALE'], priority='Medium') for n in range(1, 4)]
+        release = {'status': 'in-progress', 'version': '1', 'work-items': items}
+        report = '\n'.join(Recap(self.repo, schedule=schedule).release_lines('interop', Path('1.yaml'), release))
+        main, pl = report.split('**Principal Lead · Riepilogo release**')
+        self.assertIn('Effort previsto: **stima mancante**', main)
+        self.assertIn('QA-1 · PIN-1', main)
+        self.assertNotIn('QA-2', report)
+        self.assertIn('Ex-PIN-3', pl)
+        self.assertIn('**Solo esecuzione: 1 su 3**', pl)
+        self.assertIn('**Attività da pianificare: 1**', pl)
+        thread, = release_threads(report)
+        self.assertIn('Warning: **1**', thread['root'])
+        self.assertIn('Criticità: **1**', thread['root'])
+
     def test_pl_counts_overlap_even_without_calendar_or_unplanned_items(self):
         from slack_payload import release_threads
         release = {'status': 'in-progress', 'version': '1', 'work-items': [

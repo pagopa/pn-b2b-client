@@ -23,9 +23,16 @@ REFERENCE = re.compile(r'(?<![A-Z0-9_-])(?P<execution>EX-)?(?P<reference>[A-Z][A
 EFFORT = re.compile(r'[ \t]*[:=]?[ \t]*[(\[]?[ \t]*(\d+(?:[.,]\d+)?)[ \t]*(%|h\b|ore\b|gg\b)', re.I)
 
 
-def execution_only(item):
+def explicit_zero(item):
     size = item.get('size')
-    return size is None or (type(size) in (int, float) and size == 0)
+    return type(size) in (int, float) and size == 0
+
+
+def execution_only(item, schedule=None):
+    """Recap convention only. An assigned preparation overrides a missing estimate."""
+    if item.get('size') is None:
+        return schedule is None or schedule.preparation_start(item) is None
+    return explicit_zero(item)
 
 
 def cell_allocations(value, prefixes):
@@ -192,11 +199,11 @@ class Schedule:
 
     def planned_start(self, item):
         _, current, _ = self.assigned_allocations(item)
-        execution = execution_only(item)
+        execution = execution_only(item, self)
         return min((entry[1] for entry in current if entry[3] == execution), default=None)
 
     def preparation_start(self, item):
-        if execution_only(item):
+        if explicit_zero(item):
             return None
         _, current, _ = self.assigned_allocations(item)
         return min((entry[1] for entry in current if not entry[3]), default=None)
@@ -225,7 +232,7 @@ class Schedule:
         planned, current, other = self.assigned_allocations(item)
         preparation = [entry for entry in current if not entry[3]]
         execution = [entry for entry in current if entry[3]]
-        only_execution = execution_only(item)
+        only_execution = execution_only(item, self)
         if only_execution:
             preparation = []
         if not (execution if only_execution else preparation):
@@ -256,6 +263,8 @@ class Schedule:
             else:
                 parts.append(f'preparazione pianificata: {hours / 8:g} gg/uomo sulle risorse assegnate ({first:%d/%m/%Y}–{last:%d/%m/%Y})')
             estimate = item.get('size')
+            if estimate is None and active:
+                parts.append('**🟠 Pianificazione · Preparazione in calendario. Aggiungi la stima nel manifest.**')
             missing = planned - {normalized_name(entry[0]) for entry in preparation}
             if missing:
                 parts.append('preparazione non trovata per alcune risorse assegnate: confronto con la stima incompleto')

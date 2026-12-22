@@ -62,7 +62,7 @@ def nrt_only(item):
         for strategy in strategies)
 
 
-def planning_summary(item):
+def planning_summary(item, schedule=None):
     resources = item.get('resources')
     if resources is None or resources == []:
         people = 'risorse da definire'
@@ -79,8 +79,10 @@ def planning_summary(item):
             names.append(f'{person["name"].strip()} ({role})')
         people = ', '.join(dict.fromkeys(names))
     effort = item.get('size')
-    if execution_only(item):
+    if execution_only(item, schedule):
         estimate = 'effort previsto: solo esecuzione'
+    elif effort is None:
+        estimate = 'effort previsto: stima mancante'
     elif type(effort) in (int, float) and math.isfinite(effort) and effort >= 0:
         estimate = f'effort previsto: {effort:g} gg/uomo'
     else:
@@ -500,7 +502,13 @@ class Recap:
         # Count manifest work items before filtering. Execution-only overlaps NRT.
         manifest_items = [item for item in items if isinstance(item, dict)]
         release_total = len(manifest_items)
-        execution_items = [item for item in manifest_items if execution_only(item)]
+        def item_calendar(item):
+            issue = item.get('id')
+            if isinstance(issue, str) and self.schedule_counts[product, issue.upper()] <= 1:
+                return schedule
+            return None
+
+        execution_items = [item for item in manifest_items if execution_only(item, item_calendar(item))]
         missing_size = sum(item.get('size') is None for item in execution_items)
         execution_nrt = sum(map(nrt_only, execution_items))
         nrt_count = sum(map(nrt_only, manifest_items))
@@ -558,7 +566,8 @@ class Recap:
                 continue
             issue, epic = item.get('id'), item.get('qa_epic')
             issue_text = issue if isinstance(issue, str) and ISSUE.fullmatch(issue) else 'ATTENZIONE: id assente o non valido'
-            people, _, effort = planning_summary(item).rpartition(' · ')
+            planning = planning_summary(item, item_calendar(item))
+            people, _, effort = planning.rpartition(' · ')
             people = people.replace(' (TA)', '').replace(' (TM)', '')
             effort = re.sub(r'^effort previsto: (.+)$', r'Effort previsto: **\1**', effort)
             effort = effort[:1].upper() + effort[1:]
@@ -579,7 +588,7 @@ class Recap:
             if not isinstance(epic, str) or not EPIC.fullmatch(epic):
                 extra = schedule.summary(item, ambiguous, formatted=True, phase=release['status'],
                                          validation=validation) if schedule else ''
-                lines.append(f'- **{cell(issue_text)}:** {cell(planning_summary(item))}; QA Epic da definire o non valida.')
+                lines.append(f'- **{cell(issue_text)}:** {cell(planning)}; QA Epic da definire o non valida.')
                 lines.extend(cell(value) for value in extra.splitlines())
                 continue
             block = [f'**{epic} · {cell(issue_text)} — {cell(people)}**']

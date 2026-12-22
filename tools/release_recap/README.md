@@ -71,8 +71,13 @@ l'aggiornamento automatico del PST non è previsto.
 Il report usa frasi brevi e link `Apri PST`, `Apri PR`, `Apri run`.
 Per ogni attività mostra le risorse pianificate da `resources` (nome e ruolo
 TA/TM) e l'effort previsto da `size` in gg/uomo. Non legge assegnatari o
-consuntivi Jira e non ripartisce la stima tra più persone. Stime mancanti o pari a zero
-indicano «solo esecuzione». Stime non numeriche o negative
+consuntivi Jira e non ripartisce la stima tra più persone. Nel recap, zero indica «solo esecuzione».
+Se manca la stima, il recap presume «solo esecuzione» salvo che il calendario
+mostri una preparazione attribuibile agli assegnatari. In quel caso usa la
+data della preparazione anche se esiste una successiva esecuzione, mostra
+«stima mancante» e non calcola lo scostamento. Il dato nel manifest resta
+assente e il riepilogo del PL esclude questa attività dal conteggio
+«solo esecuzione». Stime non numeriche o negative
 sono segnalate come non valide. La stima riguarda analisi/progettazione e
 implementazione, non l'esecuzione o l'analisi degli esiti.
 Per le [verifiche senza branch](../../releases/README.md#verifica-senza-branch) il Recap mantiene pianificazione e stato Jira e omette i controlli su branch, PR, commit e PST.
