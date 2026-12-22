@@ -108,6 +108,8 @@ Feature: Attivazione richiesta di fruizione
 
   @deleghe1
   @agreement-approve-unsuspend-refactor
+  @delegation
+  @delegation-non-concurrent
   Scenario: [AGREEMENT_ACTIVATE_07] Un delegato alla fruizione sospende e riattiva una finalità/richiesta di fruizione agendo come delegato e passando il delegationId
     Given "PA1" ha già creato e pubblicato 1 e-service delegabile in fruizione con approvazione manuale
     And l'ente delegato "PA1"
@@ -133,6 +135,8 @@ Feature: Attivazione richiesta di fruizione
 
   @deleghe1
   @agreement-approve-unsuspend-refactor
+  @delegation
+  @delegation-non-concurrent
   Scenario: [AGREEMENT_ACTIVATE_08] Un delegato sia all'erogazione che alla fruizione sospende ed approva una richiesta di fruizione passando il Delegation-id come discriminante per capire se agisce come delegato all'erogazione o alla fruizione - Delegato all'erogazione
     Given "PA2" ha già creato e pubblicato 1 e-service delegabile in fruizione con approvazione automatica
     And l'utente è un "admin" di "PA1"
@@ -231,6 +235,7 @@ Feature: Attivazione richiesta di fruizione
 
   @happy-path
   @agreement-approve-unsuspend-refactor
+  @delegation
   Scenario: [AGREEMENTS_APPROVE_2] Un delegato all'erogazione attiva una richiesta di fruizione in stato PENDING per conto dell'erogatore
     Given "PA2" ha già creato e pubblicato 1 e-service delegabile in fruizione con approvazione manuale
     And l'ente delegato "PA1"
@@ -257,6 +262,7 @@ Feature: Attivazione richiesta di fruizione
 
   @sad-path
   @agreement-approve-unsuspend-refactor
+  @delegation
   Scenario: [AGREEMENTS_APPROVE_4] Un ente delegato con delega in erogazione non ancora accettata non può approvare una richiesta di fruizione in stato PENDING per conto dell'erogatore
     Given "PA2" ha già creato e pubblicato 1 e-service delegabile in fruizione con approvazione manuale
     And l'ente delegato "PA1"
@@ -281,6 +287,7 @@ Feature: Attivazione richiesta di fruizione
 
   @sad-path
   @agreement-approve-unsuspend-refactor
+  @delegation
   Scenario: [AGREEMENTS_APPROVE_6] Un delegato all'erogazione con delega revocata NON può attivare una richiesta di fruizione in stato PENDING per conto dell'erogatore
     Given "PA1" ha già creato un e-service in stato "PUBLISHED" con approvazione "MANUAL"
     And l'ente delegante "PA1"
@@ -297,6 +304,7 @@ Feature: Attivazione richiesta di fruizione
 
   @sad-path
   @agreement-approve-unsuspend-refactor
+  @delegation
   Scenario: [AGREEMENTS_APPROVE_7] Una richiesta di fruizione in stato PENDING NON può essere approvata da un ente con delega in erogazione non valida
     Given "PA1" ha già creato un e-service in stato "PUBLISHED" con approvazione "MANUAL"
     And l'ente delegante "PA1"
@@ -420,6 +428,7 @@ Feature: Attivazione richiesta di fruizione
 
   @happy-path
   @agreement-approve-unsuspend-refactor
+  @delegation
   Scenario: [AGREEMENTS_UNSUSPEND_7] Un delegato all'erogazione riattiva una richiesta di fruizione in stato SUSPENDED per conto dell'erogatore
     Given "PA1" ha già creato e pubblicato 1 e-service delegabile in fruizione con approvazione automatica
     And l'ente delegante "PA1"
@@ -482,6 +491,7 @@ Feature: Attivazione richiesta di fruizione
 
   @happy-path
   @agreement-approve-unsuspend-refactor
+  @delegation
   Scenario: [AGREEMENTS_UNSUSPEND_12] Un delegato alla fruizione riattiva una richiesta di fruizione in stato SUSPENDED per conto del fruitore
     Given "PA1" ha già creato e pubblicato 1 e-service delegabile in fruizione con approvazione automatica
     And l'ente delegante "PA2"
@@ -498,6 +508,7 @@ Feature: Attivazione richiesta di fruizione
 
   @sad-path
   @agreement-approve-unsuspend-refactor
+  @delegation
   Scenario: [AGREEMENTS_UNSUSPEND_13] Un delegato all'erogazione con delega revocata NON può riattivare una richiesta di fruizione in stato SUSPENDED per conto dell'erogatore
     Given "PA1" ha già creato e pubblicato 1 e-service delegabile in fruizione con approvazione automatica
     And l'ente delegante "PA1"
