@@ -342,7 +342,6 @@ Feature: Aggiornamento di un descrittore in bozza
       | kind               | group | comparator | value   | dailyCallsPerConsumer |
       | CERTIFIED_DISCRETE | 0     | GTE        | 1000000 | 100                   |
     And si ottiene response status code 200
-    And l'utente pubblica l'e-service
     And la soglia differenziata per l'attributo CERTIFIED_DISCRETE 0-esimo creato nel gruppo 0-esimo è uguale a "100", mentre il discrete comparator è "GTE" e il discrete threshhold è uguale a 1000000
     When l'utente tenta di aggiornare l'attributo certificato discreto 0-esimo del gruppo 0-esimo con discrete comparator "GT" e il discrete threshhold 25000
     Then si ottiene response status code 400
@@ -359,7 +358,6 @@ Feature: Aggiornamento di un descrittore in bozza
       | kind               | group | comparator | value   | dailyCallsPerConsumer |
       | CERTIFIED_DISCRETE | 0     | GTE        | 1000000 | 100                   |
     And si ottiene response status code 200
-    And l'utente pubblica l'e-service
     And la soglia differenziata per l'attributo CERTIFIED_DISCRETE 0-esimo creato nel gruppo 0-esimo è uguale a "100", mentre il discrete comparator è "GTE" e il discrete threshhold è uguale a 1000000
     When l'utente tenta di aggiornare l'attributo certificato discreto 0-esimo del gruppo 0-esimo con discrete comparator "GT" e il discrete threshhold 25000
     Then si ottiene response status code 200
