@@ -1895,10 +1895,9 @@ ko:
     org.opentest4j.AssertionFailedError: expected: <409> but was: <403>
     	at it.pagopa.pn.interop.cucumber.steps.authorization.ClientCommonSteps.verifyStatusCode(ClientCommonSteps.java:107)
     	at ✽.si ottiene status code 409(classpath:it/pagopa/pn/cucumber/incaricato/consumer.feature:894)
-    procedure: |
+  procedure: |
       Esegui lo scenario in locale e verifica che si concluda con successo.
-
-    result: |
+  result: |
       Nell'Example #2 la richiesta di fruizione di PA2 risulta SUSPENDED.
       La creazione della delega verso PA1 restituisce HTTP 403, codice
       010-0007 "Tenant not allowed to delegation", anziché il 409 atteso:
