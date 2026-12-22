@@ -1775,8 +1775,8 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.catalog.DescriptorPublicationSteps.publishDescriptor(DescriptorPublicationSteps.java:248)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.DescriptorPublicationSteps.userPublishDescriptor(DescriptorPublicationSteps.java:220)
     	at ✽.l'utente pubblica l'e-service(classpath:it/pagopa/pn/cucumber/catalog/descriptor-draft-update.feature:345)
-  procedure: ''
-  result: ''
+  procedure: 'È stata svolta l''analisi dello stack trace e dei log relativi allo scenario fallito. È stato poi esaminato il file di feature insieme agli step coinvolti, confrontando le chiamate HTTP registrate nei log con le precondizioni del test.'
+  result: 'Il fallimento deriva da una configurazione errata dello scenario di test.Lo step iniziale crea infatti l''e-service portandone già il descrittore in stato pubblicato, ma lo scenario invoca subito dopo una seconda pubblicazione in polling. Trattandosi di un''operazione non consentita su un descrittore già pubblicato, il backend risponde sistematicamente con errore di stato non valido fino allo scadere dei tentativi. Il test è stato corretto e rieseguito in locale con successo'
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[CERT_DISCRETE_ATTR_ESERVICE_UPD_3] L''erogatore di un e-service in stato DRAFT può modificare la configurazione
@@ -1789,8 +1789,8 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.catalog.DescriptorPublicationSteps.publishDescriptor(DescriptorPublicationSteps.java:248)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.DescriptorPublicationSteps.userPublishDescriptor(DescriptorPublicationSteps.java:220)
     	at ✽.l'utente pubblica l'e-service(classpath:it/pagopa/pn/cucumber/catalog/descriptor-draft-update.feature:362)
-  procedure: ''
-  result: ''
+  procedure: 'È stata svolta l''analisi dello stack trace e dei log relativi allo scenario fallito. È stato poi esaminato il file di feature insieme agli step coinvolti, confrontando le chiamate HTTP registrate nei log con le precondizioni del test.'
+  result: 'Il fallimento deriva da una configurazione errata dello scenario di test. Lo step iniziale crea infatti l''e-service lasciandone il descrittore in stato bozza e privo di interfaccia, ma lo scenario invoca subito dopo lo step di pubblicazione in polling. Trattandosi di un''operazione non consentita su un descrittore senza interfaccia, il backend risponde sistematicamente con errore fino allo scadere dei tentativi. Il test è stato corretto e rieseguito in locale con successo'
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[CATALOG_LISTING_10] Verifica assenza di info template su e-service asincrono non creato da template
