@@ -1,0 +1,14 @@
+rae:
+  release: '[Interop] Core 2.26.0'
+  scope: PROMO
+  issue_jira: 'https://pagopa.atlassian.net/jira/browse/QA-19839'
+  data_ora: '2026-12-21T14:56:21Z'
+  durata: 00:09:11
+  numero_ko: 0
+  run: https://github.com/pagopa/interop-qa-tests/actions/runs/50827058098/attempts/1
+  suite: M2MTenantEventsTest
+  environment: qa
+  executor: Vincenzo-Massaro
+  source_branch: develop
+ko_know: []
+ko: []
