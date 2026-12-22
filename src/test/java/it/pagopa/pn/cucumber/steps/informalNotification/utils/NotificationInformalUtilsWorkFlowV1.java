@@ -47,6 +47,9 @@ public class NotificationInformalUtilsWorkFlowV1 {
         if (expectedDetails.getSourceElementId() != null) {
             assertEquals(expectedDetails.getSourceElementId(), actualDetails.getSourceElementId());
         }
+        if (expectedDetails.getCompletionFeedback() != null) {
+            assertEquals(expectedDetails.getCompletionFeedback(), actualDetails.getCompletionFeedback());
+        }
         if (expectedDetails.getChannel() != null) {
             assertEquals(expectedDetails.getChannel(), actualDetails.getChannel());
         }

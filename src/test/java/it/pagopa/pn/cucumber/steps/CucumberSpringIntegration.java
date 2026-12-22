@@ -53,6 +53,7 @@ import it.pagopa.pn.cucumber.steps.delayer.service.DelayerSevice;
 import it.pagopa.pn.cucumber.steps.delayer.service.DelayerSkipSenderLimitService;
 import it.pagopa.pn.cucumber.steps.esitiNationalRegistry.service.NationalRegistryBatchService;
 import it.pagopa.pn.cucumber.steps.esitiNationalRegistry.service.NationalRegistryRequestService;
+import it.pagopa.pn.cucumber.steps.ioconnector.service.IOConnectorRequestService;
 import it.pagopa.pn.cucumber.steps.pa.service.PtEntiDelegantiService;
 import it.pagopa.pn.cucumber.steps.delayer.utils.DelayerPaperDeliveryUtils;
 import it.pagopa.pn.cucumber.steps.delayer.validator.DelayerValidator;
@@ -351,6 +352,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         TestEmailInboxService.class,
         PaymentEventsSettings.class,
         NationalRegistryBatchService.class,
+        IOConnectorRequestService.class,
         NationalRegistryRequestService.class
 })
 @EnableScheduling

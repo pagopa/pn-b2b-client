@@ -33,6 +33,7 @@ public class InformalDataTestV1 {
             String isTosAccepted = data.get("details_isTosAccepted");
             String digitalAddressAddress = data.get("details_digitalAddress_address");
             String digitalAddressType = data.get("details_digitalAddress_type");
+            String completionFeedback = data.get("details_completionFeedback");
 
             DigitalAddress digitalAddress = null;
 
@@ -50,6 +51,7 @@ public class InformalDataTestV1 {
                     .isTosAccepted(parseBooleanStrict(isTosAccepted))
                     .sentAttemptMade(sentAttemptMade != null ? Integer.valueOf(sentAttemptMade) : null)
                     .sourceElementId(sourceElementId)
+                    .completionFeedback(completionFeedback)
                     .channel(channel)
                     .deliveryDetail(
                             deliveryDetailCode != null || deliveryDetailFailureCause != null ? new AnalogDeliveryDetail()
