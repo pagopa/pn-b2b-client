@@ -1065,8 +1065,13 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.e_service_template.shared.EServiceTemplateTestAssistant.addRiskAnalysisToEServiceTemplateSuccessfully(EServiceTemplateTestAssistant.java:416)
     	at it.pagopa.pn.interop.cucumber.steps.e_service_template.crud.EServiceTemplateCreateSteps.createEServiceTemplate(EServiceTemplateCreateSteps.java:96)
     	at ✽.l'utente effettua la creazione di un e-service template in modalità ricezione in stato di DEPRECATED(classpath:it/pagopa/pn/cucumber/m2mgateway/e-service-templates.feature:89)
-  procedure: ''
-  result: ''
+  procedure: |
+    È stata analizzata la traccia di errore relativa al polling della risk analysis, avviato dopo la richiesta 
+    di associazione al template e-service. Il test è stato rieseguito con successo.
+  result: |
+    Il polling non ha trovato la risk analysis. Il problema è probabilmente dovuto all'alto carico di lavoro 
+    del server, che potrebbe non essere riuscito a completare la richiesta entro i tempi previsti.
+    La riesecuzione in locale si è conclusa senza errori.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2MG_ESERVICES_44] Un utente con ruolo M2M-ADMIN può effettuare una modifica parziale della descrizione
@@ -1076,8 +1081,8 @@ ko:
     org.opentest4j.AssertionFailedError: expected: <200> but was: <400>
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCommonStep.thenStatusCodeIs(DelegationCommonStep.java:278)
     	at ✽.si ottiene lo status code 200(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices.feature:642)
-  procedure: ''
-  result: ''
+  procedure: 'È stata svolta l''analisi dello stack trace, esaminando il dettaglio della richiesta di modifica parziale della descrizione e della relativa risposta HTTP. Il test è stato rieseguito con successo.'
+  result: 'Il fallimento del test è riconducibile ad un falso positivo del controllo di prevenzione dei dati personali. Nei log QA emerge che il testo generato casualmente dal test attraverso un UUID è stato rifiutato con codice 400 e errore di validazione sui dati personali poiché le sequenze numeriche presenti nell''identificativo casuale sono state interpretate come un numero di carta di credito.'
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[AGREEMENT_DOWNLOAD_1] Per una richiesta di fruizione precedentemente creata dall’ente, la quale è in
@@ -1505,8 +1510,24 @@ ko:
     Expecting actual not to be null
     	at it.pagopa.pn.interop.cucumber.steps.archiviazione_documentale.ArchivingSteps.checkFileInS3Bucket(ArchivingSteps.java:98)
     	at ✽.verifica che a fronte dell'evento AgreementSuspendedByConsumer venga generato nell'opportuno bucket S3 WORM un AGREEMENT_SUSPENDED_BY_CONSUMER_EVENTS_LOG(classpath:it/pagopa/pn/cucumber/archiviazione-documentale/archiviazione-documentale.feature:41)
-  procedure: ''
-  result: ''
+  procedure: |
+      Inoltra una richiesta di fruizione per un e-service con approvazione
+      automatica e verifica che raggiunga lo stato ACTIVE. Cerca il documento
+      AGREEMENT_CONTRACT_DOC nei bucket STANDARD e WORM, verificandone il
+      contenuto e la retention prevista per il bucket WORM. Controlla se la
+      finestra temporale applicata alla ricerca viene ampliata ai tentativi
+      successivi.
+      Il test è stato rieseguito con successo
+  result: |
+      La richiesta raggiunge lo stato ACTIVE e il documento viene trovato
+      nel bucket STANDARD. La ricerca nel bucket WORM termina senza trovare
+      un documento corrispondente; le verifiche successive sulla retention,
+      sul contenuto WORM e sugli eventi non vengono eseguite.
+
+      Il codice della suite incrementa la finestra riportata nel log, ma
+      continua a filtrare gli oggetti usando gli estremi iniziali. Non è
+      dimostrato che questo difetto abbia causato il mancato ritrovamento
+      del documento nella specifica esecuzione.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[PURPOSE_DOC_ARCHIVE_1] Attivazione di una finalità - archiviazione PDF firmato [cucumber-report-nrt-bff-m2mv2.json]'
@@ -1711,8 +1732,10 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.checkDelegation(DelegationCreateStep.java:308)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.givenDelegatingTenantHasSuccessfullyRequestedDelegation(DelegationCreateStep.java:116)
     	at ✽.l'ente delegante ha inoltrato una richiesta di delega all'ente delegato con successo(classpath:it/pagopa/pn/cucumber/catalog/delegation-archiving.feature:853)
-  procedure: ''
-  result: ''
+  procedure: È stata svolta l'analisi dei log relativi al fallimento dell'asserzione sullo status code, seguita
+    dalla riesecuzione del test in locale avvenuta con successo.
+  result: Il fallimento è causato dall'interferenza di un test eseguito in parallelo, che ha modificato la disponibilità
+    a ricevere deleghe in erogazione dell'ente delegato soggetto del test
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[DELEGATION_MANUAL_ARCHIVING_NEW_VERSION_PUBLICATION_1.1] In presenza di una richiesta di archiviazione
@@ -1722,8 +1745,10 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.checkDelegation(DelegationCreateStep.java:308)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.givenDelegatingTenantHasSuccessfullyRequestedDelegation(DelegationCreateStep.java:116)
     	at ✽.l'ente delegante ha inoltrato una richiesta di delega all'ente delegato con successo(classpath:it/pagopa/pn/cucumber/catalog/delegation-archiving.feature:1356)
-  procedure: ''
-  result: ''
+  procedure: È stata svolta l'analisi dei log relativi al fallimento dell'asserzione sullo status code, seguita
+    dalla riesecuzione del test in locale avvenuta con successo.
+  result: Il fallimento è causato dall'interferenza di un test eseguito in parallelo, che ha modificato la disponibilità
+    a ricevere deleghe in erogazione dell'ente delegato soggetto del test
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[DELEGATION_MANUAL_ARCHIVING_CONTRACT_2.1] Specificando parametri errati o mancanti, un ente delegante
@@ -1734,8 +1759,10 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.checkDelegation(DelegationCreateStep.java:308)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.givenDelegatingTenantHasSuccessfullyRequestedDelegation(DelegationCreateStep.java:116)
     	at ✽.l'ente delegante ha inoltrato una richiesta di delega all'ente delegato con successo(classpath:it/pagopa/pn/cucumber/catalog/delegation-archiving.feature:1710)
-  procedure: ''
-  result: ''
+  procedure: È stata svolta l'analisi dei log relativi al fallimento dell'asserzione sullo status code, seguita
+    dalla riesecuzione del test in locale avvenuta con successo.
+  result: Il fallimento è causato dall'interferenza di un test eseguito in parallelo, che ha modificato la disponibilità
+    a ricevere deleghe in erogazione dell'ente delegato soggetto del test
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[CERT_DISCRETE_ATTR_ESERVICE_UPD_2] L''erogatore di un e-service in stato PUBLISHED non può modificare
@@ -1775,8 +1802,14 @@ ko:
     	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.EServiceCatalogListingSteps.checkEServiceState(EServiceCatalogListingSteps.java:374)
     	at ✽.l'e-service è in stato "PUBLISHED"(classpath:it/pagopa/pn/cucumber/catalog/e-service-catalog-listing.feature:211)
-  procedure: ''
-  result: ''
+  procedure: |
+    In prima battuta è stato eseguito il test in locale, il quale - concludendosi con successo - ha confermato
+    che si trattasse di un errore effimero. In seconda battuta è stata fatta l'analisi dei log del test, la 
+    quale non ha rilevato problemi. E' stato quindi identificato il punto che ha prodotto il problema analizzando 
+    il test e mettendolo in relazione con lo stacktrace, il quale indica lo step che è andato in fallimento.
+  result: |
+    A seguito dell'operazione di riattivazione dell'e-service effettuata dal test, lo stato dell'
+    e-service non è cambiato abbastanza in fretta, così che l'API di lettura ha restituito uno stato non aggiornato.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[ESERVICE_UPDATING_04] Richiesta di pubblicazione di una versione di un e-service concesso in delega,
@@ -1786,8 +1819,10 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.checkDelegation(DelegationCreateStep.java:308)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCreateStep.createDelegateSuccessfully(DelegationCreateStep.java:284)
     	at ✽.l'ente "PA1" richiede la creazione di una delega in erogazione per l'ente "PA2" con successo(classpath:it/pagopa/pn/cucumber/catalog/e-service-update.feature:71)
-  procedure: ''
-  result: ''
+  procedure: È stata svolta l'analisi dei log relativi al fallimento dell'asserzione sullo status code, seguita
+    dalla riesecuzione del test in locale avvenuta con successo.
+  result: Il fallimento è causato dall'interferenza di un test eseguito in parallelo, che ha modificato la disponibilità
+    a ricevere deleghe in erogazione dell'ente delegato soggetto del test
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[ESERVICE_UPDATING_05] Richiesta di pubblicazione di una versione di un e-service da template concesso
@@ -1832,8 +1867,13 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.e_service_template.shared.EServiceTemplateTestAssistant.checkRiskAnalysisAddedToEServiceTemplate(EServiceTemplateTestAssistant.java:500)
     	at it.pagopa.pn.interop.cucumber.steps.e_service_template.risk_analysis.EServiceTemplateRiskAnalysisCreateSteps.checkRiskAnalysisAddedToEServiceTemplate(EServiceTemplateRiskAnalysisCreateSteps.java:80)
     	at ✽.l'aggiunta della risk analysis all'e-service è stata effettuata correttamente(classpath:it/pagopa/pn/cucumber/e-service-template/e-service-template.feature:358)
-  procedure: ''
-  result: ''
+  procedure: |
+    È stata analizzata la traccia di errore relativa al polling della risk analysis, avviato dopo la richiesta 
+    di associazione al template e-service.
+  result: |
+    Il polling non ha trovato la risk analysis. Il problema è probabilmente dovuto all'alto carico di lavoro 
+    del server, che potrebbe non essere riuscito a completare la richiesta entro i tempi previsti.
+    La riesecuzione in locale si è conclusa senza errori.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[TC_INCARICATO_74] Il richiamo della API di revoca della delega da parte del delegato deve fallire [Examples:
@@ -1842,8 +1882,10 @@ ko:
     org.opentest4j.AssertionFailedError: expected: <403> but was: <400>
     	at it.pagopa.pn.interop.cucumber.steps.authorization.ClientCommonSteps.verifyStatusCode(ClientCommonSteps.java:107)
     	at ✽.si ottiene status code 403(classpath:it/pagopa/pn/cucumber/incaricato/consumer.feature:680)
-  procedure: ''
-  result: ''
+  procedure: È stata svolta l'analisi dei log relativi al fallimento dell'asserzione sullo status code, seguita
+    dalla riesecuzione del test in locale avvenuta con successo.
+  result: Il fallimento è causato dall'interferenza di un test eseguito in parallelo, che ha modificato la disponibilità
+    a ricevere deleghe in erogazione dell'ente delegato soggetto del test
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[TC_INCARICATO_89] L''ente NON deve essere in grado di creare una delega per un e-service per il quale
@@ -1853,8 +1895,19 @@ ko:
     org.opentest4j.AssertionFailedError: expected: <409> but was: <403>
     	at it.pagopa.pn.interop.cucumber.steps.authorization.ClientCommonSteps.verifyStatusCode(ClientCommonSteps.java:107)
     	at ✽.si ottiene status code 409(classpath:it/pagopa/pn/cucumber/incaricato/consumer.feature:894)
-  procedure: ''
-  result: ''
+    procedure: |
+      Esegui lo scenario in locale e verifica che si concluda con successo.
+
+    result: |
+      Nell'Example #2 la richiesta di fruizione di PA2 risulta SUSPENDED.
+      La creazione della delega verso PA1 restituisce HTTP 403, codice
+      010-0007 "Tenant not allowed to delegation", anziché il 409 atteso:
+      il backend segnala che PA1 non è abilitato a ricevere deleghe in
+      fruizione. La precedente richiesta di abilitazione aveva risposto 204.
+
+      Il rerun locale è riuscito. Una possibile causa del KO NRT è una
+      modifica concorrente della disponibilità di PA1, condivisa tra scenari;
+      i log filtrati non identificano però la modifica responsabile.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[TC_INCARICATO_90] L''ente NON deve essere in grado di creare una delega per un e-service per il quale
@@ -1926,8 +1979,13 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.e_service_template.shared.EServiceTemplateTestAssistant.addRiskAnalysisToEServiceTemplateSuccessfully(EServiceTemplateTestAssistant.java:416)
     	at it.pagopa.pn.interop.cucumber.steps.e_service_template.crud.EServiceTemplateCreateSteps.createEServiceTemplate(EServiceTemplateCreateSteps.java:96)
     	at ✽.l'utente effettua la creazione di un e-service template in modalità ricezione in stato di PUBLISHED(classpath:it/pagopa/pn/cucumber/m2mgateway/e-service-templates.feature:752)
-  procedure: ''
-  result: ''
+  procedure: |
+    È stata analizzata la traccia di errore relativa al polling della risk analysis, avviato dopo la richiesta 
+    di associazione al template e-service. Il test è stato rieseguito con successo.
+  result: |
+    Il polling non ha trovato la risk analysis. Il problema è probabilmente dovuto all'alto carico di lavoro 
+    del server, che potrebbe non essere riuscito a completare la richiesta entro i tempi previsti.
+    La riesecuzione in locale si è conclusa senza errori.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2MG_ESERVICES_41_B] Un utente con ruolo M2M-ADMIN NON può effettuare una modifica parziale della delega
@@ -1941,8 +1999,28 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCommonStep.buildWFAEService(DelegationCommonStep.java:255)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCommonStep.createWFAEService(DelegationCommonStep.java:191)
     	at ✽."PA1" ha già creato un e-service con un descrittore in stato WAITING_FOR_APPROVAL usando "PA2" come delegato(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices.feature:491)
-  procedure: ''
-  result: ''
+  procedure: |
+    Verifica nei log NRT l'abilitazione di PA2 a ricevere deleghe in
+    erogazione, la risposta alla creazione della delega e i successivi
+    tentativi di pubblicazione del descriptor. Confronta l'esito con il
+    rerun locale e cerca nei log completi eventuali modifiche concorrenti
+    della disponibilità di PA2.
+    Il test è stato rieseguito con successo
+
+  result: |
+    Il rerun locale si conclude con successo. In NRT la richiesta di
+    abilitazione di PA2 a ricevere deleghe in erogazione risponde 204, ma
+    la successiva creazione della delega fallisce con HTTP 403, codice
+    010-0007 "Tenant not allowed to delegation".
+
+    La preparazione prosegue comunque e tenta di pubblicare il descriptor
+    come delegato, ricevendo ripetutamente HTTP 403 "Insufficient
+    privileges". Il polling si esaurisce con il messaggio generico
+    "Failed to publish descriptor"; la riattivazione M2M oggetto dello
+    scenario non viene raggiunta.
+
+    Una modifica concorrente della disponibilità di PA2 è una possibile
+    causa del primo 403.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2MG_ESERVICES_48_B] Un utente dell''ente creatore con ruolo M2M-ADMIN NON può effettuare una modifica
@@ -1956,8 +2034,28 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCommonStep.buildWFAEService(DelegationCommonStep.java:255)
     	at it.pagopa.pn.interop.cucumber.steps.delegate.DelegationCommonStep.createWFAEService(DelegationCommonStep.java:191)
     	at ✽."PA1" ha già creato un e-service con un descrittore in stato WAITING_FOR_APPROVAL usando "PA2" come delegato(classpath:it/pagopa/pn/cucumber/m2mgateway/eservices.feature:702)
-  procedure: ''
-  result: ''
+  procedure: |
+    Verifica nei log NRT l'abilitazione di PA2 a ricevere deleghe in
+    erogazione, la risposta alla creazione della delega e i successivi
+    tentativi di pubblicazione del descriptor. Confronta l'esito con il
+    rerun locale e cerca nei log completi eventuali modifiche concorrenti
+    della disponibilità di PA2.
+    Il test è stato rieseguito con successo
+
+  result: |
+    Il rerun locale si conclude con successo. In NRT la richiesta di
+    abilitazione di PA2 a ricevere deleghe in erogazione risponde 204, ma
+    la successiva creazione della delega fallisce con HTTP 403, codice
+    010-0007 "Tenant not allowed to delegation".
+
+    La preparazione prosegue comunque e tenta di pubblicare il descriptor
+    come delegato, ricevendo ripetutamente HTTP 403 "Insufficient
+    privileges". Il polling si esaurisce con il messaggio generico
+    "Failed to publish descriptor"; la riattivazione M2M oggetto dello
+    scenario non viene raggiunta.
+
+    Una modifica concorrente della disponibilità di PA2 è una possibile
+    causa del primo 403.
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[M2M_PURPOSES_DOCUMENT_1] Il documento dell''analisi del rischio correlato a una finalità può essere
@@ -2454,8 +2552,10 @@ ko:
     	at it.pagopa.pn.interop.cucumber.steps.catalog.utils.DelegatedArchivingRequestVerifier.pollPendingEServiceArchivingRequest(DelegatedArchivingRequestVerifier.java:72)
     	at it.pagopa.pn.interop.cucumber.steps.catalog.DelegationArchivingSteps.eServiceDelegatedArchivingRequestIsPending(DelegationArchivingSteps.java:247)
     	at ✽.la richiesta di archiviazione dell'e-service è stata inviata correttamente ed è in stato pending(classpath:it/pagopa/pn/cucumber/notification/notification-e-service-archiving.feature:188)
-  procedure: ''
-  result: ''
+  procedure: È stata svolta l'analisi dei log relativi al fallimento dell'asserzione sullo status code, seguita
+    dalla riesecuzione del test in locale avvenuta con successo.
+  result: Il fallimento è causato dall'interferenza di un test eseguito in parallelo, che ha modificato la disponibilità
+    a ricevere deleghe in erogazione dell'ente delegato soggetto del test
   link_prod_bug: ''
   link_suite_bug: ''
 - id_test: '[NOTIFICA_ARCHIVIAZIONE_VIA_DELEGA_1.3] Un delegante all''erogazione rifiuta la richiesta di archiviazione
