@@ -56,6 +56,7 @@ def visual_blocks(markdown):
     """Use native dividers and headers, rather than same-weight text headings."""
     pattern = (r'(?m)^(### Assegnatario: [^\n]+|'
                r'\*\*Dettaglio altre allocazioni — escluse dal confronto\*\*|'
+               r'\*\*Principal Lead · Riepilogo release\*\*|'
                r'\*\*Contesto del recap\*\*|'
                r'\*\*Generatori — ultime esecuzioni su develop\*\*)$')
     parts = re.split(pattern, markdown)

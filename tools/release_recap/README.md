@@ -71,8 +71,8 @@ l'aggiornamento automatico del PST non è previsto.
 Il report usa frasi brevi e link `Apri PST`, `Apri PR`, `Apri run`.
 Per ogni attività mostra le risorse pianificate da `resources` (nome e ruolo
 TA/TM) e l'effort previsto da `size` in gg/uomo. Non legge assegnatari o
-consuntivi Jira e non ripartisce la stima tra più persone. Stime mancanti
-sono indicate come da stimare, non come zero; stime non numeriche o negative
+consuntivi Jira e non ripartisce la stima tra più persone. Stime mancanti o pari a zero
+indicano «solo esecuzione». Stime non numeriche o negative
 sono segnalate come non valide. La stima riguarda analisi/progettazione e
 implementazione, non l'esecuzione o l'analisi degli esiti.
 Per le [verifiche senza branch](../../releases/README.md#verifica-senza-branch) il Recap mantiene pianificazione e stato Jira e omette i controlli su branch, PR, commit e PST.
@@ -120,11 +120,26 @@ persona e le colonne data sono riconosciute dal foglio; in assenza di
 intestazione persona si cercano corrispondenze esatte dei nomi normalizzati
 del manifest, senza attribuzioni per somiglianza.
 
+Il recap esclude dai dettagli e dai conteggi le attività con sole strategie
+NRT, comprese quelle AD-HOC. Con calendario disponibile, per le attività
+non completate si usa la prima data di preparazione sugli assegnatari o,
+per «solo esecuzione», la prima data con `Ex-<Jira Key>`. Se la data è
+successiva a oggi, l’attività è nascosta. Se manca, compare una sola volta
+a fine release nella sezione «Principal Lead · Riepilogo release», sotto «Attività da pianificare».
+Il riepilogo conta i work item del manifest, anche quando condividono la stessa
+QE Epic. Il totale della release comprende i soli NRT esclusi, i futuri tra
+i restanti e i work item del recap (assegnatari e attività da pianificare).
+La sola esecuzione è un dato trasversale. Il riepilogo distingue stime zero
+e assenti e indica quanti di questi work item sono già esclusi come solo NRT.
+I riferimenti ambigui restano visibili senza attribuzione automatica.
+
 Come in Gateboard, `PIN-…`/`PN-…` rappresentano preparazione e `EX-PIN-…`/
 `EX-PN-…` esecuzione. La giornata vale 8 ore, ripartite tra i riferimenti
-distinti della cella (con resto distribuito in ordine di apparizione).
-Più di 8 riferimenti comportano almeno un'ora ciascuno e un warning di
-sovraccarico. Si sommano i contributi di persone diverse; i duplicati della
+distinti della cella in quote uguali. Con cinque PN ciascuno riceve 0,2 gg.
+Una quota esplicita dopo la chiave (es. `PN-123 (2h)`, `PN-123 25%` o
+`PN-123 0,25 gg`) viene riservata prima di ripartire il residuo.
+Il recap segnala le giornate oltre le 8 ore e le quote nulle.
+Si sommano i contributi di persone diverse. I duplicati della
 stessa persona, data, riferimento e fase sono segnalati e non ricontati.
 L'esecuzione rimane fuori dal confronto con la stima di preparazione.
 
@@ -142,7 +157,7 @@ Il dettaglio rimane nel thread, sotto l’assegnatario.
 
 | Controllo | Quando scatta | Livello |
 | --- | --- | --- |
-| Pianificazione assente | Nessuna allocazione del riferimento prodotto nel periodo letto | 🟠 in `planned`, 🔴 in `in-progress` |
+| Pianificazione assente | Nessuna allocazione della fase richiesta sugli assegnatari nel periodo letto | 🟠 in `planned`, 🔴 in `in-progress` |
 | Scostamento | Preparazione assegnata oltre il 20% in più o in meno della stima positiva | 🟠 |
 | Finestra di validazione | Ultimo giorno di preparazione successivo alla data del primo ambiente tra `dev` e `prod` in `delivery` | 🔴 |
 | Termine superato | Ultimo giorno di preparazione passato e categoria Jira `new` o `indeterminate` | 🔴 |

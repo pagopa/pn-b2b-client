@@ -114,6 +114,36 @@ class ScheduleTest(unittest.TestCase):
         self.assertEqual(sum(row[2] for row in schedule.allocations['PIN-10']), 4)
         self.assertNotIn('PIN-100', schedule.allocations)
 
+    def test_chiara_shared_cell(self):
+        keys = ['PN-15846', 'PN-16906', 'PN-21782', 'PN-21992', 'PN-22257']
+        rows = [['Risorsa', '22/12/26', '23/12/26'], ['Chiara Tomei', '\n'.join('- ' + key for key in keys)]]
+        schedule = Schedule(rows)
+        for key in keys:
+            item = {'id': key, 'size': 1, 'resources': [{'name': 'Chiara Tomei'}]}
+            self.assertIn('0.2 gg/uomo', schedule.summary(item))
+
+    def test_equal_shares_and_explicit_effort(self):
+        for cell, expected in [('PIN-1 PIN-2 PIN-3', [8 / 3] * 3),
+                               ('PIN-1 (2h) PIN-2 Ex-PIN-3', [2, 3, 3]),
+                               ('PIN-1 25% PIN-2 0,5 gg Ex-PIN-3', [2, 4, 2])]:
+            schedule = Schedule(self.rows(cell, ''))
+            self.assertEqual([entries[0][2] for entries in schedule.allocations.values()], expected)
+
+    def test_execution_only_requires_assigned_execution(self):
+        for size in (None, 0):
+            item = self.item(size)
+            schedule = Schedule(self.rows('PIN-1', 'Ex-PIN-1'))
+            self.assertEqual(schedule.planned_start(item), date(2026, 12, 4))
+            self.assertIsNone(schedule.preparation_start(item))
+            text = schedule.summary(item, phase='in-progress')
+            self.assertIn('esecuzione pianificata: 1 gg/uomo il 04/12/2026', text)
+            self.assertNotIn('preparazione', text)
+            self.assertNotIn('scostamento', text)
+            rows = self.rows()
+            rows.append(['Bob Example', 'Ex-PIN-1'])
+            self.assertIn('🔴 Pianificazione · esecuzione Ex-PIN-1 assente',
+                          Schedule(rows).summary(item, phase='in-progress'))
+
     def test_execution_marker_takes_precedence_for_same_reference(self):
         schedule = Schedule(self.rows('PIN-1 EX-PIN-1', ''))
         self.assertEqual(len(schedule.allocations['PIN-1']), 1)

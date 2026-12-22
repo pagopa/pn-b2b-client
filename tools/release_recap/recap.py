@@ -22,6 +22,7 @@ sys.path.append(str(Path(__file__).resolve().parents[1]))
 from release_repositories import repositories, without_branch
 
 from branch_activity import BranchActivity
+from schedule import execution_only
 
 ACTIVE = {'planned', 'in-progress', 'execution'}
 EPIC = re.compile(r'QA-[1-9][0-9]*')
@@ -54,6 +55,13 @@ def cell(value):
     return str(value).replace('|', '&#124;').replace('\r', ' ').replace('\n', ' ').replace('<', '&lt;').replace('>', '&gt;')
 
 
+def nrt_only(item):
+    strategies = item.get('strategies') if isinstance(item, dict) else None
+    return isinstance(strategies, list) and bool(strategies) and all(
+        isinstance(strategy, str) and strategy.strip().upper().split()[:1] == ['NRT']
+        for strategy in strategies)
+
+
 def planning_summary(item):
     resources = item.get('resources')
     if resources is None or resources == []:
@@ -71,8 +79,8 @@ def planning_summary(item):
             names.append(f'{person["name"].strip()} ({role})')
         people = ', '.join(dict.fromkeys(names))
     effort = item.get('size')
-    if effort is None:
-        estimate = 'effort da stimare'
+    if execution_only(item):
+        estimate = 'effort previsto: solo esecuzione'
     elif type(effort) in (int, float) and math.isfinite(effort) and effort >= 0:
         estimate = f'effort previsto: {effort:g} gg/uomo'
     else:
@@ -489,11 +497,37 @@ class Recap:
         items = release.get('work-items', [])
         if not isinstance(items, list):
             return lines + ['ATTENZIONE: work-items non è una lista.', '']
+        # Count manifest work items before filtering. Execution-only overlaps NRT.
+        manifest_items = [item for item in items if isinstance(item, dict)]
+        release_total = len(manifest_items)
+        execution_items = [item for item in manifest_items if execution_only(item)]
+        missing_size = sum(item.get('size') is None for item in execution_items)
+        execution_nrt = sum(map(nrt_only, execution_items))
+        nrt_count = sum(map(nrt_only, manifest_items))
+        items = [item for item in items if not nrt_only(item)]
         if self.jira:
             from jira_status import read_statuses
             keys = {item.get('qa_epic') for item in items if isinstance(item, dict)
                     and isinstance(item.get('qa_epic'), str)}
             self.jira_statuses.update(read_statuses(keys - self.jira_statuses.keys()))
+        future_count = 0
+        unplanned = set()
+        visible = []
+        for item in items:
+            if isinstance(item, dict) and schedule:
+                issue, epic = item.get('id'), item.get('qa_epic')
+                status = self.jira_statuses.get(epic) if isinstance(epic, str) else None
+                if (isinstance(issue, str) and ISSUE.fullmatch(issue)
+                        and self.schedule_counts[product, issue.upper()] <= 1
+                        and (status or {}).get('category') != 'done'):
+                    start = schedule.planned_start(item)
+                    if start and start > schedule.today:
+                        future_count += 1
+                        continue
+                    if start is None:
+                        unplanned.add(issue)
+            visible.append(item)
+        items = visible
         categories = Counter()
         for item in items:
             if isinstance(item, dict):
@@ -516,6 +550,7 @@ class Recap:
                 lines.append(f'- ATTENZIONE: coppia work item / QA Epic duplicata: {cell(pair[0])} / {cell(pair[1])}.')
         seen = set()
         other_allocations = {}
+        pl_lines = []
         last_assignee = None
         for item in sorted(items, key=assignee_sort_key):
             if not isinstance(item, dict):
@@ -525,6 +560,17 @@ class Recap:
             issue_text = issue if isinstance(issue, str) and ISSUE.fullmatch(issue) else 'ATTENZIONE: id assente o non valido'
             people, _, effort = planning_summary(item).rpartition(' · ')
             people = people.replace(' (TA)', '').replace(' (TM)', '')
+            effort = re.sub(r'^effort previsto: (.+)$', r'Effort previsto: **\1**', effort)
+            effort = effort[:1].upper() + effort[1:]
+            if isinstance(issue, str) and issue in unplanned:
+                label = epic if isinstance(epic, str) and EPIC.fullmatch(epic) else 'QA Epic da definire o non valida'
+                pl_lines.append(f'**{label} · {issue_text} — {cell(people)}**')
+                pl_lines.append(cell(effort))
+                detail = schedule.summary(item, formatted=True, phase=release['status'])
+                pl_lines.extend(cell(value) for value in detail.splitlines())
+                pl_lines.extend(f'- {cell(value)}' for value in schedule.other_details(item))
+                pl_lines.append('')
+                continue
             assignee = assignee_sort_key(item)[:2]
             if assignee != last_assignee:
                 lines.extend([f'### Assegnatario: {cell(people)}', ''])
@@ -536,8 +582,6 @@ class Recap:
                 lines.append(f'- **{cell(issue_text)}:** {cell(planning_summary(item))}; QA Epic da definire o non valida.')
                 lines.extend(cell(value) for value in extra.splitlines())
                 continue
-            effort = re.sub(r'^effort previsto: (.+)$', r'Effort previsto: **\1**', effort)
-            effort = effort[:1].upper() + effort[1:]
             block = [f'**{epic} · {cell(issue_text)} — {cell(people)}**']
             jira_status = self.jira_statuses.get(epic)
             block.append(f'Stato Jira: **{cell(jira_status["name"])}**.' if jira_status
@@ -609,13 +653,39 @@ class Recap:
                 lines.extend(block + [''])
                 seen.add(identity)
         if not items:
-            lines.append('- Nessun work item nel manifest.')
+            lines.append('- Nessun work item da mostrare nel recap.')
         if other_allocations:
             lines += ['**Dettaglio altre allocazioni — escluse dal confronto**', '']
             for label, details in other_allocations.items():
                 lines.append(f'**{cell(label)}**')
                 lines.extend(f'- {cell(detail)}' for detail in details)
                 lines.append('')
+        if release_total:
+            lines += ['**Principal Lead · Riepilogo release**', '']
+            if schedule:
+                if unplanned:
+                    lines.append(f'**Attività da pianificare: {len(unplanned)}**. '
+                                 'Verifica le assegnazioni e aggiorna il calendario per le attività elencate sotto.')
+                else:
+                    lines.append('Nessuna attività da pianificare nel periodo verificato.')
+            else:
+                lines.append('Calendario non verificato. Il recap include anche le attività con avvio futuro.')
+            lines += ['', f'**Attività in release: {release_total}**',
+                      f'• Solo test di non regressione (NRT), fuori dal recap: **{nrt_count}**.']
+            if schedule:
+                lines.append(f'• Inizio già pianificato dopo oggi, fuori dal recap: **{future_count}**.')
+                lines.append(f'• Nel recap di oggi: **{total}** '
+                             f'({total - len(unplanned)} nella sezione degli assegnatari e {len(unplanned)} da pianificare).')
+            else:
+                lines.append(f'• Nel recap di oggi: **{total}**.')
+            lines += ['', f'**Solo esecuzione: {len(execution_items)} su {release_total}** '
+                      f'({len(execution_items) - missing_size} con stima zero, {missing_size} senza stima).']
+            if execution_items:
+                lines.append('Il totale della release comprende già queste attività. '
+                             f'Quelle con soli test NRT sono **{execution_nrt}**.')
+            lines.append('')
+        if pl_lines:
+            lines += ['**Attività da pianificare**', '', *pl_lines]
         return lines + ['']
 
 
