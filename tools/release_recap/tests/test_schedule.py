@@ -161,6 +161,16 @@ class ScheduleTest(unittest.TestCase):
         self.assertEqual(len(schedule.allocations['PIN-1']), 1)
         self.assertTrue(schedule.allocations['PIN-1'][0][3])
 
+    def test_execution_keeps_explicit_quota_and_splits_only_the_remainder(self):
+        for execution, hours in [('EX-PIN-1', 2), ('Ex-PIN-1 (3h)', 3)]:
+            for cell in (f'PIN-1 (2h) {execution}', f'{execution} PIN-1 (2h)'):
+                with self.subTest(cell=cell):
+                    for suffix in ('', ' PIN-2'):
+                        schedule = Schedule(self.rows(cell + suffix, ''))
+                        self.assertEqual([row[2:] for row in schedule.allocations['PIN-1']], [(hours, True)])
+                        if suffix:
+                            self.assertEqual(schedule.allocations['PIN-2'][0][2], 8 - hours)
+
     def test_duplicate_rows_are_flagged_not_double_counted(self):
         rows = self.rows()
         rows.append(rows[1].copy())

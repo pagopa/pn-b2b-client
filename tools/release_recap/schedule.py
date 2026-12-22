@@ -37,7 +37,7 @@ def execution_only(item, schedule=None):
 
 def cell_allocations(value, prefixes):
     """Keep distinct keys, reserve explicit hours and share the remaining day."""
-    matches = {}
+    by_reference = {}
     for match in REFERENCE.finditer(value):
         reference = match['reference'].upper()
         if reference.rsplit('-', 1)[0] not in prefixes:
@@ -48,9 +48,15 @@ def cell_allocations(value, prefixes):
         if effort:
             amount, unit = effort.groups()
             hours = float(amount.replace(',', '.')) * {'%': 0.08, 'gg': 8}.get(unit.lower(), 1)
-        # As in Gateboard, EX- takes precedence over preparation for the same key.
-        if reference not in matches or (execution and not matches[reference][0]):
-            matches[reference] = execution, hours
+        phases = by_reference.setdefault(reference, {})
+        if phases.get(execution) is None:
+            phases[execution] = hours
+
+    # EX- selects the phase. Only an explicit EX- quota overrides a preparation quota.
+    matches = {}
+    for reference, phases in by_reference.items():
+        hours = phases.get(True)
+        matches[reference] = (True in phases, hours if hours is not None else phases.get(False))
     reserved = sum(hours for _, hours in matches.values() if hours is not None)
     implicit = sum(hours is None for _, hours in matches.values())
     share = max(0, 8 - reserved) / implicit if implicit else 0

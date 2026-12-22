@@ -143,6 +143,9 @@ Come in Gateboard, `PIN-…`/`PN-…` rappresentano preparazione e `EX-PIN-…`/
 distinti della cella in quote uguali. Con cinque PN ciascuno riceve 0,2 gg.
 Una quota esplicita dopo la chiave (es. `PN-123 (2h)`, `PN-123 25%` o
 `PN-123 0,25 gg`) viene riservata prima di ripartire il residuo.
+Se nella stessa cella compaiono `PIN-1 (2h)` ed `Ex-PIN-1`, il recap conta
+una sola esecuzione di 2 ore, in qualsiasi ordine. Se anche `Ex-PIN-1`
+specifica una quota, prevale quella di esecuzione.
 Il recap segnala le giornate oltre le 8 ore e le quote nulle.
 Si sommano i contributi di persone diverse. I duplicati della
 stessa persona, data, riferimento e fase sono segnalati e non ricontati.
