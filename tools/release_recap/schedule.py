@@ -23,6 +23,12 @@ REFERENCE = re.compile(r'(?<![A-Z0-9_-])(?P<execution>EX-)?(?P<reference>[A-Z][A
 EFFORT = re.compile(r'[ \t]*[:=]?[ \t]*[(\[]?[ \t]*(\d+(?:[.,]\d+)?)[ \t]*(%|h\b|ore\b|gg\b)', re.I)
 
 
+def format_days(value, *, signed=False):
+    """Round only the displayed effort, never the threshold comparison."""
+    number = f'{value:+.2f}' if signed else f'{value:.2f}'
+    return number.rstrip('0').rstrip('.').replace('.', ',')
+
+
 def explicit_zero(item):
     size = item.get('size')
     return type(size) in (int, float) and size == 0
@@ -214,6 +220,12 @@ class Schedule:
         _, current, _ = self.assigned_allocations(item)
         return min((entry[1] for entry in current if not entry[3]), default=None)
 
+    def preparation_today(self, item):
+        if explicit_zero(item):
+            return False
+        _, current, _ = self.assigned_allocations(item)
+        return any(day == self.today and not execution for _, day, _, execution in current)
+
     def other_details(self, item):
         _, _, other = self.assigned_allocations(item)
         grouped = defaultdict(list)
@@ -224,7 +236,7 @@ class Schedule:
             first, last = min(entry[1] for entry in entries), max(entry[1] for entry in entries)
             days = sum(entry[2] for entry in entries) / 8
             phase = 'esecuzione' if is_execution else 'preparazione'
-            details.append(f'{entries[0][0]}: {days:g} gg/uomo {phase} ({first:%d/%m/%Y}–{last:%d/%m/%Y})')
+            details.append(f'{entries[0][0]}: {format_days(days)} gg/uomo {phase} ({first:%d/%m/%Y}–{last:%d/%m/%Y})')
         return details
 
     def summary(self, item, ambiguous=False, formatted=False, *, phase=None, category=None, validation=None):
@@ -265,9 +277,9 @@ class Schedule:
                 dates = f'{first:%d/%m} al {last:%d/%m}' if first.year == last.year else f'{first:%d/%m/%Y} al {last:%d/%m/%Y}'
                 label = 'sulla risorsa assegnata' if len(planned) == 1 else 'sulle risorse assegnate'
                 period = f'il **{first:%d/%m}**' if first == last else f'dal **{dates}**'
-                parts.append(f'pianificato {label}: **{hours / 8:g} gg/uomo**, {period}.')
+                parts.append(f'pianificato {label}: **{format_days(hours / 8)} gg/uomo**, {period}.')
             else:
-                parts.append(f'preparazione pianificata: {hours / 8:g} gg/uomo sulle risorse assegnate ({first:%d/%m/%Y}–{last:%d/%m/%Y})')
+                parts.append(f'preparazione pianificata: {format_days(hours / 8)} gg/uomo sulle risorse assegnate ({first:%d/%m/%Y}–{last:%d/%m/%Y})')
             estimate = item.get('size')
             if estimate is None and active:
                 parts.append('**🟠 Pianificazione · Preparazione in calendario. Aggiungi la stima nel manifest.**')
@@ -276,12 +288,15 @@ class Schedule:
                 parts.append('preparazione non trovata per alcune risorse assegnate: confronto con la stima incompleto')
             elif type(estimate) in (int, float) and math.isfinite(estimate) and estimate >= 0:
                 delta = round(hours / 8 - estimate, 12)
-                if formatted:
-                    parts.append(f'**Scostamento dalla stima: {delta:+g} gg/uomo.**' if delta else '**Allocazione coerente con la stima.**')
-                else:
-                    parts.append(f'scostamento dal previsto: {delta:+g} gg/uomo' if delta else 'effort pianificato coerente con la stima')
-                if active and not (self.start or self.end) and estimate > 0 and abs(delta) > estimate * 0.2:
-                    parts.append(f'**🟠 Pianificazione · scostamento oltre il 20% ({delta / estimate:+.1%}).**')
+                if delta == 0:
+                    parts.append('**Allocazione coerente con la stima.**' if formatted else
+                                 'effort pianificato coerente con la stima')
+                elif delta <= -1 or delta > 0:
+                    difference = format_days(delta, signed=True)
+                    parts.append(f'**Scostamento dalla stima: {difference} gg/uomo.**' if formatted else
+                                 f'scostamento dal previsto: {difference} gg/uomo')
+                    if active and not (self.start or self.end) and estimate > 0 and abs(delta) > estimate * 0.2:
+                        parts.append(f'**🟠 Pianificazione · scostamento oltre il 20% ({delta / estimate:+.1%}).**')
             if active and validation and last > validation:
                 parts.append(f'**🔴 Pianificazione · fine preparazione il {last:%d/%m/%Y}, '
                              f'dopo l’inizio della validazione del {validation:%d/%m/%Y}.**')
@@ -302,7 +317,7 @@ class Schedule:
             first, last = min(entry[1] for entry in execution), max(entry[1] for entry in execution)
             period = f'il {first:%d/%m/%Y}' if first == last else f'dal {first:%d/%m/%Y} al {last:%d/%m/%Y}'
             suffix = period if only_execution else '(separata dalla stima)'
-            parts.append(f'esecuzione pianificata: {sum(entry[2] for entry in execution) / 8:g} gg/uomo {suffix}')
+            parts.append(f'esecuzione pianificata: {format_days(sum(entry[2] for entry in execution) / 8)} gg/uomo {suffix}')
         if other:
             if formatted:
                 parts.append('Sono presenti allocazioni di altre persone, escluse dal confronto.' if planned else

@@ -54,10 +54,50 @@ rimane in sola lettura. Il calcolo usa gli SHA originali del push. Se gli oggett
 non sono raggiungibili dal riferimento scaricato, per esempio dopo un force push, il recap
 riporta il push con il dettaglio dei commit non verificabile.
 
+Nelle release `in-progress`, per le QE Epic in corso con preparazione
+pianificata oggi, un avviso arancione ricorda di pubblicare le modifiche
+entro fine giornata se, al momento del recap, non risultano nuovi commit
+sui branch dedicati. Per più repository basta un contributo su uno di essi.
+Un commit precedente pubblicato oggi conta. La sola creazione del branch
+e i merge senza altri commit non bastano. Il primo push viene confrontato
+con `origin/develop`. Dati incompleti non giustificano un avviso di mancato
+push. Il controllo riguarda il branch, non attribuisce il lavoro a una persona.
+Per le QE Epic completate una PR ancora aperta o l'assenza di una PR
+integrata sul repository identificato richiedono una verifica dell'integrazione.
+
+### Contributi non rilevati oggi
+
+Nel riepilogo del Principal Lead il controllo per persona è distinto dal
+controllo per branch. Per ogni release in corso si raggruppano le attività
+con preparazione assegnata oggi che prevedono un branch. Si escludono i soli
+NRT, le esecuzioni e le attribuzioni ambigue. La stessa persona appare una
+sola volta per release. Basta un push con nuovi commit su qualsiasi branch
+di `pn-b2b-client` o `qe_suit`, anche su attività esterne alla release.
+
+Conta chi ha effettuato il push (account GitHub negli eventi), alla data
+italiana della pubblicazione, non l'autore o la data del commit. Gli alias
+verificati sono in `contributor_activity.py` nella tabella `LOGINS`. Aggiornare
+la tabella quando cambiano gli account. Senza una corrispondenza o con dati
+insufficienti si mostra la verifica incompleta senza assegnare un'assenza.
+
+Il Daily richiede a GitHub la finestra giornaliera (`time_period=day`) e
+considera soltanto gli eventi dalla mezzanotte italiana all’avvio del recap.
+I controlli per branch e per persona riutilizzano la stessa lettura paginata
+per repository. Il PL vede una riga per persona con le QE Epic di oggi.
+Le segnalazioni per persona non vengono sommate
+di nuovo agli avvisi per attività del messaggio principale.
+
 I PST sono letti da uno snapshot di `origin/pst-output`, senza checkout.
 Si verifica il contenuto rispetto all'hash salvato in `.state`; i warning
 già presenti nel documento restano segnalati. L'assenza del PST non dimostra
 l'assenza di scenari e una PR approvata non certifica l'intero piano aggregato.
+
+Se il PST manca durante una release `in-progress`, il recap controlla anche le PR
+aperte in Draft o in review sui branch dedicati. Usa il diff locale del commit
+della PR rispetto a `origin/develop`, senza altre chiamate GitHub. Segnala lo slash
+superfluo in `@work-item:/QA-123` e gli scenari manuali senza tag work-item
+quando cambia il tag o il titolo dello scenario. Se il diff o il parsing non
+sono disponibili, conserva la segnalazione generica sul PST.
 
 `--check-inputs` aggiunge il confronto con il fingerprint del generatore,
 solo per le release `in-progress`. Il confronto include la base Git dei branch
@@ -82,6 +122,19 @@ sono segnalate come non valide. La stima riguarda analisi/progettazione e
 implementazione, non l'esecuzione o l'analisi degli esiti.
 Per le [verifiche senza branch](../../releases/README.md#verifica-senza-branch) il Recap mantiene pianificazione e stato Jira e omette i controlli su branch, PR, commit e PST.
 Con `repo`, `PR non presente` indica che non ci sono PR aperte verso `develop`.
+Con `--github`, il recap cerca anche le PR integrate su `develop` per le
+QE Epic completate. Se mancano sia il branch sia le PR aperte o integrate
+nel repository dichiarato (o in quello predefinito quando manca `repo`),
+il recap cerca lo stesso branch e le PR nell’altro repository. Il branch deve coincidere esattamente, contenere la chiave
+della QE Epic e non essere associato ad altre Epic. Le PR da fork non
+sono considerate. Se la verifica fallisce, il recap non deduce che il
+repository sia errato.
+
+La segnalazione compare nel dettaglio dell’attività e nelle note del
+Principal Lead, con un solo warning per work item. Per le attività senza
+pianificazione, già riservate al PL, compare solo nelle note. Il manifest
+rimane invariato.
+
 Con `repos`, il Recap mostra effort e PST una sola volta e verifica ogni repository
 separatamente. Se trova una PR integrata verso `develop`, la segnala e omette
 gli avvisi sul branch eliminato e sulla PR mancante. Se un'Epic ricorre su più attività, viene riportato
@@ -166,7 +219,7 @@ Il dettaglio rimane nel thread, sotto l’assegnatario.
 | Controllo | Quando scatta | Livello |
 | --- | --- | --- |
 | Pianificazione assente | Nessuna allocazione della fase richiesta sugli assegnatari nel periodo letto | 🟠 in `planned`, 🔴 in `in-progress` |
-| Scostamento | Preparazione assegnata oltre il 20% in più o in meno della stima positiva | 🟠 |
+| Scostamento | Preparazione oltre il 20% in più della stima, oppure oltre il 20% in meno con almeno un giorno di differenza | 🟠 |
 | Finestra di validazione | Ultimo giorno di preparazione successivo alla data del primo ambiente tra `dev` e `prod` in `delivery` | 🔴 |
 | Termine superato | Ultimo giorno di preparazione passato e categoria Jira `new` o `indeterminate` | 🔴 |
 | Evidenze mancanti | Trascorso almeno un giorno di calendario dal primo giorno di preparazione, ove siano previsti PR e PST | 🔴 se manca il PST, 🟠 se manca solo la PR |
@@ -180,7 +233,11 @@ PR sia PST, compare una sola criticità. Le letture fallite di GitHub non sono
 prova di assenza. Se il calendario è disattivato o illeggibile, il messaggio
 principale indica che i controlli non sono stati eseguiti.
 
-Lo scostamento resta visibile anche al 20% esatto. Con filtri di periodo
+Se il pianificato è inferiore alla stima di meno di un giorno, il recap
+mostra stima e pianificazione senza riga di scostamento né relativo avviso.
+La tolleranza non si applica agli sforamenti o alla pianificazione assente.
+Le giornate sono mostrate con al massimo due decimali. Il confronto usa
+i valori prima dell’arrotondamento per la visualizzazione. Con filtri di periodo
 il recap non genera warning percentuali. Con una data finale esplicita
 non segnala come critica una scadenza che potrebbe essere troncata dal filtro.
 Se la preparazione copre solo parte degli assegnatari, il confronto con la stima

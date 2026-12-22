@@ -71,6 +71,26 @@ class ScheduleTest(unittest.TestCase):
             self.assertIn('🟠 Pianificazione', text)
             self.assertIn(percent, text)
 
+    def test_chiara_seven_items_show_effort_without_variance_or_warning(self):
+        cell = ' '.join(f'PIN-{i}' for i in range(1, 8))
+        schedule = Schedule(self.rows(cell, ''), today=date(2026, 12, 3))
+        text = schedule.summary(self.item(), formatted=True, phase='in-progress')
+        self.assertIn('**0,14 gg/uomo**', text)
+        self.assertNotIn('scostamento', text.lower())
+        self.assertNotIn('🟠', text)
+        self.assertIn('Termine pianificato oggi', text)
+
+    def test_one_day_tolerance_only_applies_below_estimate(self):
+        for size, planned, show_delta, alert in [
+                (1, 0.5, False, False), (1, 1.5, True, True),
+                (2, 1, True, True), (5, 4, True, False), (5, 3, True, True),
+                (1, 1.2, True, False), (1, 1.201, True, True)]:
+            with self.subTest(size=size, planned=planned):
+                schedule = Schedule(self.rows(f'PIN-1 {planned} gg', ''), today=date(2026, 12, 3))
+                text = schedule.summary(self.item(size), phase='in-progress', formatted=True)
+                self.assertEqual('Scostamento dalla stima' in text, show_delta)
+                self.assertEqual('🟠 Pianificazione' in text, alert)
+
     def test_deadline_requires_open_jira_and_complete_period(self):
         schedule = Schedule(self.rows(), today=date(2026, 12, 5))
         for status in ('new', 'indeterminate', 'done', None):
@@ -120,7 +140,7 @@ class ScheduleTest(unittest.TestCase):
         schedule = Schedule(rows)
         for key in keys:
             item = {'id': key, 'size': 1, 'resources': [{'name': 'Chiara Tomei'}]}
-            self.assertIn('0.2 gg/uomo', schedule.summary(item))
+            self.assertIn('0,2 gg/uomo', schedule.summary(item))
 
     def test_equal_shares_and_explicit_effort(self):
         for cell, expected in [('PIN-1 PIN-2 PIN-3', [8 / 3] * 3),

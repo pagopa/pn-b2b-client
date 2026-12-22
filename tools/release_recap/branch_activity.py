@@ -11,6 +11,10 @@ from tempfile import TemporaryDirectory
 from zoneinfo import ZoneInfo
 
 
+NO_PUSH = 'Nessun push oggi sul branch'
+CREATED_ONLY = 'Branch creato oggi senza nuovi commit rispetto a develop'
+MERGE_ONLY = 'Push oggi · nessun nuovo commit (merge esclusi)'
+NO_CONTRIBUTION = (NO_PUSH, CREATED_ONLY, MERGE_ONLY)
 UNAVAILABLE = 'Push di oggi non verificabili'
 ROME = ZoneInfo('Europe/Rome')
 SHA = re.compile(r'[0-9a-f]{40}')
@@ -25,6 +29,8 @@ class BranchActivity:
         self.now = (now or datetime.now(ROME)).astimezone(ROME)
         self.day_start = self.now.replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
         self.cutoff = self.now.timestamp()
+        self.pushes = {}
+        self.contributions = {}
         self.repositories = {}
         self.summaries = {}
         self.temporary_repos = {}
@@ -35,11 +41,12 @@ class BranchActivity:
         self.temporary_repos.clear()
 
     def read_repository(self, name):
-        # A rolling 24-hour window can omit the first hour of the Rome
-        # calendar day at the end of daylight saving time.
-        period = 'week' if self.cutoff - self.day_start >= 23 * 3600 else 'day'
+        # A rolling day cannot cover a late run on the 25-hour autumn DST day.
+        if self.cutoff - self.day_start >= 24 * 3600:
+            raise ValueError('Finestra giornaliera incompleta')
+        pushes = []
         output = self.run('gh', 'api', '--paginate', '--slurp',
-                          f'repos/pagopa/{name}/activity?per_page=100&time_period={period}')
+                          f'repos/pagopa/{name}/activity?per_page=100&time_period=day')
         by_ref = defaultdict(set)
         pages = json.loads(output)
         if not isinstance(pages, list) or not pages or not all(isinstance(page, list) for page in pages):
@@ -55,42 +62,100 @@ class BranchActivity:
                 if stamp.tzinfo is None:
                     raise ValueError('Timestamp GitHub senza fuso orario')
                 if self.day_start <= stamp.timestamp() <= self.cutoff:
-                    before, after = entry['before'], entry['after']
+                    before, after = entry.get('before'), entry['after']
+                    if kind in ('push', 'force_push', 'branch_creation'):
+                        actor = (entry.get('actor') or {}).get('login')
+                        pushes.append((actor.casefold() if actor else None, kind, before, after))
+                    if kind == 'branch_creation' and isinstance(after, str) and SHA.fullmatch(after):
+                        # A first push may already contain commits, or just point to develop.
+                        by_ref[ref].add((None, after))
+                        continue
                     if not all(isinstance(sha, str) and SHA.fullmatch(sha) for sha in (before, after)):
                         by_ref[ref].add((ZERO_SHA, ZERO_SHA))
                     else:
                         by_ref[ref].add((before, after))
+        self.pushes[name] = pushes
         return by_ref
 
-    def summarize(self, name, branch):
+    def load_repository(self, name):
         if name not in self.repositories:
             try:
                 self.repositories[name] = self.read_repository(name)
             except (ValueError, KeyError, TypeError, AttributeError, OSError, subprocess.TimeoutExpired):
                 self.repositories[name] = None
-        activities = self.repositories[name]
+        return self.repositories[name]
+
+    def published_today(self, name, logins):
+        """True for a verified push, False for absence, None for incomplete evidence."""
+        if self.load_repository(name) is None:
+            return None
+        result = False
+        for actor, kind, before, after in self.pushes[name]:
+            if actor is None:
+                result = None
+                continue
+            if actor not in logins:
+                continue
+            key = (name, kind, before, after)
+            if key not in self.contributions:
+                try:
+                    if kind == 'branch_creation':
+                        before = 'refs/remotes/origin/develop'
+                    elif not SHA.fullmatch(before or '') or before == ZERO_SHA:
+                        raise ValueError('Base del push assente')
+                    if not SHA.fullmatch(after or '') or after == ZERO_SHA:
+                        raise ValueError('Commit non verificabile')
+                    # Follow the pushed branch, excluding commits imported by a merge.
+                    commits = self.git(self.checkout(name), 'rev-list', '--first-parent',
+                                       '--no-merges', '--max-count=1', f'{before}..{after}', '--')
+                    self.contributions[key] = bool(commits.strip())
+                except (ValueError, OSError, subprocess.TimeoutExpired):
+                    self.contributions[key] = None
+            if self.contributions[key] is True:
+                return True
+            if self.contributions[key] is None:
+                result = None
+        return result
+
+    def summarize(self, name, branch):
+        activities = self.load_repository(name)
         if activities is None:
             return UNAVAILABLE
         ref = f'refs/heads/{branch}'
         ranges = activities.get(ref)
         if not ranges:
-            return 'Nessun push oggi sul branch'
+            return NO_PUSH
         key = (name, branch)
         if key not in self.summaries:
             try:
                 self.summaries[key] = self.commit_summary(self.checkout(name), ref, ranges)
             except (ValueError, OSError, subprocess.TimeoutExpired):
-                self.summaries[key] = 'Push oggi · dettaglio dei commit non verificabile'
+                self.summaries[key] = ('Branch creato oggi · commit iniziali non verificabili'
+                                       if all(before is None for before, _ in ranges) else
+                                       'Push oggi · dettaglio dei commit non verificabile')
         return self.summaries[key]
 
     def commit_summary(self, repo, ref, ranges):
+        creations = {after for before, after in ranges if before is None}
+        ranges = {(before, after) for before, after in ranges if before is not None}
+        unknown_creation = False
+        if creations:
+            try:
+                base = self.git(repo, 'rev-parse', '--verify', 'refs/remotes/origin/develop^{commit}').strip()
+                if not isinstance(base, str) or not SHA.fullmatch(base):
+                    raise ValueError('Base develop non disponibile')
+                ranges.update((base, after) for after in creations)
+            except ValueError:
+                if not ranges:
+                    raise
+                unknown_creation = True
         endpoints = {sha for pair in ranges for sha in pair}
         if ZERO_SHA in endpoints:
             raise ValueError('Estremi del push non disponibili')
         commits = {}
         fetched = False
         for before, after in sorted(ranges):
-            log_args = ('log', '--no-merges', '--format=%H %at', f'{before}..{after}', '--')
+            log_args = ('log', '--first-parent', '--no-merges', '--format=%H %at', f'{before}..{after}', '--')
             try:
                 output = self.git(self.temporary_repos.get(repo, repo), *log_args)
             except ValueError:
@@ -103,7 +168,9 @@ class BranchActivity:
                 commit, authored = line.split()
                 commits[commit] = int(authored)
         if not commits:
-            return 'Push oggi · nessun nuovo commit (merge esclusi)'
+            if unknown_creation:
+                return UNAVAILABLE
+            return CREATED_ONLY if creations else MERGE_ONLY
         if any(authored > self.cutoff for authored in commits.values()):
             raise ValueError('Data di autoria successiva alla generazione del recap')
         today = [commit for commit, authored in commits.items() if authored >= self.day_start]

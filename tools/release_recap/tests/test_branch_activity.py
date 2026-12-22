@@ -69,6 +69,24 @@ class BranchActivityTest(unittest.TestCase):
             self.assertFalse(temporary_repo.exists())
             api.assert_called_once()
 
+    def test_creation_with_and_without_new_commits(self):
+        now = datetime.fromisoformat('2026-12-22T17:16:00+01:00')
+        base, tip = 'a' * 40, 'b' * 40
+        creation = dict(ref='refs/heads/qa', activity_type='branch_creation',
+                        timestamp=now.isoformat(), before='0' * 40, after=base)
+        push = dict(creation, activity_type='push', before=base, after=tip)
+        def git(repo, command, *args):
+            if command == 'rev-parse':
+                return base
+            if '--numstat' in args:
+                return '3\t0\tnew.feature\0'
+            return f'{tip} {int(now.timestamp())}' if f'{base}..{tip}' in args else ''
+        for events, expected in [([creation], 'Branch creato oggi senza nuovi commit'),
+                                 ([creation, push], '1 commit di oggi'),
+                                 ([dict(creation, after=tip)], '1 commit di oggi')]:
+            activity = BranchActivity(Mock(return_value=json.dumps([events])), git, Mock(), now)
+            self.assertIn(expected, activity.summarize('qe_suit', 'qa'))
+
     def test_api_failure_is_cached_and_does_not_report_no_push(self):
         api = Mock(side_effect=ValueError('API unavailable'))
         activity = BranchActivity(api, Mock(), Mock())
@@ -82,13 +100,14 @@ class BranchActivityTest(unittest.TestCase):
                     'timestamp': now.isoformat(), 'before': '0' * 40, 'after': 'a' * 40}
         deletion = dict(creation, ref='refs/heads/deleted', activity_type='branch_deletion',
                         before='a' * 40, after='0' * 40)
-        git = Mock()
+        git = Mock(side_effect=ValueError('missing develop'))
         activity = BranchActivity(Mock(return_value=json.dumps([[creation, deletion]])),
-                                  git, Mock(), now)
+                                  git, Mock(return_value='checkout'), now)
         self.assertEqual(activity.summarize('qe_suit', 'new'),
-                         'Push oggi · dettaglio dei commit non verificabile')
+                         'Branch creato oggi · commit iniziali non verificabili')
         self.assertEqual(activity.summarize('qe_suit', 'deleted'), 'Nessun push oggi sul branch')
-        git.assert_not_called()
+        git.assert_called_once_with(activity.checkout('qe_suit'), 'rev-parse', '--verify',
+                                    'refs/remotes/origin/develop^{commit}')
 
     def test_unexpected_api_shape_is_not_treated_as_an_empty_day(self):
         activity = BranchActivity(Mock(return_value='{}'), Mock(), Mock())

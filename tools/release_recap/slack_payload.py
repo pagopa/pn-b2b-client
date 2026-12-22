@@ -195,17 +195,24 @@ def release_threads(markdown):
             root += '\n\n' + blocks.pop(0)
         unavailable = blocks and blocks[0].startswith('Calendario NON DISPONIBILE:')
         skipped = blocks and blocks[0] == 'Calendario non richiesto.'
-        alerts = re.findall(r'(?m)^\*\*([🔴🟠]) (Pianificazione|Avanzamento) · ', '\n'.join(blocks))
+        alerts = re.findall(r'(?m)^\*\*([🔴🟠]) (Pianificazione|Avanzamento|Repository) · ', '\n'.join(blocks))
         planning = sum(area == 'Pianificazione' for _, area in alerts)
         critical = sum(marker == '🔴' for marker, _ in alerts)
         legacy = sum(block.count('**Da attenzionare:') for block in blocks)
-        progress = len(alerts) - planning + legacy
+        repositories = sum(area == 'Repository' for _, area in alerts)
+        progress = len(alerts) - planning - repositories + legacy
         if unavailable or skipped:
             reason = '⚠️ Calendario non disponibile' if unavailable else 'Calendario non richiesto'
-            root += f'\n\n{reason}. Controlli di pianificazione e avanzamento non eseguiti.'
+            if progress:
+                root += (f'\n\n{reason}. Controlli basati sulle date non eseguiti.'
+                         f'\nAvvisi di avanzamento su GitHub: **{progress}**')
+            else:
+                root += f'\n\n{reason}. Controlli di pianificazione e avanzamento non eseguiti.'
         else:
             root += (f'\n\n🔴 Criticità: **{critical}** · 🟠 Warning: **{len(alerts) - critical + legacy}**'
                      f'\nAvvisi di pianificazione: **{planning}** · Avvisi di avanzamento: **{progress}**')
+        if repositories:
+            root += f'\n🟠 Repository da verificare nel manifest: **{repositories}**'
         root += ('\nRecap completo nel thread'
                  '\n\n**Per lo stand-up**\nUsa il recap come riferimento per il tuo aggiornamento '
                  'e segnala eventuali discrepanze o punti da discutere.')
