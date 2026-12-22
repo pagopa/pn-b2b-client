@@ -66,11 +66,47 @@ class RecapTest(unittest.TestCase):
         schedule = Schedule([['Risorsa', first, '04/12/26'], ['Alice Example', 'PIN-1', '']], today=date(2026, 12, 3))
         return Recap(self.repo, schedule=schedule), {'id': 'PIN-1', 'qa_epic': 'QA-123', 'resources': [{'name': 'Alice Example'}]}
 
+    def test_validation_gate_follows_checklist_order(self):
+        from recap import validation_start
+        from datetime import date
+        for env in ('test', 'qa'):
+            delivery = {'dev': None, env: '2027-02-02', 'uat': '2027-02-17', 'prod': None}
+            self.assertEqual(validation_start({'delivery': delivery}), date(2027, 2, 2))
+            delivery[env] = None
+            self.assertIsNone(validation_start({'delivery': delivery}))
+        self.assertIsNone(validation_start({}))
+
+    def test_alert_counts_and_jira_categories_per_thread(self):
+        from slack_payload import release_threads
+        recap, item = self.started_recap()
+        recap.jira_statuses['QA-123'] = {'name': 'In corso', 'category': 'indeterminate'}
+        release = {'status': 'in-progress', 'work-items': [dict(item, size=2), {'id': 'PIN-2'}]}
+        with patch.object(recap, 'pst_presence', return_value=False):
+            text = '\n'.join(recap.release_lines('interop', Path('1.yaml'), release))
+        thread, = release_threads(text)
+        for expected in ('Work item: **2**', 'In corso 1', 'Stato non disponibile 1',
+                         'Criticità: **3**', 'Warning: **1**', 'Avvisi di pianificazione: **2**',
+                         'Avvisi di avanzamento: **2**'):
+            self.assertIn(expected, thread['root'])
+        self.assertIn('nessuna allocazione trovata', thread['replies'][0])
+
+    def test_single_repo_merged_pr_does_not_trigger_missing_pr(self):
+        recap, item = self.started_recap()
+        recap.github = True
+        with (patch.object(recap, 'pr_status', return_value='PR non presente'),
+              patch.object(recap, 'merged_status', return_value='PR integrata'),
+              patch.object(recap, 'pst_presence', return_value=True)):
+            text = '\n'.join(recap.release_lines('interop', Path('1.yaml'),
+                             {'status': 'in-progress', 'work-items': [item]}))
+        self.assertIn('PR integrata', text)
+        self.assertNotIn('Avanzamento ·', text)
+
     def test_missing_pr_and_pst_after_planned_start_get_attention(self):
         recap, item = self.started_recap()
         with patch.object(recap, 'pst_presence', return_value=False):
             warning = recap.progress_warning(item, 'in-progress', 'PR non presente')
         self.assertIn('attività iniziata il 02/12, da un giorno', warning)
+        self.assertIn('🔴 Avanzamento', warning)
         self.assertIn('PR non presente e PST non disponibile', warning)
 
     def test_not_started_today_or_future_does_not_get_attention(self):
@@ -89,6 +125,7 @@ class RecapTest(unittest.TestCase):
         with patch.object(recap, 'pst_presence', return_value=True):
             warning = recap.progress_warning(item, 'in-progress', 'PR non presente')
             self.assertIn('PR non presente', warning)
+            self.assertIn('🟠 Avanzamento', warning)
             self.assertNotIn('PST non disponibile', warning)
         with patch.object(recap, 'pst_presence', return_value=False):
             warning = recap.progress_warning(item, 'in-progress', 'PR in Draft')
@@ -124,6 +161,77 @@ class RecapTest(unittest.TestCase):
         self.assertIn('Periodo non limitato', text)
         self.assertEqual(text.count('allocazioni non attribuite alla singola QA Epic'), 2)
         self.assertNotIn('preparazione pianificata: 2', text)
+
+    def send_manifest(self):
+        path = self.repo / 'releases/send/GA27Q1.A.yaml'
+        path.write_text("""release:
+  version: GA27Q1.A
+  product: SEND
+  status: in-progress
+  work-items:
+    - id: PN-22516
+      qa_epic: QA-20157
+      repos: [pn-b2b-client, qe_suit]
+      resources: [{name: Tullio Ranieri, role: TA}]
+      size: 10
+""")
+        return path
+
+    def calendar_report(self, responses, *args):
+        with (patch('schedule.read_rows', side_effect=responses) as read,
+              patch('recap.sdp_link', return_value='SDP: non disponibile.'),
+              patch('builtins.print') as output):
+            self.assertEqual(main(['--repo', str(self.repo), '--schedule', *args]), 0)
+        return read, output.call_args.args[0]
+
+    def test_separate_calendars_and_threads(self):
+        from slack_payload import release_threads
+        self.send_manifest()
+        self.manifest(name='2.yaml').write_text('release: {version: "2", status: planned, work-items: []}')
+        header = ['Risorsa', '21/12/26', '22/12/26']
+        read, text = self.calendar_report([
+            [header, ['Tullio Ranieri', 'PN-22516', 'PN-22516']],
+            [header, ['Tullio Ranieri', 'PN-22516', '']],
+        ])
+        interop = '1_-IBpQp31oOWhu9NLKD-Z7tEwTemR9z2ac1P2wCu1EE'
+        send = '1h7MANsnZb33BxX7YlyU-wP5Q2OgqkZBOvQuLL18sHXI'
+        self.assertEqual([call.args for call in read.call_args_list],
+                         [(None, key, '2026 Allocazione risorse') for key in (interop, send)])
+        threads = release_threads(text)
+        self.assertEqual(len(threads), 3)
+        for thread in threads:
+            detail = '\n'.join(thread['replies'])
+            if 'SEND' in thread['root']:
+                self.assertIn(send, detail)
+                self.assertNotIn(interop, detail)
+                self.assertIn('QA-20157 · PN-22516', detail)
+                self.assertIn('pianificato sulla risorsa assegnata: **1 gg/uomo**', detail)
+            else:
+                self.assertIn(interop, detail)
+                self.assertNotIn(send, detail)
+
+    def test_send_error_is_local_and_cached(self):
+        from slack_payload import release_threads
+        self.send_manifest()
+        (self.repo / 'releases/send/2.yaml').write_text('release: {version: "2", status: planned}')
+        rows = [['Risorsa', '21/12/26', '22/12/26'], ['Alice', 'PIN-1', '']]
+        read, text = self.calendar_report([rows, ValueError('Errore SEND')])
+        self.assertEqual(read.call_count, 2)
+        for thread in release_threads(text):
+            detail = '\n'.join(thread['replies'])
+            self.assertEqual('Calendario NON DISPONIBILE: Errore SEND' in detail, 'SEND' in thread['root'])
+            self.assertEqual('Controlli di pianificazione e avanzamento non eseguiti' in thread['root'],
+                             'SEND' in thread['root'])
+            self.assertEqual('Calendario letto:' in detail, 'INTEROP' in thread['root'])
+
+    def test_send_only_with_override(self):
+        self.send_manifest()
+        rows = [['Risorsa', '21/12/26', '22/12/26'], ['Tullio Ranieri', 'PN-22516', '']]
+        read, text = self.calendar_report([rows], '--product', 'send', '--spreadsheet', 'alternate',
+                                          '--sheet', 'Test')
+        read.assert_called_once_with(None, 'alternate', 'Test')
+        self.assertIn('spreadsheets/d/alternate/edit', text)
+        self.assertNotIn('INTEROP', text)
 
     def test_calendar_access_failure_does_not_stop_recap(self):
         with patch('schedule.read_rows', side_effect=ValueError('Permessi mancanti')), patch('builtins.print') as output:
