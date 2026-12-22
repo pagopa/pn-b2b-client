@@ -64,7 +64,7 @@ class ScheduleTest(unittest.TestCase):
 
     def test_threshold_is_strict_and_uses_preparation_only(self):
         schedule = Schedule(self.rows('PIN-1', 'EX-PIN-1'), today=date(2026, 12, 3))
-        for size in (1, 1.25, 0, None):
+        for size in (1, 1.25, 0):
             self.assertNotIn('🟠', schedule.summary(self.item(size), phase='in-progress'))
         for size, percent in [(2, '-50.0%'), (0.5, '+100.0%')]:
             text = schedule.summary(self.item(size), phase='planned')
@@ -114,10 +114,62 @@ class ScheduleTest(unittest.TestCase):
         self.assertEqual(sum(row[2] for row in schedule.allocations['PIN-10']), 4)
         self.assertNotIn('PIN-100', schedule.allocations)
 
+    def test_chiara_shared_cell(self):
+        keys = ['PN-15846', 'PN-16906', 'PN-21782', 'PN-21992', 'PN-22257']
+        rows = [['Risorsa', '22/12/26', '23/12/26'], ['Chiara Tomei', '\n'.join('- ' + key for key in keys)]]
+        schedule = Schedule(rows)
+        for key in keys:
+            item = {'id': key, 'size': 1, 'resources': [{'name': 'Chiara Tomei'}]}
+            self.assertIn('0.2 gg/uomo', schedule.summary(item))
+
+    def test_equal_shares_and_explicit_effort(self):
+        for cell, expected in [('PIN-1 PIN-2 PIN-3', [8 / 3] * 3),
+                               ('PIN-1 (2h) PIN-2 Ex-PIN-3', [2, 3, 3]),
+                               ('PIN-1 25% PIN-2 0,5 gg Ex-PIN-3', [2, 4, 2])]:
+            schedule = Schedule(self.rows(cell, ''))
+            self.assertEqual([entries[0][2] for entries in schedule.allocations.values()], expected)
+
+    def test_execution_only_requires_assigned_execution(self):
+        for size in (None, 0):
+            item = self.item(size)
+            preparation = 'PIN-1' if size == 0 else ''
+            schedule = Schedule(self.rows(preparation, 'Ex-PIN-1'))
+            self.assertEqual(schedule.planned_start(item), date(2026, 12, 4))
+            self.assertIsNone(schedule.preparation_start(item))
+            text = schedule.summary(item, phase='in-progress')
+            self.assertIn('esecuzione pianificata: 1 gg/uomo il 04/12/2026', text)
+            self.assertNotIn('preparazione', text)
+            self.assertNotIn('scostamento', text)
+            rows = self.rows(preparation, '')
+            rows.append(['Bob Example', 'Ex-PIN-1', 'PIN-1'])
+            self.assertIn('🔴 Pianificazione · esecuzione Ex-PIN-1 assente',
+                          Schedule(rows).summary(item, phase='in-progress'))
+
+    def test_missing_estimate_preserves_assigned_preparation_with_or_without_execution(self):
+        for second in ('', 'Ex-PIN-1'):
+            schedule = Schedule(self.rows('PIN-1', second), today=date(2026, 12, 3))
+            item = self.item(None)
+            self.assertEqual(schedule.planned_start(item), date(2026, 12, 3))
+            text = schedule.summary(item, phase='in-progress')
+            self.assertIn('preparazione pianificata: 1 gg/uomo', text)
+            self.assertIn('Aggiungi la stima', text)
+            self.assertNotIn('scostamento', text)
+            self.assertNotIn('Aggiungi la stima', schedule.summary(item, phase='in-progress', category='done'))
+
     def test_execution_marker_takes_precedence_for_same_reference(self):
         schedule = Schedule(self.rows('PIN-1 EX-PIN-1', ''))
         self.assertEqual(len(schedule.allocations['PIN-1']), 1)
         self.assertTrue(schedule.allocations['PIN-1'][0][3])
+
+    def test_execution_keeps_explicit_quota_and_splits_only_the_remainder(self):
+        for execution, hours in [('EX-PIN-1', 2), ('Ex-PIN-1 (3h)', 3)]:
+            for cell in (f'PIN-1 (2h) {execution}', f'{execution} PIN-1 (2h)'):
+                with self.subTest(cell=cell):
+                    for suffix in ('', ' PIN-2'):
+                        schedule = Schedule(self.rows(cell + suffix, ''))
+                        self.assertEqual([row[2:] for row in schedule.allocations['PIN-1']], [(hours, True)])
+                        if suffix:
+                            self.assertEqual(schedule.allocations['PIN-2'][0][2], 8 - hours)
 
     def test_duplicate_rows_are_flagged_not_double_counted(self):
         rows = self.rows()

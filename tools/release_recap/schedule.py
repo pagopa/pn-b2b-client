@@ -20,6 +20,50 @@ DEFAULT_SHEET = '2026 Allocazione risorse'
 REFERENCE = re.compile(r'(?<![A-Z0-9_-])(?P<execution>EX-)?(?P<reference>[A-Z][A-Z0-9]*-[0-9]+)(?![A-Z0-9_-])', re.I)
 
 
+EFFORT = re.compile(r'[ \t]*[:=]?[ \t]*[(\[]?[ \t]*(\d+(?:[.,]\d+)?)[ \t]*(%|h\b|ore\b|gg\b)', re.I)
+
+
+def explicit_zero(item):
+    size = item.get('size')
+    return type(size) in (int, float) and size == 0
+
+
+def execution_only(item, schedule=None):
+    """Recap convention only. An assigned preparation overrides a missing estimate."""
+    if item.get('size') is None:
+        return schedule is None or schedule.preparation_start(item) is None
+    return explicit_zero(item)
+
+
+def cell_allocations(value, prefixes):
+    """Keep distinct keys, reserve explicit hours and share the remaining day."""
+    by_reference = {}
+    for match in REFERENCE.finditer(value):
+        reference = match['reference'].upper()
+        if reference.rsplit('-', 1)[0] not in prefixes:
+            continue
+        execution = bool(match['execution'])
+        hours = None
+        effort = EFFORT.match(value, match.end())
+        if effort:
+            amount, unit = effort.groups()
+            hours = float(amount.replace(',', '.')) * {'%': 0.08, 'gg': 8}.get(unit.lower(), 1)
+        phases = by_reference.setdefault(reference, {})
+        if phases.get(execution) is None:
+            phases[execution] = hours
+
+    # EX- selects the phase. Only an explicit EX- quota overrides a preparation quota.
+    matches = {}
+    for reference, phases in by_reference.items():
+        hours = phases.get(True)
+        matches[reference] = (True in phases, hours if hours is not None else phases.get(False))
+    reserved = sum(hours for _, hours in matches.values() if hours is not None)
+    implicit = sum(hours is None for _, hours in matches.values())
+    share = max(0, 8 - reserved) / implicit if implicit else 0
+    return [(key, execution, share if hours is None else hours)
+            for key, (execution, hours) in matches.items()]
+
+
 def normalized_name(value):
     value = unicodedata.normalize('NFKD', value.strip().casefold())
     return ' '.join(''.join(c for c in value if not unicodedata.combining(c)).split())
@@ -130,28 +174,22 @@ class Schedule:
             for column, day in columns:
                 if day not in covered or len(row) <= column:
                     continue
-                matches = {}
-                for match in REFERENCE.finditer(row[column]):
-                    reference = match['reference'].upper()
-                    if reference.rsplit('-', 1)[0] not in prefixes:
-                        continue
-                    # Gateboard gives EX- precedence if both forms of the
-                    # same reference occur in one cell.
-                    matches[reference] = matches.get(reference, False) or bool(match['execution'])
+                matches = cell_allocations(row[column], prefixes)
                 if not matches:
                     continue
                 if not person:
                     self.warnings.append(f'Riga {row_index}: allocazione senza persona, non conteggiata.')
                     continue
-                if len(matches) > 8:
-                    self.warnings.append(f'Riga {row_index}, {day:%d/%m/%Y}: oltre 8 riferimenti nella cella, allocazione sovraccarica.')
-                for index, (reference, execution) in enumerate(matches.items()):
+                if sum(hours for _, _, hours in matches) > 8 + 1e-9 or any(hours <= 0 for _, _, hours in matches):
+                    self.warnings.append(f'Riga {row_index}, {day:%d/%m/%Y}: oltre 8 ore o quota nulla nella cella.')
+                for reference, execution, hours in matches:
+                    if hours <= 0:
+                        continue
                     key = (normalized_name(person), day, reference, execution)
                     if key in seen:
                         self.warnings.append(f'{reference}, {day:%d/%m/%Y}: allocazione duplicata per {person}, non ricontata.')
                         continue
                     seen.add(key)
-                    hours = max(1, 8 // len(matches) + (index < 8 % len(matches)))
                     self.allocations[reference].append((person, day, hours, execution))
 
     def assigned_allocations(self, item):
@@ -165,7 +203,14 @@ class Schedule:
         other = [entry for entry in entries if normalized_name(entry[0]) not in names]
         return names, current, other
 
+    def planned_start(self, item):
+        _, current, _ = self.assigned_allocations(item)
+        execution = execution_only(item, self)
+        return min((entry[1] for entry in current if entry[3] == execution), default=None)
+
     def preparation_start(self, item):
+        if explicit_zero(item):
+            return None
         _, current, _ = self.assigned_allocations(item)
         return min((entry[1] for entry in current if not entry[3]), default=None)
 
@@ -190,16 +235,27 @@ class Schedule:
             return f'calendario {reference} condiviso da più attività: allocazioni non attribuite alla singola QA Epic'
         allocations = self.allocations.get(reference.upper(), [])
         active = phase in ('planned', 'in-progress') and category != 'done'
-        if not allocations:
-            message = 'nessuna allocazione trovata nel periodo del foglio'
-            if active:
-                severity = '🔴' if phase == 'in-progress' else '🟠'
-                return f'**{severity} Pianificazione · {message}.**'
-            return message
         planned, current, other = self.assigned_allocations(item)
         preparation = [entry for entry in current if not entry[3]]
         execution = [entry for entry in current if entry[3]]
-        parts = []
+        only_execution = execution_only(item, self)
+        if only_execution:
+            preparation = []
+        if not (execution if only_execution else preparation):
+            if only_execution:
+                message = f'esecuzione Ex-{reference} assente sulle risorse assegnate nel periodo del foglio'
+            elif not allocations:
+                message = 'nessuna allocazione trovata nel periodo del foglio'
+            else:
+                message = 'nessuna preparazione pianificata sulle risorse assegnate nel periodo'
+            if active:
+                severity = '🔴' if phase == 'in-progress' else '🟠'
+                message = f'**{severity} Pianificazione · {message}.**'
+            if not allocations:
+                return message
+            parts = [message]
+        else:
+            parts = []
         if not planned:
             parts.append('risorse non definite: confronto con la stima non disponibile')
         if preparation:
@@ -213,11 +269,13 @@ class Schedule:
             else:
                 parts.append(f'preparazione pianificata: {hours / 8:g} gg/uomo sulle risorse assegnate ({first:%d/%m/%Y}–{last:%d/%m/%Y})')
             estimate = item.get('size')
+            if estimate is None and active:
+                parts.append('**🟠 Pianificazione · Preparazione in calendario. Aggiungi la stima nel manifest.**')
             missing = planned - {normalized_name(entry[0]) for entry in preparation}
             if missing:
                 parts.append('preparazione non trovata per alcune risorse assegnate: confronto con la stima incompleto')
             elif type(estimate) in (int, float) and math.isfinite(estimate) and estimate >= 0:
-                delta = hours / 8 - estimate
+                delta = round(hours / 8 - estimate, 12)
                 if formatted:
                     parts.append(f'**Scostamento dalla stima: {delta:+g} gg/uomo.**' if delta else '**Allocazione coerente con la stima.**')
                 else:
@@ -240,10 +298,11 @@ class Schedule:
                                'termine pianificato domani' if days == 1 else
                                f'termine pianificato tra {days} giorni')
                     parts.append(f'**{message.capitalize()}.**' if formatted else message)
-        elif planned:
-            parts.append('nessuna preparazione pianificata sulle risorse assegnate nel periodo')
         if execution:
-            parts.append(f'esecuzione pianificata: {sum(entry[2] for entry in execution) / 8:g} gg/uomo (separata dalla stima)')
+            first, last = min(entry[1] for entry in execution), max(entry[1] for entry in execution)
+            period = f'il {first:%d/%m/%Y}' if first == last else f'dal {first:%d/%m/%Y} al {last:%d/%m/%Y}'
+            suffix = period if only_execution else '(separata dalla stima)'
+            parts.append(f'esecuzione pianificata: {sum(entry[2] for entry in execution) / 8:g} gg/uomo {suffix}')
         if other:
             if formatted:
                 parts.append('Sono presenti allocazioni di altre persone, escluse dal confronto.' if planned else

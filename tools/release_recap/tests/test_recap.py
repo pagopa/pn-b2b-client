@@ -14,7 +14,7 @@ from recap import Recap, main, planning_summary
 class RecapTest(unittest.TestCase):
     def test_without_branch_keeps_planning_and_jira_without_technical_alerts(self):
         recap, item = self.started_recap()
-        item.update(sequence=1, strategies=['NRT TM STANDARD'], priority='Medium', size=2)
+        item.update(sequence=1, strategies=['NRT TM STANDARD', 'TM VERTICALE'], priority='Medium', size=2)
         recap.jira_statuses['QA-123'] = {'name': 'In corso', 'category': 'indeterminate'}
         release = {'status': 'in-progress', 'version': '1', 'work-items': [item]}
         with (patch.object(recap, 'pst_summary') as pst, patch.object(recap, 'branch_status') as branch,
@@ -24,6 +24,81 @@ class RecapTest(unittest.TestCase):
             check.assert_not_called()
         for value in ('QA-123', 'PIN-1', 'Alice Example', 'In corso', 'Effort previsto', 'senza branch'):
             self.assertIn(value, report)
+
+    def test_daily_filters_and_pl_section(self):
+        from datetime import date
+        from schedule import Schedule
+        from slack_payload import visual_blocks
+        schedule = Schedule([['Risorsa', '22/12/26', '23/12/26'],
+                             ['Michele Dario Scalia', 'PN-1 Ex-PN-2 PN-3', 'PN-4 Ex-PN-5']],
+                            today=date(2026, 12, 22))
+        items = [dict(id=f'PN-{i}', qa_epic=f'QA-{i}', size=0 if i in (2, 3, 5) else 1,
+                      resources=[{'name': 'Michele Dario Scalia'}], sequence=i,
+                      strategies=['TM VERTICALE'], priority='Medium') for i in range(1, 8)]
+        items[-1]['strategies'] = ['NRT TM AD-HOC', 'NRT TA STANDARD']
+        release = {'status': 'in-progress', 'version': '1', 'work-items': items}
+        report = '\n'.join(Recap(self.repo, schedule=schedule).release_lines('send', Path('1.yaml'), release))
+        main, pl = report.split('**Principal Lead · Riepilogo release**')
+        self.assertIn('Work item: **4**', main)
+        self.assertIn('**Attività da pianificare: 2**', pl)
+        self.assertIn('**Attività in release: 7**', pl)
+        self.assertIn('(NRT), fuori dal recap: **1**', pl)
+        self.assertIn('Inizio già pianificato dopo oggi, fuori dal recap: **2**.', pl)
+        self.assertIn('Nel recap di oggi: **4** (2 nella sezione degli assegnatari e 2 da pianificare).', pl)
+        self.assertIn('**Solo esecuzione: 3 su 7**', pl)
+        self.assertIn('QA-1 · PN-1', main)
+        self.assertIn('QA-2 · PN-2', main)
+        self.assertIn('solo esecuzione', main)
+        self.assertNotIn('nessuna preparazione', main)
+        for number in (4, 5, 7):
+            self.assertNotIn(f'QA-{number}', report)
+        for number in (3, 6):
+            self.assertNotIn(f'QA-{number}', main)
+            self.assertIn(f'QA-{number}', pl)
+        self.assertIn('Ex-PN-3', pl)
+        self.assertTrue(any(block['type'] == 'header' and 'Principal Lead' in block['text']['text']
+                            for block in visual_blocks(report)))
+
+    def test_unestimated_preparation_is_visible_and_excluded_from_execution_count(self):
+        from datetime import date
+        from schedule import Schedule
+        from slack_payload import release_threads
+        schedule = Schedule([['Risorsa', '22/12/26', '23/12/26'],
+                             ['Alice Example', 'PIN-1', 'Ex-PIN-1 PIN-2']],
+                            today=date(2026, 12, 22))
+        items = [dict(id=f'PIN-{n}', qa_epic=f'QA-{n}', resources=[{'name': 'Alice Example'}],
+                      sequence=n, strategies=['TM VERTICALE'], priority='Medium') for n in range(1, 4)]
+        release = {'status': 'in-progress', 'version': '1', 'work-items': items}
+        report = '\n'.join(Recap(self.repo, schedule=schedule).release_lines('interop', Path('1.yaml'), release))
+        main, pl = report.split('**Principal Lead · Riepilogo release**')
+        self.assertIn('Effort previsto: **stima mancante**', main)
+        self.assertIn('QA-1 · PIN-1', main)
+        self.assertNotIn('QA-2', report)
+        self.assertIn('Ex-PIN-3', pl)
+        self.assertIn('**Solo esecuzione: 1 su 3**', pl)
+        self.assertIn('**Attività da pianificare: 1**', pl)
+        thread, = release_threads(report)
+        self.assertIn('Warning: **1**', thread['root'])
+        self.assertIn('Criticità: **1**', thread['root'])
+
+    def test_pl_counts_overlap_even_without_calendar_or_unplanned_items(self):
+        from slack_payload import release_threads
+        release = {'status': 'in-progress', 'version': '1', 'work-items': [
+            {'id': 'PN-1', 'strategies': ['NRT TM STANDARD'], 'size': 0},
+            {'id': 'PN-2', 'strategies': ['NRT TA AD-HOC'], 'size': 2},
+            {'id': 'PN-3', 'strategies': ['NRT TA STANDARD', 'TA VERTICALE']},
+        ]}
+        report = '\n'.join(Recap(self.repo).release_lines('send', Path('1.yaml'), release))
+        thread, = release_threads(report)
+        self.assertIn('Work item: **1**', thread['root'])
+        detail = thread['replies'][0]
+        self.assertIn('(NRT), fuori dal recap: **2**', detail)
+        self.assertIn('**Solo esecuzione: 2 su 3** (1 con stima zero, 1 senza stima)', detail)
+        self.assertIn('Quelle con soli test NRT sono **1**', detail)
+        self.assertIn('Nel recap di oggi: **1**.', detail)
+        self.assertIn('Calendario non verificato', detail)
+        self.assertNotIn('Attività da pianificare', detail)
+        self.assertNotIn('PN-1', detail)
 
     def test_two_repos_one_pst_and_one_effort(self):
         path = self.manifest()
@@ -64,7 +139,7 @@ class RecapTest(unittest.TestCase):
         from datetime import date
         from schedule import Schedule
         schedule = Schedule([['Risorsa', first, '04/12/26'], ['Alice Example', 'PIN-1', '']], today=date(2026, 12, 3))
-        return Recap(self.repo, schedule=schedule), {'id': 'PIN-1', 'qa_epic': 'QA-123', 'resources': [{'name': 'Alice Example'}]}
+        return Recap(self.repo, schedule=schedule), {'id': 'PIN-1', 'size': 1, 'qa_epic': 'QA-123', 'resources': [{'name': 'Alice Example'}]}
 
     def test_validation_gate_follows_checklist_order(self):
         from recap import validation_start
@@ -88,7 +163,7 @@ class RecapTest(unittest.TestCase):
                          'Criticità: **3**', 'Warning: **1**', 'Avvisi di pianificazione: **2**',
                          'Avvisi di avanzamento: **2**'):
             self.assertIn(expected, thread['root'])
-        self.assertIn('nessuna allocazione trovata', thread['replies'][0])
+        self.assertIn('esecuzione Ex-PIN-2 assente', thread['replies'][0])
 
     def test_single_repo_merged_pr_does_not_trigger_missing_pr(self):
         recap, item = self.started_recap()
@@ -247,10 +322,10 @@ class RecapTest(unittest.TestCase):
                          'Alice Example (TA), Bob Example (TM) · effort previsto: 2.5 gg/uomo')
 
     def test_missing_and_invalid_estimates_are_not_zero(self):
-        self.assertIn('risorse da definire · effort da stimare', planning_summary({}))
+        self.assertIn('risorse da definire · effort previsto: solo esecuzione', planning_summary({}))
         for value in (True, -1, float('nan'), float('inf'), 'S'):
             self.assertIn('effort non valido', planning_summary({'size': value}))
-        self.assertIn('effort previsto: 0 gg/uomo', planning_summary({'size': 0}))
+        self.assertIn('effort previsto: solo esecuzione', planning_summary({'size': 0}))
 
     def test_requested_wording_and_resources_in_release_report(self):
         path = self.manifest()
