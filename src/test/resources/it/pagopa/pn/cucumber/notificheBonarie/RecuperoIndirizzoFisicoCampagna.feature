@@ -97,6 +97,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     Then l'indirizzo fisico indicato dall'ente viene scartato perché non postalizzabile
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
     And la notifica bonaria è stata rifiutata per l'errore: "PHYSICAL_ADDRESS_VALIDATION"
+    And su data-vault l'indirizzo della notifica bonaria è quello indicato dall'ente
 
 
 # ***********************************************
@@ -133,7 +134,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
     And la notifica bonaria è spedita all'indirizzo restituito dai registri nazionali
     And l'invio cartaceo della comunicazione bonaria del destinatario 0 riporta come fonte dell'indirizzo "ANPR"
-    And su data-vault l'indirizzo della notifica bonaria è quello restituito dai registri nazionali
+    And su data-vault l'indirizzo indicato dall'ente è stato sostituito da quello restituito dai registri nazionali
 
   @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
   Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PG_03_3] Come ente mittente invio una notifica bonaria verso PG con un indirizzo fisico non postalizzabile e il servizio utilizzerà quello del Registro Imprese
@@ -150,7 +151,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
     And la notifica bonaria è spedita all'indirizzo restituito dai registri nazionali
     And l'invio cartaceo della comunicazione bonaria del destinatario 0 riporta come fonte dell'indirizzo "REGISTRO_IMPRESE"
-    And su data-vault l'indirizzo della notifica bonaria è quello restituito dai registri nazionali
+    And su data-vault l'indirizzo indicato dall'ente è stato sostituito da quello restituito dai registri nazionali
 
   @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
   Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_03_4] Come ente mittente invio una notifica bonaria verso PF con un indirizzo fisico non postalizzabile, anche quello dei registri nazionali non è postalizzabile e la notifica viene rifiutata
@@ -166,6 +167,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     And i registri nazionali vengono interrogati e il loro indirizzo fisico viene scartato perché non postalizzabile
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
     And la notifica bonaria è stata rifiutata per l'errore: "PHYSICAL_ADDRESS_VALIDATION"
+    And su data-vault l'indirizzo della notifica bonaria è quello indicato dall'ente
 
   @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
   Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_03_5] Come ente mittente invio una notifica bonaria verso PF con un indirizzo fisico non postalizzabile, i registri nazionali non hanno un indirizzo e la notifica viene rifiutata
@@ -181,6 +183,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     And i registri nazionali vengono interrogati ma non hanno un indirizzo fisico
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
     And la notifica bonaria è stata rifiutata per l'errore: "PHYSICAL_ADDRESS_VALIDATION"
+    And su data-vault l'indirizzo della notifica bonaria è quello indicato dall'ente
 
   @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
   Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_03_6] Come ente mittente invio una notifica bonaria verso PF con un indirizzo fisico non postalizzabile, i registri nazionali sono in errore e la notifica viene rifiutata
@@ -196,6 +199,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     And i registri nazionali vengono interrogati ma rispondono con un errore
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
     And la notifica bonaria è stata rifiutata per l'errore: "PHYSICAL_ADDRESS_VALIDATION"
+    And su data-vault l'indirizzo della notifica bonaria è quello indicato dall'ente
 
 
 # ***********************************************
@@ -215,7 +219,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
     And la notifica bonaria è spedita all'indirizzo restituito dai registri nazionali
     And l'invio cartaceo della comunicazione bonaria del destinatario 0 riporta come fonte dell'indirizzo "ANPR"
-    And su data-vault l'indirizzo della notifica bonaria è quello restituito dai registri nazionali
+    And su data-vault l'indirizzo indicato dall'ente è stato sostituito da quello restituito dai registri nazionali
 
   @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
   Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_04_2] Come ente mittente invio una notifica bonaria verso PF con un indirizzo fisico, i registri nazionali non hanno un indirizzo e il servizio utilizzerà quello dell'ente
@@ -293,6 +297,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     And l'indirizzo fisico indicato dall'ente viene scartato perché non postalizzabile
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
     And la notifica bonaria è stata rifiutata per l'errore: "PHYSICAL_ADDRESS_VALIDATION"
+    And su data-vault l'indirizzo della notifica bonaria è quello indicato dall'ente
 
 
 # ***********************************************
@@ -314,7 +319,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     And non ci sono altri tentativi di recupero dell'indirizzo fisico
     And la notifica bonaria è spedita all'indirizzo restituito dai registri nazionali
     And l'invio cartaceo della comunicazione bonaria del destinatario 0 riporta come fonte dell'indirizzo "ANPR"
-    And su data-vault l'indirizzo della notifica bonaria è quello restituito dai registri nazionali
+    And su data-vault l'indirizzo indicato dall'ente è stato sostituito da quello restituito dai registri nazionali
 
 
 # ***********************************************
