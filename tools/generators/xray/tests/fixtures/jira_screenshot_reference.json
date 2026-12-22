@@ -1,13 +1,13 @@
 {
-  "note": "Manual transcription of visible screenshot fields; Jira issue titles and keys were not visible. Accents obscured by screenshot encoding were interpreted.",
+  "note": "Screenshot transcription adapted to the generated bullet format for multiple preconditions.",
   "tests": [
     {
       "steps": [
         {
           "action": "Inviare una comunicazione bonaria ad un destinatario con SercQ attivo",
           "data": [
-            "Persona fisica",
-            "Email censita in piattaforma come recapito di cortesia"
+            "• Persona fisica",
+            "• Email censita in piattaforma come recapito di cortesia"
           ],
           "expected_result": "Il template mail prodotto è coerente a quanto disegnato su figma"
         }
@@ -18,10 +18,10 @@
         {
           "action": "Inviare notifica analogica monodestinatario AR per PG utilizzando la seguente sequence \"XXXXXXX\"",
           "data": [
-            "Persona giuridica che non abbia un indirizzo PEC di piattaforma settato.",
-            "Persona giuridica che non abbia il servizio SERCQ attivo",
-            "Persona giuridica che non abbia un indirizzo registrato su national registry",
-            "'Test_case_date' >= FeatureUnreachableRefinementPostAARStartDate"
+            "• Persona giuridica che non abbia un indirizzo PEC di piattaforma settato.",
+            "• Persona giuridica che non abbia il servizio SERCQ attivo",
+            "• Persona giuridica che non abbia un indirizzo registrato su national registry",
+            "• 'Test_case_date' >= FeatureUnreachableRefinementPostAARStartDate"
           ],
           "expected_result": "La notifica è stata correttamente inviata"
         }

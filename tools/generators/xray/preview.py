@@ -9,6 +9,10 @@ from gherkin.parser import Parser
 from gherkin.token_scanner import TokenScanner
 
 
+def _format_clauses(clauses: list[str]) -> list[str]:
+    return [f"• {clause}" for clause in clauses] if len(clauses) > 1 else clauses
+
+
 def manual_steps(scenario: dict) -> list[dict]:
     """Group Gherkin setup, operation and assertions into Xray-style steps."""
     result = []
@@ -31,25 +35,25 @@ def manual_steps(scenario: dict) -> list[dict]:
         if phase == "Given":
             if result:
                 raise ValueError(f"Given after an action cannot be converted in {scenario['name']}")
-            setup.append(text)
-            setup.extend(details)
+            setup.append("\n".join([text, *details]))
         elif phase == "When":
-            if keyword == "When" or current is None:
-                current = {"action": text, "data": list(setup), "expected_result": ""}
+            if keyword == "When":
+                current = {"action": [text], "data": _format_clauses(setup), "expected_result": ""}
                 result.append(current)
-                setup.clear()
+                setup = []
             else:
-                current["action"] += "\n" + text
+                current["action"].append(text)
             current["data"].extend(details)
         elif phase == "Then":
             if current is None:
-                current = {"action": "Verify the outcome", "data": list(setup),
-                           "expected_result": ""}
+                # A verification without a pending When never repeats the action.
+                current = {"action": ["-"], "data": _format_clauses(setup) or ["-"]}
                 result.append(current)
-                setup.clear()
-            current["expected_result"] += ("\n" if current["expected_result"] else "") + text
-            if details:
-                current["expected_result"] += "\n" + "\n".join(details)
+                setup = []
+            current["expected_result"] = "\n".join([text, *details])
+            current = None
+    for item in result:
+        item["action"] = "\n".join(_format_clauses(item["action"]))
     if not result and setup:
         raise ValueError(f"Manual scenario contains only preconditions: {scenario['name']}")
     if not result:
