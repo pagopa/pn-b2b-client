@@ -19,10 +19,12 @@ import unicodedata
 import yaml
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
-from release_repositories import repositories, without_branch
+from release_repositories import SUPPORTED, repositories, without_branch
 
-from branch_activity import BranchActivity
-from schedule import execution_only
+from branch_activity import BranchActivity, NO_CONTRIBUTION, NO_PUSH
+from schedule import execution_only, format_days
+from contributor_activity import contributor_summary
+from pst_diagnostics import diagnose_pr
 
 ACTIVE = {'planned', 'in-progress', 'execution'}
 EPIC = re.compile(r'QA-[1-9][0-9]*')
@@ -84,7 +86,7 @@ def planning_summary(item, schedule=None):
     elif effort is None:
         estimate = 'effort previsto: stima mancante'
     elif type(effort) in (int, float) and math.isfinite(effort) and effort >= 0:
-        estimate = f'effort previsto: {effort:g} gg/uomo'
+        estimate = f'effort previsto: {format_days(effort)} gg/uomo'
     else:
         estimate = 'effort non valido nel manifest'
     return f'{people} · {estimate}'
@@ -357,13 +359,47 @@ class Recap:
             try:
                 pulls = json.loads(run('gh', 'pr', 'list', '--repo', f'pagopa/{name}',
                                        '--base', 'develop', '--state', 'merged', '--head', branch,
-                                       '--json', 'url,isCrossRepository,headRefName'))
-                self.cache[key] = next((f'PR integrata. [Apri PR]({pr["url"]})' for pr in pulls
+                                       '--json', 'url,isCrossRepository,headRefName,mergedAt'))
+                self.cache[key] = next((self.merged_label(pr) for pr in pulls
                                         if not pr['isCrossRepository'] and pr['headRefName'] == branch),
                                        'PR non presente')
             except (ValueError, OSError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
                 self.cache[key] = 'NON DISPONIBILE: GitHub: ' + str(exc)
         return self.cache[key]
+
+    @staticmethod
+    def merged_label(pr):
+        from zoneinfo import ZoneInfo
+        when = ''
+        if pr.get('mergedAt'):
+            day = datetime.fromisoformat(pr['mergedAt'].replace('Z', '+00:00')).astimezone(ZoneInfo('Europe/Rome'))
+            when = f' il {day:%d/%m/%Y}'
+        return f'PR integrata su `develop`{when}. [Apri PR]({pr["url"]})'
+
+    def repository_mismatch(self, item, epic, branch, names):
+        """Resolve only a uniquely attributable QA branch or internal PR."""
+        if (not self.github or len(names) != 1
+                or not isinstance(epic, str) or not EPIC.fullmatch(epic)
+                or not re.search(rf'(?<![A-Za-z0-9]){epic}(?![A-Za-z0-9])', branch)):
+            return None
+        declared = names[0]
+        other = next(name for name in SUPPORTED if name != declared)
+        if any(self.branch_cards.get((repo, branch), set()) - {epic} for repo in SUPPORTED):
+            return None
+        status = self.branch_status(declared, branch)
+        if not status.startswith('ATTENZIONE: branch assente'):
+            return None
+        if (self.pr_status(declared, branch) != 'PR non presente'
+                or self.merged_status(declared, branch) != 'PR non presente'):
+            return None
+        evidence = self.pr_status(other, branch)
+        if evidence == 'PR non presente':
+            evidence = self.merged_status(other, branch)
+        if evidence.startswith('PR ') and '[Apri PR](' in evidence:
+            return other, evidence
+        if self.branch_status(other, branch).startswith('Presente'):
+            return other, evidence
+        return None
 
     def workflow_status(self):
         lines = ['**Generatori — ultime esecuzioni su develop**', '']
@@ -559,6 +595,9 @@ class Recap:
         seen = set()
         other_allocations = {}
         pl_lines = []
+        repo_notes = []
+        completed_notes = []
+        planned_items = []
         last_assignee = None
         for item in sorted(items, key=assignee_sort_key):
             if not isinstance(item, dict):
@@ -571,6 +610,22 @@ class Recap:
             people = people.replace(' (TA)', '').replace(' (TM)', '')
             effort = re.sub(r'^effort previsto: (.+)$', r'Effort previsto: **\1**', effort)
             effort = effort[:1].upper() + effort[1:]
+            branch = item.get('branch') or f'feature/{epic}'
+            try:
+                names = repositories(item, legacy_default=True) if isinstance(branch, str) else ()
+            except ValueError:
+                names = ()
+            mismatch = self.repository_mismatch(item, epic, branch, names)
+            if mismatch:
+                other, evidence = mismatch
+                source = (f'Il manifest indica `{names[0]}`' if item.get('repo') else
+                          'Repository non specificato nel manifest')
+                proof = (f'La PR per `{cell(branch)}` è in `{other}`.' if '[Apri PR](' in evidence else
+                         f'Branch `{cell(branch)}` trovato in `{other}`.')
+                link = f' {cell(evidence)}' if '[Apri PR](' in evidence else ''
+                repo_notes.append(
+                    f'**🟠 Repository · {epic} · {issue_text} — {cell(people)}**\n'
+                    f'{source}. {proof} Verifica e aggiorna `repo: {other}` nel manifest.{link}')
             if isinstance(issue, str) and issue in unplanned:
                 label = epic if isinstance(epic, str) and EPIC.fullmatch(epic) else 'QA Epic da definire o non valida'
                 pl_lines.append(f'**{label} · {issue_text} — {cell(people)}**')
@@ -610,16 +665,20 @@ class Recap:
                         other_allocations[f'{epic} · {issue_text}'] = extra
             else:
                 block.append(cell(effort) + '.')
-            branch = item.get('branch') or f'feature/{epic}'
-            try:
-                names = repositories(item, legacy_default=True) if isinstance(branch, str) else ()
-            except ValueError:
-                names = ()
             if without_branch(item):
                 block.append('Verifica senza branch · PR e PST non previsti.')
                 pst = None
             else:
                 pst = self.pst_summary(epic, release['status'])
+            if mismatch:
+                block.append(f'🟠 {source}. {proof}')
+                names = (other,)
+            category = (jira_status or {}).get('category')
+            check_push = (schedule and not ambiguous and release['status'] == 'in-progress'
+                          and category == 'indeterminate' and schedule.preparation_today(item))
+            pst_errors = []
+            daily_activity = []
+            all_merged = bool(names)
             missing = []
             if not names and pst is not None:
                 block.append(f'repo o branch non valido; {cell(pst)}.')
@@ -628,30 +687,75 @@ class Recap:
                        and (schedule.preparation_start(item) or schedule.today) < schedule.today)
             for name in names:
                 multi = len(names) > 1
-                pr_text = self.pr_status(name, branch) if self.github else ''
-                if pr_text == 'PR non presente' and (multi or started):
-                    pr_text = self.merged_status(name, branch)
+                status = self.branch_status(name, branch)
+                if mismatch:
+                    pr_text = evidence
+                else:
+                    pr_text = self.pr_status(name, branch) if self.github else ''
+                    if pr_text == 'PR non presente' and (multi or started or check_push or category == 'done'):
+                        pr_text = self.merged_status(name, branch)
                 if pr_text == 'PR non presente':
                     missing.append(name)
                 merged = pr_text.startswith('PR integrata')
-                status = self.branch_status(name, branch)
+                all_merged = all_merged and merged
+                unresolved = (not multi and not item.get('repo') and not mismatch
+                              and not status.startswith('Presente') and pr_text == 'PR non presente')
+                if unresolved and self.github:
+                    repo_notes.append(f'**🟠 Repository · {epic} · {issue_text} — {cell(people)}**\n'
+                                      f'Repository non identificato. Verifica `repo` e il branch `{cell(branch)}` nel manifest.')
+                    block.append('🟠 Repository non identificato. Verifica il manifest prima di controllare i push.')
+                    continue
+                if category == 'done' and not merged and pr_text.startswith('PR '):
+                    reason = 'PR ancora aperta' if '[Apri PR](' in pr_text else 'nessuna PR integrata trovata'
+                    block.append(f'**🔴 Avanzamento · Jira completata, {reason} in `{name}`. '
+                                 'Verifica l’integrazione su develop.**')
+                    link = pr_text[pr_text.index('[Apri PR]'):] if '[Apri PR]' in pr_text else ''
+                    completed_notes.append(f'• **{epic} · {issue_text} — {cell(people)}** · '
+                                           f'{reason.capitalize()} in `{name}`. {cell(link)}'.rstrip())
                 if merged or status.startswith('Presente'):
                     branch_text = 'branch presente' if multi and not merged else ''
                 elif status.startswith('ATTENZIONE: branch assente'):
                     branch_text = f'branch `{cell(branch)}` non trovato in `{name}`'
                 else:
                     branch_text = f'branch QA in `{name}` non verificabile: {cell(status)}'
-                parts = [branch_text, pr_text] if multi else [branch_text, pr_text, pst]
+                if (pst == 'PST non disponibile' and release['status'] == 'in-progress'
+                        and not merged and '[Apri PR](' in pr_text and category != 'done'
+                        and self.branch_is_dedicated(name, branch)):
+                    index, _, _ = self.pr_index(name)
+                    prs = index.get(branch, [])
+                    if len(prs) == 1:
+                        details = diagnose_pr(self.git, self.checkout(name), prs[0].get('headRefOid'), epic)
+                        pst_errors.extend((f'`{name}` · ' if multi else '') + line for line in details)
+                parts = [branch_text, pr_text]
+                if not multi and not pst_errors and not (merged and pst == 'PST non disponibile'):
+                    parts.append(pst)
                 prefix = f'`{name}` · ' if multi else ''
                 block.append(prefix + '; '.join(cell(value) for value in parts if value) + '.')
                 if not merged and self.branch_activity and self.branch_is_dedicated(name, branch):
                     activity = self.branch_activity.summarize(name, branch)
-                    if activity is not None:
+                    if activity in NO_CONTRIBUTION and not status.startswith('Presente'):
+                        activity = None
+                    if activity is not None and not (check_push and not multi and activity == NO_PUSH):
                         block.append(activity)
-            if len(names) > 1:
+                    if check_push and not pr_text.startswith('NON DISPONIBILE'):
+                        daily_activity.append(activity)
+            if names and not ambiguous and ISSUE.fullmatch(issue_text):
+                planned_items.append(item)
+            if len(names) > 1 and not pst_errors and not (all_merged and pst == 'PST non disponibile'):
                 block.append(cell(pst) + '.')
+            if (check_push and daily_activity and len(daily_activity) == len(names)
+                    and all(value in NO_CONTRIBUTION for value in daily_activity)):
+                block.append('**🟠 Avanzamento · Preparazione prevista oggi. Al momento del recap '
+                             'non risultano nuovi commit pubblicati. Verifica l’avanzamento e pubblica '
+                             'le modifiche locali entro fine giornata.**')
             warning = None
-            if pst is not None:
+            if pst_errors:
+                message = 'PST non disponibile. Verifica i tag Gherkin.'
+                if missing:
+                    message += ' PR non presente in ' + ', '.join(missing) + '.'
+                block.append(f'**🔴 Avanzamento · {message}**')
+                block.extend(pst_errors)
+            elif pst is not None and not all_merged:
                 warning = self.progress_warning(item, release['status'], 'PR non presente' if missing else '', ambiguous, product)
             if warning and missing and len(names) > 1:
                 warning = warning.replace('PR non presente', 'PR non presente in ' + ', '.join(missing))
@@ -682,7 +786,7 @@ class Recap:
             lines += ['', f'**Attività in release: {release_total}**',
                       f'• Solo test di non regressione (NRT), fuori dal recap: **{nrt_count}**.']
             if schedule:
-                lines.append(f'• Inizio già pianificato dopo oggi, fuori dal recap: **{future_count}**.')
+                lines.append(f'• Pianificate con avvio futuro, fuori dal recap: **{future_count}**.')
                 lines.append(f'• Nel recap di oggi: **{total}** '
                              f'({total - len(unplanned)} nella sezione degli assegnatari e {len(unplanned)} da pianificare).')
             else:
@@ -693,8 +797,14 @@ class Recap:
                 lines.append('Il totale della release comprende già queste attività. '
                              f'Quelle con soli test NRT sono **{execution_nrt}**.')
             lines.append('')
+        if release['status'] == 'in-progress' and self.branch_activity and schedule:
+            lines.extend(contributor_summary(schedule, self.branch_activity, planned_items))
+        if repo_notes:
+            lines += ['**Repository da verificare nel manifest**', '', *repo_notes, '']
         if pl_lines:
             lines += ['**Attività da pianificare**', '', *pl_lines]
+        if completed_notes:
+            lines += ['**Attività completate da verificare**', '', *completed_notes, '']
         return lines + ['']
 
 
