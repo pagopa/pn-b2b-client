@@ -69,6 +69,7 @@ public class PresaInCaricoNoticaBonariaSteps {
     @Getter
     private final PnPaB2bExternalInformalClientImpl pnPaB2bExternalInformalClientImpl;
 
+    @Getter
     private InformalCommunication informalCommunication;
     private MessageResponse messageResponse;
     private UUID messageId;
