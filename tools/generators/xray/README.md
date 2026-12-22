@@ -49,9 +49,13 @@ The workflow removes legacy `xray_QA-<number>.md` reports from the root of
 
 For this first version, manual cases must be plain `Scenario` blocks directly under the `Feature`. Put their setup in `Given` steps inside each scenario. A feature containing a manual scenario cannot have a `Background`; `Scenario Outline`, `Examples`, and manual scenarios inside `Rule` are rejected with an error. Automatic scenarios may still use those Gherkin constructs in features without manual cases. The parser does not silently omit unsupported manual content.
 
-A `Given/When/Then` sequence maps preceding `Given` clauses to **Data**,
-`When` to **Action** and `Then` to **Expected Result**. A following `And` or
-`But` extends the current field. Another `When` begins another step. A scenario with only preconditions fails
+Each manual scenario remains one Test. Multiple `Given` clauses appear as bullets
+in **Data**. A `When` starts a new **Action**. Following `And` or `But` clauses
+form a bullet list with that action. Single clauses remain plain text.
+The first `Then` supplies the **Expected Result** for that action. Each additional
+`Then`, `And` or `But` in the assertion block gets a separate step with `-` in
+**Action** and **Data**. Without a preceding action, the first check uses `-`
+for **Action** and retains any setup. A scenario with only preconditions fails
 validation. Tables and
 DocStrings follow their step's conversion rules.
 
