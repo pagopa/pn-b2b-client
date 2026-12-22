@@ -15,6 +15,7 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
   # CampAnalogicRegistriesSender -> invio cartaceo, prima i registri nazionali, poi l'indirizzo dell'ente
   # CampAnalogic                 -> invio cartaceo, nessuna configurazione dell'indirizzo fisico
   # FattOrd                      -> solo invio digitale
+  # CampDigitalOnlySender        -> solo invio digitale, indirizzo fisico solo dall'ente
 # ***********************************************
 
 
@@ -56,6 +57,20 @@ Feature: Recupero dell'indirizzo fisico di una notifica bonaria secondo la confi
     Given la campagna "FattOrd" del "Comune_Multi" prevede solo l'invio digitale
     And l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
       | campaignId       | FattOrd                   |
+      | recipientType    | PF                        |
+      | taxId            | ${Mario Cucumber}         |
+      | digitalDomicile  | testpagopa1@pec.pagopa.it |
+      | physical_address | ${PHYSICAL_ADDRESS_NULL}  |
+      | messageId        | ${NEW-IT}                 |
+    When viene inviata una nuova notifica bonaria e si attende che vada in stato "ACCEPTED"
+    Then non c'è nessun tentativo di recupero dell'indirizzo fisico
+
+  @recuperoIndirizzoFisicoCampagna @work-item:QA-20160
+  Scenario: [NOTIFICHE_BONARIE_INDIRIZZO_FISICO_PF_01_4] Come ente mittente invio una notifica bonaria verso PF senza indirizzo fisico su una campagna solo digitale che usa solo l'indirizzo dell'ente e la configurazione dell'indirizzo fisico viene ignorata
+    Given la campagna "CampDigitalOnlySender" del "Comune_Multi" prevede solo l'invio digitale
+    And la campagna "CampDigitalOnlySender" del "Comune_Multi" cerca l'indirizzo fisico solo tra quelli dell'ente
+    And l'ente mittente "Comune_Multi" compila una notifica bonaria con i seguenti dati:
+      | campaignId       | CampDigitalOnlySender     |
       | recipientType    | PF                        |
       | taxId            | ${Mario Cucumber}         |
       | digitalDomicile  | testpagopa1@pec.pagopa.it |
