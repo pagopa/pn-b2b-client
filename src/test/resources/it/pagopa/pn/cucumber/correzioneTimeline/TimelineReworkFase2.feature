@@ -233,8 +233,8 @@ Feature: Test relativi al SRS di correzione timeline Fase 2
     And controllo che su pn-ReworkedTimelinesForInvoicing i seguenti elementi di timeline non risultino in stato NEW
       | element1 | SEND_ANALOG_DOMICILE;ATTEMPT_1;RECINDEX_0 |
 
-  @timelineReworkF2 #rif 5.1
-  Scenario: [TIMELINE_REWORK_7] verificare che non sia possibile effettuare la correzione di una timeline su una notifica visualizzata dal destinatario, in cui è presente un ATTEMPT_1 in OK da invalidare completamente
+  @timelineReworkF2 @work-item:QA-20168 #rif 5.1
+  Scenario: [TIMELINE_REWORK_7] Correzione di una timeline su una notifica visualizzata dal destinatario, in cui è presente un ATTEMPT_1 in OK da invalidare completamente. La correzione va in DONE e la notifica resta VIEWED
     Given viene generata una nuova notifica
       | subject               | invio notifica con cucumber |
       | senderDenomination    | Comune di Palermo           |
@@ -249,13 +249,34 @@ Feature: Test relativi al SRS di correzione timeline Fase 2
     And "Mario Cucumber" legge la notifica
     And vengono letti gli eventi fino all'elemento di timeline della notifica "NOTIFICATION_VIEWED"
     Then vengono letti gli eventi fino allo stato della notifica "VIEWED"
+    Then raccolgo gli elementId della timeline contenenti "ATTEMPT_1"
     Then viene invocata una richiesta di rework per la notifica appena creata con i seguenti parametri:
       | iun | attemptId | pcRetry   | recIndex   | expectedStatusCode | expectedDeliveryFailureCause | reason    |
       |     | ATTEMPT_0 | PCRETRY_0 | RECINDEX_0 | RECRN001C          |                              | REASON551 |
-    And si verifica che la richiesta di rework effettuata sia in stato "ERROR" entro 130 secondi controllando ogni 5 secondi
+    And si verifica che la richiesta di rework effettuata sia in stato "CREATED" entro 60 secondi controllando ogni 5 secondi
+    And si verifica che la richiesta di rework effettuata sia in stato "READY" entro 130 secondi controllando ogni 5 secondi
+    # RECRN001A: pre-esito del recapitista, raccomandata consegnata
+    Then viene invocato il consolidatore con i seguenti dati:
+      | productType | attemptId | pcRetry   | recIndex   | statusCode | deliveryFailureCause | attachment_1 | attachment_2 |
+      | AR          | ATTEMPT_0 | PCRETRY_0 | RECINDEX_0 | RECRN001A  |                      |              |              |
+    # RECRN001B: scansione della cartolina di ritorno (allegato AR)
+    Then viene invocato il consolidatore con i seguenti dati:
+      | productType | attemptId | pcRetry   | recIndex   | statusCode | deliveryFailureCause | attachment_1 | attachment_2 |
+      | AR          | ATTEMPT_0 | PCRETRY_0 | RECINDEX_0 | RECRN001B  |                      | AR           |              |
+    # RECRN001C: esito finale, consegnata (fascicolo chiuso)
+    Then viene invocato il consolidatore con i seguenti dati:
+      | productType | attemptId | pcRetry   | recIndex   | statusCode | deliveryFailureCause | attachment_1 | attachment_2 |
+      | AR          | ATTEMPT_0 | PCRETRY_0 | RECINDEX_0 | RECRN001C  |                      |              |              |
+    And vengono letti gli eventi fino all'elemento di timeline della notifica "NOTIFICATION_TIMELINE_REWORKED"
+    And si verifica che la richiesta di rework effettuata sia in stato "DONE" entro 240 secondi controllando ogni 5 secondi
+    And verifica che gli elementi appena raccolti siano nella lista di quelli invalidati
+    And verifica che l'elemento di timeline "NOTIFICATION_VIEWED" non sia nella lista di quelli invalidati
+    And lo stato della notifica resta "VIEWED"
+    Then controllo che su pn-ReworkedTimelinesForInvoicing i seguenti elementi di timeline risultino in stato INVALIDATED
+      | element1 | SEND_ANALOG_DOMICILE;ATTEMPT_1;RECINDEX_0 |
 
-  @timelineReworkF2 #rif 5.2
-  Scenario: [TIMELINE_REWORK_8] verificare che non sia possibile effettuare la correzione di una timeline su una notifica visualizzata dal destinatario, in cui è presente un ATTEMPT_1 in KO da invalidare completamente
+  @timelineReworkF2 @work-item:QA-20168 #rif 5.2
+  Scenario: [TIMELINE_REWORK_8] Correzione di una timeline su una notifica visualizzata dal destinatario, in cui è presente un ATTEMPT_1 in KO da invalidare completamente. La correzione va in DONE e la notifica resta VIEWED
     Given viene generata una nuova notifica
       | subject               | invio notifica con cucumber |
       | senderDenomination    | Comune di Palermo           |
@@ -270,10 +291,31 @@ Feature: Test relativi al SRS di correzione timeline Fase 2
     And "Mario Cucumber" legge la notifica
     And vengono letti gli eventi fino all'elemento di timeline della notifica "NOTIFICATION_VIEWED"
     Then vengono letti gli eventi fino allo stato della notifica "VIEWED"
+    Then raccolgo gli elementId della timeline contenenti "ATTEMPT_1"
     Then viene invocata una richiesta di rework per la notifica appena creata con i seguenti parametri:
       | iun | attemptId | pcRetry   | recIndex   | expectedStatusCode | expectedDeliveryFailureCause | reason    |
       |     | ATTEMPT_0 | PCRETRY_0 | RECINDEX_0 | RECRN001C          |                              | REASON552 |
-    And si verifica che la richiesta di rework effettuata sia in stato "ERROR" entro 130 secondi controllando ogni 5 secondi
+    And si verifica che la richiesta di rework effettuata sia in stato "CREATED" entro 60 secondi controllando ogni 5 secondi
+    And si verifica che la richiesta di rework effettuata sia in stato "READY" entro 130 secondi controllando ogni 5 secondi
+    # RECRN001A: pre-esito del recapitista, raccomandata consegnata
+    Then viene invocato il consolidatore con i seguenti dati:
+      | productType | attemptId | pcRetry   | recIndex   | statusCode | deliveryFailureCause | attachment_1 | attachment_2 |
+      | AR          | ATTEMPT_0 | PCRETRY_0 | RECINDEX_0 | RECRN001A  |                      |              |              |
+    # RECRN001B: scansione della cartolina di ritorno (allegato AR)
+    Then viene invocato il consolidatore con i seguenti dati:
+      | productType | attemptId | pcRetry   | recIndex   | statusCode | deliveryFailureCause | attachment_1 | attachment_2 |
+      | AR          | ATTEMPT_0 | PCRETRY_0 | RECINDEX_0 | RECRN001B  |                      | AR           |              |
+    # RECRN001C: esito finale, consegnata (fascicolo chiuso)
+    Then viene invocato il consolidatore con i seguenti dati:
+      | productType | attemptId | pcRetry   | recIndex   | statusCode | deliveryFailureCause | attachment_1 | attachment_2 |
+      | AR          | ATTEMPT_0 | PCRETRY_0 | RECINDEX_0 | RECRN001C  |                      |              |              |
+    And vengono letti gli eventi fino all'elemento di timeline della notifica "NOTIFICATION_TIMELINE_REWORKED"
+    And si verifica che la richiesta di rework effettuata sia in stato "DONE" entro 240 secondi controllando ogni 5 secondi
+    And verifica che gli elementi appena raccolti siano nella lista di quelli invalidati
+    And verifica che l'elemento di timeline "NOTIFICATION_VIEWED" non sia nella lista di quelli invalidati
+    And lo stato della notifica resta "VIEWED"
+    Then controllo che su pn-ReworkedTimelinesForInvoicing i seguenti elementi di timeline risultino in stato INVALIDATED
+      | element1 | SEND_ANALOG_DOMICILE;ATTEMPT_1;RECINDEX_0 |
 
 
   @timelineReworkF2 #rif 5.3
