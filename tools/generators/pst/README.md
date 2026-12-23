@@ -93,7 +93,14 @@ La Action produce solo Markdown e rimuove gli HTML precedenti dal branch
 input con `.state/QA-123.json` e riusa i file integri delle Epic invariate. Se il
 branch non esiste, lo crea al primo aggiornamento. Non crea PR e non pubblica su
 GitHub Pages. In caso di conflitto conserva il PST precedente dell'Epic interessata,
-aggiorna le altre Epic e segnala il fallimento del run.
+aggiorna le altre Epic e pubblica un warning. La CLI locale mantiene il codice di
+uscita non nullo per i conflitti. La Action distingue gli errori di contenuto dai
+guasti tecnici, che interrompono la pubblicazione.
+Gli scenari automatici dentro `Rule` ereditano i tag e i passi di preparazione
+della Feature e della Rule. Il PST presenta prima gli scenari autonomi, poi una sezione numerata per ogni
+regola, in ordine di prima occorrenza nel PST. Il titolo della regola compare una
+sola volta. Ogni scenario mantiene ID, tabella e tracciabilità. La numerazione
+è locale al documento e non sostituisce gli ID dei casi di test.
 
 ### Regole di individuazione
 
@@ -214,7 +221,9 @@ storica aggiuntiva: il costo dipende dalla storia dei file coinvolti.
 ### Raccolta trasversale per scenario
 
 PST, validazione e sincronizzazione Xray applicano le stesse regole.
-Il workflow pubblica solo i PST e il relativo stato su `pst-output`.
+Il workflow salva su `pst-output` i PST, lo stato e la diagnostica per il Daily Recap.
+`generation-issues.json` è sostituito dopo una validazione completa. I blocchi Jira
+in `xray-blocks.json` vengono aggiornati solo per le Epic sincronizzate in automatico.
 Il riepilogo della validazione Xray e gli eventuali errori sono nel Job Summary.
 Nel workflow con risoluzione delle PR, una sorgente può essere primaria per
 un'epica e secondaria per un'altra. Se più work item indicano branch diversi
@@ -357,7 +366,9 @@ flowchart TD
     H -- "Sì" --> I["Conserva il PST e aggiorna l'impronta"]
     H -- "No" --> J["Rigenera il PST con eventuali warning"]
 ```
-Il branch viene aggiornato con un solo commit per esecuzione, se necessario.
+I PST e la diagnostica di validazione vengono aggiornati con un commit quando cambiano.
+Una seconda scrittura è prevista solo se cambia lo stato dei blocchi Jira.
+Per le anomalie invariate il Recap conserva il link alla prima run che le ha segnalate.
 I conflitti lasciano intatti i PST validi precedenti e non bloccano le altre Epic.
 Le Epic non più attive non vengono ancora eliminate automaticamente dal branch.
 

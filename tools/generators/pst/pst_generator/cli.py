@@ -10,10 +10,11 @@ from pathlib import Path
 import yaml
 
 from .core import parse_test_cases
-from .collection import ScenarioCollector, CollectionError, active_source_specs, collect_from_sources, secondary_bases, validate_qa_epic
+from .collection import ScenarioCollector, CollectionError, ContentError, active_source_specs, collect_from_sources, secondary_bases, validate_qa_epic
 from release_repositories import without_branch
 from .markdown import render_document
-from .pr_sources import approved_reviewers, branches_for_sources, pinned_commits, resolve_pr_revisions
+from .pr_sources import (approved_reviewers, branches_for_sources, pinned_commits,
+                        resolve_pr_revisions, revision_fingerprint)
 from .jira import issue_metadata
 from .state import digest, document_fingerprint, input_fingerprint, is_current, matches_state, save_state, source_path, version_history
 
@@ -132,7 +133,7 @@ def generate_active(repo: Path, config: Path,
                     selected_sources: dict[str, list[tuple[str, str]]] | None = None,
                     missing_branch_is_error: bool = False, *,
                     commits: dict[tuple[str, str], str] | None = None,
-                    pulls: dict | None = None) -> int:
+                    pulls: dict | None = None, issues=None) -> int:
     """Generate independent PSTs, preserving the existing output on conflicts."""
     settings = yaml.safe_load(config.read_text(encoding="utf-8")) or {}
     collector = ScenarioCollector(repo, settings.get("input", {}).get("id_pattern", r"\[([^\]]+)\]"))
@@ -195,6 +196,7 @@ def generate_active(repo: Path, config: Path,
                 continue
             scenarios = digest(json.dumps(
                 [(case.test_id, case.semantic_content, case.contributors, case.last_change_authors,
+                  *([case.rule_occurrence] if case.rule_occurrence else []),
                   [(s.get('repo'), s['branch'], s['path']) for s in case.sources]) for case in cases],
                 sort_keys=True, ensure_ascii=False).encode('utf-8'))
             if (use_state and
@@ -222,6 +224,10 @@ def generate_active(repo: Path, config: Path,
                 existing = (destination / f"pst_{epic}.md").is_file()
                 outcome = "PST esistente conservato" if existing else "PST non generato"
                 results.append(f"- {epic}: {outcome}, branch mancante: {exc}")
+                continue
+            if issues is not None and isinstance(exc, ContentError):
+                issues[epic] = str(exc)
+                results.append(f"- {epic}: PST non aggiornato.")
                 continue
             failed = True
             results.append(f"- {epic}: ERRORE\n\n```text\n{exc}\n```\n")
@@ -259,8 +265,14 @@ def main() -> int:
             resolved = resolve_pr_revisions(args.repo, configured, paths, pulls=pulls)
             sources = branches_for_sources(configured, resolved)
             commits = pinned_commits(resolved)
-        return generate_active(args.repo, args.config, args.output_dir, paths, args.use_state,
-                               selected_sources=sources, commits=commits, pulls=pulls)
+        report = os.getenv("PST_VALIDATION_FILE") if args.resolve_pr_sources else None
+        issues = {} if report else None
+        result = generate_active(args.repo, args.config, args.output_dir, paths, args.use_state,
+                                 selected_sources=sources, commits=commits, pulls=pulls, issues=issues)
+        if report and not result:
+            Path(report).write_text(json.dumps({"snapshot": revision_fingerprint(args.repo, resolved),
+                                               "issues": issues}), encoding="utf-8")
+        return result
 
     if len(sys.argv) > 1 and sys.argv[1] == "discover":
         parser = argparse.ArgumentParser(description="Inspect active releases and QA Epics")

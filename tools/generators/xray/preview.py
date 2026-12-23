@@ -61,7 +61,7 @@ def manual_steps(scenario: dict) -> list[dict]:
     return result
 
 
-def preview(source: str, *, target_epic=None, inherited=None) -> dict | None:
+def preview(source: str, *, target_epic=None, inherited=None, unassigned=None) -> dict | None:
     document = Parser().parse(TokenScanner(source))
     feature = document.get("feature")
     if not feature:
@@ -74,8 +74,19 @@ def preview(source: str, *, target_epic=None, inherited=None) -> dict | None:
     for index, child in enumerate(feature["children"]):
         if "rule" in child:
             rule = child["rule"]
-            if any("@manual" in {tag["name"] for tag in nested.get("scenario", {}).get("tags", [])}
-                   for nested in rule.get("children", [])):
+            rule_tags = feature_tags | {tag["name"] for tag in rule.get("tags", [])}
+            for nested in rule.get("children", []):
+                if "scenario" not in nested:
+                    continue
+                names = rule_tags | {tag["name"] for tag in nested["scenario"].get("tags", [])}
+                if "@manual" not in names:
+                    continue
+                owners = {tag.removeprefix("@work-item:") for tag in names if re.fullmatch(r"@work-item:QA-[0-9]+", tag)}
+                if target_epic and owners and target_epic not in owners:
+                    continue
+                if not owners and unassigned is not None:
+                    unassigned.append(nested["scenario"]["name"])
+                    continue
                 raise ValueError(f"Manual scenarios inside Rule are not supported yet: {rule['name']}")
             continue
         scenario = child.get("scenario")
@@ -88,6 +99,12 @@ def preview(source: str, *, target_epic=None, inherited=None) -> dict | None:
             continue
         work_items = {tag.removeprefix("@work-item:") for tag in feature_tags | tags
                       if tag.startswith("@work-item:")}
+        # A secondary branch can contribute to several Epics. A missing tag
+        # belongs in its owner's diagnostics, never infer a deletion elsewhere.
+        if (unassigned is not None and target_epic not in work_items
+                and (not work_items or any(not re.fullmatch(r"QA-[0-9]+", key) for key in work_items))):
+            unassigned.append(scenario["name"])
+            continue
         for epic in work_items:
             if not re.fullmatch(r"QA-[0-9]+", epic):
                 raise ValueError(f"Invalid QA Epic {epic!r}; expected QA-<number>")

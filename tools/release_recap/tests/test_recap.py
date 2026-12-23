@@ -576,6 +576,51 @@ class RecapTest(unittest.TestCase):
         self.git('update-ref', 'refs/remotes/origin/pst-output', 'HEAD')
         self.git('switch', '-q', 'develop')
 
+    def test_generation_diagnostic_cannot_add_slack_links_or_mentions(self):
+        from slack_payload import payload
+        recap = Recap(self.repo)
+        recap.generation_issues['QA-123'] = {
+            'stage': 'Validazione Xray', 'run': '42',
+            'message': ('Login.feature [LOGIN_01] @manual @work-item:QA-123 (Given)\n'
+                        '[reset](https://example.invalid/path) HTTP://example.invalid '
+                        'www.example.invalid <@U123> <!channel> @here @everyone '
+                        '`[nested]([https://example.invalid](https://example.invalid))'),
+        }
+        result = payload(recap.generation_alert('QA-123'), 'C12345678')
+        trusted = '<https://github.com/pagopa/pn-b2b-client/actions/runs/42|Dettagli run>'
+        for text in (result['text'], result['blocks'][0]['text']['text']):
+            self.assertIn('Login.feature [LOGIN_01] @manual @work-item:QA-123 (Given)', text)
+            self.assertIn(trusted, text)
+            self.assertEqual(text.count('<'), 1)
+            for unwanted in ('example.invalid', '@U123', '@here', '@everyone', '@channel'):
+                self.assertNotIn(unwanted, text)
+
+    def test_generation_alert_in_thread_and_summary(self):
+        from slack_payload import release_threads
+        self.output()
+        self.git('switch', '-q', 'output')
+        (self.repo / 'generation-issues.json').write_text(json.dumps({
+            'QA-123': {'run': '42', 'stage': 'PST', 'message': 'Duplicate ID CASE_A'},
+            'QA-999': {'run': '43', 'stage': 'Xray', 'message': 'other release'}}))
+        self.git('add', 'generation-issues.json')
+        self.git('commit', '-qm', 'diagnostics')
+        self.git('update-ref', 'refs/remotes/origin/pst-output', 'HEAD')
+        self.git('switch', '-q', 'develop')
+        text = Recap(self.repo).render()
+        thread, = release_threads(text)
+        self.assertIn('Anomalie PST · **1** Epic', thread['root'])
+        self.assertIn('Generazione · PST non aggiornato**', text)
+        self.assertNotIn('Xray sospeso', text)
+        recap = Recap(self.repo)
+        recap.generation_issues['QA-123']['stage'] = 'Validazione Xray'
+        xray = recap.render()
+        self.assertIn('Anomalie Xray · **1** Epic', xray)
+        self.assertIn('Validazione Xray fallita', xray)
+        self.assertIn('PST precedente', text)
+        self.assertIn('actions/runs/42', text)
+        self.assertEqual(text.count('Duplicate ID CASE_A'), 1)
+        self.assertNotIn('other release', text)
+
     def test_selects_active_releases_and_excludes_closed_and_draft(self):
         self.manifest('closed', 'closed.yaml')
         self.manifest('draft', 'draft.yaml')
