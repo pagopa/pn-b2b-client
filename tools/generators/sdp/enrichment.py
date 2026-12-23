@@ -16,6 +16,10 @@ from release_repositories import without_branch
 PST_REPO = 'pagopa/pn-b2b-client'
 
 
+class ReadError(ValueError):
+    """Safe diagnostic without request URL, headers or response content."""
+
+
 def read_json(url, token, missing_ok=False):
     headers = {'Accept': 'application/json'}
     if token:
@@ -26,16 +30,22 @@ def read_json(url, token, missing_ok=False):
     except error.HTTPError as exc:
         if missing_ok and exc.code == 404:
             return None
-        raise ValueError(f'Lettura dati SDP: HTTP {exc.code}; verificare credenziali e permessi.') from None
+        hint = {
+            404: 'Issue non trovata o non visibile. Verificare chiave e permessi.',
+            401: 'Verificare le credenziali.',
+            403: 'Verificare i permessi.',
+        }.get(exc.code, '')
+        raise ReadError(f'HTTP {exc.code}. {hint}'.rstrip()) from None
     except (OSError, ValueError, HTTPException):
-        raise ValueError('Lettura dati SDP: connessione o risposta non valida.') from None
+        raise ReadError('connessione o risposta non valida.') from None
 
 
 def enrich(release, read=read_json):
     result = copy.deepcopy(release)
     items = result['work-items']
-    keys = {i['id'] for i in items if not (i.get('title') or '').strip()}
-    keys.update(i['qa_epic'] for i in items if i.get('qa_epic'))
+    products = {i['id'] for i in items if not (i.get('title') or '').strip()}
+    epics = {i['qa_epic'] for i in items if i.get('qa_epic')}
+    keys = products | epics
     issues = {}
     if keys:
         token = os.getenv('JIRA_API_TOKEN', '')
@@ -46,10 +56,19 @@ def enrich(release, read=read_json):
         except ValueError:
             raise ValueError('Configurare JIRA_CLOUD_ID valido.') from None
         for key in sorted(keys):
-            data = read(f'https://api.atlassian.com/ex/jira/{cloud}/rest/api/3/issue/{key}?fields=summary,status', token)
+            roles = []
+            if key in products:
+                roles.append('work item di prodotto')
+            if key in epics:
+                roles.append('QE Epic')
+            context = f"Jira · {' / '.join(roles)} {key}"
+            try:
+                data = read(f'https://api.atlassian.com/ex/jira/{cloud}/rest/api/3/issue/{key}?fields=summary,status', token)
+            except ReadError as exc:
+                raise ValueError(f'{context} · {exc}') from None
             fields = data.get('fields') if isinstance(data, dict) else None
             if not isinstance(fields, dict):
-                raise ValueError(f'Risposta Jira non valida per {key}.')
+                raise ValueError(f'{context} · risposta non valida.')
             issues[key] = fields
     pst = {}
     for item in items:
@@ -70,7 +89,10 @@ def enrich(release, read=read_json):
         if without_branch(item):
             continue
         if epic not in pst:
-            data = read(f'https://api.github.com/repos/{PST_REPO}/contents/pst_{epic}.md?ref=pst-output', os.getenv('GITHUB_TOKEN', ''), missing_ok=True)
+            try:
+                data = read(f'https://api.github.com/repos/{PST_REPO}/contents/pst_{epic}.md?ref=pst-output', os.getenv('GITHUB_TOKEN', ''), missing_ok=True)
+            except ReadError as exc:
+                raise ValueError(f'GitHub · PST {epic} · {exc}') from None
             pst[epic] = bool(isinstance(data, dict) and data.get('type') == 'file')
         if pst[epic]:
             item['_pst_url'] = f'https://github.com/{PST_REPO}/blob/pst-output/pst_{epic}.md'
