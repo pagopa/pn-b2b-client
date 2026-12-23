@@ -1,0 +1,16 @@
+{
+  "document": "0d340f1e3098ecc3cbc337ada9a3c304d32f690d96062cc711e851e400c84ee5",
+  "input": "f5397b835499f18d47082dbd327ee5b4d250770e27e8d6816af5da003f586cca",
+  "outputs": {
+    "pst_QA-20210.md": "877ebbdafa70643d50fbff57b9ed239d9eb9bed8376f834a34e4edb07d706cd6"
+  },
+  "scenarios": "260fd152d1322c613611053a55c12435368798cc0ad008d724c8ce6fc13c80d3",
+  "schema": 1,
+  "versions": [
+    {
+      "date": "23/12/2026",
+      "description": "Prima generazione",
+      "version": 1
+    }
+  ]
+}
