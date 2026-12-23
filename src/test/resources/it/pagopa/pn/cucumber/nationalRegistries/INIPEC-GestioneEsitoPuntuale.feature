@@ -152,7 +152,6 @@ Feature: Gestione puntuale per singolo CF degli esiti delle richieste in batch v
       | recipientType   | PF               |
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_CALL"
-    #And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE"
     Then recupero l'id correlato alla richiesta dall'elemento di timeline "PUBLIC_REGISTRY_CALL"
     And la richiesta verso il servizio INAD per il cf "RSSJLN04B01D086S" risulta in stato WORKED
     And il batch associato alla richiesta verso INAD per il cf "RSSJLN04B01D086S" risulta in stato WORKED
@@ -263,7 +262,6 @@ Feature: Gestione puntuale per singolo CF degli esiti delle richieste in batch v
       | recipientType   | PF               |
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_CALL"
-    #And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE"
     Then recupero l'id correlato alla richiesta dall'elemento di timeline "PUBLIC_REGISTRY_CALL"
     And la risposta sul registro INAD per il cf "CLMCST42R12D969Z" non contiene recapiti
     And il batch associato alla richiesta verso INAD per il cf "CLMCST42R12D969Z" risulta in stato WORKED
@@ -303,7 +301,6 @@ Feature: Gestione puntuale per singolo CF degli esiti delle richieste in batch v
       | recipientType   | PF               |
     When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi "ACCEPTED"
     And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_CALL"
-    #And vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE"
     Then recupero l'id correlato alla richiesta dall'elemento di timeline "PUBLIC_REGISTRY_CALL"
     And la risposta sul registro INAD per il cf "PRPMGG80A41H501W" non contiene recapiti
     And il batch associato alla richiesta verso INAD per il cf "PRPMGG80A41H501W" risulta in stato WORKED
