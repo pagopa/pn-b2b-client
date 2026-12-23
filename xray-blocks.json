@@ -1,7 +1,0 @@
-{
-  "QA-20155": {
-    "message": "Rimozione sospesa. Verifica gli scenari manuali non attribuibili sui branch secondari",
-    "run": "51355921903",
-    "stage": "Xray"
-  }
-}
