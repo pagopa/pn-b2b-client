@@ -42,10 +42,5 @@
         "scenario": "[COMBO_CREAZIONE_COMUNICAZIONE_BONARIA] Creazione di una comunicazione bonaria per la campagna FattOrd"
       }
     ]
-  },
-  "QA-20164": {
-    "message": "Invalid manual feature pn-b2b-client feature/QA-20164:src/test/resources/it/pagopa/pn/cucumber/SelfCareLoginDispatcherTATM.feature: Manual scenario must use Scenario without Examples: [LOGIN_DISPATCHER_MANUALE_4] Utente di un ente \"<institutionType>\" atterra sul portale PA",
-    "run": "51313045167",
-    "stage": "Validazione Xray"
   }
 }
