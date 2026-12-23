@@ -102,6 +102,26 @@ regola, in ordine di prima occorrenza nel PST. Il titolo della regola compare un
 sola volta. Ogni scenario mantiene ID, tabella e tracciabilità. La numerazione
 è locale al documento e non sostituisce gli ID dei casi di test.
 
+### Tracciabilità degli scenari nelle PR
+
+Per ciascuna PR aperta sulle sorgenti primarie la Action confronta i file Gherkin
+con la base comune con `develop`. Controlla solo gli scenari nuovi o modificati,
+compresi gli Outline e i casi con `@ignore`. Un semplice spostamento o un nuovo
+titolo della Rule non rende nuovo uno scenario. Contano anche tag ereditati e Background.
+Il branch individua dove segnalare l'anomalia, senza assegnare automaticamente lo scenario.
+
+- Un caso automatico senza `@work-item:QA-<numero>` produce un avviso e non impedisce la generazione dei casi validi.
+- Un tag malformato o un caso manuale senza tag produce una criticità. Per i casi manuali interessati la sincronizzazione dell'Epic viene sospesa.
+- Il Daily Recap legge il campo `trace` di `generation-issues.json`, riporta fino a otto casi per Epic e rimanda alla run per l'elenco completo. Il controllo si riferisce alle PR aperte.
+
+### Prestazioni
+
+Generazione PST, validazione e sincronizzazione Xray hanno cache in memoria
+indipendenti. Ogni fase riusa YAML, indici e letture Git per repository e revisione.
+I controlli delle revisioni tra fasi e le letture degli stati Jira restano indipendenti.
+La riga `Prestazioni` riporta durata, revisioni, comandi Git di raccolta, riusi
+e parsing. Il conteggio Git esclude checkout, risoluzione delle PR e pubblicazione.
+
 ### Regole di individuazione
 
 - Le release sono definite nei file YAML contenuti nelle sottocartelle di `releases/`, una per prodotto.

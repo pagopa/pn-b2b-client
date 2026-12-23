@@ -7,9 +7,10 @@ import sys
 from urllib.parse import quote
 from pathlib import Path
 
-import yaml
+from .run_cache import phase, read_yaml
 
 from .core import parse_test_cases
+from .traceability import check_branches
 from .collection import ScenarioCollector, CollectionError, ContentError, active_source_specs, collect_from_sources, secondary_bases, validate_qa_epic
 from release_repositories import without_branch
 from .markdown import render_document
@@ -27,7 +28,7 @@ def generate_pst(repo: Path, qa_epic: str, branch: str | list[str], config_path:
                  missing_sources: list[tuple[str, str]] | None = None,
                  reviewers: list[str] | None = None) -> int:
     validate_qa_epic(qa_epic)
-    config = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
+    config = read_yaml(config_path)
     input_config = config.get("input", {})
     pattern = input_config.get("id_pattern", r"\[([^\]]+)\]")
     output_config = config.get("output", {})
@@ -81,7 +82,7 @@ def generate_pst(repo: Path, qa_epic: str, branch: str | list[str], config_path:
 def release_metadata_for_qa_epic(repo: Path, qa_epic: str) -> list[dict]:
     releases = []
     for path in sorted(repo.glob('releases/**/*.yaml')) + sorted(repo.glob('releases/**/*.yml')):
-        release = (yaml.safe_load(path.read_text(encoding='utf-8')) or {}).get('release', {})
+        release = read_yaml(path).get('release', {})
         if release.get('status') == 'in-progress' and any(
                 item.get('qa_epic') == qa_epic and not without_branch(item) for item in release.get('work-items', [])):
             releases.append({'version': release.get('version') or path.stem,
@@ -99,7 +100,7 @@ def release_metadata_for_qa_epic(repo: Path, qa_epic: str) -> list[dict]:
 def work_item_ids_for_qa_epic(repo: Path, qa_epic: str) -> list[str]:
     ids = []
     for path in sorted(repo.glob("releases/**/*.yaml")) + sorted(repo.glob("releases/**/*.yml")):
-        document = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        document = read_yaml(path)
         release = document.get("release", {})
         if release.get("status") != "in-progress":
             continue
@@ -135,7 +136,7 @@ def generate_active(repo: Path, config: Path,
                     commits: dict[tuple[str, str], str] | None = None,
                     pulls: dict | None = None, issues=None) -> int:
     """Generate independent PSTs, preserving the existing output on conflicts."""
-    settings = yaml.safe_load(config.read_text(encoding="utf-8")) or {}
+    settings = read_yaml(config)
     collector = ScenarioCollector(repo, settings.get("input", {}).get("id_pattern", r"\[([^\]]+)\]"))
     results = []
     failed = False
@@ -145,6 +146,9 @@ def generate_active(repo: Path, config: Path,
     profiles = {}
     primaries = active_source_specs(repo, primary_only=True)
     for epic, specs in (selected_sources if selected_sources is not None else active_source_specs(repo)).items():
+        if issues is not None and epic in issues:
+            results.append(f"- {epic}: PST non aggiornato.")
+            continue
         try:
             available, missing = [], []
             for name, branch in specs:
@@ -240,6 +244,7 @@ def generate_active(repo: Path, config: Path,
     return int(failed)
 
 
+@phase("PST")
 def main() -> int:
     if len(sys.argv) > 1 and sys.argv[1] == "generate-all":
         parser = argparse.ArgumentParser(description="Generate PSTs for all active releases")
@@ -267,11 +272,13 @@ def main() -> int:
             commits = pinned_commits(resolved)
         report = os.getenv("PST_VALIDATION_FILE") if args.resolve_pr_sources else None
         issues = {} if report else None
+        if report:
+            trace = check_branches(args.repo, args.config, resolved, paths, issues)
         result = generate_active(args.repo, args.config, args.output_dir, paths, args.use_state,
                                  selected_sources=sources, commits=commits, pulls=pulls, issues=issues)
         if report and not result:
             Path(report).write_text(json.dumps({"snapshot": revision_fingerprint(args.repo, resolved),
-                                               "issues": issues}), encoding="utf-8")
+                                               "issues": issues, "trace": trace}), encoding="utf-8")
         return result
 
     if len(sys.argv) > 1 and sys.argv[1] == "discover":
@@ -317,7 +324,7 @@ def main() -> int:
     parser.add_argument("-o", "--output", type=Path, default=Path("pst.md"))
     args = parser.parse_args()
 
-    config = yaml.safe_load(args.config.read_text(encoding="utf-8")) or {}
+    config = read_yaml(args.config)
     pattern = config.get("input", {}).get("id_pattern", r"\[([^\]]+)\]")
     business_terms = config.get("business_terms", {})
     value_terms = config.get("value_terms", {})

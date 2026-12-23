@@ -1,20 +1,22 @@
 """Collect manual Xray previews from the same release sources as the PST."""
 
 from pathlib import Path
-import re
 import sys
 
-import yaml
 from gherkin.errors import CompositeParserException
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pst"))
-from pst_generator.collection import (CollectionError, ContentError, ScenarioCollector,
+from pst_generator.collection import (CollectionError, ContentError, ScenarioCollector, collector_for,
                                       active_source_specs, collect_from_sources,
-                                      secondary_bases, semantic_fingerprint, validate_qa_epic)
+                                      referenced_epics, secondary_bases, semantic_fingerprint, validate_qa_epic)
+from pst_generator.run_cache import cached, read_yaml
 from pst_generator.core import scenario_content
 from pst_generator.state import source_path
 
-from preview import manual_steps, preview
+from preview import manual_steps, parse_document, preview
+
+
+parsed_document = cached(parse_document)
 
 
 def matches_integrated(test, scenario):
@@ -37,7 +39,7 @@ def manual_preview(collector, content, epic, base, path, unassigned=None):
         remaining[fingerprint] -= 1
         return True
 
-    return preview(content, target_epic=epic, inherited=inherited if remaining else None, unassigned=unassigned)
+    return preview(content, document=parsed_document(content), target_epic=epic, inherited=inherited if remaining else None, unassigned=unassigned)
 
 
 def collect_release(repo: Path, qa_epic: str | None = None,
@@ -53,7 +55,7 @@ def collect_release(repo: Path, qa_epic: str | None = None,
             raise CollectionError(f"No active QA Epic {qa_epic!r} was found")
         specs_by_epic = {qa_epic: specs_by_epic[qa_epic]}
 
-    config = yaml.safe_load((repo / "tools/generators/pst/config.yaml").read_text(encoding="utf-8")) or {}
+    config = read_yaml(repo / "tools/generators/pst/config.yaml")
     pattern = config.get("input", {}).get("id_pattern", r"\[([^\]]+)\]")
     collectors = {}
     parsed_files = {}
@@ -66,7 +68,7 @@ def collect_release(repo: Path, qa_epic: str | None = None,
         # omit a case without an ID, work-item tag, or supported location.
         for name, branch in specs:
             source_repo = source_path(repo, name, repo_paths)
-            collector = collectors.setdefault(source_repo, ScenarioCollector(source_repo, pattern))
+            collector = collectors[source_repo] = collector_for(source_repo, pattern)
             commit = commits[name, branch] if commits is not None else collector.resolve(branch)
             base = bases.get((name, branch))
             if base == commit:
@@ -93,10 +95,12 @@ def collect_release(repo: Path, qa_epic: str | None = None,
                     except (ValueError, CompositeParserException) as exc:
                         # A broken file on another PR must not suppress all other
                         # Epics. Keep the deletion guard even if no tag can be read.
-                        if (isinstance(exc, CompositeParserException) and base and branch != "develop"
-                                and not re.search(rf"@work-item:{epic}(?![0-9])", content)):
-                            unassigned.append(path)
-                            continue
+                        if isinstance(exc, CompositeParserException):
+                            owners = referenced_epics(content)
+                            secondary = base and branch != "develop"
+                            if epic not in owners and (owners or secondary):
+                                unassigned.append(path)
+                                continue
                         raise ContentError(f"Invalid manual feature {name or repo.name} "
                                               f"{branch}:{path}: {exc}") from exc
         cases = collect_from_sources(repo, epic, specs, pattern, repo_paths, commits=commits, bases=bases)

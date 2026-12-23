@@ -9,6 +9,7 @@ import re
 from issues import publish
 from release_collection import (CollectionError, ContentError, ScenarioCollector,
                                 active_source_specs, collect_release, source_path)
+from pst_generator.run_cache import phase
 from pst_generator.pr_sources import branches_for_sources, pinned_commits, resolve_pr_revisions, revision_fingerprint
 
 
@@ -20,6 +21,7 @@ def write_summary(lines):
             stream.write(message)
 
 
+@phase("Validazione Xray")
 def validate(repo: Path, source_repo: str = "", branch: str = "",
              sha: str = "", *, use_pr_sources: bool = False) -> int:
     repo = repo.resolve()
@@ -45,6 +47,10 @@ def validate(repo: Path, source_repo: str = "", branch: str = "",
         if pst["snapshot"] != snapshot:
             raise ValueError("Source revisions changed since PST generation; retry")
         issues = {key: ("PST", reason) for key, reason in pst["issues"].items()}
+        trace = pst.get("trace", {})
+        for epic, findings in trace.items():
+            if any(item["manual"] for item in findings):
+                issues.setdefault(epic, ("Validazione Xray", "Verifica i tag @work-item degli scenari manuali"))
     failures = []
     tests = steps = with_tests = 0
     for epic in sources:
@@ -70,7 +76,7 @@ def validate(repo: Path, source_repo: str = "", branch: str = "",
         summary.append("")
         summary.extend("    " + line for line in failure.splitlines())
     if report:
-        summary.extend(publish(issues, sources.keys() - issues.keys(), snapshot))
+        summary.extend(publish(issues, sources.keys() - issues.keys(), snapshot, trace))
         write_summary(summary)
         return 0
     write_summary(summary)

@@ -61,8 +61,13 @@ def manual_steps(scenario: dict) -> list[dict]:
     return result
 
 
-def preview(source: str, *, target_epic=None, inherited=None, unassigned=None) -> dict | None:
-    document = Parser().parse(TokenScanner(source))
+def parse_document(source):
+    return Parser().parse(TokenScanner(source))
+
+
+def preview(source: str, *, target_epic=None, inherited=None, unassigned=None, document=None) -> dict | None:
+    if document is None:
+        document = parse_document(source)
     feature = document.get("feature")
     if not feature:
         raise ValueError("Input does not contain a Feature")
