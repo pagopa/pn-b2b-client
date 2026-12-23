@@ -117,7 +117,7 @@ Feature: Recupero degli eventi di pagamento pagoPA
     And l'evento non è presente nella coda degli eventi di pagamento malformati
     And SEND ignora il pagamento senza registrare errori
 
-  @ingestionPagamentiPagoPA @work-item:QA-18499
+  @ingestionPagamentiPagoPA @work-item:QA-18499 #necessario il flag della ricezione eventi asincora di app io a off todo t
   Scenario: [PAYMENT_EVENTS_BASIC_01_7_A] Il pagamento da App IO conclude il workflow della bonaria se la campagna lo prevede
     Given la campagna "FattOrd" del "Comune_Multi" conclude il workflow al pagamento
     And il destinatario paga gli avvisi anche tramite App IO
@@ -127,9 +127,26 @@ Feature: Recupero degli eventi di pagamento pagoPA
     And l'elemento PAYMENT della comunicazione bonaria è stato scritto dal pagamento comunicato da "App IO"
     And il workflow della comunicazione bonaria si interrompe al pagamento senza proseguire sugli altri canali
 
+    # Sostituisce PAYMENT_EVENTS_BASIC_01_7_A in PaymentEvents.feature: stesso schema di BASIC_01_2_B.
+    # Tolti: "il destinatario paga gli avvisi anche tramite App IO", "App IO comunica il pagamento dell'avviso", todo t
+    # "App IO ha comunicato il pagamento dell'avviso".
+  @ricezione-asincrona-io @work-item:QA-20157
+  Scenario: [PAYMENT_EVENTS_BASIC_01_7_A_ASINC] Il pagamento pagoPA conclude il workflow della bonaria inviata su App IO se la campagna lo prevede
+    Given la campagna "FattOrd" del "Comune_Multi" conclude il workflow al pagamento
+    And il destinatario è raggiungibile su App IO ma non paga gli avvisi tramite App IO
+    And il "Comune_Multi" ha inviato una comunicazione bonaria con avviso pagoPA nella campagna "FattOrd"
+    When pagoPA comunica il pagamento dell'avviso
+    Then SEND registra il pagamento pagoPA nella timeline della notifica
+    And la comunicazione bonaria risulta pagata
+    And la comunicazione bonaria riporta la data di pagamento comunicata da pagoPA
+    # CORREGGERE: informalPaymentWrittenBy, anche Kafka scrive il canale "IO" todo t
+    And l'elemento PAYMENT della comunicazione bonaria è stato scritto dal pagamento comunicato da "pagoPA"
+    And il workflow della comunicazione bonaria si interrompe al pagamento senza proseguire sugli altri canali
+
+
   # RACE_02 - Stesso pagamento da App IO e da pagoPA
 
-  @ingestionPagamentiPagoPA @work-item:QA-18499
+  @ingestionPagamentiPagoPA @work-item:QA-18499 #necessario il flag della ricezione eventi asincora di app io a off todo t
   Scenario Outline: [PAYMENT_EVENTS_RACE_02_1_<variante>] Lo stesso pagamento comunicato da App IO e da pagoPA genera un solo elemento PAYMENT e l'elemento PAYMENT_NOTICE_PAID (<primo> poi <secondo>)
     Given il destinatario paga gli avvisi anche tramite App IO
     And il "Comune_Multi" ha inviato una comunicazione bonaria con avviso pagoPA nella campagna "FattOrd"
@@ -145,7 +162,7 @@ Feature: Recupero degli eventi di pagamento pagoPA
       | A        | pagoPA | App IO  |
       | B        | App IO | pagoPA  |
 
-  @ingestionPagamentiPagoPA @work-item:QA-18499
+  @ingestionPagamentiPagoPA @work-item:QA-18499 #necessario il flag della ricezione eventi asincora di app io a off todo t
   Scenario Outline: [PAYMENT_EVENTS_RACE_02_2_<variante>] Se App IO e pagoPA chiedono entrambi la chiusura del workflow la bonaria si chiude una sola volta (<primo> poi <secondo>)
     Given la campagna "FattOrd" del "Comune_Multi" conclude il workflow al pagamento
     And il destinatario paga gli avvisi anche tramite App IO
@@ -163,6 +180,24 @@ Feature: Recupero degli eventi di pagamento pagoPA
       | variante | primo  | secondo |
       | A        | pagoPA | App IO  |
       | B        | App IO | pagoPA  |
+
+
+    # PAYMENT_EVENTS_RACE_02_*: la gara App IO / pagoPA non esiste più perché IO non produce PAID.
+    # Decisione aperta: rimuoverli, riscriverli come sotto (stesso pagamento pubblicato due volte da pagoPA),
+    # oppure tenerli solo per il drain delle richieste ancora in polling.
+  @ricezione-asincrona-io @work-item:QA-20157
+  Scenario: [PAYMENT_EVENTS_RACE_02_2_ASYNC] Lo stesso pagamento comunicato due volte da pagoPA chiude la bonaria una sola volta
+    Given la campagna "FattOrd" del "Comune_Multi" conclude il workflow al pagamento
+    And il destinatario è raggiungibile su App IO ma non paga gli avvisi tramite App IO
+    And il "Comune_Multi" ha inviato una comunicazione bonaria con avviso pagoPA nella campagna "FattOrd"
+    And la comunicazione bonaria è stata inviata sul primo canale
+     # ESTENDERE: oggi lo step si aspetta un canale App IO e uno pagoPA todo t
+    When il pagamento dell'avviso viene comunicato prima da "pagoPA" e poi da "pagoPA"
+    Then SEND registra il pagamento pagoPA nella timeline della notifica
+    And nella timeline della comunicazione bonaria è presente un solo elemento "PAYMENT"
+    And nella timeline della comunicazione bonaria è presente un solo elemento "WORKFLOW_DONE_REACHED"
+    And il workflow della comunicazione bonaria si interrompe al pagamento senza proseguire sugli altri canali
+
 
   # DUPLICATE_05 - Stesso avviso di una notifica legale pagato da pagoPA e comunicato dall'ente via B2B
 

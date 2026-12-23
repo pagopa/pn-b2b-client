@@ -3184,6 +3184,44 @@
                             </configOptions>
                         </configuration>
                     </execution>
+                    <!--io-connector-webhook-->
+                    <execution>
+                        <id>generate-io-connector-webhook-client</id>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <phase>process-resources</phase>
+                        <configuration>
+                            <typeMappings>
+                                <typeMapping>OffsetDateTime=java.lang.String</typeMapping>
+                                <typeMapping>file=org.springframework.core.io.Resource</typeMapping>
+                            </typeMappings>
+                            <inputSpec>
+                                https://raw.githubusercontent.com/pagopa/pn-io-connector/904416fc2ee0040b7e7a6d930ebab6ffea49216e/docs/openapi/pn-io-connector-webhook-external.yaml
+                            </inputSpec>
+                            <skipValidateSpec>true</skipValidateSpec>
+                            <auth>Authorization:Bearer ${github.token}</auth>
+                            <generatorName>java</generatorName>
+                            <library>resttemplate</library>
+                            <generateApiTests>false</generateApiTests>
+                            <generateModelTests>false</generateModelTests>
+                            <configOptions>
+                                <apiPackage>it.pagopa.pn.client.b2b.generated.openapi.clients.io.connector.external.webhook.api
+                                </apiPackage>
+                                <modelPackage>it.pagopa.pn.client.b2b.generated.openapi.clients.io.connector.external.webhook.model
+                                </modelPackage>
+                                <dateLibrary>java8</dateLibrary>
+                                <annotationLibrary>none</annotationLibrary>
+                                <documentationProvider>source</documentationProvider>
+                                <openApiNullable>false</openApiNullable>
+                                <useAbstractionForFiles>true</useAbstractionForFiles>
+                                <useBeanValidation>false</useBeanValidation>
+                                <additionalModelTypeAnnotations>
+                                    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                                </additionalModelTypeAnnotations>
+                            </configOptions>
+                        </configuration>
+                    </execution>
                     <!--external-channels mock nodo pagoPA (eventi di pagamento su Kafka)-->
                     <execution>
                         <id>generate-external-channels-mock-nodo-pagopa-client</id>
