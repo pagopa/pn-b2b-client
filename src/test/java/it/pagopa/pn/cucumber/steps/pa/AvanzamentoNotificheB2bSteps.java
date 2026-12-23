@@ -126,7 +126,34 @@ public class AvanzamentoNotificheB2bSteps {
 
     @Then("recupero l'id correlato alla richiesta dall'elemento di timeline {string}")
     public void checkPresenceOfTimelineElementAndGetCorrelationId(String timelineEventCategory) {
+        // se si cerca la CALL, prima si attende la RESPONSE: quando c'è, la CALL è sicuramente in timeline
+        if ("PUBLIC_REGISTRY_CALL".equals(timelineEventCategory)) {
+            waitForTimelineElement("PUBLIC_REGISTRY_RESPONSE");
+        }
+        // recupera l'elemento richiesto dallo step e salva il suo elementId come correlationId
         getB2bStepsInterface().checkFullSentNotificationWithVersion(true, timelineEventCategory);
+    }
+
+    private void waitForTimelineElement(String category) {
+        AssertionError lastError = null;
+        for (int attempt = 1; attempt <= 6; attempt++) {
+            try {
+                getB2bStepsInterface().checkFullSentNotificationWithVersion(true, category);
+                return;
+            } catch (AssertionError e) {
+                lastError = e;
+                log.warn("Elemento {} non ancora presente in timeline (tentativo {}/2)", category, attempt);
+                if (attempt < 6) {
+                    try {
+                        Thread.sleep(180_000); // 3 minuti
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        throw lastError;
+                    }
+                }
+            }
+        }
+        throw lastError;
     }
 
     @Then("recuperando la fullSentNotification con la versione b2b {string} {is} presente l'elemento di timeline {string}")

@@ -462,7 +462,7 @@ Feature: Test relativi al SRS di correzione timeline fase 4
 
   @timelineReworkF4 @visualizzazioneNotifica
   Scenario: [VISUALIZZAZIONE_POST_120_GG_DECEDUTO] In caso di notifica visualizzata dopo più di 120 giorni, la visualizzazione non deve produrre gli elementi di timeline di visualizzazione, nè la relativa attestazione opponibile
-    Given "Comune_Multi" recupera lato web PA una notifica monodestinatario in stato "RETURNED_TO_SENDER" inviata tra 200 e 120 giorni fa con destinatario Mario Gherkin senza allegati disponibili
+    Given Il "Comune_Multi" recupera una notifica destinata a Mario Gherkin vecchia tra i 120 e i 200 giorni perfezionata come deceduto
     When "Mario Gherkin" legge la notifica ricevuta
     And viene verificato che l'elemento di timeline "NOTIFICATION_VIEWED" non esista
       | loadTimeline     | true     |
