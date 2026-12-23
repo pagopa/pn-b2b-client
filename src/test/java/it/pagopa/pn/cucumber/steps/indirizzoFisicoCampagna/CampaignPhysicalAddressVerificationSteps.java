@@ -14,9 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -61,9 +59,10 @@ public class CampaignPhysicalAddressVerificationSteps {
     @Then("su data-vault l'indirizzo indicato dall'ente è stato sostituito da quello restituito dai registri nazionali")
     public void dataVaultSenderAddressReplaced() {
         ComparableAddress registries = registriesAddress();
+        ComparableAddress sender = senderAddress();
         assertThat(registries)
-                .as("L'indirizzo dei registri nazionali deve essere diverso da quello indicato dall'ente")
-                .isNotEqualTo(senderAddress());
+                .as("L'indirizzo dei registri nazionali (%s) deve essere diverso da quello indicato dall'ente (%s)", registries, sender)
+                .isNotEqualTo(sender);
         checkDataVault(registries);
     }
 
@@ -116,10 +115,7 @@ public class CampaignPhysicalAddressVerificationSteps {
                 .findFirst();
     }
 
-    /**
-     * Una richiesta rifiutata non riporta lo IUN: l'id della richiesta è lo IUN in base64.
-     */
     private String iun() {
-        return new String(Base64.getDecoder().decode(informalNotificationSteps.getSavedNotificationRequestId()), StandardCharsets.UTF_8);
+        return informalNotificationSteps.iunFromRequestId();
     }
 }
