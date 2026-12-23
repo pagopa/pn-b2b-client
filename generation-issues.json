@@ -1,0 +1,12 @@
+{
+  "QA-20158": {
+    "message": "creazione-comunicazione-bonaria.feature · Versioni discordanti. Verifica gli ID PN_CAMPAIGN_CLOSE, PN_CAMPAIGN_UPDATE_OPEN",
+    "run": "51261468226",
+    "stage": "PST"
+  },
+  "QA-20164": {
+    "message": "SelfCareLoginDispatcherTATM.feature · Manca il tag @work-item per [LOGIN_DISPATCHER_MANUALE_1] Utente di un ente PT atterra direttamente sul portale partner",
+    "run": "51261468226",
+    "stage": "Validazione Xray"
+  }
+}
