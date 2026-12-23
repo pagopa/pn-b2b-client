@@ -164,14 +164,18 @@ class Recap:
 
     def generation_alert(self, epic):
         issue = self.generation_issues[epic]
-        # Feature text is contributor-controlled. Do not copy Slack mentions or links.
-        message = re.sub(r'[^\w .,À-ÿ:/@\[\]()+·-]', ' ', issue['message'][:500])
-        message = ' '.join(message.split()).replace('@channel', 'channel').replace('@here', 'here')
+        # slack_text converts Markdown links even inside code spans. Remove URLs
+        # first, then keep the diagnostic on its own line, away from the trusted link.
+        message = re.sub(r'(?i)(?:[a-z][a-z0-9+.-]*://|www\.)[^\s)\]<>|]*',
+                         'URL omesso', issue['message'][:500])
+        message = re.sub(r'[^\w .,À-ÿ:/@\[\]()+·-]', ' ', message)
+        message = re.sub(r'@(?!(?:manual|work-item)\b)', '', message)
+        message = ' '.join(message.split()).replace('](', '] (') or 'Verifica il log della run'
         label = {'PST': 'PST non aggiornato',
                  'Validazione Xray': 'Validazione Xray fallita',
                  'Xray': 'Operazioni Xray sospese'}[issue['stage']]
         url = f"https://github.com/pagopa/pn-b2b-client/actions/runs/{issue['run']}"
-        return f'**🔴 Generazione · {label}**\n{message} · [Dettagli run]({url})'
+        return f'**🔴 Generazione · {label}**\n`{message}`\n[Dettagli run]({url})'
 
     def git(self, repo, *args):
         return run('git', '-C', str(repo), *args)

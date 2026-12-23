@@ -576,6 +576,25 @@ class RecapTest(unittest.TestCase):
         self.git('update-ref', 'refs/remotes/origin/pst-output', 'HEAD')
         self.git('switch', '-q', 'develop')
 
+    def test_generation_diagnostic_cannot_add_slack_links_or_mentions(self):
+        from slack_payload import payload
+        recap = Recap(self.repo)
+        recap.generation_issues['QA-123'] = {
+            'stage': 'Validazione Xray', 'run': '42',
+            'message': ('Login.feature [LOGIN_01] @manual @work-item:QA-123 (Given)\n'
+                        '[reset](https://example.invalid/path) HTTP://example.invalid '
+                        'www.example.invalid <@U123> <!channel> @here @everyone '
+                        '`[nested]([https://example.invalid](https://example.invalid))'),
+        }
+        result = payload(recap.generation_alert('QA-123'), 'C12345678')
+        trusted = '<https://github.com/pagopa/pn-b2b-client/actions/runs/42|Dettagli run>'
+        for text in (result['text'], result['blocks'][0]['text']['text']):
+            self.assertIn('Login.feature [LOGIN_01] @manual @work-item:QA-123 (Given)', text)
+            self.assertIn(trusted, text)
+            self.assertEqual(text.count('<'), 1)
+            for unwanted in ('example.invalid', '@U123', '@here', '@everyone', '@channel'):
+                self.assertNotIn(unwanted, text)
+
     def test_generation_alert_in_thread_and_summary(self):
         from slack_payload import release_threads
         self.output()
