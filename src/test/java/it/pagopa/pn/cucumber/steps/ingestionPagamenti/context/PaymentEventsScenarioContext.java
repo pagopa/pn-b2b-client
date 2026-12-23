@@ -15,6 +15,8 @@ import java.time.Instant;
 @ScenarioScope
 public class PaymentEventsScenarioContext {
 
+    // todo t aggiungere i booleani delle nuove sequence
+
     /**
      * Avviso pagoPA della notifica (legale o bonaria) oggetto dello scenario.
      */

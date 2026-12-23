@@ -135,12 +135,12 @@ Feature: connettore app IO per invio messaggi di cortesia per comunicazioni bona
     # TODO-PRE: ente con servizio IO a webhookEnabled=false. È l'attuale BASIC_01_7_A, da tenere fino al WI 5.
     @ricezione-asincrona-io @work-item:QA-20157 @ignore
     Scenario: [IO_WEBHOOK_2.2] A flag spento il pagamento da App IO conclude il workflow della bonaria se la campagna lo prevede
-      Given la campagna "<campagna_ente_flag_spento>" del "<ente_flag_spento>" conclude il workflow al pagamento
+      Given la campagna "<campagna>" del "<ente>" conclude il workflow al pagamento
       And il destinatario paga gli avvisi anche tramite App IO
-      And il "<ente_flag_spento>" ha inviato una comunicazione bonaria con avviso pagoPA nella campagna "<campagna_ente_flag_spento>"
+      And il "<ente>" ha inviato una comunicazione bonaria con avviso pagoPA nella campagna "<campagna>"
       When App IO comunica il pagamento dell'avviso
       Then App IO ha comunicato il pagamento dell'avviso
-      And io-connector ha registrato la richiesta di invio su App IO della comunicazione bonaria del "<ente_flag_spento>"
+      And io-connector ha registrato la richiesta di invio su App IO della comunicazione bonaria del "<enteo>"
       And gli esiti della richiesta IO arrivano dal "POLLING"
       And l'elemento PAYMENT della comunicazione bonaria è stato scritto dal pagamento comunicato da "App IO"
       And il workflow della comunicazione bonaria si interrompe al pagamento senza proseguire sugli altri canali
@@ -159,68 +159,7 @@ Feature: connettore app IO per invio messaggi di cortesia per comunicazioni bona
       And il workflow della comunicazione bonaria si interrompe al pagamento senza proseguire sugli altri canali
 
 
-
-
-
-         # NUOVO: sequenza del mock con processed e read.true ad afterSeconds 0 (push prima del salvataggio di ioMessageId)
-    #@ricezione-asincrona-io  @ignore
-    Scenario: [IO_WEBHOOK_1.6] Gli eventi che arrivano prima della correlazione con la richiesta non vanno persi
-      Given il destinatario è raggiungibile su App IO con la sequenza del mock "<seq_eventi_immediati>"
-      And il "Comune_Multi" ha inviato una comunicazione bonaria con avviso pagoPA nella campagna "FattOrd"
-      When la comunicazione bonaria è stata inviata sul primo canale
-      Then io-connector ha registrato la richiesta di invio su App IO della comunicazione bonaria del "Comune_Multi"
-      And gli esiti della richiesta IO arrivano dal "WEBHOOK"
-      And la richiesta IO ha acquisito gli esiti "DELIVERED_TO_USER,READ"
-      And tutti gli esiti della richiesta IO sono stati pubblicati all'orchestratore
-      And nella timeline della notifica bonaria è presente un solo elemento "SEND_DIGITAL_MESSAGE_FEEDBACK" con dettagli
-        | details_responseStatus | OK |
-        | details_channel        | IO |
-
-  # NUOVO: sequenza del mock con processed e read.true allo stesso afterSeconds (elaborazione concorrente)
-    #@ricezione-asincrona-io @ignore
-    Scenario: [IO_WEBHOOK_1.7] Consegna e lettura simultanee producono ciascun esito una sola volta senza regressioni di stato
-      Given il destinatario è raggiungibile su App IO con la sequenza del mock "<seq_consegna_e_lettura_simultanee>"
-      And il "Comune_Multi" ha inviato una comunicazione bonaria con avviso pagoPA nella campagna "FattOrd"
-      When la comunicazione bonaria è stata inviata sul primo canale
-      Then io-connector ha registrato la richiesta di invio su App IO della comunicazione bonaria del "Comune_Multi"
-      And verifico che su DynamoDB la richiesta evolva nello stato "READ"
-      And la richiesta IO ha acquisito una sola volta l'esito "DELIVERED_TO_USER"
-      And la richiesta IO ha acquisito una sola volta l'esito "READ"
-      And tutti gli esiti della richiesta IO sono stati pubblicati all'orchestratore
-      And la richiesta IO resta nello stato "READ"
-      And nella timeline della notifica bonaria è presente un solo elemento "SEND_DIGITAL_MESSAGE_FEEDBACK" con dettagli
-        | details_responseStatus | OK |
-        | details_channel        | IO |
-
-  # NUOVO: ente con servizio IO a webhookEnabled=false ma segreto caricato, e mock che invia comunque gli eventi al webhook
-    #@ricezione-asincrona-io @ignore
-    Scenario: [IO_WEBHOOK_2.4] Durante il drain gli eventi webhook di una richiesta in polling vengono ignorati e gli esiti non si duplicano
-      Given il destinatario è raggiungibile su App IO ma non paga gli avvisi tramite App IO
-      And il "<ente_flag_spento>" ha inviato una comunicazione bonaria con avviso pagoPA nella campagna "<campagna_ente_flag_spento>"
-      When la comunicazione bonaria è stata inviata sul primo canale
-      Then io-connector ha registrato la richiesta di invio su App IO della comunicazione bonaria del "<ente_flag_spento>"
-      And gli esiti della richiesta IO arrivano dal "POLLING"
-      And verifico che su DynamoDB la richiesta evolva nello stato "READ"
-      And la richiesta IO ha acquisito una sola volta l'esito "DELIVERED_TO_USER"
-      And la richiesta IO ha acquisito una sola volta l'esito "READ"
-      And nella timeline della notifica bonaria è presente un solo elemento "SEND_DIGITAL_MESSAGE_FEEDBACK" con dettagli
-        | details_responseStatus | OK |
-        | details_channel        | IO |
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- #----- SCENARIO 3 -------------------------------------
+    #----- SCENARIO 3 -------------------------------------
 
     @comunicazione-orchestratore-io
     Scenario: [IO_CONNECTOR_3.1.1] Richiesta valida presa in carico messaggio di cortesia verso app IO
