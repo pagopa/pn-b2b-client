@@ -2090,7 +2090,7 @@ release:
       qa_epic: QA-20210
       # Non aggiungere status al work item: lo stato QA è quello della QA Epic.
       # Il futuro SDP lo leggerà da Jira; senza Epic mostrerà "QA Epic da creare".
-
+      branch: feature/QA-20210
       # Lista con uno o più dei seguenti valori:
       # NRT TA STANDARD | TA VERTICALE | NRT TA AD-HOC | NRT TM STANDARD |
       # TM VERTICALE | TM ESPLORATIVO | NRT TM AD-HOC | DESIGN ONLY |
