@@ -95,9 +95,9 @@ public class NotificationSearchService {
                     Integer.parseInt(interval[0].trim()),
                     Integer.parseInt(interval[1].trim()),
                     recipient.getTaxId(),
-                    yesNo(criteria.get(KEY_MULTIDEST)),
-                    yesNo(criteria.get(KEY_ALLEGATI)),
-                    yesNo(criteria.get(KEY_VISUALIZZATA)));
+                    mapperBooleanFilters(criteria.get(KEY_MULTIDEST)),
+                    mapperBooleanFilters(criteria.get(KEY_ALLEGATI)),
+                    mapperBooleanFilters(criteria.get(KEY_VISUALIZZATA)));
         }
         // ---------- ricerca ----------
 
