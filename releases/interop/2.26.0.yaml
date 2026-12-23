@@ -1987,7 +1987,7 @@ release:
       # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
       # OBBLIGATORIO.
       strategies:
-        - TM VERTICALE
+        - TA VERTICALE
 
       # Giorni uomo di analisi/progettazione e implementazione.
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
@@ -2155,7 +2155,7 @@ release:
       # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
       # OBBLIGATORIO.
       strategies:
-        - TM VERTICALE
+        - TA VERTICALE
 
       # Giorni uomo di analisi/progettazione e implementazione.
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
@@ -2210,7 +2210,7 @@ release:
       # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
       # OBBLIGATORIO.
       strategies:
-        - TM VERTICALE
+        - TA VERTICALE
 
       # Giorni uomo di analisi/progettazione e implementazione.
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
@@ -2265,7 +2265,7 @@ release:
       # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
       # OBBLIGATORIO.
       strategies:
-        - TM VERTICALE
+        - TA VERTICALE
 
       # Giorni uomo di analisi/progettazione e implementazione.
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
@@ -2815,7 +2815,7 @@ release:
       # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
       # OBBLIGATORIO.
       strategies:
-        - TM VERTICALE
+        - TA VERTICALE
 
       # Giorni uomo di analisi/progettazione e implementazione.
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
@@ -2870,7 +2870,7 @@ release:
       # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
       # OBBLIGATORIO.
       strategies:
-        - TM VERTICALE
+        - TA VERTICALE
 
       # Giorni uomo di analisi/progettazione e implementazione.
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
