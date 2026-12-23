@@ -195,12 +195,13 @@ def release_threads(markdown):
             root += '\n\n' + blocks.pop(0)
         unavailable = blocks and blocks[0].startswith('Calendario NON DISPONIBILE:')
         skipped = blocks and blocks[0] == 'Calendario non richiesto.'
-        alerts = re.findall(r'(?m)^\*\*([🔴🟠]) (Pianificazione|Avanzamento|Repository) · ', '\n'.join(blocks))
+        alerts = re.findall(r'(?m)^\*\*([🔴🟠]) (Pianificazione|Avanzamento|Repository|Generazione) · ', '\n'.join(blocks))
         planning = sum(area == 'Pianificazione' for _, area in alerts)
         critical = sum(marker == '🔴' for marker, _ in alerts)
         legacy = sum(block.count('**Da attenzionare:') for block in blocks)
         repositories = sum(area == 'Repository' for _, area in alerts)
-        progress = len(alerts) - planning - repositories + legacy
+        generation = sum(area == 'Generazione' for _, area in alerts)
+        progress = len(alerts) - planning - repositories - generation + legacy
         if unavailable or skipped:
             reason = '⚠️ Calendario non disponibile' if unavailable else 'Calendario non richiesto'
             if progress:

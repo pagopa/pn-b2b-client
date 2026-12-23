@@ -503,6 +503,53 @@ class CollectionTest(unittest.TestCase):
         self.assertIn('QA-123: ERRORE', summary.read_text())
         self.assertIn('QA-456: generato', summary.read_text())
 
+    def test_partial_run_keeps_old_pst_and_reports_only_conflicting_epic(self):
+        self.divergent()
+        self.release()
+        config = self.repo / 'config.yaml'
+        config.write_text('{}')
+        previous = self.repo / 'pst/pst_QA-123.md'
+        previous.parent.mkdir()
+        previous.write_text('previous')
+        issues = {}
+        self.assertEqual(generate_active(self.repo, config, issues=issues), 0)
+        self.assertEqual(list(issues), ['QA-123'])
+        self.assertIn('divergent scenario versions', issues['QA-123'])
+        self.assertEqual(previous.read_text(), 'previous')
+        self.assertIn('CASE_2', (previous.parent / 'pst_QA-456.md').read_text())
+
+    def test_mixed_rule_tags_backgrounds_and_sibling_fingerprints(self):
+        source = """Feature: F
+  Scenario: [A] Plain
+    Then ok
+  @work-item:QA-123
+  Rule: R
+    Background:
+      Given setup
+    Scenario: [B] Nested
+      Then ok
+    Scenario Outline: [C] Other
+      Then <result>
+      Examples:
+        | result |
+        | ok |
+"""
+        cases = parse_test_cases(source, r'\[([^\]]+)\]')
+        self.assertEqual([case.test_id for case in cases], ['A', 'B', 'C'])
+        self.assertEqual(cases[1].tags, ['@work-item:QA-123'])
+        self.assertEqual(len(cases[1].semantic_content['backgrounds']), 1)
+        self.assertEqual(cases[1].steps[0].text, 'setup')
+        markdown = render_document([cases[1], cases[0], cases[2]])
+        self.assertEqual(markdown.count('### Regola di business 01'), 1)
+        self.assertEqual(markdown.count('> **R**'), 1)
+        self.assertLess(markdown.index('### A\n'), markdown.index('### Regola di business 01'))
+        self.assertIn('#### B\n', markdown)
+        self.assertIn('#### C\n', markdown)
+        changed = parse_test_cases(source.replace('Other', 'Changed'), r'\[([^\]]+)\]')
+        self.assertEqual(cases[1].semantic_content, changed[1].semantic_content)
+        only_rules = source.replace('  Scenario: [A] Plain\n    Then ok\n', '')
+        self.assertEqual(len(parse_test_cases(only_rules, r'\[([^\]]+)\]')), 2)
+
     def test_multiple_branches_for_same_epic_and_release_isolation(self):
         self.release()
         path = self.repo / 'releases/product/1.yaml'

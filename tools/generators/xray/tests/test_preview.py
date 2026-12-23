@@ -158,6 +158,7 @@ Feature: Esempio
       When eseguo l'operazione
       Then vedo il risultato
 """
+        self.assertIsNone(preview(source, target_epic="QA-456"))
         with self.assertRaisesRegex(ValueError, "inside Rule"):
             preview(source)
 

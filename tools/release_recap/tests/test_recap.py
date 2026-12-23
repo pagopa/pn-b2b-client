@@ -576,6 +576,32 @@ class RecapTest(unittest.TestCase):
         self.git('update-ref', 'refs/remotes/origin/pst-output', 'HEAD')
         self.git('switch', '-q', 'develop')
 
+    def test_generation_alert_in_thread_and_summary(self):
+        from slack_payload import release_threads
+        self.output()
+        self.git('switch', '-q', 'output')
+        (self.repo / 'generation-issues.json').write_text(json.dumps({
+            'QA-123': {'run': '42', 'stage': 'PST', 'message': 'Duplicate ID CASE_A'},
+            'QA-999': {'run': '43', 'stage': 'Xray', 'message': 'other release'}}))
+        self.git('add', 'generation-issues.json')
+        self.git('commit', '-qm', 'diagnostics')
+        self.git('update-ref', 'refs/remotes/origin/pst-output', 'HEAD')
+        self.git('switch', '-q', 'develop')
+        text = Recap(self.repo).render()
+        thread, = release_threads(text)
+        self.assertIn('Anomalie PST · **1** Epic', thread['root'])
+        self.assertIn('Generazione · PST non aggiornato**', text)
+        self.assertNotIn('Xray sospeso', text)
+        recap = Recap(self.repo)
+        recap.generation_issues['QA-123']['stage'] = 'Validazione Xray'
+        xray = recap.render()
+        self.assertIn('Anomalie Xray · **1** Epic', xray)
+        self.assertIn('Validazione Xray fallita', xray)
+        self.assertIn('PST precedente', text)
+        self.assertIn('actions/runs/42', text)
+        self.assertEqual(text.count('Duplicate ID CASE_A'), 1)
+        self.assertNotIn('other release', text)
+
     def test_selects_active_releases_and_excludes_closed_and_draft(self):
         self.manifest('closed', 'closed.yaml')
         self.manifest('draft', 'draft.yaml')

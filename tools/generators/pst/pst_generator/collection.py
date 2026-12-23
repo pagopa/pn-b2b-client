@@ -13,11 +13,17 @@ import yaml
 sys.path.append(str(Path(__file__).resolve().parents[3]))
 from release_repositories import repositories
 
+from gherkin.errors import CompositeParserException
+
 from .core import parse_test_cases
 
 
 class CollectionError(RuntimeError):
     pass
+
+
+class ContentError(CollectionError):
+    """Invalid scenario input, isolated from Git and infrastructure failures."""
 
 
 def validate_qa_epic(epic: str) -> None:
@@ -136,7 +142,7 @@ def collect_from_sources(repo: Path, epic: str, specs: list[tuple[str, str]],
                     contributors=sorted(set(previous.contributors + case.contributors)),
                     last_change_authors=sorted(set(previous.last_change_authors + case.last_change_authors)))
             else:
-                raise CollectionError(f"{epic} · {case.test_id}: divergent scenario versions across repositories "
+                raise ContentError(f"{epic} · {case.test_id}: divergent scenario versions across repositories "
                                       f"{previous.sources[0]['repo']} and {name or repo.name}")
     return [selected[key] for key in sorted(selected)]
 
@@ -241,8 +247,8 @@ class ScenarioCollector:
                 for case in cases:
                     versions.setdefault(case.test_id, set()).add(self.fingerprint(case))
                 self.blob_versions[oid] = versions
-            except Exception as exc:
-                raise CollectionError(f"Cannot parse {commit}:{path}: {exc}") from exc
+            except (ValueError, CompositeParserException) as exc:
+                raise ContentError(f"Cannot parse {commit}:{path}: {exc}") from exc
         return self.parsed_blobs[oid]
 
     def changed_paths(self, commit, base, paths):
@@ -271,7 +277,7 @@ class ScenarioCollector:
                 try:
                     inherited = self.inherited(base, path)
                     cases = self.snapshot(commit, path)
-                except CollectionError as exc:
+                except ContentError as exc:
                     # A malformed file affects only the QA Epics it references.
                     content = self.blob_contents[self.blob_ids[commit, path]].decode('utf-8', errors='replace')
                     for epic in re.findall(r'@work-item:([^\s]+)', content):
@@ -406,7 +412,7 @@ class ScenarioCollector:
                 continue
             index = self.index(commit, base)
             if epic in self.index_errors[commit, base]:
-                raise CollectionError('\n'.join(self.index_errors[commit, base][epic]))
+                raise ContentError('\n'.join(self.index_errors[commit, base][epic]))
             for case, path in index.get(epic, []):
                 candidates.setdefault(case.test_id, []).append((case, branch, commit, path))
         selected, conflicts = [], []
@@ -438,5 +444,5 @@ class ScenarioCollector:
                     {'branch': branch, 'commit': commit, 'path': path}
                     for _, branch, commit, path in winner]))
         if conflicts:
-            raise CollectionError('\n\n'.join(conflicts))
+            raise ContentError('\n\n'.join(conflicts))
         return selected

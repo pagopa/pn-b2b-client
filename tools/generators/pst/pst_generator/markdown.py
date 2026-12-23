@@ -34,6 +34,30 @@ def replace_quoted_values(text: str, value_terms: dict[str, str]) -> str:
                   lambda match: f'“{value_terms.get(match.group(1), match.group(1))}”', text)
 
 
+def _scenario_sections(tests: list[TestCase]):
+    # Keep standalone scenarios outside the last Rule, even when IDs interleave.
+    standalone = []
+    sections = {}
+    for test in tests:
+        rule = test.semantic_content.get("rule")
+        if rule is None:
+            standalone.append(test)
+            continue
+        source = test.sources[0] if test.sources else {}
+        key = (source.get("repo"), source.get("path"), rule["name"], test.rule_occurrence)
+        sections.setdefault(key, []).append(test)
+    for test in standalone:
+        yield [], "###", test
+    for number, cases in enumerate(sections.values(), 1):
+        title = cases[0].semantic_content["rule"]["name"]
+        heading = [f"### Regola di business {number:02d}", ""]
+        if title:
+            heading.extend([f"> **{escape(title)}**", ""])
+        for test in cases:
+            yield heading, "####", test
+            heading = []
+
+
 def render_document(
     tests: list[TestCase],
     business_terms: dict[str, str] | None = None,
@@ -101,10 +125,11 @@ def render_document(
                      for row in reversed(versions))
         lines.extend(["", "</details>", ""])
     lines.extend(["**DISCLAIMER**", "", DISCLAIMER, "", "## Casi di test", ""])
-    for test in tests:
+    for heading, level, test in _scenario_sections(tests):
+        lines.extend(heading)
         groups = _group_steps(test.steps)
         short_id = _compact_id(test.test_id)
-        lines.extend([f"### {short_id}", "", f"> {replace_quoted_values(test.title, value_terms)}"])
+        lines.extend([f"{level} {short_id}", "", f"> {replace_quoted_values(test.title, value_terms)}"])
         if test.description:
             lines.append(">")
             lines.extend(f"> {_escape_markdown(replace_quoted_values(line, value_terms))}" if line else ">"

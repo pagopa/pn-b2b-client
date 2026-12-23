@@ -144,6 +144,35 @@ class Recap:
         except (ValueError, OSError, subprocess.TimeoutExpired):
             self.pst_ref = None
 
+        self.generation_issues = {}
+        if self.pst_ref:
+            for filename in ('xray-blocks.json', 'generation-issues.json'):
+                try:
+                    raw = self.git(self.repo, 'show', f'{self.pst_ref}:{filename}')
+                except (ValueError, OSError, subprocess.TimeoutExpired):
+                    continue  # Older snapshots have no diagnostics.
+                try:
+                    data = json.loads(raw)
+                    for key, issue in data.items():
+                        if (EPIC.fullmatch(key) and isinstance(issue, dict)
+                                and issue.get('stage') in ('PST', 'Validazione Xray', 'Xray')
+                                and isinstance(issue.get('message'), str)
+                                and re.fullmatch(r'[0-9]+', str(issue.get('run')))):
+                            self.generation_issues[key] = issue
+                except (ValueError, AttributeError, TypeError):
+                    print(f'Diagnostica non leggibile: {filename}', file=sys.stderr)
+
+    def generation_alert(self, epic):
+        issue = self.generation_issues[epic]
+        # Feature text is contributor-controlled. Do not copy Slack mentions or links.
+        message = re.sub(r'[^\w .,À-ÿ:/@\[\]()+·-]', ' ', issue['message'][:500])
+        message = ' '.join(message.split()).replace('@channel', 'channel').replace('@here', 'here')
+        label = {'PST': 'PST non aggiornato',
+                 'Validazione Xray': 'Validazione Xray fallita',
+                 'Xray': 'Operazioni Xray sospese'}[issue['stage']]
+        url = f"https://github.com/pagopa/pn-b2b-client/actions/runs/{issue['run']}"
+        return f'**🔴 Generazione · {label}**\n{message} · [Dettagli run]({url})'
+
     def git(self, repo, *args):
         return run('git', '-C', str(repo), *args)
 
@@ -584,6 +613,12 @@ class Recap:
                    f'In corso {categories["indeterminate"]} · To Do {categories["new"]}')
         if unknown:
             summary += f' · Stato non disponibile {unknown}'
+        affected = {item.get('qa_epic') for item in manifest_items
+                    if str(item.get('qa_epic')) in self.generation_issues}
+        if affected:
+            areas = {'PST' if self.generation_issues[key]['stage'] == 'PST' else 'Xray' for key in affected}
+            label = 'PST/Xray' if len(areas) > 1 else next(iter(areas))
+            summary += f'\n🔴 Anomalie {label} · **{len(affected)}** Epic'
         lines[summary_index:summary_index] = [summary, '']
         validation = validation_start(release)
         identities = Counter((item.get('id'), item.get('qa_epic')) for item in items
@@ -665,11 +700,16 @@ class Recap:
                         other_allocations[f'{epic} · {issue_text}'] = extra
             else:
                 block.append(cell(effort) + '.')
+            if epic in affected:
+                block.append(self.generation_alert(epic))
+                affected.discard(epic)
             if without_branch(item):
                 block.append('Verifica senza branch · PR e PST non previsti.')
                 pst = None
             else:
                 pst = self.pst_summary(epic, release['status'])
+            if pst and self.generation_issues.get(epic, {}).get('stage') == 'PST':
+                pst = pst.replace('PST disponibile', 'PST precedente').replace('[Apri PST]', '[Apri PST precedente]')
             if mismatch:
                 block.append(f'🟠 {source}. {proof}')
                 names = (other,)
@@ -718,7 +758,7 @@ class Recap:
                     branch_text = f'branch `{cell(branch)}` non trovato in `{name}`'
                 else:
                     branch_text = f'branch QA in `{name}` non verificabile: {cell(status)}'
-                if (pst == 'PST non disponibile' and release['status'] == 'in-progress'
+                if (epic not in self.generation_issues and pst == 'PST non disponibile' and release['status'] == 'in-progress'
                         and not merged and '[Apri PR](' in pr_text and category != 'done'
                         and self.branch_is_dedicated(name, branch)):
                     index, _, _ = self.pr_index(name)
@@ -765,6 +805,8 @@ class Recap:
             if identity not in seen:
                 lines.extend(block + [''])
                 seen.add(identity)
+        for epic in sorted(affected):
+            lines.extend([f'**{epic}**', self.generation_alert(epic), ''])
         if not items:
             lines.append('- Nessun work item da mostrare nel recap.')
         if other_allocations:

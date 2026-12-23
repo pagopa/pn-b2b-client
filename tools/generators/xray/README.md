@@ -42,7 +42,10 @@ The release preview and synchronization use the same [scenario selection rules](
 **Generate PST** runs `validate_release.py` without writing conversion files.
 The Job Summary lists the number of Epics examined, Epics with manual tests,
 manual tests, steps and failures. Only failures include per-Epic details.
-If the triggering commit is stale or conversion fails, synchronization is blocked.
+A stale triggering commit or a changed source snapshot stops synchronization.
+Content errors exclude only affected Epics from the explicit list passed to sync.
+A missing work-item tag on a secondary PR is reported against its primary Epic.
+If ambiguous input could remove an existing Test, sync stops before modifying that Epic.
 The workflow removes legacy `xray_QA-<number>.md` reports from the root of
 `pst-output` and uploads only PST documents as artifacts. The local
 `preview.py` commands remain available for diagnosis.
@@ -148,7 +151,9 @@ Test Set also blocks changes to its Tests because it owns their fingerprints.
 A blocked Test keeps its membership and previous fingerprint. Other eligible
 Tests and Epics continue. Each block appears in the job log and GitHub Job
 Summary with the Epic, Test Set, Test, scenario, operation and blocking status.
-The job exits with failure if any operation was blocked. Review the discrepancy
+Automatic runs record known workflow blocks as warnings for Daily Recap.
+Failed status lookups and other technical failures still fail the job.
+Manual runs return a failure for blocked operations. Review the discrepancy
 before retrying. The workflow never automatically reopens a Test.
 
 Deletion requires transition permission and one available transition from
