@@ -196,7 +196,7 @@ def generate_active(repo: Path, config: Path,
                 continue
             if (not cases and commits is not None and not missing_branch_is_error
                     and not (destination / f'pst_{epic}.md').is_file()):
-                results.append(f'- {epic}: PST non ancora disponibile, nessuno scenario')
+                results.append(f'- {epic}: PST non ancora disponibile, nessuno scenario associato alla Epic')
                 continue
             scenarios = digest(json.dumps(
                 [(case.test_id, case.semantic_content, case.contributors, case.last_change_authors,
@@ -277,6 +277,8 @@ def main() -> int:
         result = generate_active(args.repo, args.config, args.output_dir, paths, args.use_state,
                                  selected_sources=sources, commits=commits, pulls=pulls, issues=issues)
         if report and not result:
+            if issues or trace:
+                print("Dettagli nello step Report Scenario Quality Issues:", ", ".join(sorted(issues.keys() | trace.keys())))
             Path(report).write_text(json.dumps({"snapshot": revision_fingerprint(args.repo, resolved),
                                                "issues": issues, "trace": trace}), encoding="utf-8")
         return result

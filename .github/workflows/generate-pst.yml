@@ -119,6 +119,13 @@ jobs:
           fi
           python ../xray/validate_release.py "${args[@]}"
 
+      - name: Report Scenario Quality Issues
+        if: ${{ steps.generate.outcome == 'success' && steps.xray.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          VALIDATED_EPICS: ${{ steps.xray.outputs.validated_epics }}
+        run: python -m pst_generator.quality_report
+
       - name: Commit and push changed PSTs
         if: ${{ steps.generate.outcome == 'success' && steps.xray.outcome == 'success' }}
         run: |
