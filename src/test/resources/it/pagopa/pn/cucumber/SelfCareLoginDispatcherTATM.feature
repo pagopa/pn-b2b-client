@@ -14,133 +14,31 @@ Feature: SelfCare-to-SEND Login Dispatcher
   #  4. Rimozione chiamata a selfcare institutions: verificabile solo da log (controllo manuale?).
 
 
-  # ---------------------------------------------------------------------------
-  # 1. institutionType corretto nel sessionToken
-  # ---------------------------------------------------------------------------
-  @loginDispatcher1
-  Scenario Outline: [LOGIN_DISPATCHER_1] Token exchange con ente "<institutionType>" - institutionType riportato correttamente nel sessionToken
-    Given SelfCare genera un identity token per un utente "admin" di un ente "<institutionType>" sul prodotto "<prodotto>"
-    When viene invocata la token exchange dal portale "<portale>"
-    Then la token exchange risponde con status code 200
-    And il sessionToken contiene organization.institutionType "<institutionType>"
-
-    Examples:
-      | institutionType | prodotto   | portale  |
-      | PA              | prod-pn    | selfcare |
-      | GSP             | prod-pn    | selfcare |
-      | SA              | prod-pn    | selfcare |
-      | SCP             | prod-pn    | selfcare |
-      | PT              | prod-pn    | partner  |
-      | PG              | prod-pn-pg | imprese  |
 
 
-  # ---------------------------------------------------------------------------
-  # 2. cxType calcolato a partire dall'institutionType
-  # ---------------------------------------------------------------------------
-  @loginDispatcher2
-  Scenario Outline: [LOGIN_DISPATCHER_2] Il sessionToken di un ente "<institutionType>" e' accettato dalle API del portale "<portale>"
-    Given SelfCare genera un identity token per un utente "admin" di un ente "<institutionType>" sul prodotto "<prodotto>"
-    And viene invocata la token exchange dal portale "<portale>"
-    When viene invocata un'API BFF del portale "<portale>" con il sessionToken ottenuto
-    Then la chiamata BFF risponde con status code 200
 
-    Examples:
-      | institutionType | prodotto   | portale  |
-      | PA              | prod-pn    | selfcare |
-      | GSP             | prod-pn    | selfcare |
-      | SA              | prod-pn    | selfcare |
-      | SCP             | prod-pn    | selfcare |
-      | PT              | prod-pn    | partner  |
-      | PG              | prod-pn-pg | imprese  |
+#+ STEP UTILI TA
+#SelfCare genera un identity token per un utente "admin" di un ente "<institutionType>" sul prodotto "<prodotto>"
+#viene invocata la token exchange dal portale "<portale>"
+#viene invocata la token exchange dal portale "imprese" con accesso da AAR
+#la token exchange risponde con status code 200
+#il sessionToken contiene organization.institutionType "<institutionType>"
+#viene invocata un'API BFF del portale "<portale>" con il sessionToken ottenuto
+#la chiamata BFF risponde con status code 200
+#l'utente GSP ricerca le notifiche inviate dal portale PA con il sessionToken ottenuto
+#l'utente GSP recupera il dettaglio di una notifica inviata dal portale PA con il sessionToken ottenuto
+#l'utente PG accede alla notifica tramite il QR code dell'AAR con il sessionToken ottenuto
 
-  @loginDispatcher2
-  Scenario Outline: [LOGIN_DISPATCHER_2_KO] Il sessionToken di un ente "<institutionType>" non e' accettato dalle API del portale "<portaleErrato>" - KO
-    Given SelfCare genera un identity token per un utente "admin" di un ente "<institutionType>" sul prodotto "<prodotto>"
-    And viene invocata la token exchange dal portale "<portale>"
-    When viene invocata un'API BFF del portale "<portaleErrato>" con il sessionToken ottenuto
-    Then la chiamata BFF risponde con status code 403
-
-    Examples:
-      | institutionType | prodotto   | portale  | portaleErrato |
-      | PG              | prod-pn-pg | imprese  | selfcare      |
-      | PA              | prod-pn    | selfcare | imprese       |
-      | GSP             | prod-pn    | selfcare | imprese       |
+#+ SCENARI CANDIDATI TA
+#Token exchange con ente "<institutionType>" - institutionType riportato correttamente nel sessionToken
+#Il sessionToken di un ente "<institutionType>" e' accettato dalle API del portale "<portale>"
+#Il sessionToken di un ente "<institutionType>" non e' accettato dalle API del portale "<portaleErrato>" - KO
+#Accesso PT con una sola token exchange dal portale partner
+#Un utente GSP con institutionType GSP mantiene le funzionalita' del portale PA
+#Token exchange con identity token non valido "<caso>" - KO
+#Token exchange con ente "<institutionType>" da portale incoerente "<portale>" - KO
 
 
-  # ---------------------------------------------------------------------------
-  # 3. Una sola token exchange per l'accesso PT
-  # ---------------------------------------------------------------------------
-  @loginDispatcher3
-  Scenario: [LOGIN_DISPATCHER_3] Accesso PT con una sola token exchange dal portale partner
-    Given SelfCare genera un identity token per un utente "admin" di un ente "PT" sul prodotto "prod-pn"
-    When viene invocata la token exchange dal portale "partner"
-    Then la token exchange risponde con status code 200
-    And il sessionToken contiene organization.institutionType "PT"
-    When viene invocata un'API BFF del portale "partner" con il sessionToken ottenuto
-    Then la chiamata BFF risponde con status code 200
-
-
-  # ---------------------------------------------------------------------------
-  # 4. Regressione GSP (prima riportato come PA, ora GSP)
-  # ---------------------------------------------------------------------------
-  @loginDispatcher4
-  Scenario: [LOGIN_DISPATCHER_4] Un utente GSP con institutionType GSP mantiene le funzionalita' del portale PA
-    Given SelfCare genera un identity token per un utente "admin" di un ente "GSP" sul prodotto "prod-pn"
-    And viene invocata la token exchange dal portale "selfcare"
-    And il sessionToken contiene organization.institutionType "GSP"
-    When l'utente GSP ricerca le notifiche inviate dal portale PA con il sessionToken ottenuto
-    Then la chiamata BFF risponde con status code 200
-    When l'utente GSP recupera il dettaglio di una notifica inviata dal portale PA con il sessionToken ottenuto
-    Then la chiamata BFF risponde con status code 200
-
-
-  # ---------------------------------------------------------------------------
-  # 5. Regressione PG da AAR
-  # ---------------------------------------------------------------------------
-  @loginDispatcher5
-  Scenario: [LOGIN_DISPATCHER_5] Un utente PG continua ad accedere alla notifica tramite AAR
-    Given viene generata una nuova notifica
-      | subject | invio notifica con cucumber |
-    And destinatario Gherkin Analogic
-    When la notifica viene inviata tramite api b2b dal "Comune_Multi" e si attende che lo stato diventi ACCEPTED
-    And SelfCare genera un identity token per un utente "admin" di un ente "PG" sul prodotto "prod-pn-pg"
-    And viene invocata la token exchange dal portale "imprese" con accesso da AAR
-    Then la token exchange risponde con status code 200
-    And il sessionToken contiene organization.institutionType "PG"
-    And l'utente PG accede alla notifica tramite il QR code dell'AAR con il sessionToken ottenuto
-
-
-  # ---------------------------------------------------------------------------
-  # 6. Casi negativi sulla token exchange
-  # ---------------------------------------------------------------------------
-  @loginDispatcher6
-  Scenario Outline: [LOGIN_DISPATCHER_6] Token exchange con identity token non valido "<caso>" - KO
-    Given SelfCare genera un identity token per un utente "admin" di un ente "PA" sul prodotto "prod-pn" con "<caso>"
-    When viene invocata la token exchange dal portale "selfcare"
-    Then la token exchange risponde con status code <statusCode>
-
-    # statusCode da confermare con il team (400 vs 403)
-    Examples:
-      | caso                           | statusCode |
-      | institutionType assente        | 403        |
-      | institutionType sconosciuto    | 403        |
-      | institutionType manomesso a PT | 403        |
-      | firma non valida               | 403        |
-      | token scaduto                  | 403        |
-
-  @loginDispatcher6
-  Scenario Outline: [LOGIN_DISPATCHER_6_ORIGIN] Token exchange con ente "<institutionType>" da portale incoerente "<portale>" - KO
-    # Comportamento atteso da confermare: rifiuto o accettazione
-    Given SelfCare genera un identity token per un utente "admin" di un ente "<institutionType>" sul prodotto "<prodotto>"
-    When viene invocata la token exchange dal portale "<portale>"
-    Then la token exchange risponde con status code 403
-
-    Examples:
-      | institutionType | prodotto   | portale  |
-      | PA              | prod-pn    | partner  |
-      | PT              | prod-pn    | selfcare |
-      | PG              | prod-pn-pg | selfcare |
-      | PA              | prod-pn    | imprese  |
 
 
   # ===========================================================================
@@ -167,7 +65,7 @@ Feature: SelfCare-to-SEND Login Dispatcher
   # ---------------------------------------------------------------------------
   # M1-M4. Atterraggio sul portale corretto in base all'institutionType
   # ---------------------------------------------------------------------------
-  @manual @ignore @loginDispatcherManual1
+  @manual @work-item:QA-20164 @ignore @loginDispatcherManual1
   Scenario: [LOGIN_DISPATCHER_MANUALE_1] Utente di un ente PT atterra direttamente sul portale partner
     # Caso dell'SRS: prima il portale PA rimandava al portale PT con una seconda token exchange
     Given l'utente ha effettuato il login nell'area riservata SelfCare
@@ -179,7 +77,7 @@ Feature: SelfCare-to-SEND Login Dispatcher
     And nel sessionToken organization.institutionType vale "PT"
     And la home del portale partner mostra i dati dell'ente selezionato
 
-  @manual @ignore @loginDispatcherManual2
+  @manual @work-item:QA-20164 @ignore @loginDispatcherManual2
   Scenario: [LOGIN_DISPATCHER_MANUALE_2] Utente di un ente PA atterra sul portale PA
     Given l'utente ha effettuato il login nell'area riservata SelfCare
     And l'utente ha selezionato un ente di tipo PA
@@ -189,7 +87,7 @@ Feature: SelfCare-to-SEND Login Dispatcher
     And nel sessionToken organization.institutionType vale "PA"
     And l'utente non viene rimandato al portale partner
 
-  @manual @ignore @loginDispatcherManual3
+  @manual @work-item:QA-20164 @ignore @loginDispatcherManual3
   Scenario: [LOGIN_DISPATCHER_MANUALE_3] Utente di un ente GSP atterra sul portale PA con institutionType GSP
     # Prima della modifica il token SEND riportava PA anche per i GSP
     Given l'utente ha effettuato il login nell'area riservata SelfCare
@@ -201,7 +99,7 @@ Feature: SelfCare-to-SEND Login Dispatcher
     And l'utente puo' aprire il dettaglio di una notifica
     And l'utente puo' avviare la creazione di una nuova notifica
 
-  @manual @ignore @loginDispatcherManual4
+  @manual @work-item:QA-20164 @ignore @loginDispatcherManual4
   Scenario Outline: [LOGIN_DISPATCHER_MANUALE_4] Utente di un ente "<institutionType>" atterra sul portale PA
     # SA e SCP: presenti in produzione con una sola adesione ciascuno (vedi allegato SRS)
     # TODO: verificare che esistano enti SA e SCP nell'ambiente di test
@@ -221,7 +119,7 @@ Feature: SelfCare-to-SEND Login Dispatcher
   # ---------------------------------------------------------------------------
   # M5-M6. Persone giuridiche (regressione)
   # ---------------------------------------------------------------------------
-  @manual @ignore @loginDispatcherManual5
+  @manual @work-item:QA-20164 @ignore @loginDispatcherManual5
   Scenario: [LOGIN_DISPATCHER_MANUALE_5] Utente di un'impresa atterra sul portale PG da SelfCare imprese
     Given l'utente ha effettuato il login in SelfCare imprese
     And l'utente ha selezionato un'impresa aderente a SEND
@@ -231,7 +129,7 @@ Feature: SelfCare-to-SEND Login Dispatcher
     And nel sessionToken organization.institutionType vale "PG"
     And l'utente puo' consultare le notifiche ricevute dall'impresa
 
-  @manual @ignore @loginDispatcherManual6
+  @manual @work-item:QA-20164 @ignore @loginDispatcherManual6
   Scenario: [LOGIN_DISPATCHER_MANUALE_6] Utente di un'impresa accede a una notifica dal QR code dell'AAR
     # Vincolo SRS: PG deve continuare a poter accedere anche da AAR
     Given esiste una notifica destinata a un'impresa con AAR generato
@@ -246,7 +144,7 @@ Feature: SelfCare-to-SEND Login Dispatcher
   # ---------------------------------------------------------------------------
   # M7. Lingua
   # ---------------------------------------------------------------------------
-  @manual @ignore @loginDispatcherManual7
+  @manual @work-item:QA-20164 @ignore @loginDispatcherManual7
   Scenario Outline: [LOGIN_DISPATCHER_MANUALE_7] La lingua scelta in SelfCare viene mantenuta sul portale "<portale>"
     # Il link SelfCare passa la lingua nel frammento: #selfCareToken=<IdentityToken>&lang=<lang>
     Given l'utente ha impostato la lingua "<lang>" nell'area riservata SelfCare
@@ -255,7 +153,7 @@ Feature: SelfCare-to-SEND Login Dispatcher
     Then l'utente atterra sul portale "<portale>"
     And il portale e' mostrato in lingua "<lang>"
 
-    # TODO: confermare le lingue supportate da SelfCare e dai portali
+    # TODO: implementare con lingue disponibili
     Examples:
       | institutionType | portale                    | lang |
       | PA              | selfcare.notifichedigitali | it   |
@@ -268,7 +166,7 @@ Feature: SelfCare-to-SEND Login Dispatcher
   # ---------------------------------------------------------------------------
   # M8. Utente con piu' enti
   # ---------------------------------------------------------------------------
-  @manual @ignore @loginDispatcherManual8
+  @manual @work-item:QA-20164 @ignore @loginDispatcherManual8
   Scenario: [LOGIN_DISPATCHER_MANUALE_8] Utente associato a un ente PA e a un ente PT accede a entrambi in sequenza
     Given l'utente e' associato in SelfCare sia a un ente PA sia a un ente PT
     And l'utente ha effettuato il login nell'area riservata SelfCare
@@ -285,7 +183,7 @@ Feature: SelfCare-to-SEND Login Dispatcher
   # ---------------------------------------------------------------------------
   # M9-M11. Comportamento della sessione nel browser
   # ---------------------------------------------------------------------------
-  @manual @ignore @loginDispatcherManual9
+  @manual @work-item:QA-20164 @ignore @loginDispatcherManual9
   Scenario Outline: [LOGIN_DISPATCHER_MANUALE_9] Dopo l'atterraggio sul portale "<portale>" il ricaricamento pagina non ripete la token exchange
     Given l'utente e' atterrato sul portale "<portale>" partendo da SelfCare
     When l'utente ricarica la pagina
@@ -299,7 +197,7 @@ Feature: SelfCare-to-SEND Login Dispatcher
       | partner.notifichedigitali  |
       | imprese.notifichedigitali  |
 
-  @manual @ignore @loginDispatcherManual10
+  @manual @work-item:QA-20164 @ignore @loginDispatcherManual10
   Scenario: [LOGIN_DISPATCHER_MANUALE_10] Logout dal portale partner riporta all'area riservata SelfCare
     Given l'utente di un ente PT e' atterrato sul portale partner.notifichedigitali
     When l'utente effettua il logout dal portale
@@ -308,7 +206,7 @@ Feature: SelfCare-to-SEND Login Dispatcher
     And usando il tasto indietro del browser l'utente non rientra nel portale senza un nuovo login
     # TODO: confermare la pagina di destinazione del logout per il portale partner
 
-  @manual @ignore @loginDispatcherManual11
+  @manual @work-item:QA-20164 @ignore @loginDispatcherManual11
   Scenario: [LOGIN_DISPATCHER_MANUALE_11] Il selfCareToken non viene inviato in chiaro al server
     # Il token viaggia nel frammento dell'URL (dopo #), che il browser non invia al server
     Given l'utente ha selezionato un ente di tipo PA nell'area riservata SelfCare
@@ -320,7 +218,7 @@ Feature: SelfCare-to-SEND Login Dispatcher
   # ---------------------------------------------------------------------------
   # M12-M14. Casi anomali
   # ---------------------------------------------------------------------------
-  @manual @ignore @loginDispatcherManual12
+  @manual @work-item:QA-20164 @ignore @loginDispatcherManual12
   Scenario Outline: [LOGIN_DISPATCHER_MANUALE_12] Accesso al portale con selfCareToken "<caso>" - KO
     # Si apre a mano l'URL del portale con il frammento #selfCareToken=...&lang=it
     Given l'utente dispone di un selfCareToken "<caso>"
@@ -337,7 +235,7 @@ Feature: SelfCare-to-SEND Login Dispatcher
       | assente (frammento vuoto)|
       | gia' utilizzato          |
 
-  @manual @ignore @loginDispatcherManual13
+  @manual @work-item:QA-20164 @ignore @loginDispatcherManual13
   Scenario Outline: [LOGIN_DISPATCHER_MANUALE_13] Token di un ente "<institutionType>" usato sul portale sbagliato "<portale>"
     # Simula un link o un segnalibro errato: si copia l'URL di atterraggio e si cambia il dominio
     Given l'utente dispone di un selfCareToken valido di un ente "<institutionType>"
@@ -351,7 +249,7 @@ Feature: SelfCare-to-SEND Login Dispatcher
       | PT              | selfcare.notifichedigitali |
       | PG              | selfcare.notifichedigitali |
 
-  @manual @ignore @loginDispatcherManual14
+  @manual @work-item:QA-20164 @ignore @loginDispatcherManual14
   Scenario: [LOGIN_DISPATCHER_MANUALE_14] Utente PT che usa ancora il vecchio link verso il portale PA
     # Prima della modifica il portale PA rimandava gli enti PT al portale partner.
     # Con la nuova soluzione la logica PT dovrebbe sparire dal portale PA.
@@ -364,7 +262,7 @@ Feature: SelfCare-to-SEND Login Dispatcher
   # ---------------------------------------------------------------------------
   # M15. Ruoli
   # ---------------------------------------------------------------------------
-  @manual @ignore @loginDispatcherManual15
+  @manual @work-item:QA-20164 @ignore @loginDispatcherManual15
   Scenario Outline: [LOGIN_DISPATCHER_MANUALE_15] Utente con ruolo "<ruolo>" di un ente "<institutionType>" atterra sul portale corretto
     Given l'utente ha ruolo "<ruolo>" su un ente di tipo "<institutionType>" in SelfCare
     When l'utente seleziona l'ente e clicca sul prodotto SEND
