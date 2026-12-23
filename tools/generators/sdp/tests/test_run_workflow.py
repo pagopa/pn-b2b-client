@@ -74,6 +74,24 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(run(), 1)
         generate.assert_called_once_with([valid])
 
+    def test_all_missing_repositories_are_logged_before_skipping_invalid_release(self):
+        valid = self.manifest('valid', 'in-progress', 'send')
+        item = self.release['work-items'][0]
+        del item['repo']
+        self.release['work-items'] = [dict(item, id=f'PN-{n}', qa_epic=f'QA-{n}', branch=f'feature/QA-{n}')
+                                      for n in range(1, 6)]
+        invalid = self.manifest('invalid', 'in-progress')
+        with (patch.dict(os.environ, GITHUB_EVENT_NAME='schedule'),
+              patch('run_workflow.generate', return_value=0) as generate,
+              redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as errors):
+            self.assertEqual(run(), 1)
+        generate.assert_called_once_with([valid])
+        log = errors.getvalue()
+        self.assertIn(invalid, log)
+        self.assertIn('Errori: 5 · Pubblicazione bloccata', log)
+        for n in range(1, 6):
+            self.assertIn(f'QA-{n} · PN-{n} · work-items[{n}].repo/repos', log)
+
     def test_manual_selection_and_dry_run(self):
         selected = self.manifest('2.26.0')
         self.manifest('another')
