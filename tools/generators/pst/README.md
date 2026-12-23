@@ -244,7 +244,11 @@ PST, validazione e sincronizzazione Xray applicano le stesse regole.
 Il workflow salva su `pst-output` i PST, lo stato e la diagnostica per il Daily Recap.
 `generation-issues.json` è sostituito dopo una validazione completa. I blocchi Jira
 in `xray-blocks.json` vengono aggiornati solo per le Epic sincronizzate in automatico.
-Il riepilogo della validazione Xray e gli eventuali errori sono nel Job Summary.
+Dopo la validazione, lo step **Report Scenario Quality Issues** e il Job Summary
+raggruppano errori e avvisi per Epic, con work item e assegnatari del manifest,
+fonti, scenari e indicazioni per la correzione. Il totale dei tag da correggere
+conta una sola volta le segnalazioni di un branch condiviso da più Epic.
+Il report legge i risultati locali e non modifica la selezione delle Epic per Xray.
 Nel workflow con risoluzione delle PR, una sorgente può essere primaria per
 un'epica e secondaria per un'altra. Se più work item indicano branch diversi
 per la stessa epica, tutte le sue sorgenti esplicite sono primarie.

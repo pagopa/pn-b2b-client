@@ -33,9 +33,9 @@ def publish(issues, validated, snapshot, trace):
         label = "PST non aggiornato" if stage == "PST" else "Validazione Xray fallita"
         title = f"{', '.join(epics)} · {label}"
         warn(f"{title} · {describe(message)}")
-        lines.extend(["", title, "", *("    " + line for line in message.splitlines())])
-    if trace:
-        lines.extend(["", f"Tracciabilità · scenari da verificare: {sum(map(len, trace.values()))} · Epic: {len(trace)}", ""])
+        print(title, *("    " + line for line in message.splitlines()), sep="\n")
+    if issues or trace:
+        lines.extend(["", "Dettagli nello step **Report Scenario Quality Issues**."])
     for epic, findings in trace.items():
         report.setdefault(epic, {"run": run})["trace"] = findings
         for item in findings:
@@ -43,7 +43,6 @@ def publish(issues, validated, snapshot, trace):
             detail = (f"{epic} · @work-item {problem} · {item['repository']}/{item['branch']} · "
                       f"{item['path']} · {item['scenario']}")
             warn(detail)
-            lines.append("    " + " ".join(detail.split()))
     path = Path(os.environ["PST_OUTPUT_DIR"]) / "generation-issues.json"
     if path.exists():
         previous = json.loads(path.read_text(encoding="utf-8"))
