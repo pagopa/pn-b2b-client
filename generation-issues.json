@@ -13,5 +13,20 @@
         "scenario": "[COMBO_CREAZIONE_COMUNICAZIONE_BONARIA] Creazione di una comunicazione bonaria per la campagna FattOrd"
       }
     ]
+  },
+  "QA-20250": {
+    "message": "Verifica i tag @work-item degli scenari manuali",
+    "run": "51355921903",
+    "stage": "Validazione Xray",
+    "trace": [
+      {
+        "branch": "feature/QA-20250",
+        "manual": true,
+        "path": "send/src/main/resources/features/recapiti/recapiti.feature",
+        "reason": "malformed",
+        "repository": "qe_suit",
+        "scenario": "[VERIFICA_RECAPITI_1] Verifica recapiti di piattaforma"
+      }
+    ]
   }
 }
