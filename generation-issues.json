@@ -1,33 +1,4 @@
 {
-  "QA-20157": {
-    "run": "51274716420",
-    "trace": [
-      {
-        "branch": "feature/QA-20157",
-        "manual": false,
-        "path": "src/test/resources/it/pagopa/pn/cucumber/IOConnector.feature",
-        "reason": "missing",
-        "repository": "pn-b2b-client",
-        "scenario": "[IO_WEBHOOK_1.6] Gli eventi che arrivano prima della correlazione con la richiesta non vanno persi"
-      },
-      {
-        "branch": "feature/QA-20157",
-        "manual": false,
-        "path": "src/test/resources/it/pagopa/pn/cucumber/IOConnector.feature",
-        "reason": "missing",
-        "repository": "pn-b2b-client",
-        "scenario": "[IO_WEBHOOK_1.7] Consegna e lettura simultanee producono ciascun esito una sola volta senza regressioni di stato"
-      },
-      {
-        "branch": "feature/QA-20157",
-        "manual": false,
-        "path": "src/test/resources/it/pagopa/pn/cucumber/IOConnector.feature",
-        "reason": "missing",
-        "repository": "pn-b2b-client",
-        "scenario": "[IO_WEBHOOK_2.4] Durante il drain gli eventi webhook di una richiesta in polling vengono ignorati e gli esiti non si duplicano"
-      }
-    ]
-  },
   "QA-20158": {
     "message": "creazione-comunicazione-bonaria.feature · Versioni discordanti. Verifica gli ID PN_CAMPAIGN_CLOSE, PN_CAMPAIGN_UPDATE_OPEN",
     "run": "51274716420",
