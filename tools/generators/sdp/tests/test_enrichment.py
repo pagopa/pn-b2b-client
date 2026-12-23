@@ -122,6 +122,40 @@ class EnrichmentTests(unittest.TestCase):
                         read_json('https://api.github.com/test', 'secret', missing_ok=True)
                     self.assertNotIn('secret', str(raised.exception))
 
+    @patch.dict(os.environ, JIRA_API_TOKEN='secret', JIRA_CLOUD_ID='0' * 32)
+    def test_jira_404_identifies_manifest_role_and_stops_before_writing(self):
+        self.release['status'] = 'in-progress'
+        self.item['id'] = 'PN-456'
+        for title, expected in [(None, 'work item di prodotto PN-456'), ('Titolo', 'QE Epic QA-123')]:
+            self.item['title'] = title
+            with (self.subTest(expected=expected),
+                  patch('sdp_generator.load_manifest', return_value=self.release),
+                  patch('enrichment.request.build_opener') as opener,
+                  patch('confluence.Client') as client_class,
+                  redirect_stderr(io.StringIO()) as errors):
+                client = client_class.return_value
+                client.pages.return_value = []
+                client.call.return_value = {'id': '3459022926', 'spaceId': '10'}
+                opener.return_value.open.side_effect = HTTPError('https://secret', 404, 'secret', {}, None)
+                self.assertEqual(main(['unused.yaml']), 1)
+                self.assertIn(f'Errore SDP: Jira · {expected} · HTTP 404. Issue non trovata o non visibile.',
+                              errors.getvalue())
+                self.assertNotIn('secret', errors.getvalue())
+                self.assertNotIn('api.atlassian.com', errors.getvalue())
+                client.call.assert_called_once_with('GET', '/folders/3459022926')
+
+    @patch.dict(os.environ, JIRA_API_TOKEN='secret', JIRA_CLOUD_ID='0' * 32)
+    def test_github_error_is_distinct_from_jira(self):
+        def reader(url, token, missing_ok=False):
+            if missing_ok:
+                return read_json(url, token, missing_ok=True)
+            return self.read(url, token)
+
+        with patch('enrichment.request.build_opener') as opener:
+            opener.return_value.open.side_effect = HTTPError('https://secret', 503, 'secret', {}, None)
+            with self.assertRaisesRegex(ValueError, r'^GitHub · PST QA-123 · HTTP 503\.$'):
+                enrich(self.release, reader)
+
     def test_read_failure_prevents_publication(self):
         self.release['status'] = 'in-progress'
         with patch('sdp_generator.load_manifest', return_value=self.release), patch('enrichment.enrich', side_effect=ValueError('Jira unavailable')), patch('confluence.Client') as client_class:
