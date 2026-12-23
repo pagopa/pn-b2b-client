@@ -1,7 +1,6 @@
 package it.pagopa.pn.cucumber.steps.delayer.client;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.pagopa.pn.cucumber.steps.delayer.model.DelayerCountersExclude;
 import it.pagopa.pn.cucumber.steps.delayer.model.DelayerCountersPrint;
@@ -15,6 +14,7 @@ import it.pagopa.pn.cucumber.steps.delayer.model.DelayerPresigneUrlUpload;
 import it.pagopa.pn.cucumber.steps.delayer.model.DelayerResidualPapers;
 import it.pagopa.pn.cucumber.steps.delayer.model.DelayerSenderLimits;
 import it.pagopa.pn.cucumber.steps.delayer.model.DelayerStatusExecution;
+import it.pagopa.pn.cucumber.steps.delayer.model.DelayerUsedCapacities;
 import it.pagopa.pn.cucumber.steps.delayer.model.DelayerUsedCapacity;
 import it.pagopa.pn.cucumber.steps.delayer.model.DelayerUsedSenderLimit;
 import it.pagopa.pn.cucumber.steps.delayer.model.FirstStepFunctionResponseWrapper;
@@ -131,30 +131,42 @@ public class DelayerLambdaClient {
         invoke(DelayerOperation.DELETE_MOCK_TABLES, Void.class, List.of());
     }
 
-    public Optional<DelayerUsedCapacity> getUsedCapacity(String unifiedDeliveryDriver,
-                                                         String geoKey,
-                                                         String deliveryDate) {
-        return getUsedCapacity(DelayerTable.PaperDeliveryDriverUsedCapacities, unifiedDeliveryDriver, geoKey, deliveryDate);
+    public List<DelayerUsedCapacity> getUsedCapacity(String unifiedDeliveryDriver,
+                                                     String geoKey,
+                                                     String deliveryDate) {
+        return getUsedCapacity(DelayerTable.PaperDeliveryDriverUsedCapacities, unifiedDeliveryDriver, geoKey, deliveryDate, null);
     }
 
-    public Optional<DelayerUsedCapacity> getUsedCapacity(DelayerTable table,
-                                                         String unifiedDeliveryDriver,
-                                                         String geoKey,
-                                                         String deliveryDate) {
+    public List<DelayerUsedCapacity> getUsedCapacity(String unifiedDeliveryDriver,
+                                                     String geoKey,
+                                                     String deliveryDate,
+                                                     String product) {
+        return getUsedCapacity(DelayerTable.PaperDeliveryDriverUsedCapacities, unifiedDeliveryDriver, geoKey, deliveryDate, product);
+    }
+
+    /**
+     * GET_USED_CAPACITY risponde sempre {@code { items: [...] }} con un item per pool di prodotti.
+     * Il parametro opzionale {@code product} restituisce il solo pool che contiene quel prodotto;
+     * se non c'è capacità usata la lista è vuota.
+     */
+    public List<DelayerUsedCapacity> getUsedCapacity(DelayerTable table,
+                                                     String unifiedDeliveryDriver,
+                                                     String geoKey,
+                                                     String deliveryDate,
+                                                     String product) {
         var params = paramsOf(
                 table,
                 mandatory("unifiedDeliveryDriver", unifiedDeliveryDriver),
                 mandatory("geokey", geoKey),
-                mandatory("deliveryDate", deliveryDate)
+                mandatory("deliveryDate", deliveryDate),
+                product
         );
 
-        var response = invoke(DelayerOperation.GET_USED_CAPACITY, JsonNode.class, params);
+        var response = invoke(DelayerOperation.GET_USED_CAPACITY, DelayerUsedCapacities.class, params);
 
-        if (response.has("message") && "Item not found".equalsIgnoreCase(response.path("message").asText())) {
-            return Optional.empty();
-        }
-
-        return Optional.of(objectMapper.convertValue(response, DelayerUsedCapacity.class));
+        return Optional.ofNullable(response)
+                .map(DelayerUsedCapacities::getItems)
+                .orElseGet(List::of);
     }
 
     public List<DelayerPaperDelivery> getByRequestId(String requestId) {
@@ -331,14 +343,28 @@ public class DelayerLambdaClient {
     }
 
     public DelayerDeclaredCapacity getDeclaredCapacity(String province, String deliveryDate) {
-        return getDeclaredCapacity(DelayerTable.PaperDeliveryDriverCapacities, province, deliveryDate);
+        return getDeclaredCapacity(DelayerTable.PaperDeliveryDriverCapacities, province, deliveryDate, null);
+    }
+
+    public DelayerDeclaredCapacity getDeclaredCapacity(String province, String deliveryDate, String product) {
+        return getDeclaredCapacity(DelayerTable.PaperDeliveryDriverCapacities, province, deliveryDate, product);
     }
 
     public DelayerDeclaredCapacity getDeclaredCapacity(DelayerTable table, String province, String deliveryDate) {
+        return getDeclaredCapacity(table, province, deliveryDate, null);
+    }
+
+    /**
+     * GET_DECLARED_CAPACITY restituisce un item per pool di prodotti (senza duplicati per i prodotti dello stesso pool),
+     * con pk normalizzata e la versione più recente per pool. Il parametro opzionale {@code product}
+     * restituisce il solo pool che contiene quel prodotto.
+     */
+    public DelayerDeclaredCapacity getDeclaredCapacity(DelayerTable table, String province, String deliveryDate, String product) {
         var params = paramsOf(
                 table,
                 mandatory("province", province),
-                mandatory("deliveryDate", deliveryDate)
+                mandatory("deliveryDate", deliveryDate),
+                product
         );
         return invoke(DelayerOperation.GET_DECLARED_CAPACITY, DelayerDeclaredCapacity.class, params);
     }
