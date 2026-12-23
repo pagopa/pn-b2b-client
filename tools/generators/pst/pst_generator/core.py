@@ -36,6 +36,7 @@ class TestCase:
     last_change_authors: list[str] = field(default_factory=list)
     description: str = ""
     contributors: list[str] = field(default_factory=list)
+    rule_occurrence: int = 0
 
 
 def _semantic_node(value):
@@ -111,19 +112,35 @@ def parse_test_cases(source: str, id_pattern: str, *, defer_ids: bool = False) -
     if not feature:
         raise ValueError("The feature file does not contain a Feature")
 
-    scenarios = [child["scenario"] for child in feature["children"] if child.get("scenario")]
+    scenarios = []
+    occurrences = {}
+    for child in feature["children"]:
+        if "scenario" in child:
+            scenarios.append((child["scenario"], None, 0))
+        elif "rule" in child:
+            rule = child["rule"]
+            name = rule["name"]
+            occurrences[name] = occurrences.get(name, 0) + 1
+            scenarios.extend((node["scenario"], rule, occurrences[name])
+                             for node in rule["children"] if "scenario" in node)
     if not scenarios:
         raise ValueError("The feature file does not contain a Scenario")
 
     cases = []
-    for scenario in scenarios:
-        tags = [tag["name"] for tag in feature.get("tags", []) + scenario.get("tags", [])]
+    for scenario, rule, occurrence in scenarios:
+        inherited = feature.get("tags", []) + (rule.get("tags", []) if rule else [])
+        tags = [tag["name"] for tag in inherited + scenario.get("tags", [])]
         match = re.search(id_pattern, scenario["name"])
-        if not match:
+        # Collection also needs untagged scenarios without IDs for PR diagnostics.
+        if not match and not defer_ids:
             if not any(tag.startswith('@work-item:') for tag in tags):
                 continue
-            if not defer_ids:
-                raise ValueError(f"Scenario title must contain a test ID: {scenario['name']}")
+            raise ValueError(f"Scenario title must contain a test ID: {scenario['name']}")
+        scenario_steps = scenario["steps"]
+        if rule:
+            setup = [step for parent in (feature, rule) for node in parent["children"]
+                     for step in node.get("background", {}).get("steps", [])]
+            scenario_steps = setup + scenario_steps
         steps = [
             Step(
                 keyword=step["keyword"].strip(),
@@ -131,7 +148,7 @@ def parse_test_cases(source: str, id_pattern: str, *, defer_ids: bool = False) -
                 line=step["location"]["line"] - source_offset,
                 table=_table(step.get("dataTable")),
             )
-            for step in scenario["steps"]
+            for step in scenario_steps
         ]
         title = scenario["name"]
         if match:
@@ -144,6 +161,12 @@ def parse_test_cases(source: str, id_pattern: str, *, defer_ids: bool = False) -
             rows = [[cell["value"] for cell in row["cells"]] for row in example.get("tableBody", [])]
             examples = Table(headers=headers, rows=rows)
         content = scenario_content(feature, scenario)
+        if rule:
+            # Sibling scenarios must not affect the fingerprint of this case.
+            content["rule"] = _semantic_node({k: v for k, v in rule.items() if k != "children"})
+            content["backgrounds"].extend(_semantic_node(node["background"])
+                                          for node in rule["children"] if "background" in node)
         cases.append(TestCase(match.group(1) if match else "", title, tags, steps, examples, content,
-                              description=dedent(scenario.get("description", "")).strip()))
+                              description=dedent(scenario.get("description", "")).strip(),
+                              rule_occurrence=occurrence))
     return cases

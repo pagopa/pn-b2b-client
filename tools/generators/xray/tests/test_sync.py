@@ -191,6 +191,15 @@ class SynchronizationTests(unittest.TestCase):
         self.assertIn("removeTestsFromTestSet", xray.call_args.args[0])
         self.assertEqual(xray.call_args.args[1], {"id": "1", "ids": ["2"]})
 
+    def test_ambiguous_missing_tag_prevents_writes_before_deletion(self):
+        jira, xray, group = self.removal()
+        group["unassigned"] = ["[OLD] No owner"]
+        with self.assertRaisesRegex(ValueError, "Rimozione sospesa"):
+            synchronize(jira, xray, group, "SEND", False)
+        self.assertEqual(jira.call.call_count, 2)
+        self.assertEqual(xray.call_count, 1)
+        self.assertIn("getTestSet", xray.call_args.args[0])
+
     def test_tag_removal_detaches_without_transition(self):
         jira, xray, group = self.removal(retained=["OLD"])
         synchronize(jira, xray, group, "SEND", False)
@@ -433,6 +442,34 @@ class SynchronizationTests(unittest.TestCase):
             (jira.return_value, ANY, group, "INTEROP", True),
             (jira.return_value, ANY, integrated_only, "INTEROP", False),
         ])
+
+    def test_automatic_sync_uses_allowlist_and_continues_after_known_block(self):
+        from sync import SyncBlocked
+        output = self.summary.parent / "outputs"
+        items = {epic: [(Path("releases/send/1.yaml"), {"status": "in-progress"},
+                         {"repo": "pn-b2b-client", "branch": "feature/test"})]
+                 for epic in ("QA-1", "QA-2", "QA-3")}
+        env = dict.fromkeys(("JIRA_CLOUD_ID", "JIRA_API_TOKEN", "XRAY_CLIENT_ID", "XRAY_CLIENT_SECRET"), "mock")
+        with (
+            patch("sys.argv", ["sync", "--validated-snapshot", "pinned"]),
+            patch.dict(os.environ, env, VALIDATED_EPICS="QA-1,QA-3", GITHUB_OUTPUT=str(output)),
+            patch("sync.active_items", return_value=items),
+            patch("sync.active_source_specs", return_value=dict.fromkeys(items, [("", "feature/test")])),
+            patch("sync.resolve_pr_revisions", return_value={("", "feature/test"): ("develop", "one", False)}),
+            patch("sync.revision_fingerprint", return_value="pinned"),
+            patch("sync.JiraClient"), patch("sync.post", return_value="token"),
+            patch("sync.collect_release", return_value={"test_sets": [{"tests": []}]}) as collect,
+            patch("issues.warn") as warning,
+            patch("sync.synchronize", side_effect=[SyncBlocked("Test Done"), None]),
+        ):
+            self.assertEqual(main(), 0)
+            warning.assert_called_once_with("QA-1 · Xray · Test Done")
+            self.assertEqual([call.args[1] for call in collect.call_args_list], ["QA-1", "QA-3"])
+            self.assertEqual(output.read_text(), 'blocked={"QA-1": "Test Done"}\n')
+            for invalid in ("", "QA-999"):
+                with patch.dict(os.environ, VALIDATED_EPICS=invalid):
+                    with self.assertRaisesRegex(ValueError, "validated Epics"):
+                        main()
 
     def test_changed_snapshot_stops_before_authentication_or_writes(self):
         items = {"QA-123": [(Path("releases/send/1.yaml"), {"status": "in-progress"}, {})]}

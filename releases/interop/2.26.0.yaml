@@ -20,7 +20,7 @@ release:
   # esistenti rimangono disponibili ma non vengono più aggiornati.
   # execution non avvia automaticamente le suite: questo è uno sviluppo futuro.
   # OBBLIGATORIO.
-  status: in-progress
+  status: closed
   # Testo libero: breve descrizione del perimetro della release.
   # OBBLIGATORIO.
   description: Piano di delivery QA della release INTEROP 2.26.0
@@ -735,7 +735,7 @@ release:
 
       # Valori: pn-b2b-client | qe_suit (repository degli scenari QA).
       # OBBLIGATORIO.
-      repo: qe_suit
+      repo: pn-b2b-client
       # Compilati dalla PR di epic_generator, oppure con riferimenti esistenti.
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
@@ -1987,7 +1987,7 @@ release:
       # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
       # OBBLIGATORIO.
       strategies:
-        - TM VERTICALE
+        - TA VERTICALE
 
       # Giorni uomo di analisi/progettazione e implementazione.
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
@@ -2000,9 +2000,9 @@ release:
       resources:
         # name: nome della persona; role: TA (automatici) | TM (manuali).
         # OBBLIGATORIO.
-        - name: Stefano Capasso
+        - name: Igor Cortese
           # OBBLIGATORIO.
-          role: TM
+          role: TA
 
       # Valori: Critical | High | Medium | Low. Priorità della pianificazione QA.
       # OBBLIGATORIO.
@@ -2155,7 +2155,7 @@ release:
       # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
       # OBBLIGATORIO.
       strategies:
-        - TM VERTICALE
+        - TA VERTICALE
 
       # Giorni uomo di analisi/progettazione e implementazione.
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
@@ -2168,9 +2168,9 @@ release:
       resources:
         # name: nome della persona; role: TA (automatici) | TM (manuali).
         # OBBLIGATORIO.
-        - name: Stefano Capasso
+        - name: Igor Cortese
           # OBBLIGATORIO.
-          role: TM
+          role: TA
 
       # Valori: Critical | High | Medium | Low. Priorità della pianificazione QA.
       # OBBLIGATORIO.
@@ -2210,7 +2210,7 @@ release:
       # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
       # OBBLIGATORIO.
       strategies:
-        - TM VERTICALE
+        - TA VERTICALE
 
       # Giorni uomo di analisi/progettazione e implementazione.
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
@@ -2223,9 +2223,9 @@ release:
       resources:
         # name: nome della persona; role: TA (automatici) | TM (manuali).
         # OBBLIGATORIO.
-        - name: Stefano Capasso
+        - name: Igor Cortese
           # OBBLIGATORIO.
-          role: TM
+          role: TA
 
       # Valori: Critical | High | Medium | Low. Priorità della pianificazione QA.
       # OBBLIGATORIO.
@@ -2265,7 +2265,7 @@ release:
       # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
       # OBBLIGATORIO.
       strategies:
-        - TM VERTICALE
+        - TA VERTICALE
 
       # Giorni uomo di analisi/progettazione e implementazione.
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
@@ -2278,9 +2278,9 @@ release:
       resources:
         # name: nome della persona; role: TA (automatici) | TM (manuali).
         # OBBLIGATORIO.
-        - name: Stefano Capasso
+        - name: Igor Cortese
           # OBBLIGATORIO.
-          role: TM
+          role: TA
 
       # Valori: Critical | High | Medium | Low. Priorità della pianificazione QA.
       # OBBLIGATORIO.
@@ -2815,7 +2815,7 @@ release:
       # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
       # OBBLIGATORIO.
       strategies:
-        - TM VERTICALE
+        - TA VERTICALE
 
       # Giorni uomo di analisi/progettazione e implementazione.
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
@@ -2828,9 +2828,9 @@ release:
       resources:
         # name: nome della persona; role: TA (automatici) | TM (manuali).
         # OBBLIGATORIO.
-        - name: Stefano Capasso
+        - name: Igor Cortese
           # OBBLIGATORIO.
-          role: TM
+          role: TA
 
       # Valori: Critical | High | Medium | Low. Priorità della pianificazione QA.
       # OBBLIGATORIO.
@@ -2870,7 +2870,7 @@ release:
       # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
       # OBBLIGATORIO.
       strategies:
-        - TM VERTICALE
+        - TA VERTICALE
 
       # Giorni uomo di analisi/progettazione e implementazione.
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
@@ -2883,9 +2883,9 @@ release:
       resources:
         # name: nome della persona; role: TA (automatici) | TM (manuali).
         # OBBLIGATORIO.
-        - name: Stefano Capasso
+        - name: Igor Cortese
           # OBBLIGATORIO.
-          role: TM
+          role: TA
 
       # Valori: Critical | High | Medium | Low. Priorità della pianificazione QA.
       # OBBLIGATORIO.
@@ -3860,7 +3860,7 @@ release:
       # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
       # OBBLIGATORIO.
       strategies:
-        - TA VERTICALE
+        - TM VERTICALE
 
       # Giorni uomo di analisi/progettazione e implementazione.
       # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
@@ -4001,62 +4001,6 @@ release:
       # Lista di descrizioni testuali dei prerequisiti; usare [] se assenti.
       # FACOLTATIVO.
       dependencies:
-    - id: PIN-11750
-      # Intero positivo stabile. La coppia (id, sequence) deve essere unica.
-      # Per più attività dello stesso id usare sequenze diverse; non rinumerare.
-      # OBBLIGATORIO.
-      sequence: 74
-      # Testo libero; se vuoto, Epic generator recupera il summary da Jira.
-      # FACOLTATIVO.
-      title:
-
-      # Compilati dalla PR di epic_generator, oppure con riferimenti esistenti.
-      # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
-      # La coppia (id, qa_epic) valorizzata deve essere unica.
-      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-      qa_epic: QA-20309
-      # Nome del branch QA esistente oppure vuoto; non rimuovere il campo.
-      # PRESENZA OBBLIGATORIA; valore vuoto ammesso prima della generazione.
-
-      # Lista con uno o più dei seguenti valori:
-      # NRT TA STANDARD | TA VERTICALE | NRT TA AD-HOC | NRT TM STANDARD |
-      # TM VERTICALE | TM ESPLORATIVO | NRT TM AD-HOC | DESIGN ONLY |
-      # TEST DI CARICO | TA FE VERTICALE.
-      # Le esclusioni complete vanno in out_of_scope, non nelle strategie.
-      # OBBLIGATORIO.
-      strategies:
-        - TA VERTICALE
-
-      # Giorni uomo di analisi/progettazione e implementazione.
-      # Numero positivo, anche frazionario (es. 2.5), oppure vuoto se non stimato.
-      # Esclude esecuzione e analisi esiti. Non usare 0 o taglie S/M/L.
-      # FACOLTATIVO.
-      size:
-
-      # Lista di persone; usare [] se non ancora assegnate.
-      # FACOLTATIVO.
-      resources:
-        # name: nome della persona; role: TA (automatici) | TM (manuali).
-        # OBBLIGATORIO.
-        - name: Carmen Coviello
-          # OBBLIGATORIO.
-          role: TA
-
-      # Valori: Critical | High | Medium | Low. Priorità della pianificazione QA.
-      # OBBLIGATORIO.
-      priority: Medium
-
-      # Testo libero oppure vuoto; includere anche eventuali esclusioni parziali
-      # e complessità della fase di esecuzione. Usare > per testi su più righe.
-      # FACOLTATIVO.
-      notes:
-      # Testo libero sui rischi noti oppure vuoto.
-      # FACOLTATIVO.
-      risks:
-      # Lista di descrizioni testuali dei prerequisiti; usare [] se assenti.
-      # FACOLTATIVO.
-      dependencies:
-
 
   # Work item interamente esclusi dal perimetro QA; usare [] se non presenti.
   # Ogni id è unico e non può comparire anche in work-items.

@@ -11,8 +11,8 @@ Un'intestazione per assegnatario separa i gruppi di attività, anche nel thread
 Slack. Le attività condivise da più persone mantengono un gruppo distinto.
 Su Slack si usano blocchi nativi: intestazione grande `👤 Nome Cognome`,
 divider tra persone e sezioni di testo per le attività. Il nome non viene
-ripetuto nel titolo di ciascuna attività del gruppo e gli avvisi di avanzamento
-hanno il simbolo `⚠️`. Il testo completo resta come fallback accessibile.
+ripetuto nel titolo di ciascuna attività del gruppo e le segnalazioni distinguono
+criticità 🔴 e warning 🟠. Il testo completo resta come fallback accessibile.
 Le segnalazioni non fanno fallire il comando e non costituiscono approvazioni.
 
 ## Esecuzione locale
@@ -54,10 +54,50 @@ rimane in sola lettura. Il calcolo usa gli SHA originali del push. Se gli oggett
 non sono raggiungibili dal riferimento scaricato, per esempio dopo un force push, il recap
 riporta il push con il dettaglio dei commit non verificabile.
 
+Nelle release `in-progress`, per le QE Epic in corso con preparazione
+pianificata oggi, un avviso arancione ricorda di pubblicare le modifiche
+entro fine giornata se, al momento del recap, non risultano nuovi commit
+sui branch dedicati. Per più repository basta un contributo su uno di essi.
+Un commit precedente pubblicato oggi conta. La sola creazione del branch
+e i merge senza altri commit non bastano. Il primo push viene confrontato
+con `origin/develop`. Dati incompleti non giustificano un avviso di mancato
+push. Il controllo riguarda il branch, non attribuisce il lavoro a una persona.
+Per le QE Epic completate una PR ancora aperta o l'assenza di una PR
+integrata sul repository identificato richiedono una verifica dell'integrazione.
+
+### Contributi non rilevati oggi
+
+Nel riepilogo del Principal Lead il controllo per persona è distinto dal
+controllo per branch. Per ogni release in corso si raggruppano le attività
+con preparazione assegnata oggi che prevedono un branch. Si escludono i soli
+NRT, le esecuzioni e le attribuzioni ambigue. La stessa persona appare una
+sola volta per release. Basta un push con nuovi commit su qualsiasi branch
+di `pn-b2b-client` o `qe_suit`, anche su attività esterne alla release.
+
+Conta chi ha effettuato il push (account GitHub negli eventi), alla data
+italiana della pubblicazione, non l'autore o la data del commit. Gli alias
+verificati sono in `contributor_activity.py` nella tabella `LOGINS`. Aggiornare
+la tabella quando cambiano gli account. Senza una corrispondenza o con dati
+insufficienti si mostra la verifica incompleta senza assegnare un'assenza.
+
+Il Daily richiede a GitHub la finestra giornaliera (`time_period=day`) e
+considera soltanto gli eventi dalla mezzanotte italiana all’avvio del recap.
+I controlli per branch e per persona riutilizzano la stessa lettura paginata
+per repository. Il PL vede una riga per persona con le QE Epic di oggi.
+Le segnalazioni per persona non vengono sommate
+di nuovo agli avvisi per attività del messaggio principale.
+
 I PST sono letti da uno snapshot di `origin/pst-output`, senza checkout.
 Si verifica il contenuto rispetto all'hash salvato in `.state`; i warning
 già presenti nel documento restano segnalati. L'assenza del PST non dimostra
 l'assenza di scenari e una PR approvata non certifica l'intero piano aggregato.
+
+Se il PST manca durante una release `in-progress`, il recap controlla anche le PR
+aperte in Draft o in review sui branch dedicati. Usa il diff locale del commit
+della PR rispetto a `origin/develop`, senza altre chiamate GitHub. Segnala lo slash
+superfluo in `@work-item:/QA-123` e gli scenari manuali senza tag work-item
+quando cambia il tag o il titolo dello scenario. Se il diff o il parsing non
+sono disponibili, conserva la segnalazione generica sul PST.
 
 `--check-inputs` aggiunge il confronto con il fingerprint del generatore,
 solo per le release `in-progress`. Il confronto include la base Git dei branch
@@ -71,12 +111,30 @@ l'aggiornamento automatico del PST non è previsto.
 Il report usa frasi brevi e link `Apri PST`, `Apri PR`, `Apri run`.
 Per ogni attività mostra le risorse pianificate da `resources` (nome e ruolo
 TA/TM) e l'effort previsto da `size` in gg/uomo. Non legge assegnatari o
-consuntivi Jira e non ripartisce la stima tra più persone. Stime mancanti
-sono indicate come da stimare, non come zero; stime non numeriche o negative
+consuntivi Jira e non ripartisce la stima tra più persone. Nel recap, zero indica «solo esecuzione».
+Se manca la stima, il recap presume «solo esecuzione» salvo che il calendario
+mostri una preparazione attribuibile agli assegnatari. In quel caso usa la
+data della preparazione anche se esiste una successiva esecuzione, mostra
+«stima mancante» e non calcola lo scostamento. Il dato nel manifest resta
+assente e il riepilogo del PL esclude questa attività dal conteggio
+«solo esecuzione». Stime non numeriche o negative
 sono segnalate come non valide. La stima riguarda analisi/progettazione e
 implementazione, non l'esecuzione o l'analisi degli esiti.
 Per le [verifiche senza branch](../../releases/README.md#verifica-senza-branch) il Recap mantiene pianificazione e stato Jira e omette i controlli su branch, PR, commit e PST.
 Con `repo`, `PR non presente` indica che non ci sono PR aperte verso `develop`.
+Con `--github`, il recap cerca anche le PR integrate su `develop` per le
+QE Epic completate. Se mancano sia il branch sia le PR aperte o integrate
+nel repository dichiarato (o in quello predefinito quando manca `repo`),
+il recap cerca lo stesso branch e le PR nell’altro repository. Il branch deve coincidere esattamente, contenere la chiave
+della QE Epic e non essere associato ad altre Epic. Le PR da fork non
+sono considerate. Se la verifica fallisce, il recap non deduce che il
+repository sia errato.
+
+La segnalazione compare nel dettaglio dell’attività e nelle note del
+Principal Lead, con un solo warning per work item. Per le attività senza
+pianificazione, già riservate al PL, compare solo nelle note. Il manifest
+rimane invariato.
+
 Con `repos`, il Recap mostra effort e PST una sola volta e verifica ogni repository
 separatamente. Se trova una PR integrata verso `develop`, la segnala e omette
 gli avvisi sul branch eliminato e sulla PR mancante. Se un'Epic ricorre su più attività, viene riportato
@@ -103,7 +161,9 @@ python3 tools/release_recap/recap.py \
 `--schedule-credentials` accetta il JSON del service account o il file
 `drive-….env` di Gateboard. Non ne stampa il contenuto. In alternativa,
 `--schedule` legge il secret `GOOGLE_SERVICE_ACCOUNT_JSON` dall'ambiente.
-`--spreadsheet` e `--sheet` consentono di scegliere altre sorgenti.
+Per sostituire il documento indicare `--spreadsheet ID` insieme a `--product send`
+o `--product interop`. L’opzione `--sheet` cambia il nome della scheda per tutti
+i prodotti selezionati.
 
 Il report mostra periodo effettivamente letto, effort di preparazione
 pianificato sulle sole risorse assegnate nel manifest, prima/ultima data e
@@ -118,11 +178,29 @@ persona e le colonne data sono riconosciute dal foglio; in assenza di
 intestazione persona si cercano corrispondenze esatte dei nomi normalizzati
 del manifest, senza attribuzioni per somiglianza.
 
+Il recap esclude dai dettagli e dai conteggi le attività con sole strategie
+NRT, comprese quelle AD-HOC. Con calendario disponibile, per le attività
+non completate si usa la prima data di preparazione sugli assegnatari o,
+per «solo esecuzione», la prima data con `Ex-<Jira Key>`. Se la data è
+successiva a oggi, l’attività è nascosta. Se manca, compare una sola volta
+a fine release nella sezione «Principal Lead · Riepilogo release», sotto «Attività da pianificare».
+Il riepilogo conta i work item del manifest, anche quando condividono la stessa
+QE Epic. Il totale della release comprende i soli NRT esclusi, i futuri tra
+i restanti e i work item del recap (assegnatari e attività da pianificare).
+La sola esecuzione è un dato trasversale. Il riepilogo distingue stime zero
+e assenti e indica quanti di questi work item sono già esclusi come solo NRT.
+I riferimenti ambigui restano visibili senza attribuzione automatica.
+
 Come in Gateboard, `PIN-…`/`PN-…` rappresentano preparazione e `EX-PIN-…`/
 `EX-PN-…` esecuzione. La giornata vale 8 ore, ripartite tra i riferimenti
-distinti della cella (con resto distribuito in ordine di apparizione).
-Più di 8 riferimenti comportano almeno un'ora ciascuno e un warning di
-sovraccarico. Si sommano i contributi di persone diverse; i duplicati della
+distinti della cella in quote uguali. Con cinque PN ciascuno riceve 0,2 gg.
+Una quota esplicita dopo la chiave (es. `PN-123 (2h)`, `PN-123 25%` o
+`PN-123 0,25 gg`) viene riservata prima di ripartire il residuo.
+Se nella stessa cella compaiono `PIN-1 (2h)` ed `Ex-PIN-1`, il recap conta
+una sola esecuzione di 2 ore, in qualsiasi ordine. Se anche `Ex-PIN-1`
+specifica una quota, prevale quella di esecuzione.
+Il recap segnala le giornate oltre le 8 ore e le quote nulle.
+Si sommano i contributi di persone diverse. I duplicati della
 stessa persona, data, riferimento e fase sono segnalati e non ricontati.
 L'esecuzione rimane fuori dal confronto con la stima di preparazione.
 
@@ -132,24 +210,40 @@ appropriato se lo stesso riferimento Prodotto viene riutilizzato nel tempo.
 Riferimenti condivisi da più attività delle release attive sono segnalati
 come ambigui e non attribuiti automaticamente alla singola QA Epic.
 
-Il termine pianificato vicino (entro tre giorni di calendario) o superato
-produce un invito alla verifica. Per convenzione del processo, un'allocazione
-di preparazione su una data passata, riferita alla risorsa assegnata, attesta
-che il lavoro è iniziato. Non ne determina il completamento. Stato Jira e
-consuntivi non sono ancora integrati. Mancanza di accesso, date o persone
-riconoscibili rende il confronto non disponibile, non pari a zero.
+### Avvisi per la Daily
 
-Nelle release `in-progress`, se la prima allocazione di preparazione sulle
-risorse assegnate precede oggi di almeno un giorno di calendario, l'attività
-è considerata iniziata. La mancanza
-di una PR aperta o del PST produce un avviso in evidenza. È un segnale per
-i Principal Lead; l'avviso indica la data di inizio e i giorni trascorsi. Un dato
-non accessibile non viene trattato come assente. Le allocazioni ambigue e
-quelle delle altre persone non innescano questo avviso.
+Il riepilogo Slack distingue pianificazione e avanzamento. I conteggi
+indicano segnalazioni, quindi uno stesso work item può contribuire a più voci.
+Il dettaglio rimane nel thread, sotto l’assegnatario.
 
-I termini prossimi o superati sono evidenziati in grassetto; un'allocazione
-di una sola data è mostrata come `il 09/12`. Le altre allocazioni sono
-richiamate nel blocco principale e dettagliate in una sezione separata.
+| Controllo | Quando scatta | Livello |
+| --- | --- | --- |
+| Pianificazione assente | Nessuna allocazione della fase richiesta sugli assegnatari nel periodo letto | 🟠 in `planned`, 🔴 in `in-progress` |
+| Scostamento | Preparazione oltre il 20% in più della stima, oppure oltre il 20% in meno con almeno un giorno di differenza | 🟠 |
+| Finestra di validazione | Ultimo giorno di preparazione successivo alla data del primo ambiente tra `dev` e `prod` in `delivery` | 🔴 |
+| Termine superato | Ultimo giorno di preparazione passato e categoria Jira `new` o `indeterminate` | 🔴 |
+| Evidenze mancanti | Trascorso almeno un giorno di calendario dal primo giorno di preparazione, ove siano previsti PR e PST | 🔴 se manca il PST, 🟠 se manca solo la PR |
+
+I primi tre controlli si applicano in `planned` e `in-progress`, gli ultimi due
+solo in `in-progress`. Le attività completate (categoria Jira `done`) e i
+riferimenti ambigui sono esclusi. Le allocazioni di esecuzione e di persone
+diverse dagli assegnatari rimangono separate dalla preparazione.
+Una PR già integrata verso `develop` è considerata presente. Se mancano sia
+PR sia PST, compare una sola criticità. Le letture fallite di GitHub non sono
+prova di assenza. Se il calendario è disattivato o illeggibile, il messaggio
+principale indica che i controlli non sono stati eseguiti.
+
+Se il pianificato è inferiore alla stima di meno di un giorno, il recap
+mostra stima e pianificazione senza riga di scostamento né relativo avviso.
+La tolleranza non si applica agli sforamenti o alla pianificazione assente.
+Le giornate sono mostrate con al massimo due decimali. Il confronto usa
+i valori prima dell’arrotondamento per la visualizzazione. Con filtri di periodo
+il recap non genera warning percentuali. Con una data finale esplicita
+non segnala come critica una scadenza che potrebbe essere troncata dal filtro.
+Se la preparazione copre solo parte degli assegnatari, il confronto con la stima
+è incompleto e il termine non genera una criticità. Il primo ambiente di
+validazione è normalmente `test` per SEND e `qa` per INTEROP. Se manca la sua
+data il controllo della finestra viene omesso.
 
 Per la Action, attivare `include_schedule` e configurare il secret
 `GOOGLE_SERVICE_ACCOUNT_JSON` con il JSON del service account. Sono disponibili
@@ -171,8 +265,8 @@ Non passare token negli argomenti del comando e non inserirli nel repository.
 
 Il canale predefinito è `C0CNVGFFP8T`; `--slack-channel` consente di specificarne
 un altro. Ogni esecuzione con `--send-slack` apre un nuovo thread per release:
-il messaggio principale contiene release, stato e numero di avvisi di
-avanzamento. Un'unica risposta contiene tutte le attività, i dettagli delle
+il messaggio principale contiene release, stato, work item per categoria Jira e conteggi
+per severità e area. Un'unica risposta contiene tutte le attività, i dettagli delle
 altre allocazioni e il contesto/generatori. Solo se il dettaglio supera
 38.000 caratteri nel formato Slack o 50 blocchi nativi, viene diviso in più risposte ai confini
 dei paragrafi o delle righe, senza scartare contenuti. Una singola riga troppo
@@ -242,6 +336,6 @@ dai generatori. Il token non va passato nella riga di comando o salvato nel repo
 Il workflow usa la variabile GitHub `JIRA_CLOUD_ID` e il secret `JIRA_API_TOKEN`.
 
 Senza credenziali o in caso di errore viene mostrato “Stato Jira non disponibile”.
-Le attività nella categoria Jira `done` non ricevono l'avviso “Da attenzionare”
-per PR/PST mancanti dopo l'avvio. Gli altri dati rimangono visibili; il nome dello
+Le attività nella categoria Jira `done` non ricevono avvisi di pianificazione
+o avanzamento. Gli altri dati rimangono visibili; il nome dello
 stato da solo non determina che l'attività sia conclusa.

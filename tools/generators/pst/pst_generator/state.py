@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from .run_cache import sources as record_sources
 from .collection import (CollectionError, ScenarioCollector, active_source_specs,
                          secondary_bases, source_path)
 
@@ -32,6 +33,7 @@ def input_fingerprint(repo: Path, config: Path, epic: str, specs: list[tuple[str
             raise CollectionError(f"Repository '{name}' not found at {checkout}")
         collector = ScenarioCollector(checkout, '')
         revision = commits[name, branch] if commits is not None else collector.resolve(branch)
+        record_sources(checkout, [revision])
         result = collector.git('ls-tree', '-r', '-z', revision)
         feature_blobs = sorted(record for record in result.stdout.split('\0')
                                if record and record.partition('\t')[2].endswith('.feature'))

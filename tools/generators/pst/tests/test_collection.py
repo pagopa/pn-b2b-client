@@ -37,6 +37,78 @@ class CollectionTest(unittest.TestCase):
         self.assertIn('PST non previsto', result.stdout)
         self.assertFalse((self.repo / 'pst/pst_QA-123.md').exists())
 
+    def test_changed_scenarios_only_and_inherited_traceability(self):
+        from pst_generator.traceability import changed_findings
+        path = self.repo / 'legacy.feature'
+        old = '  Scenario: [OLD] Legacy\n    Then done\n'
+        path.write_text('Feature: F\n' + old + '  Scenario: [EDIT] Existing\n    Then old\n')
+        self.commit('legacy')
+        base = self.git('rev-parse', 'HEAD')
+        path.write_text('Feature: F\n Rule: New heading\n' + old + """
+  Scenario: [EDIT] Existing
+    Then changed
+  @ignore
+  Scenario: No identifier
+    Then ignored
+  @manual @work-item:/QA-123
+  Scenario: [BAD] Wrong tag
+    Then ok
+  @work-item:QA-456
+  Rule: Tagged
+    Scenario Outline: [GOOD] Inherits
+      Then <result>
+      Examples:
+        | result |
+        | ok |
+""")
+        (self.repo / 'tagged.feature').write_text('@work-item:QA-456\nFeature: G\n' + old)
+        self.commit('change')
+        rows = list(changed_findings(self.collector(), base, self.git('rev-parse', 'HEAD')))
+        self.assertEqual([(r['scenario'], r['reason'], r['manual']) for r in rows], [
+            ('[EDIT] Existing', 'missing', False), ('No identifier', 'missing', False),
+            ('[BAD] Wrong tag', 'malformed', True)])
+
+    def test_shared_branch_limits_parse_failure_and_keeps_other_findings(self):
+        from pst_generator.traceability import check_branches
+        config = self.repo / 'config.yaml'
+        config.write_text('{}')
+        self.git('update-ref', 'refs/remotes/origin/develop', 'HEAD')
+        (self.repo / 'bad.feature').write_text(
+            'Feature: Broken\n  @work-item:QA-456\n  Given invalid\n')
+        (self.repo / 'other.feature').write_text(
+            'Feature: Other\n  Scenario: [NEW] Missing tag\n    Then done\n')
+        self.commit('shared change')
+        spec = ('', 'shared')
+        resolved = {spec: ('shared', self.git('rev-parse', 'HEAD'), True)}
+        issues = {}
+        with patch('pst_generator.traceability.active_source_specs',
+                   return_value={'QA-123': [spec], 'QA-456': [spec]}):
+            trace = check_branches(self.repo, config, resolved, {}, issues)
+        self.assertEqual(set(issues), {'QA-456'})
+        self.assertIn('bad.feature', issues['QA-456'])
+        self.assertEqual(trace['QA-123'][0]['scenario'], '[NEW] Missing tag')
+
+    def test_zero_epic_is_a_valid_traceability_tag(self):
+        from pst_generator.traceability import changed_findings
+        base = self.git('rev-parse', 'HEAD')
+        self.write_scenario('zero.feature', 'ZERO', 'done', epic='QA-0')
+        self.commit('zero')
+        self.assertEqual(list(changed_findings(self.collector(), base, self.git('rev-parse', 'HEAD'))), [])
+
+    def test_phase_cache_is_discarded_after_exit(self):
+        from pst_generator.run_cache import phase, read_yaml
+        from pst_generator.collection import collector_for
+        config = self.repo / 'settings.yaml'
+        config.write_text('version: 1')
+        with phase('one'):
+            first = collector_for(self.repo, '')
+            self.assertIs(first, collector_for(self.repo, ''))
+            self.assertEqual(read_yaml(config)['version'], 1)
+        config.write_text('version: 2')
+        with phase('two'):
+            self.assertIsNot(first, collector_for(self.repo, ''))
+            self.assertEqual(read_yaml(config)['version'], 2)
+
     def test_legacy_empty_repo_defaults_to_primary_repository(self):
         release = self.repo / 'releases/product/1.yaml'
         release.parent.mkdir(parents=True)
@@ -502,6 +574,53 @@ class CollectionTest(unittest.TestCase):
         self.assertIn(self.git('rev-parse', 'feature/luca'), (output / 'pst_QA-456.md').read_text())
         self.assertIn('QA-123: ERRORE', summary.read_text())
         self.assertIn('QA-456: generato', summary.read_text())
+
+    def test_partial_run_keeps_old_pst_and_reports_only_conflicting_epic(self):
+        self.divergent()
+        self.release()
+        config = self.repo / 'config.yaml'
+        config.write_text('{}')
+        previous = self.repo / 'pst/pst_QA-123.md'
+        previous.parent.mkdir()
+        previous.write_text('previous')
+        issues = {}
+        self.assertEqual(generate_active(self.repo, config, issues=issues), 0)
+        self.assertEqual(list(issues), ['QA-123'])
+        self.assertIn('divergent scenario versions', issues['QA-123'])
+        self.assertEqual(previous.read_text(), 'previous')
+        self.assertIn('CASE_2', (previous.parent / 'pst_QA-456.md').read_text())
+
+    def test_mixed_rule_tags_backgrounds_and_sibling_fingerprints(self):
+        source = """Feature: F
+  Scenario: [A] Plain
+    Then ok
+  @work-item:QA-123
+  Rule: R
+    Background:
+      Given setup
+    Scenario: [B] Nested
+      Then ok
+    Scenario Outline: [C] Other
+      Then <result>
+      Examples:
+        | result |
+        | ok |
+"""
+        cases = parse_test_cases(source, r'\[([^\]]+)\]')
+        self.assertEqual([case.test_id for case in cases], ['A', 'B', 'C'])
+        self.assertEqual(cases[1].tags, ['@work-item:QA-123'])
+        self.assertEqual(len(cases[1].semantic_content['backgrounds']), 1)
+        self.assertEqual(cases[1].steps[0].text, 'setup')
+        markdown = render_document([cases[1], cases[0], cases[2]])
+        self.assertEqual(markdown.count('### Regola di business 01'), 1)
+        self.assertEqual(markdown.count('> **R**'), 1)
+        self.assertLess(markdown.index('### A\n'), markdown.index('### Regola di business 01'))
+        self.assertIn('#### B\n', markdown)
+        self.assertIn('#### C\n', markdown)
+        changed = parse_test_cases(source.replace('Other', 'Changed'), r'\[([^\]]+)\]')
+        self.assertEqual(cases[1].semantic_content, changed[1].semantic_content)
+        only_rules = source.replace('  Scenario: [A] Plain\n    Then ok\n', '')
+        self.assertEqual(len(parse_test_cases(only_rules, r'\[([^\]]+)\]')), 2)
 
     def test_multiple_branches_for_same_epic_and_release_isolation(self):
         self.release()

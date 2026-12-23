@@ -54,6 +54,64 @@ class ScheduleTest(unittest.TestCase):
     def item(self, size=1):
         return {'id': 'PIN-1', 'size': size, 'resources': [{'name': 'Alice Example'}]}
 
+    def test_missing_allocation_severity_and_exclusions(self):
+        schedule = Schedule(self.rows('', ''))
+        for phase, marker in [('planned', '🟠'), ('in-progress', '🔴')]:
+            self.assertIn(marker + ' Pianificazione', schedule.summary(self.item(), phase=phase))
+        for options in [dict(phase='execution'), dict(phase='in-progress', category='done'),
+                        dict(phase='planned', ambiguous=True)]:
+            self.assertNotIn('Pianificazione ·', schedule.summary(self.item(), **options))
+
+    def test_threshold_is_strict_and_uses_preparation_only(self):
+        schedule = Schedule(self.rows('PIN-1', 'EX-PIN-1'), today=date(2026, 12, 3))
+        for size in (1, 1.25, 0):
+            self.assertNotIn('🟠', schedule.summary(self.item(size), phase='in-progress'))
+        for size, percent in [(2, '-50.0%'), (0.5, '+100.0%')]:
+            text = schedule.summary(self.item(size), phase='planned')
+            self.assertIn('🟠 Pianificazione', text)
+            self.assertIn(percent, text)
+
+    def test_chiara_seven_items_show_effort_without_variance_or_warning(self):
+        cell = ' '.join(f'PIN-{i}' for i in range(1, 8))
+        schedule = Schedule(self.rows(cell, ''), today=date(2026, 12, 3))
+        text = schedule.summary(self.item(), formatted=True, phase='in-progress')
+        self.assertIn('**0,14 gg/uomo**', text)
+        self.assertNotIn('scostamento', text.lower())
+        self.assertNotIn('🟠', text)
+        self.assertIn('Termine pianificato oggi', text)
+
+    def test_one_day_tolerance_only_applies_below_estimate(self):
+        for size, planned, show_delta, alert in [
+                (1, 0.5, False, False), (1, 1.5, True, True),
+                (2, 1, True, True), (5, 4, True, False), (5, 3, True, True),
+                (1, 1.2, True, False), (1, 1.201, True, True)]:
+            with self.subTest(size=size, planned=planned):
+                schedule = Schedule(self.rows(f'PIN-1 {planned} gg', ''), today=date(2026, 12, 3))
+                text = schedule.summary(self.item(size), phase='in-progress', formatted=True)
+                self.assertEqual('Scostamento dalla stima' in text, show_delta)
+                self.assertEqual('🟠 Pianificazione' in text, alert)
+
+    def test_deadline_requires_open_jira_and_complete_period(self):
+        schedule = Schedule(self.rows(), today=date(2026, 12, 5))
+        for status in ('new', 'indeterminate', 'done', None):
+            text = schedule.summary(self.item(2), phase='in-progress', category=status)
+            self.assertEqual('🔴 Avanzamento' in text, status in ('new', 'indeterminate'))
+        partial = Schedule(self.rows(), end=date(2026, 12, 3), today=date(2026, 12, 5))
+        text = partial.summary(self.item(2), phase='in-progress', category='new')
+        self.assertNotIn('🔴', text)
+        self.assertNotIn('🟠', text)
+
+    def test_gate_conflict_only_after_validation_start(self):
+        schedule = Schedule(self.rows(), today=date(2026, 12, 3))
+        for gate in (None, date(2026, 12, 4), date(2026, 12, 5)):
+            self.assertNotIn('🔴', schedule.summary(self.item(2), phase='planned', validation=gate))
+        self.assertIn('🔴 Pianificazione', schedule.summary(self.item(2), phase='planned',
+                                                           validation=date(2026, 12, 3)))
+        for phase, category in [('execution', 'new'), ('in-progress', 'done')]:
+            text = schedule.summary(self.item(1), phase=phase, category=category, validation=date(2026, 12, 3))
+            self.assertNotIn('🔴', text)
+            self.assertNotIn('🟠', text)
+
     def test_calendar_effort_is_compared_to_estimate_without_actuals(self):
         schedule = Schedule(self.rows(), today=date(2026, 12, 3))
         text = schedule.summary(self.item())
@@ -76,10 +134,62 @@ class ScheduleTest(unittest.TestCase):
         self.assertEqual(sum(row[2] for row in schedule.allocations['PIN-10']), 4)
         self.assertNotIn('PIN-100', schedule.allocations)
 
+    def test_chiara_shared_cell(self):
+        keys = ['PN-15846', 'PN-16906', 'PN-21782', 'PN-21992', 'PN-22257']
+        rows = [['Risorsa', '22/12/26', '23/12/26'], ['Chiara Tomei', '\n'.join('- ' + key for key in keys)]]
+        schedule = Schedule(rows)
+        for key in keys:
+            item = {'id': key, 'size': 1, 'resources': [{'name': 'Chiara Tomei'}]}
+            self.assertIn('0,2 gg/uomo', schedule.summary(item))
+
+    def test_equal_shares_and_explicit_effort(self):
+        for cell, expected in [('PIN-1 PIN-2 PIN-3', [8 / 3] * 3),
+                               ('PIN-1 (2h) PIN-2 Ex-PIN-3', [2, 3, 3]),
+                               ('PIN-1 25% PIN-2 0,5 gg Ex-PIN-3', [2, 4, 2])]:
+            schedule = Schedule(self.rows(cell, ''))
+            self.assertEqual([entries[0][2] for entries in schedule.allocations.values()], expected)
+
+    def test_execution_only_requires_assigned_execution(self):
+        for size in (None, 0):
+            item = self.item(size)
+            preparation = 'PIN-1' if size == 0 else ''
+            schedule = Schedule(self.rows(preparation, 'Ex-PIN-1'))
+            self.assertEqual(schedule.planned_start(item), date(2026, 12, 4))
+            self.assertIsNone(schedule.preparation_start(item))
+            text = schedule.summary(item, phase='in-progress')
+            self.assertIn('esecuzione pianificata: 1 gg/uomo il 04/12/2026', text)
+            self.assertNotIn('preparazione', text)
+            self.assertNotIn('scostamento', text)
+            rows = self.rows(preparation, '')
+            rows.append(['Bob Example', 'Ex-PIN-1', 'PIN-1'])
+            self.assertIn('🔴 Pianificazione · esecuzione Ex-PIN-1 assente',
+                          Schedule(rows).summary(item, phase='in-progress'))
+
+    def test_missing_estimate_preserves_assigned_preparation_with_or_without_execution(self):
+        for second in ('', 'Ex-PIN-1'):
+            schedule = Schedule(self.rows('PIN-1', second), today=date(2026, 12, 3))
+            item = self.item(None)
+            self.assertEqual(schedule.planned_start(item), date(2026, 12, 3))
+            text = schedule.summary(item, phase='in-progress')
+            self.assertIn('preparazione pianificata: 1 gg/uomo', text)
+            self.assertIn('Aggiungi la stima', text)
+            self.assertNotIn('scostamento', text)
+            self.assertNotIn('Aggiungi la stima', schedule.summary(item, phase='in-progress', category='done'))
+
     def test_execution_marker_takes_precedence_for_same_reference(self):
         schedule = Schedule(self.rows('PIN-1 EX-PIN-1', ''))
         self.assertEqual(len(schedule.allocations['PIN-1']), 1)
         self.assertTrue(schedule.allocations['PIN-1'][0][3])
+
+    def test_execution_keeps_explicit_quota_and_splits_only_the_remainder(self):
+        for execution, hours in [('EX-PIN-1', 2), ('Ex-PIN-1 (3h)', 3)]:
+            for cell in (f'PIN-1 (2h) {execution}', f'{execution} PIN-1 (2h)'):
+                with self.subTest(cell=cell):
+                    for suffix in ('', ' PIN-2'):
+                        schedule = Schedule(self.rows(cell + suffix, ''))
+                        self.assertEqual([row[2:] for row in schedule.allocations['PIN-1']], [(hours, True)])
+                        if suffix:
+                            self.assertEqual(schedule.allocations['PIN-2'][0][2], 8 - hours)
 
     def test_duplicate_rows_are_flagged_not_double_counted(self):
         rows = self.rows()

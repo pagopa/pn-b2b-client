@@ -26,8 +26,8 @@ class PreviewTests(unittest.TestCase):
         self.assertNotIn("notifica analogica", test_set["tests"][0]["gherkin"])
         self.assertEqual(test_set["tests"][0]["steps"], [{
             "action": "Inviare una comunicazione bonaria ad un destinatario con SercQ attivo",
-            "data": ["Persona fisica",
-                     "Email censita in piattaforma come recapito di cortesia"],
+            "data": ["• Persona fisica",
+                     "• Email censita in piattaforma come recapito di cortesia"],
             "expected_result": "Il template mail prodotto è coerente a quanto disegnato su figma",
         }])
         second_steps = test_set["tests"][1]["steps"]
@@ -158,6 +158,7 @@ Feature: Esempio
       When eseguo l'operazione
       Then vedo il risultato
 """
+        self.assertIsNone(preview(source, target_epic="QA-456"))
         with self.assertRaisesRegex(ValueError, "inside Rule"):
             preview(source)
 
@@ -176,12 +177,37 @@ Feature: Esempio
 """
         steps = preview(source)["test_sets"][0]["tests"][0]["steps"]
         self.assertEqual(steps[0], {
-            "action": "invio la richiesta\nconfermo l'operazione",
-            "data": ["un utente attivo", "un account valido"],
-            "expected_result": "compare un messaggio\nlo stato è aggiornato",
+            "action": "• invio la richiesta\n• confermo l'operazione",
+            "data": ["• un utente attivo", "• un account valido"],
+            "expected_result": "compare un messaggio",
         })
-        self.assertEqual(steps[1]["action"], "ricarico la pagina")
-        self.assertEqual(steps[1]["expected_result"], "il nuovo stato rimane visibile")
+        self.assertEqual(steps[1], {"action": "-", "data": ["-"],
+                                    "expected_result": "lo stato è aggiornato"})
+        self.assertEqual(steps[2], {"action": "ricarico la pagina", "data": [],
+                                    "expected_result": "il nuovo stato rimane visibile"})
+
+    def test_separate_checks_keep_details_with_their_clause(self):
+        source = """Feature: Privacy
+  @manual @work-item:QA-20155
+  Scenario: [TOS_DATAPRIVACY_02] Informativa
+    Given un ente
+      | ruolo | amministratore |
+    When apro il link
+    Then vedo la pagina
+    And leggo i dati
+      | codice | 200 |
+    But non vedo errori
+    Then posso navigare
+"""
+        tests = preview(source)["test_sets"][0]["tests"]
+        self.assertEqual(len(tests), 1)
+        self.assertEqual(tests[0]["steps"], [
+            {"action": "apro il link", "data": ["un ente\nruolo | amministratore"],
+             "expected_result": "vedo la pagina"},
+            {"action": "-", "data": ["-"], "expected_result": "leggo i dati\ncodice | 200"},
+            {"action": "-", "data": ["-"], "expected_result": "non vedo errori"},
+            {"action": "-", "data": ["-"], "expected_result": "posso navigare"},
+        ])
 
     def test_rejects_manual_scenario_with_only_preconditions(self):
         source = """Feature: Esempio

@@ -42,16 +42,23 @@ The release preview and synchronization use the same [scenario selection rules](
 **Generate PST** runs `validate_release.py` without writing conversion files.
 The Job Summary lists the number of Epics examined, Epics with manual tests,
 manual tests, steps and failures. Only failures include per-Epic details.
-If the triggering commit is stale or conversion fails, synchronization is blocked.
+A stale triggering commit or a changed source snapshot stops synchronization.
+Content errors exclude only affected Epics from the explicit list passed to sync.
+A missing work-item tag on a secondary PR is reported against its primary Epic.
+If ambiguous input could remove an existing Test, sync stops before modifying that Epic.
 The workflow removes legacy `xray_QA-<number>.md` reports from the root of
 `pst-output` and uploads only PST documents as artifacts. The local
 `preview.py` commands remain available for diagnosis.
 
 For this first version, manual cases must be plain `Scenario` blocks directly under the `Feature`. Put their setup in `Given` steps inside each scenario. A feature containing a manual scenario cannot have a `Background`; `Scenario Outline`, `Examples`, and manual scenarios inside `Rule` are rejected with an error. Automatic scenarios may still use those Gherkin constructs in features without manual cases. The parser does not silently omit unsupported manual content.
 
-A `Given/When/Then` sequence maps preceding `Given` clauses to **Data**,
-`When` to **Action** and `Then` to **Expected Result**. A following `And` or
-`But` extends the current field. Another `When` begins another step. A scenario with only preconditions fails
+Each manual scenario remains one Test. Multiple `Given` clauses appear as bullets
+in **Data**. A `When` starts a new **Action**. Following `And` or `But` clauses
+form a bullet list with that action. Single clauses remain plain text.
+The first `Then` supplies the **Expected Result** for that action. Each additional
+`Then`, `And` or `But` in the assertion block gets a separate step with `-` in
+**Action** and **Data**. Without a preceding action, the first check uses `-`
+for **Action** and retains any setup. A scenario with only preconditions fails
 validation. Tables and
 DocStrings follow their step's conversion rules.
 
@@ -144,7 +151,9 @@ Test Set also blocks changes to its Tests because it owns their fingerprints.
 A blocked Test keeps its membership and previous fingerprint. Other eligible
 Tests and Epics continue. Each block appears in the job log and GitHub Job
 Summary with the Epic, Test Set, Test, scenario, operation and blocking status.
-The job exits with failure if any operation was blocked. Review the discrepancy
+Automatic runs record known workflow blocks as warnings for Daily Recap.
+Failed status lookups and other technical failures still fail the job.
+Manual runs return a failure for blocked operations. Review the discrepancy
 before retrying. The workflow never automatically reopens a Test.
 
 Deletion requires transition permission and one available transition from

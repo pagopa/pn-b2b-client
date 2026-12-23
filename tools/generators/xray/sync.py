@@ -9,9 +9,8 @@ from pathlib import Path
 import subprocess
 import sys
 
-import yaml
-
 from release_collection import collect_release, validate_qa_epic
+from pst_generator.run_cache import phase, read_yaml
 from pst_generator.collection import active_source_specs, source_repo_name, source_path
 from pst_generator.pr_sources import find_pull, pr_source, resolve_pr_revisions, revision_fingerprint
 from publish_local import graphql, post
@@ -49,7 +48,7 @@ def active_items(repo):
     for path in sorted((repo / "releases").rglob("*")):
         if path.suffix not in {".yaml", ".yml"}:
             continue
-        release = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("release", {})
+        release = read_yaml(path).get("release", {})
         if release.get("status") not in {"in-progress", "execution"}:
             continue
         for item in release.get("work-items", []):
@@ -192,6 +191,10 @@ def ensure_epic_link(jira, epic, issue_id, links):
     })
 
 
+class SyncBlocked(ValueError):
+    """Known Jira workflow constraint, distinct from a failed API call."""
+
+
 def synchronize(jira, xray, group, product, draft):
     epic = group["qa_epic"]
     labels = [epic, OWNER_LABEL]
@@ -218,14 +221,25 @@ def synchronize(jira, xray, group, product, draft):
         by_label[label] = issue
 
     current = members(xray, test_set["id"]) if test_set else set()
+    if group.get("unassigned"):
+        wanted = {scenario_label(test["scenario_id"]) for test in group["tests"]}
+        if any(issue["id"] in current and label not in wanted for label, issue in by_label.items()):
+            raise SyncBlocked("Rimozione sospesa. Verifica gli scenari manuali non attribuibili sui branch secondari")
     # Traceability is independent of content changes, fingerprints and workflow status.
     if test_set:
         ensure_epic_link(jira, epic, test_set["id"], test_set["fields"]["issuelinks"])
     desired = set()
-    blocked = 0
+    blocked = []
+    lookup_failed = False
+
+    def raise_blocked():
+        detail = ", ".join(dict.fromkeys(blocked))
+        error = ValueError if lookup_failed else SyncBlocked
+        raise error(f"{epic}: {len(blocked)} Xray operation(s) blocked. {detail}. Required: To Do")
+
 
     def allowed(issue, scenario, operation):
-        nonlocal blocked
+        nonlocal lookup_failed
         # The set owns the synchronization snapshot, so a locked set also
         # prevents changes that could not be recorded safely.
         for card in (test_set, issue):
@@ -234,12 +248,14 @@ def synchronize(jira, xray, group, product, draft):
             try:
                 status = live_status(jira, card)
             except (RuntimeError, OSError, ValueError) as exc:
+                lookup_failed = True
                 status = {"name": f"UNKNOWN (status lookup failed: {type(exc).__name__})"}
             if not is_todo(status):
                 target = "Test Set" if card is test_set else "Test"
                 detail = f"{target} {status.get('name') or 'UNKNOWN'} (ID: {status.get('id') or 'UNKNOWN'})"
                 report_block(epic, test_set, issue, scenario, operation, detail)
-                blocked += 1
+                lookup_failed |= not bool(status.get("id"))
+                blocked.append(f"{card.get('key', '-')} {detail}")
                 return False
         return True
 
@@ -302,7 +318,7 @@ def synchronize(jira, xray, group, product, draft):
     summary = prefix + group["summary"]
     if not test_set:
         if not desired:
-            raise ValueError(f"{epic}: {blocked} Xray operation(s) blocked")
+            raise_blocked()
         created = xray("""mutation($jira: JSON!, $ids: [String]) {
           createTestSet(jira: $jira, testIssueIds: $ids) { testSet { issueId } warnings }
         }""", {"jira": {"fields": fields(summary, labels, product)},
@@ -315,7 +331,7 @@ def synchronize(jira, xray, group, product, draft):
         if allowed(None, "-", "SAVE SNAPSHOT"):
             save_snapshot(jira, set_id, previous, snapshot, previous_slot)
         if blocked:
-            raise ValueError(f"{epic}: {blocked} Xray operation(s) blocked")
+            raise_blocked()
         return
 
     variables = {"id": test_set["id"]}
@@ -351,9 +367,10 @@ def synchronize(jira, xray, group, product, draft):
     if snapshot != previous and allowed(None, "-", "SAVE SNAPSHOT"):
         save_snapshot(jira, test_set["id"], previous, snapshot, previous_slot)
     if blocked:
-        raise ValueError(f"{epic}: {blocked} Xray operation(s) blocked. Check Jira status and retry.")
+        raise_blocked()
 
 
+@phase("Sincronizzazione Xray")
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.cwd())
@@ -384,6 +401,10 @@ def main():
         resolved_sources = resolve_pr_revisions(repo, configured_sources)
         if revision_fingerprint(repo, resolved_sources) != args.validated_snapshot:
             raise ValueError("Source revisions changed since Xray validation; rerun Generate PST")
+        allowed = set(os.environ.get("VALIDATED_EPICS", "").split(","))
+        if not allowed or not allowed <= configured_sources.keys() or not allowed <= items.keys():
+            raise ValueError("Invalid or missing list of validated Epics")
+        items = {epic: items[epic] for epic in sorted(allowed)}
     jira = JiraClient(os.environ["JIRA_CLOUD_ID"], os.environ["JIRA_API_TOKEN"])
     token = post("/authenticate", {"client_id": os.environ["XRAY_CLIENT_ID"],
                                    "client_secret": os.environ["XRAY_CLIENT_SECRET"]})
@@ -394,6 +415,7 @@ def main():
         return graphql(token, query, variables)
 
     failed = False
+    blocked_epics = {}
     for epic, matches in items.items():
         try:
             if len({path for path, _, _ in matches}) != 1:
@@ -442,9 +464,18 @@ def main():
             synchronize(jira, xray, group, product, draft)
             sources = ", ".join(f"{name or repo.name}:{branch}@{commit}" for (name, branch), commit in versions.items())
             print(f"{epic}: synchronized {sources}", flush=True)
+        except SyncBlocked as exc:
+            if args.validated_snapshot is None:
+                raise
+            from issues import warn
+            blocked_epics[epic] = str(exc)[:500]
+            warn(f"{epic} · Xray · {exc}")
         except (ValueError, OSError, RuntimeError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
             print(f"{epic}: {exc}", file=sys.stderr, flush=True)
             failed = True
+    if not failed and args.validated_snapshot is not None:
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+            out.write(f"blocked={json.dumps(blocked_epics)}\n")
     return int(failed)
 
 

@@ -14,7 +14,7 @@ from recap import Recap, main, planning_summary
 class RecapTest(unittest.TestCase):
     def test_without_branch_keeps_planning_and_jira_without_technical_alerts(self):
         recap, item = self.started_recap()
-        item.update(sequence=1, strategies=['NRT TM STANDARD'], priority='Medium', size=2)
+        item.update(sequence=1, strategies=['NRT TM STANDARD', 'TM VERTICALE'], priority='Medium', size=2)
         recap.jira_statuses['QA-123'] = {'name': 'In corso', 'category': 'indeterminate'}
         release = {'status': 'in-progress', 'version': '1', 'work-items': [item]}
         with (patch.object(recap, 'pst_summary') as pst, patch.object(recap, 'branch_status') as branch,
@@ -24,6 +24,81 @@ class RecapTest(unittest.TestCase):
             check.assert_not_called()
         for value in ('QA-123', 'PIN-1', 'Alice Example', 'In corso', 'Effort previsto', 'senza branch'):
             self.assertIn(value, report)
+
+    def test_daily_filters_and_pl_section(self):
+        from datetime import date
+        from schedule import Schedule
+        from slack_payload import visual_blocks
+        schedule = Schedule([['Risorsa', '22/12/26', '23/12/26'],
+                             ['Michele Dario Scalia', 'PN-1 Ex-PN-2 PN-3', 'PN-4 Ex-PN-5']],
+                            today=date(2026, 12, 22))
+        items = [dict(id=f'PN-{i}', qa_epic=f'QA-{i}', size=0 if i in (2, 3, 5) else 1,
+                      resources=[{'name': 'Michele Dario Scalia'}], sequence=i,
+                      strategies=['TM VERTICALE'], priority='Medium') for i in range(1, 8)]
+        items[-1]['strategies'] = ['NRT TM AD-HOC', 'NRT TA STANDARD']
+        release = {'status': 'in-progress', 'version': '1', 'work-items': items}
+        report = '\n'.join(Recap(self.repo, schedule=schedule).release_lines('send', Path('1.yaml'), release))
+        main, pl = report.split('**Principal Lead · Riepilogo release**')
+        self.assertIn('Work item: **4**', main)
+        self.assertIn('**Attività da pianificare: 2**', pl)
+        self.assertIn('**Attività in release: 7**', pl)
+        self.assertIn('(NRT), fuori dal recap: **1**', pl)
+        self.assertIn('Pianificate con avvio futuro, fuori dal recap: **2**.', pl)
+        self.assertIn('Nel recap di oggi: **4** (2 nella sezione degli assegnatari e 2 da pianificare).', pl)
+        self.assertIn('**Solo esecuzione: 3 su 7**', pl)
+        self.assertIn('QA-1 · PN-1', main)
+        self.assertIn('QA-2 · PN-2', main)
+        self.assertIn('solo esecuzione', main)
+        self.assertNotIn('nessuna preparazione', main)
+        for number in (4, 5, 7):
+            self.assertNotIn(f'QA-{number}', report)
+        for number in (3, 6):
+            self.assertNotIn(f'QA-{number}', main)
+            self.assertIn(f'QA-{number}', pl)
+        self.assertIn('Ex-PN-3', pl)
+        self.assertTrue(any(block['type'] == 'header' and 'Principal Lead' in block['text']['text']
+                            for block in visual_blocks(report)))
+
+    def test_unestimated_preparation_is_visible_and_excluded_from_execution_count(self):
+        from datetime import date
+        from schedule import Schedule
+        from slack_payload import release_threads
+        schedule = Schedule([['Risorsa', '22/12/26', '23/12/26'],
+                             ['Alice Example', 'PIN-1', 'Ex-PIN-1 PIN-2']],
+                            today=date(2026, 12, 22))
+        items = [dict(id=f'PIN-{n}', qa_epic=f'QA-{n}', resources=[{'name': 'Alice Example'}],
+                      sequence=n, strategies=['TM VERTICALE'], priority='Medium') for n in range(1, 4)]
+        release = {'status': 'in-progress', 'version': '1', 'work-items': items}
+        report = '\n'.join(Recap(self.repo, schedule=schedule).release_lines('interop', Path('1.yaml'), release))
+        main, pl = report.split('**Principal Lead · Riepilogo release**')
+        self.assertIn('Effort previsto: **stima mancante**', main)
+        self.assertIn('QA-1 · PIN-1', main)
+        self.assertNotIn('QA-2', report)
+        self.assertIn('Ex-PIN-3', pl)
+        self.assertIn('**Solo esecuzione: 1 su 3**', pl)
+        self.assertIn('**Attività da pianificare: 1**', pl)
+        thread, = release_threads(report)
+        self.assertIn('Warning: **1**', thread['root'])
+        self.assertIn('Criticità: **1**', thread['root'])
+
+    def test_pl_counts_overlap_even_without_calendar_or_unplanned_items(self):
+        from slack_payload import release_threads
+        release = {'status': 'in-progress', 'version': '1', 'work-items': [
+            {'id': 'PN-1', 'strategies': ['NRT TM STANDARD'], 'size': 0},
+            {'id': 'PN-2', 'strategies': ['NRT TA AD-HOC'], 'size': 2},
+            {'id': 'PN-3', 'strategies': ['NRT TA STANDARD', 'TA VERTICALE']},
+        ]}
+        report = '\n'.join(Recap(self.repo).release_lines('send', Path('1.yaml'), release))
+        thread, = release_threads(report)
+        self.assertIn('Work item: **1**', thread['root'])
+        detail = thread['replies'][0]
+        self.assertIn('(NRT), fuori dal recap: **2**', detail)
+        self.assertIn('**Solo esecuzione: 2 su 3** (1 con stima zero, 1 senza stima)', detail)
+        self.assertIn('Quelle con soli test NRT sono **1**', detail)
+        self.assertIn('Nel recap di oggi: **1**.', detail)
+        self.assertIn('Calendario non verificato', detail)
+        self.assertNotIn('Attività da pianificare', detail)
+        self.assertNotIn('PN-1', detail)
 
     def test_two_repos_one_pst_and_one_effort(self):
         path = self.manifest()
@@ -64,13 +139,211 @@ class RecapTest(unittest.TestCase):
         from datetime import date
         from schedule import Schedule
         schedule = Schedule([['Risorsa', first, '04/12/26'], ['Alice Example', 'PIN-1', '']], today=date(2026, 12, 3))
-        return Recap(self.repo, schedule=schedule), {'id': 'PIN-1', 'qa_epic': 'QA-123', 'resources': [{'name': 'Alice Example'}]}
+        return Recap(self.repo, schedule=schedule), {'id': 'PIN-1', 'size': 1, 'qa_epic': 'QA-123', 'resources': [{'name': 'Alice Example'}]}
+
+    def test_validation_gate_follows_checklist_order(self):
+        from recap import validation_start
+        from datetime import date
+        for env in ('test', 'qa'):
+            delivery = {'dev': None, env: '2027-02-02', 'uat': '2027-02-17', 'prod': None}
+            self.assertEqual(validation_start({'delivery': delivery}), date(2027, 2, 2))
+            delivery[env] = None
+            self.assertIsNone(validation_start({'delivery': delivery}))
+        self.assertIsNone(validation_start({}))
+
+    def test_alert_counts_and_jira_categories_per_thread(self):
+        from slack_payload import release_threads
+        recap, item = self.started_recap()
+        recap.jira_statuses['QA-123'] = {'name': 'In corso', 'category': 'indeterminate'}
+        release = {'status': 'in-progress', 'work-items': [dict(item, size=2), {'id': 'PIN-2'}]}
+        with patch.object(recap, 'pst_presence', return_value=False):
+            text = '\n'.join(recap.release_lines('interop', Path('1.yaml'), release))
+        thread, = release_threads(text)
+        for expected in ('Work item: **2**', 'In corso 1', 'Stato non disponibile 1',
+                         'Criticità: **3**', 'Warning: **1**', 'Avvisi di pianificazione: **2**',
+                         'Avvisi di avanzamento: **2**'):
+            self.assertIn(expected, thread['root'])
+        self.assertIn('esecuzione Ex-PIN-2 assente', thread['replies'][0])
+
+    def test_repository_mismatch_is_visible_twice_but_counted_once(self):
+        from slack_payload import release_threads
+        for category in ('done', 'indeterminate'):
+            recap, item = self.started_recap(first='03/12/26')
+            recap.github = True
+            item.update(repo='qe_suit', branch='feature/QA-123')
+            recap.jira_statuses['QA-123'] = {'name': 'Jira', 'category': category}
+            release = {'status': 'in-progress', 'version': '1', 'work-items': [item]}
+            url = 'https://github.com/pagopa/pn-b2b-client/pull/1449'
+            proof = recap.merged_label({'url': url, 'mergedAt': '2026-12-17T17:34:39Z'})
+            opened = f'PR in Draft. [Apri PR]({url})'
+            with (patch.object(recap, 'branch_status', return_value='ATTENZIONE: branch assente'),
+                  patch.object(recap, 'pst_summary', return_value='PST non disponibile'),
+                  patch.object(recap, 'pr_status', side_effect=['PR non presente',
+                               'PR non presente' if category == 'done' else opened]),
+                  patch.object(recap, 'merged_status', side_effect=['PR non presente', proof])):
+                report = '\n'.join(recap.release_lines('interop', Path('1.yaml'), release))
+            detail, pl = report.split('**Principal Lead · Riepilogo release**')
+            for section in (detail, pl):
+                self.assertIn('qe_suit', section)
+                self.assertIn('pn-b2b-client', section)
+                self.assertIn(proof if category == 'done' else opened, section)
+                self.assertNotIn('PR non presente', section)
+            if category == 'done':
+                self.assertIn('17/12/2026', report)
+                self.assertNotIn('PST non disponibile', report)
+            thread, = release_threads(report)
+            self.assertIn('Warning: **1**', thread['root'])
+            self.assertIn('Repository da verificare nel manifest: **1**', thread['root'])
+            self.assertIn('Avvisi di avanzamento: **0**', thread['root'])
+
+    def test_repository_check_requires_reliable_evidence(self):
+        recap, item = self.started_recap()
+        recap.github = True
+        item['repo'] = 'qe_suit'
+        def check():
+            return recap.repository_mismatch(item, 'QA-123', 'feature/QA-123', ('qe_suit',))
+        with (patch.object(recap, 'branch_status', return_value='ATTENZIONE: branch assente'),
+              patch.object(recap, 'pr_status', return_value='PR non presente'),
+              patch.object(recap, 'merged_status', return_value='NON DISPONIBILE: GitHub') as merged):
+            self.assertIsNone(check())
+            merged.assert_called_once_with('qe_suit', 'feature/QA-123')
+            merged.return_value = 'PR non presente'
+            self.assertIsNone(check())
+            self.assertIsNone(recap.repository_mismatch(item, 'QA-123', 'feature/QA-1234', ('qe_suit',)))
+            self.assertIsNone(recap.repository_mismatch(item, 'QA-123', 'feature/QA-123',
+                                                        ('qe_suit', 'pn-b2b-client')))
+            self.assertEqual(merged.call_count, 3)
+
+    def test_done_checks_merge_in_declared_repository(self):
+        recap, item = self.started_recap()
+        recap.github = True
+        item['repo'] = 'qe_suit'
+        recap.jira_statuses['QA-123'] = {'name': 'Completata', 'category': 'done'}
+        with (patch.object(recap, 'branch_status', return_value='ATTENZIONE: branch assente'),
+              patch.object(recap, 'pr_status', return_value='PR non presente'),
+              patch.object(recap, 'pst_summary', return_value='PST non disponibile'),
+              patch.object(recap, 'merged_status', return_value='PR integrata') as merged):
+            report = '\n'.join(recap.release_lines('interop', Path('1.yaml'),
+                             {'status': 'in-progress', 'work-items': [item]}))
+        self.assertIn('PR integrata', report)
+        self.assertNotIn('Repository da verificare', report)
+        self.assertNotIn('non trovato', report)
+        self.assertTrue(all(call.args[0] == 'qe_suit' for call in merged.call_args_list))
+
+    def test_missing_pst_diagnoses_draft_once(self):
+        from slack_payload import release_threads
+        recap, item = self.started_recap()
+        recap.github = True
+        item['repo'] = 'pn-b2b-client'
+        self.git('update-ref', 'refs/remotes/origin/develop', 'HEAD')
+        self.git('switch', 'feature/QA-123')
+        (self.repo / 'template.feature').write_text(
+            'Feature: test\n' + '@manual @work-item:/QA-123\nScenario: test\n Given x\n' * 2)
+        self.git('add', 'template.feature')
+        self.git('commit', '-qm', 'draft')
+        pr = dict(isDraft=True, url='https://example.org/1', headRefOid=self.git('rev-parse', 'HEAD').strip())
+        recap.pr_indexes['pn-b2b-client'] = ({'feature/QA-123': [pr]}, False, None)
+        release = {'status': 'in-progress', 'version': '1', 'work-items': [item]}
+        with (patch.object(recap, 'pst_summary', return_value='PST non disponibile'),
+              patch.object(recap, 'pst_presence', return_value=False)):
+            report = '\n'.join(recap.release_lines('interop', Path('1.yaml'), release))
+        self.assertIn('PR in Draft', report)
+        self.assertIn('`template.feature` · 2 scenari. Sostituisci `@work-item:/QA-123` con `@work-item:QA-123`', report)
+        self.assertEqual(report.count('PST non disponibile'), 1)
+        offline = Recap(self.repo, github=True)
+        offline.pr_indexes = recap.pr_indexes
+        offline.branch_activity = None
+        with patch.object(offline, 'pst_summary', return_value='PST non disponibile'):
+            text = '\n'.join(offline.release_lines('interop', Path('1.yaml'), release))
+        self.assertIn('Avvisi di avanzamento su GitHub: **1**', release_threads(text)[0]['root'])
+        self.assertIn('Criticità: **1**', release_threads(report)[0]['root'])
+
+    def test_tag_diagnosis_respects_inheritance_and_changed_lines(self):
+        from pst_diagnostics import tag_errors
+        source = 'Feature: test\n@manual\nScenario: x\n Given x\n'
+        self.assertFalse(tag_errors('@work-item:QA-123\n' + source, [range(1, 6)], 'QA-123'))
+        self.assertFalse(tag_errors(source, [range(4, 5)], 'QA-123'))
+        self.assertEqual(sum(tag_errors(source, [range(1, 5)], 'QA-123').values()), 1)
+        other = source.replace('@manual', '@manual @work-item:/QA-1234')
+        self.assertFalse(tag_errors(other, [range(1, 5)], 'QA-123'))
+
+    def test_missing_repo_uses_actual_branch_for_daily_check(self):
+        from branch_activity import CREATED_ONLY
+        from slack_payload import release_threads
+        recap, item = self.started_recap(first='03/12/26')
+        recap.github = True
+        recap.jira_statuses['QA-123'] = {'name': 'In corso', 'category': 'indeterminate'}
+        release = {'status': 'in-progress', 'version': '1', 'work-items': [item]}
+        with (patch.object(recap, 'branch_activity') as activity,
+              patch.object(recap, 'branch_status', side_effect=lambda name, branch:
+                           'Presente' if name == 'qe_suit' else 'ATTENZIONE: branch assente'),
+              patch.object(recap, 'pr_status', return_value='PR non presente'),
+              patch.object(recap, 'merged_status', return_value='PR non presente')):
+            activity.summarize.return_value = CREATED_ONLY
+            report = '\n'.join(recap.release_lines('interop', Path('1.yaml'), release))
+            activity.summarize.assert_called_once_with('qe_suit', 'feature/QA-123')
+        self.assertIn('Repository non specificato', report)
+        self.assertIn('repo: qe_suit', report)
+        self.assertIn('pubblica le modifiche locali', report)
+        self.assertNotIn('non trovato in', report)
+        thread, = release_threads(report)
+        self.assertIn('Warning: **2**', thread['root'])
+        self.assertIn('Avvisi di avanzamento: **1**', thread['root'])
+
+    def test_daily_warning_requires_all_repositories_to_be_verified(self):
+        from branch_activity import NO_PUSH, UNAVAILABLE
+        for second, warn in ((NO_PUSH, True), (UNAVAILABLE, False), ('Push oggi · 1 commit di oggi', False)):
+            recap, item = self.started_recap(first='03/12/26')
+            recap.github = True
+            item['repos'] = ['pn-b2b-client', 'qe_suit']
+            recap.jira_statuses['QA-123'] = {'name': 'In corso', 'category': 'indeterminate'}
+            with (patch.object(recap, 'branch_activity') as activity,
+                  patch.object(recap, 'branch_status', return_value='Presente'),
+                  patch.object(recap, 'pr_status', return_value='PR in Draft')):
+                activity.summarize.side_effect = [NO_PUSH, second]
+                report = '\n'.join(recap.release_lines('interop', Path('1.yaml'),
+                                 {'status': 'in-progress', 'work-items': [item]}))
+            self.assertEqual(report.count('pubblica le modifiche locali'), int(warn))
+
+    def test_daily_warning_only_for_verified_absence_on_a_planned_day(self):
+        from branch_activity import NO_PUSH, MERGE_ONLY, UNAVAILABLE
+        for first, category, activity_text, expected in (
+                ('03/12/26', 'indeterminate', NO_PUSH, True),
+                ('03/12/26', 'indeterminate', MERGE_ONLY, True),
+                ('03/12/26', 'indeterminate', UNAVAILABLE, False),
+                ('03/12/26', 'indeterminate', 'Push oggi · 1 commit di giorni precedenti', False),
+                ('03/12/26', 'new', NO_PUSH, False),
+                ('03/12/26', 'done', NO_PUSH, False),
+                ('02/12/26', 'indeterminate', NO_PUSH, False)):
+            with self.subTest(first=first, category=category, activity=activity_text):
+                recap, item = self.started_recap(first)
+                recap.github = True
+                recap.jira_statuses['QA-123'] = {'name': 'Jira', 'category': category}
+                with (patch.object(recap, 'branch_activity') as activity,
+                      patch.object(recap, 'pr_status', return_value='PR in Draft. [Apri PR](https://example.com)')):
+                    activity.summarize.return_value = activity_text
+                    report = '\n'.join(recap.release_lines('interop', Path('1.yaml'),
+                                     {'status': 'in-progress', 'work-items': [item]}))
+                self.assertEqual('pubblica le modifiche locali' in report, expected)
+                self.assertEqual('PR ancora aperta' in report, category == 'done')
+
+    def test_single_repo_merged_pr_does_not_trigger_missing_pr(self):
+        recap, item = self.started_recap()
+        recap.github = True
+        with (patch.object(recap, 'pr_status', return_value='PR non presente'),
+              patch.object(recap, 'merged_status', return_value='PR integrata'),
+              patch.object(recap, 'pst_presence', return_value=True)):
+            text = '\n'.join(recap.release_lines('interop', Path('1.yaml'),
+                             {'status': 'in-progress', 'work-items': [item]}))
+        self.assertIn('PR integrata', text)
+        self.assertNotIn('Avanzamento ·', text)
 
     def test_missing_pr_and_pst_after_planned_start_get_attention(self):
         recap, item = self.started_recap()
         with patch.object(recap, 'pst_presence', return_value=False):
             warning = recap.progress_warning(item, 'in-progress', 'PR non presente')
         self.assertIn('attività iniziata il 02/12, da un giorno', warning)
+        self.assertIn('🔴 Avanzamento', warning)
         self.assertIn('PR non presente e PST non disponibile', warning)
 
     def test_not_started_today_or_future_does_not_get_attention(self):
@@ -89,6 +362,7 @@ class RecapTest(unittest.TestCase):
         with patch.object(recap, 'pst_presence', return_value=True):
             warning = recap.progress_warning(item, 'in-progress', 'PR non presente')
             self.assertIn('PR non presente', warning)
+            self.assertIn('🟠 Avanzamento', warning)
             self.assertNotIn('PST non disponibile', warning)
         with patch.object(recap, 'pst_presence', return_value=False):
             warning = recap.progress_warning(item, 'in-progress', 'PR in Draft')
@@ -125,6 +399,77 @@ class RecapTest(unittest.TestCase):
         self.assertEqual(text.count('allocazioni non attribuite alla singola QA Epic'), 2)
         self.assertNotIn('preparazione pianificata: 2', text)
 
+    def send_manifest(self):
+        path = self.repo / 'releases/send/GA27Q1.A.yaml'
+        path.write_text("""release:
+  version: GA27Q1.A
+  product: SEND
+  status: in-progress
+  work-items:
+    - id: PN-22516
+      qa_epic: QA-20157
+      repos: [pn-b2b-client, qe_suit]
+      resources: [{name: Tullio Ranieri, role: TA}]
+      size: 10
+""")
+        return path
+
+    def calendar_report(self, responses, *args):
+        with (patch('schedule.read_rows', side_effect=responses) as read,
+              patch('recap.sdp_link', return_value='SDP: non disponibile.'),
+              patch('builtins.print') as output):
+            self.assertEqual(main(['--repo', str(self.repo), '--schedule', *args]), 0)
+        return read, output.call_args.args[0]
+
+    def test_separate_calendars_and_threads(self):
+        from slack_payload import release_threads
+        self.send_manifest()
+        self.manifest(name='2.yaml').write_text('release: {version: "2", status: planned, work-items: []}')
+        header = ['Risorsa', '21/12/26', '22/12/26']
+        read, text = self.calendar_report([
+            [header, ['Tullio Ranieri', 'PN-22516', 'PN-22516']],
+            [header, ['Tullio Ranieri', 'PN-22516', '']],
+        ])
+        interop = '1_-IBpQp31oOWhu9NLKD-Z7tEwTemR9z2ac1P2wCu1EE'
+        send = '1h7MANsnZb33BxX7YlyU-wP5Q2OgqkZBOvQuLL18sHXI'
+        self.assertEqual([call.args for call in read.call_args_list],
+                         [(None, key, '2026 Allocazione risorse') for key in (interop, send)])
+        threads = release_threads(text)
+        self.assertEqual(len(threads), 3)
+        for thread in threads:
+            detail = '\n'.join(thread['replies'])
+            if 'SEND' in thread['root']:
+                self.assertIn(send, detail)
+                self.assertNotIn(interop, detail)
+                self.assertIn('QA-20157 · PN-22516', detail)
+                self.assertIn('pianificato sulla risorsa assegnata: **1 gg/uomo**', detail)
+            else:
+                self.assertIn(interop, detail)
+                self.assertNotIn(send, detail)
+
+    def test_send_error_is_local_and_cached(self):
+        from slack_payload import release_threads
+        self.send_manifest()
+        (self.repo / 'releases/send/2.yaml').write_text('release: {version: "2", status: planned}')
+        rows = [['Risorsa', '21/12/26', '22/12/26'], ['Alice', 'PIN-1', '']]
+        read, text = self.calendar_report([rows, ValueError('Errore SEND')])
+        self.assertEqual(read.call_count, 2)
+        for thread in release_threads(text):
+            detail = '\n'.join(thread['replies'])
+            self.assertEqual('Calendario NON DISPONIBILE: Errore SEND' in detail, 'SEND' in thread['root'])
+            self.assertEqual('Controlli di pianificazione e avanzamento non eseguiti' in thread['root'],
+                             'SEND' in thread['root'])
+            self.assertEqual('Calendario letto:' in detail, 'INTEROP' in thread['root'])
+
+    def test_send_only_with_override(self):
+        self.send_manifest()
+        rows = [['Risorsa', '21/12/26', '22/12/26'], ['Tullio Ranieri', 'PN-22516', '']]
+        read, text = self.calendar_report([rows], '--product', 'send', '--spreadsheet', 'alternate',
+                                          '--sheet', 'Test')
+        read.assert_called_once_with(None, 'alternate', 'Test')
+        self.assertIn('spreadsheets/d/alternate/edit', text)
+        self.assertNotIn('INTEROP', text)
+
     def test_calendar_access_failure_does_not_stop_recap(self):
         with patch('schedule.read_rows', side_effect=ValueError('Permessi mancanti')), patch('builtins.print') as output:
             self.assertEqual(main(['--repo', str(self.repo), '--schedule']), 0)
@@ -136,13 +481,13 @@ class RecapTest(unittest.TestCase):
         item = {'resources': [{'name': 'Alice Example', 'role': 'TA'},
                               {'name': 'Bob Example', 'role': 'TM'}], 'size': 2.5}
         self.assertEqual(planning_summary(item),
-                         'Alice Example (TA), Bob Example (TM) · effort previsto: 2.5 gg/uomo')
+                         'Alice Example (TA), Bob Example (TM) · effort previsto: 2,5 gg/uomo')
 
     def test_missing_and_invalid_estimates_are_not_zero(self):
-        self.assertIn('risorse da definire · effort da stimare', planning_summary({}))
+        self.assertIn('risorse da definire · effort previsto: solo esecuzione', planning_summary({}))
         for value in (True, -1, float('nan'), float('inf'), 'S'):
             self.assertIn('effort non valido', planning_summary({'size': value}))
-        self.assertIn('effort previsto: 0 gg/uomo', planning_summary({'size': 0}))
+        self.assertIn('effort previsto: solo esecuzione', planning_summary({'size': 0}))
 
     def test_requested_wording_and_resources_in_release_report(self):
         path = self.manifest()
@@ -181,6 +526,7 @@ class RecapTest(unittest.TestCase):
         ))
         other = self.manifest(name='2.yaml')
         other.write_text(other.read_text().replace('QA-123', 'QA-127', 1))
+        self.git('branch', 'feature/custom-title')
         self.git('symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/custom-default')
 
         with (patch('recap.BranchActivity') as activity,
@@ -229,6 +575,75 @@ class RecapTest(unittest.TestCase):
         self.git('commit', '-qm', 'PST')
         self.git('update-ref', 'refs/remotes/origin/pst-output', 'HEAD')
         self.git('switch', '-q', 'develop')
+
+    def test_generation_diagnostic_cannot_add_slack_links_or_mentions(self):
+        from slack_payload import payload
+        recap = Recap(self.repo)
+        recap.generation_issues['QA-123'] = {
+            'stage': 'Validazione Xray', 'run': '42',
+            'message': ('Login.feature [LOGIN_01] @manual @work-item:QA-123 (Given)\n'
+                        '[reset](https://example.invalid/path) HTTP://example.invalid '
+                        'www.example.invalid <@U123> <!channel> @here @everyone '
+                        '`[nested]([https://example.invalid](https://example.invalid))'),
+        }
+        result = payload(recap.generation_alert('QA-123'), 'C12345678')
+        trusted = '<https://github.com/pagopa/pn-b2b-client/actions/runs/42|Dettagli run>'
+        for text in (result['text'], result['blocks'][0]['text']['text']):
+            self.assertIn('Login.feature [LOGIN_01] @manual @work-item:QA-123 (Given)', text)
+            self.assertIn(trusted, text)
+            self.assertEqual(text.count('<'), 1)
+            for unwanted in ('example.invalid', '@U123', '@here', '@everyone', '@channel'):
+                self.assertNotIn(unwanted, text)
+
+    def test_trace_only_has_own_counter_and_safe_diagnostic(self):
+        from slack_payload import release_threads, slack_text
+        self.output()
+        self.git('switch', '-q', 'output')
+        row = dict(path='file.feature', scenario='[CASE_A] [reset](https://example.invalid)',
+                   reason='missing', manual=False, repository='qe_suit', branch='feature/QA-123')
+        (self.repo / 'generation-issues.json').write_text(json.dumps({
+            'QA-123': {'run': '42', 'trace': [row]}}))
+        self.git('add', 'generation-issues.json')
+        self.git('commit', '-qm', 'trace')
+        self.git('update-ref', 'refs/remotes/origin/pst-output', 'HEAD')
+        self.git('switch', '-q', 'develop')
+        recap = Recap(self.repo)
+        text = recap.render()
+        thread, = release_threads(text)
+        self.assertIn('🟠 Tracciabilità · **1** scenario su **1** Epic', thread['root'])
+        self.assertNotIn('Anomalie PST', text)
+        self.assertNotIn('example.invalid', slack_text(text))
+        self.assertIn('file.feature · [CASE_A]', text)
+        self.assertIn('actions/runs/42', text)
+        self.assertEqual(text.count('CASE_A'), 1)
+        recap.trace_issues['QA-123']['trace'][0]['reason'] = 'malformed'
+        self.assertIn('🔴 Tracciabilità', recap.render())
+
+    def test_generation_alert_in_thread_and_summary(self):
+        from slack_payload import release_threads
+        self.output()
+        self.git('switch', '-q', 'output')
+        (self.repo / 'generation-issues.json').write_text(json.dumps({
+            'QA-123': {'run': '42', 'stage': 'PST', 'message': 'Duplicate ID CASE_A'},
+            'QA-999': {'run': '43', 'stage': 'Xray', 'message': 'other release'}}))
+        self.git('add', 'generation-issues.json')
+        self.git('commit', '-qm', 'diagnostics')
+        self.git('update-ref', 'refs/remotes/origin/pst-output', 'HEAD')
+        self.git('switch', '-q', 'develop')
+        text = Recap(self.repo).render()
+        thread, = release_threads(text)
+        self.assertIn('Anomalie PST · **1** Epic', thread['root'])
+        self.assertIn('Generazione · PST non aggiornato**', text)
+        self.assertNotIn('Xray sospeso', text)
+        recap = Recap(self.repo)
+        recap.generation_issues['QA-123']['stage'] = 'Validazione Xray'
+        xray = recap.render()
+        self.assertIn('Anomalie Xray · **1** Epic', xray)
+        self.assertIn('Validazione Xray fallita', xray)
+        self.assertIn('PST precedente', text)
+        self.assertIn('actions/runs/42', text)
+        self.assertEqual(text.count('Duplicate ID CASE_A'), 1)
+        self.assertNotIn('other release', text)
 
     def test_selects_active_releases_and_excludes_closed_and_draft(self):
         self.manifest('closed', 'closed.yaml')

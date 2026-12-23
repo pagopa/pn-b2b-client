@@ -93,7 +93,34 @@ La Action produce solo Markdown e rimuove gli HTML precedenti dal branch
 input con `.state/QA-123.json` e riusa i file integri delle Epic invariate. Se il
 branch non esiste, lo crea al primo aggiornamento. Non crea PR e non pubblica su
 GitHub Pages. In caso di conflitto conserva il PST precedente dell'Epic interessata,
-aggiorna le altre Epic e segnala il fallimento del run.
+aggiorna le altre Epic e pubblica un warning. La CLI locale mantiene il codice di
+uscita non nullo per i conflitti. La Action distingue gli errori di contenuto dai
+guasti tecnici, che interrompono la pubblicazione.
+Gli scenari automatici dentro `Rule` ereditano i tag e i passi di preparazione
+della Feature e della Rule. Il PST presenta prima gli scenari autonomi, poi una sezione numerata per ogni
+regola, in ordine di prima occorrenza nel PST. Il titolo della regola compare una
+sola volta. Ogni scenario mantiene ID, tabella e tracciabilità. La numerazione
+è locale al documento e non sostituisce gli ID dei casi di test.
+
+### Tracciabilità degli scenari nelle PR
+
+Per ciascuna PR aperta sulle sorgenti primarie la Action confronta i file Gherkin
+con la base comune con `develop`. Controlla solo gli scenari nuovi o modificati,
+compresi gli Outline e i casi con `@ignore`. Un semplice spostamento o un nuovo
+titolo della Rule non rende nuovo uno scenario. Contano anche tag ereditati e Background.
+Il branch individua dove segnalare l'anomalia, senza assegnare automaticamente lo scenario.
+
+- Un caso automatico senza `@work-item:QA-<numero>` produce un avviso e non impedisce la generazione dei casi validi.
+- Un tag malformato o un caso manuale senza tag produce una criticità. Per i casi manuali interessati la sincronizzazione dell'Epic viene sospesa.
+- Il Daily Recap legge il campo `trace` di `generation-issues.json`, riporta fino a otto casi per Epic e rimanda alla run per l'elenco completo. Il controllo si riferisce alle PR aperte.
+
+### Prestazioni
+
+Generazione PST, validazione e sincronizzazione Xray hanno cache in memoria
+indipendenti. Ogni fase riusa YAML, indici e letture Git per repository e revisione.
+I controlli delle revisioni tra fasi e le letture degli stati Jira restano indipendenti.
+La riga `Prestazioni` riporta durata, revisioni, comandi Git di raccolta, riusi
+e parsing. Il conteggio Git esclude checkout, risoluzione delle PR e pubblicazione.
 
 ### Regole di individuazione
 
@@ -214,8 +241,14 @@ storica aggiuntiva: il costo dipende dalla storia dei file coinvolti.
 ### Raccolta trasversale per scenario
 
 PST, validazione e sincronizzazione Xray applicano le stesse regole.
-Il workflow pubblica solo i PST e il relativo stato su `pst-output`.
-Il riepilogo della validazione Xray e gli eventuali errori sono nel Job Summary.
+Il workflow salva su `pst-output` i PST, lo stato e la diagnostica per il Daily Recap.
+`generation-issues.json` è sostituito dopo una validazione completa. I blocchi Jira
+in `xray-blocks.json` vengono aggiornati solo per le Epic sincronizzate in automatico.
+Dopo la validazione, lo step **Report Scenario Quality Issues** e il Job Summary
+raggruppano errori e avvisi per Epic, con work item e assegnatari del manifest,
+fonti, scenari e indicazioni per la correzione. Il totale dei tag da correggere
+conta una sola volta le segnalazioni di un branch condiviso da più Epic.
+Il report legge i risultati locali e non modifica la selezione delle Epic per Xray.
 Nel workflow con risoluzione delle PR, una sorgente può essere primaria per
 un'epica e secondaria per un'altra. Se più work item indicano branch diversi
 per la stessa epica, tutte le sue sorgenti esplicite sono primarie.
@@ -357,7 +390,9 @@ flowchart TD
     H -- "Sì" --> I["Conserva il PST e aggiorna l'impronta"]
     H -- "No" --> J["Rigenera il PST con eventuali warning"]
 ```
-Il branch viene aggiornato con un solo commit per esecuzione, se necessario.
+I PST e la diagnostica di validazione vengono aggiornati con un commit quando cambiano.
+Una seconda scrittura è prevista solo se cambia lo stato dei blocchi Jira.
+Per le anomalie invariate il Recap conserva il link alla prima run che le ha segnalate.
 I conflitti lasciano intatti i PST validi precedenti e non bloccano le altre Epic.
 Le Epic non più attive non vengono ancora eliminate automaticamente dal branch.
 

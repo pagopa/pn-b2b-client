@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 from datetime import datetime
 from datetime import date
+from functools import cache
 import hashlib
 import json
 import math
@@ -18,13 +19,31 @@ import unicodedata
 import yaml
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
-from release_repositories import repositories, without_branch
+from release_repositories import SUPPORTED, repositories, without_branch
 
-from branch_activity import BranchActivity
+from branch_activity import BranchActivity, NO_CONTRIBUTION, NO_PUSH
+from schedule import execution_only, format_days
+from contributor_activity import contributor_summary
+from pst_diagnostics import diagnose_pr
 
 ACTIVE = {'planned', 'in-progress', 'execution'}
 EPIC = re.compile(r'QA-[1-9][0-9]*')
 ISSUE = re.compile(r'[A-Z][A-Z0-9]*-[1-9][0-9]*')
+
+
+def validation_start(release):
+    """Use the first gate between dev and prod, in checklist order."""
+    delivery = release.get('delivery')
+    if not isinstance(delivery, dict) or 'dev' not in delivery or 'prod' not in delivery:
+        return None
+    environments = list(delivery)
+    gates = environments[environments.index('dev') + 1:environments.index('prod')]
+    if gates and delivery[gates[0]]:
+        try:
+            return date.fromisoformat(str(delivery[gates[0]]))
+        except ValueError:
+            return None
+    return None
 
 
 def run(*args):
@@ -38,7 +57,14 @@ def cell(value):
     return str(value).replace('|', '&#124;').replace('\r', ' ').replace('\n', ' ').replace('<', '&lt;').replace('>', '&gt;')
 
 
-def planning_summary(item):
+def nrt_only(item):
+    strategies = item.get('strategies') if isinstance(item, dict) else None
+    return isinstance(strategies, list) and bool(strategies) and all(
+        isinstance(strategy, str) and strategy.strip().upper().split()[:1] == ['NRT']
+        for strategy in strategies)
+
+
+def planning_summary(item, schedule=None):
     resources = item.get('resources')
     if resources is None or resources == []:
         people = 'risorse da definire'
@@ -55,10 +81,12 @@ def planning_summary(item):
             names.append(f'{person["name"].strip()} ({role})')
         people = ', '.join(dict.fromkeys(names))
     effort = item.get('size')
-    if effort is None:
-        estimate = 'effort da stimare'
+    if execution_only(item, schedule):
+        estimate = 'effort previsto: solo esecuzione'
+    elif effort is None:
+        estimate = 'effort previsto: stima mancante'
     elif type(effort) in (int, float) and math.isfinite(effort) and effort >= 0:
-        estimate = f'effort previsto: {effort:g} gg/uomo'
+        estimate = f'effort previsto: {format_days(effort)} gg/uomo'
     else:
         estimate = 'effort non valido nel manifest'
     return f'{people} · {estimate}'
@@ -97,7 +125,7 @@ def sdp_link(product, version):
 
 class Recap:
     def __init__(self, repo, source_paths=None, github=False, check_inputs=False,
-                 schedule=None, schedule_warning=None, jira=False):
+                 schedule=None, schedule_warning=None, jira=False, load_calendar=None):
         self.repo = repo.resolve()
         self.source_paths = source_paths or {}
         self.github = github
@@ -105,8 +133,8 @@ class Recap:
         self.check_inputs = check_inputs
         self.cache = {}
         self.pr_indexes = {}
-        self.schedule = schedule
-        self.schedule_warning = schedule_warning
+        self.has_schedule = schedule is not None or load_calendar is not None
+        self.calendar = load_calendar or (lambda product: (schedule, schedule_warning, None))
         self.schedule_counts = Counter()
         self.branch_cards = {}
         self.jira = jira
@@ -115,6 +143,73 @@ class Recap:
             self.pst_ref = self.git(self.repo, 'rev-parse', '--verify', 'origin/pst-output^{commit}').strip()
         except (ValueError, OSError, subprocess.TimeoutExpired):
             self.pst_ref = None
+
+        self.generation_issues = {}
+        self.trace_issues = {}
+        if self.pst_ref:
+            for filename in ('xray-blocks.json', 'generation-issues.json'):
+                try:
+                    raw = self.git(self.repo, 'show', f'{self.pst_ref}:{filename}')
+                except (ValueError, OSError, subprocess.TimeoutExpired):
+                    continue  # Older snapshots have no diagnostics.
+                try:
+                    data = json.loads(raw)
+                    for key, issue in data.items():
+                        if not (EPIC.fullmatch(key) and isinstance(issue, dict)
+                                and re.fullmatch(r'[0-9]+', str(issue.get('run')))):
+                            continue
+                        trace = issue.get('trace')
+                        if isinstance(trace, list) and trace and all(
+                                isinstance(row, dict) and row.get('reason') in ('missing', 'malformed')
+                                and isinstance(row.get('manual'), bool)
+                                and all(isinstance(row.get(field), str)
+                                        for field in ('path', 'scenario', 'repository', 'branch'))
+                                for row in trace):
+                            self.trace_issues[key] = issue
+                        if (issue.get('stage') in ('PST', 'Validazione Xray', 'Xray')
+                                and isinstance(issue.get('message'), str)):
+                            self.generation_issues[key] = issue
+                except (ValueError, AttributeError, TypeError):
+                    print(f'Diagnostica non leggibile: {filename}', file=sys.stderr)
+
+    @staticmethod
+    def diagnostic_text(text):
+        # slack_text converts Markdown links even inside code spans. Remove URLs
+        # first, then keep the diagnostic on its own line, away from the trusted link.
+        message = re.sub(r'(?i)(?:[a-z][a-z0-9+.-]*://|www\.)[^\s)\]<>|]*',
+                         'URL omesso', text[:500])
+        message = re.sub(r'[^\w .,À-ÿ:/@\[\]()+·-]', ' ', message)
+        message = re.sub(r'@(?!(?:manual|work-item)\b)', '', message)
+        return ' '.join(message.split()).replace('](', '] (') or 'Verifica il log della run'
+
+    @staticmethod
+    def trace_marker(rows):
+        return '🔴' if any(r['manual'] or r['reason'] == 'malformed' for r in rows) else '🟠'
+
+    def trace_alert(self, epic):
+        issue = self.trace_issues[epic]
+        rows = issue['trace']
+        count = len(rows)
+        label = 'scenario da verificare' if count == 1 else 'scenari da verificare'
+        lines = [f'**{self.trace_marker(rows)} Tracciabilità · {count} {label}**']
+        for row in rows[:8]:
+            problem = 'malformato' if row['reason'] == 'malformed' else 'mancante'
+            detail = f"{row['repository']} · {Path(row['path']).name} · {row['scenario']}"
+            lines.append(f"• @work-item {problem} · `{self.diagnostic_text(detail)}`")
+        if count > 8:
+            lines.append(f'Altri {count - 8} scenari nel log della run.')
+        if epic not in self.generation_issues or self.generation_issues[epic]['run'] != issue['run']:
+            lines.append(f"[Dettagli run](https://github.com/pagopa/pn-b2b-client/actions/runs/{issue['run']})")
+        return '\n'.join(lines)
+
+    def generation_alert(self, epic):
+        issue = self.generation_issues[epic]
+        message = self.diagnostic_text(issue['message'])
+        label = {'PST': 'PST non aggiornato',
+                 'Validazione Xray': 'Validazione Xray fallita',
+                 'Xray': 'Operazioni Xray sospese'}[issue['stage']]
+        url = f"https://github.com/pagopa/pn-b2b-client/actions/runs/{issue['run']}"
+        return f'**🔴 Generazione · {label}**\n`{message}`\n[Dettagli run]({url})'
 
     def git(self, repo, *args):
         return run('git', '-C', str(repo), *args)
@@ -213,24 +308,27 @@ class Recap:
                 self.cache[key] = None
         return self.cache[key]
 
-    def progress_warning(self, item, release_status, pr_text, ambiguous=False):
+    def progress_warning(self, item, release_status, pr_text, ambiguous=False, product=None):
+        schedule, _, _ = self.calendar(product)
         if (self.jira_statuses.get(item.get('qa_epic')) or {}).get('category') == 'done':
             return None
-        if not self.schedule or ambiguous or release_status != 'in-progress':
+        if not schedule or ambiguous or release_status != 'in-progress':
             return None
-        first = self.schedule.preparation_start(item)
-        if first is None or (self.schedule.today - first).days < 1:
+        first = schedule.preparation_start(item)
+        if first is None or (schedule.today - first).days < 1:
             return None
         missing = []
         if pr_text == 'PR non presente':
             missing.append('PR non presente')
-        if self.pst_presence(item['qa_epic']) is False:
+        missing_pst = self.pst_presence(item['qa_epic']) is False
+        if missing_pst:
             missing.append('PST non disponibile')
         if not missing:
             return None
-        elapsed = (self.schedule.today - first).days
+        elapsed = (schedule.today - first).days
         duration = 'un giorno' if elapsed == 1 else f'{elapsed} giorni'
-        return (f'**Da attenzionare: attività iniziata il {first:%d/%m}, da {duration}; '
+        severity = '🔴' if missing_pst else '🟠'
+        return (f'**{severity} Avanzamento · attività iniziata il {first:%d/%m}, da {duration}; '
                 + ' e '.join(missing) + '. Verificare avanzamento ed evidenze.**')
 
     def input_status(self, epic, state):
@@ -328,13 +426,47 @@ class Recap:
             try:
                 pulls = json.loads(run('gh', 'pr', 'list', '--repo', f'pagopa/{name}',
                                        '--base', 'develop', '--state', 'merged', '--head', branch,
-                                       '--json', 'url,isCrossRepository,headRefName'))
-                self.cache[key] = next((f'PR integrata. [Apri PR]({pr["url"]})' for pr in pulls
+                                       '--json', 'url,isCrossRepository,headRefName,mergedAt'))
+                self.cache[key] = next((self.merged_label(pr) for pr in pulls
                                         if not pr['isCrossRepository'] and pr['headRefName'] == branch),
                                        'PR non presente')
             except (ValueError, OSError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
                 self.cache[key] = 'NON DISPONIBILE: GitHub: ' + str(exc)
         return self.cache[key]
+
+    @staticmethod
+    def merged_label(pr):
+        from zoneinfo import ZoneInfo
+        when = ''
+        if pr.get('mergedAt'):
+            day = datetime.fromisoformat(pr['mergedAt'].replace('Z', '+00:00')).astimezone(ZoneInfo('Europe/Rome'))
+            when = f' il {day:%d/%m/%Y}'
+        return f'PR integrata su `develop`{when}. [Apri PR]({pr["url"]})'
+
+    def repository_mismatch(self, item, epic, branch, names):
+        """Resolve only a uniquely attributable QA branch or internal PR."""
+        if (not self.github or len(names) != 1
+                or not isinstance(epic, str) or not EPIC.fullmatch(epic)
+                or not re.search(rf'(?<![A-Za-z0-9]){epic}(?![A-Za-z0-9])', branch)):
+            return None
+        declared = names[0]
+        other = next(name for name in SUPPORTED if name != declared)
+        if any(self.branch_cards.get((repo, branch), set()) - {epic} for repo in SUPPORTED):
+            return None
+        status = self.branch_status(declared, branch)
+        if not status.startswith('ATTENZIONE: branch assente'):
+            return None
+        if (self.pr_status(declared, branch) != 'PR non presente'
+                or self.merged_status(declared, branch) != 'PR non presente'):
+            return None
+        evidence = self.pr_status(other, branch)
+        if evidence == 'PR non presente':
+            evidence = self.merged_status(other, branch)
+        if evidence.startswith('PR ') and '[Apri PR](' in evidence:
+            return other, evidence
+        if self.branch_status(other, branch).startswith('Presente'):
+            return other, evidence
+        return None
 
     def workflow_status(self):
         lines = ['**Generatori — ultime esecuzioni su develop**', '']
@@ -370,20 +502,9 @@ class Recap:
     def render_report(self, product, version):
         lines = ['# Release Recap', '',
                  f'Generato: {datetime.now().astimezone().isoformat(timespec="seconds")}.', '']
-        if self.schedule_warning:
-            lines += [f'Calendario NON DISPONIBILE: {cell(self.schedule_warning)}', '']
-        if self.schedule:
-            lines += [f'Calendario letto: {self.schedule.covered[0]:%d/%m/%Y}–{self.schedule.covered[-1]:%d/%m/%Y}. '
-                      'Un’allocazione di preparazione su una data passata attesta l’avvio dell’attività; '
-                      'non ne determina il completamento.', '']
-            if not self.schedule.start and not self.schedule.end:
-                lines += ['Periodo non limitato: il confronto include tutte le allocazioni del foglio, anche storiche. '
-                          'Usare i filtri di periodo se il riferimento Prodotto è riutilizzato.', '']
-            lines += [f'- Calendario: {cell(warning)}' for warning in dict.fromkeys(self.schedule.warnings)]
-            lines.append('')
         self.schedule_counts.clear()
         self.branch_cards.clear()
-        if self.schedule or self.branch_activity:
+        if self.has_schedule or self.branch_activity:
             for path in sorted((self.repo / 'releases').glob('*/*.y*ml')):
                 try:
                     data = yaml.safe_load(path.read_text(encoding='utf-8'))
@@ -394,8 +515,8 @@ class Recap:
                     for item in release.get('work-items', []):
                         if not isinstance(item, dict):
                             continue
-                        if self.schedule and isinstance(item.get('id'), str):
-                            self.schedule_counts[item['id'].upper()] += 1
+                        if self.has_schedule and isinstance(item.get('id'), str):
+                            self.schedule_counts[path.parent.name, item['id'].upper()] += 1
                         epic = item.get('qa_epic')
                         if self.branch_activity and isinstance(epic, str) and EPIC.fullmatch(epic):
                             branch = item.get('branch') or f'feature/{epic}'
@@ -459,16 +580,91 @@ class Recap:
         lines = [f'**{product.upper()} {cell(version)} — elementi da verificare**', '',
                  f'Stato: {cell(release["status"])}.', '',
                  sdp_link(product.upper(), version), '']
+        summary_index = len(lines)
+        schedule, warning, source = self.calendar(product)
+        if source:
+            lines += [source, '']
+        if not schedule and not warning:
+            lines += ['Calendario non richiesto.', '']
+        if warning:
+            lines += [f'Calendario NON DISPONIBILE: {cell(warning)}', '']
+        if schedule:
+            lines += [f'Calendario letto: {schedule.covered[0]:%d/%m/%Y}–{schedule.covered[-1]:%d/%m/%Y}. '
+                      'Un’allocazione di preparazione su una data passata attesta l’avvio dell’attività; '
+                      'non ne determina il completamento.', '']
+            if not schedule.start and not schedule.end:
+                lines += ['Periodo non limitato: il confronto include tutte le allocazioni del foglio, anche storiche. '
+                          'Usare i filtri di periodo se il riferimento Prodotto è riutilizzato.', '']
+            lines += [f'- Calendario: {cell(warning)}' for warning in dict.fromkeys(schedule.warnings)]
+            lines.append('')
         if release.get('product') and release['product'] != product.upper():
             lines += ['ATTENZIONE: product del manifest diverso dalla cartella.', '']
         items = release.get('work-items', [])
         if not isinstance(items, list):
             return lines + ['ATTENZIONE: work-items non è una lista.', '']
+        # Count manifest work items before filtering. Execution-only overlaps NRT.
+        manifest_items = [item for item in items if isinstance(item, dict)]
+        release_total = len(manifest_items)
+        def item_calendar(item):
+            issue = item.get('id')
+            if isinstance(issue, str) and self.schedule_counts[product, issue.upper()] <= 1:
+                return schedule
+            return None
+
+        execution_items = [item for item in manifest_items if execution_only(item, item_calendar(item))]
+        missing_size = sum(item.get('size') is None for item in execution_items)
+        execution_nrt = sum(map(nrt_only, execution_items))
+        nrt_count = sum(map(nrt_only, manifest_items))
+        items = [item for item in items if not nrt_only(item)]
         if self.jira:
             from jira_status import read_statuses
             keys = {item.get('qa_epic') for item in items if isinstance(item, dict)
                     and isinstance(item.get('qa_epic'), str)}
             self.jira_statuses.update(read_statuses(keys - self.jira_statuses.keys()))
+        future_count = 0
+        unplanned = set()
+        visible = []
+        for item in items:
+            if isinstance(item, dict) and schedule:
+                issue, epic = item.get('id'), item.get('qa_epic')
+                status = self.jira_statuses.get(epic) if isinstance(epic, str) else None
+                if (isinstance(issue, str) and ISSUE.fullmatch(issue)
+                        and self.schedule_counts[product, issue.upper()] <= 1
+                        and (status or {}).get('category') != 'done'):
+                    start = schedule.planned_start(item)
+                    if start and start > schedule.today:
+                        future_count += 1
+                        continue
+                    if start is None:
+                        unplanned.add(issue)
+            visible.append(item)
+        items = visible
+        categories = Counter()
+        for item in items:
+            if isinstance(item, dict):
+                key = item.get('qa_epic')
+                status = self.jira_statuses.get(key) if isinstance(key, str) else None
+                categories[(status or {}).get('category')] += 1
+        total = sum(categories.values())
+        unknown = total - sum(categories[k] for k in ('done', 'indeterminate', 'new'))
+        summary = (f'Work item: **{total}** · Completati {categories["done"]} · '
+                   f'In corso {categories["indeterminate"]} · To Do {categories["new"]}')
+        if unknown:
+            summary += f' · Stato non disponibile {unknown}'
+        affected = {item.get('qa_epic') for item in manifest_items
+                    if str(item.get('qa_epic')) in self.generation_issues}
+        if affected:
+            areas = {'PST' if self.generation_issues[key]['stage'] == 'PST' else 'Xray' for key in affected}
+            label = 'PST/Xray' if len(areas) > 1 else next(iter(areas))
+            summary += f'\n🔴 Anomalie {label} · **{len(affected)}** Epic'
+        traced = {item.get('qa_epic') for item in manifest_items
+                  if str(item.get('qa_epic')) in self.trace_issues}
+        if traced:
+            rows = [row for key in traced for row in self.trace_issues[key]['trace']]
+            noun = 'scenario' if len(rows) == 1 else 'scenari'
+            summary += f'\n{self.trace_marker(rows)} Tracciabilità · **{len(rows)}** {noun} su **{len(traced)}** Epic'
+        lines[summary_index:summary_index] = [summary, '']
+        validation = validation_start(release)
         identities = Counter((item.get('id'), item.get('qa_epic')) for item in items
                              if isinstance(item, dict) and isinstance(item.get('id'), str)
                              and isinstance(item.get('qa_epic'), str) and item['qa_epic'])
@@ -477,6 +673,10 @@ class Recap:
                 lines.append(f'- ATTENZIONE: coppia work item / QA Epic duplicata: {cell(pair[0])} / {cell(pair[1])}.')
         seen = set()
         other_allocations = {}
+        pl_lines = []
+        repo_notes = []
+        completed_notes = []
+        planned_items = []
         last_assignee = None
         for item in sorted(items, key=assignee_sort_key):
             if not isinstance(item, dict):
@@ -484,26 +684,54 @@ class Recap:
                 continue
             issue, epic = item.get('id'), item.get('qa_epic')
             issue_text = issue if isinstance(issue, str) and ISSUE.fullmatch(issue) else 'ATTENZIONE: id assente o non valido'
-            people, _, effort = planning_summary(item).rpartition(' · ')
+            planning = planning_summary(item, item_calendar(item))
+            people, _, effort = planning.rpartition(' · ')
             people = people.replace(' (TA)', '').replace(' (TM)', '')
+            effort = re.sub(r'^effort previsto: (.+)$', r'Effort previsto: **\1**', effort)
+            effort = effort[:1].upper() + effort[1:]
+            branch = item.get('branch') or f'feature/{epic}'
+            try:
+                names = repositories(item, legacy_default=True) if isinstance(branch, str) else ()
+            except ValueError:
+                names = ()
+            mismatch = self.repository_mismatch(item, epic, branch, names)
+            if mismatch:
+                other, evidence = mismatch
+                source = (f'Il manifest indica `{names[0]}`' if item.get('repo') else
+                          'Repository non specificato nel manifest')
+                proof = (f'La PR per `{cell(branch)}` è in `{other}`.' if '[Apri PR](' in evidence else
+                         f'Branch `{cell(branch)}` trovato in `{other}`.')
+                link = f' {cell(evidence)}' if '[Apri PR](' in evidence else ''
+                repo_notes.append(
+                    f'**🟠 Repository · {epic} · {issue_text} — {cell(people)}**\n'
+                    f'{source}. {proof} Verifica e aggiorna `repo: {other}` nel manifest.{link}')
+            if isinstance(issue, str) and issue in unplanned:
+                label = epic if isinstance(epic, str) and EPIC.fullmatch(epic) else 'QA Epic da definire o non valida'
+                pl_lines.append(f'**{label} · {issue_text} — {cell(people)}**')
+                pl_lines.append(cell(effort))
+                detail = schedule.summary(item, formatted=True, phase=release['status'])
+                pl_lines.extend(cell(value) for value in detail.splitlines())
+                pl_lines.extend(f'- {cell(value)}' for value in schedule.other_details(item))
+                pl_lines.append('')
+                continue
             assignee = assignee_sort_key(item)[:2]
             if assignee != last_assignee:
                 lines.extend([f'### Assegnatario: {cell(people)}', ''])
                 last_assignee = assignee
+            ambiguous = isinstance(issue, str) and self.schedule_counts[product, issue.upper()] > 1
             if not isinstance(epic, str) or not EPIC.fullmatch(epic):
-                extra = self.schedule.summary(item, self.schedule_counts[issue.upper()] > 1) if self.schedule and isinstance(issue, str) else ''
-                lines.append(f'- **{cell(issue_text)}:** {cell(planning_summary(item))}; QA Epic da definire o non valida' +
-                             (f'; {cell(extra)}' if extra else '') + '.')
+                extra = schedule.summary(item, ambiguous, formatted=True, phase=release['status'],
+                                         validation=validation) if schedule else ''
+                lines.append(f'- **{cell(issue_text)}:** {cell(planning)}; QA Epic da definire o non valida.')
+                lines.extend(cell(value) for value in extra.splitlines())
                 continue
-            effort = re.sub(r'^effort previsto: (.+)$', r'Effort previsto: **\1**', effort)
-            effort = effort[:1].upper() + effort[1:]
             block = [f'**{epic} · {cell(issue_text)} — {cell(people)}**']
             jira_status = self.jira_statuses.get(epic)
             block.append(f'Stato Jira: **{cell(jira_status["name"])}**.' if jira_status
                          else 'Stato Jira non disponibile.')
-            ambiguous = self.schedule_counts[issue.upper()] > 1 if isinstance(issue, str) else False
-            if self.schedule:
-                detail = self.schedule.summary(item, ambiguous, formatted=True)
+            if schedule:
+                detail = schedule.summary(item, ambiguous, formatted=True, phase=release['status'],
+                                          category=(jira_status or {}).get('category'), validation=validation)
                 detail_lines = detail.splitlines()
                 if detail_lines and detail_lines[0].startswith('pianificato '):
                     block.append(f'{cell(effort)} · {cell(detail_lines.pop(0))}')
@@ -511,51 +739,111 @@ class Recap:
                     block.append(cell(effort) + '.')
                 block.extend(cell(value) for value in detail_lines)
                 if not ambiguous:
-                    extra = self.schedule.other_details(item)
+                    extra = schedule.other_details(item)
                     if extra:
                         other_allocations[f'{epic} · {issue_text}'] = extra
             else:
                 block.append(cell(effort) + '.')
-            branch = item.get('branch') or f'feature/{epic}'
-            try:
-                names = repositories(item, legacy_default=True) if isinstance(branch, str) else ()
-            except ValueError:
-                names = ()
+            if epic in affected:
+                block.append(self.generation_alert(epic))
+                affected.discard(epic)
+            if epic in traced:
+                block.append(self.trace_alert(epic))
+                traced.discard(epic)
             if without_branch(item):
                 block.append('Verifica senza branch · PR e PST non previsti.')
                 pst = None
             else:
                 pst = self.pst_summary(epic, release['status'])
+            if pst and self.generation_issues.get(epic, {}).get('stage') == 'PST':
+                pst = pst.replace('PST disponibile', 'PST precedente').replace('[Apri PST]', '[Apri PST precedente]')
+            if mismatch:
+                block.append(f'🟠 {source}. {proof}')
+                names = (other,)
+            category = (jira_status or {}).get('category')
+            check_push = (schedule and not ambiguous and release['status'] == 'in-progress'
+                          and category == 'indeterminate' and schedule.preparation_today(item))
+            pst_errors = []
+            daily_activity = []
+            all_merged = bool(names)
             missing = []
             if not names and pst is not None:
                 block.append(f'repo o branch non valido; {cell(pst)}.')
+            started = (schedule and not ambiguous and release['status'] == 'in-progress'
+                       and (jira_status or {}).get('category') != 'done'
+                       and (schedule.preparation_start(item) or schedule.today) < schedule.today)
             for name in names:
                 multi = len(names) > 1
-                pr_text = self.pr_status(name, branch) if self.github else ''
-                if multi and pr_text == 'PR non presente':
-                    pr_text = self.merged_status(name, branch)
+                status = self.branch_status(name, branch)
+                if mismatch:
+                    pr_text = evidence
+                else:
+                    pr_text = self.pr_status(name, branch) if self.github else ''
+                    if pr_text == 'PR non presente' and (multi or started or check_push or category == 'done'):
+                        pr_text = self.merged_status(name, branch)
                 if pr_text == 'PR non presente':
                     missing.append(name)
                 merged = pr_text.startswith('PR integrata')
-                status = self.branch_status(name, branch)
+                all_merged = all_merged and merged
+                unresolved = (not multi and not item.get('repo') and not mismatch
+                              and not status.startswith('Presente') and pr_text == 'PR non presente')
+                if unresolved and self.github:
+                    repo_notes.append(f'**🟠 Repository · {epic} · {issue_text} — {cell(people)}**\n'
+                                      f'Repository non identificato. Verifica `repo` e il branch `{cell(branch)}` nel manifest.')
+                    block.append('🟠 Repository non identificato. Verifica il manifest prima di controllare i push.')
+                    continue
+                if category == 'done' and not merged and pr_text.startswith('PR '):
+                    reason = 'PR ancora aperta' if '[Apri PR](' in pr_text else 'nessuna PR integrata trovata'
+                    block.append(f'**🔴 Avanzamento · Jira completata, {reason} in `{name}`. '
+                                 'Verifica l’integrazione su develop.**')
+                    link = pr_text[pr_text.index('[Apri PR]'):] if '[Apri PR]' in pr_text else ''
+                    completed_notes.append(f'• **{epic} · {issue_text} — {cell(people)}** · '
+                                           f'{reason.capitalize()} in `{name}`. {cell(link)}'.rstrip())
                 if merged or status.startswith('Presente'):
                     branch_text = 'branch presente' if multi and not merged else ''
                 elif status.startswith('ATTENZIONE: branch assente'):
                     branch_text = f'branch `{cell(branch)}` non trovato in `{name}`'
                 else:
                     branch_text = f'branch QA in `{name}` non verificabile: {cell(status)}'
-                parts = [branch_text, pr_text] if multi else [branch_text, pr_text, pst]
+                if (epic not in self.generation_issues and epic not in self.trace_issues and pst == 'PST non disponibile' and release['status'] == 'in-progress'
+                        and not merged and '[Apri PR](' in pr_text and category != 'done'
+                        and self.branch_is_dedicated(name, branch)):
+                    index, _, _ = self.pr_index(name)
+                    prs = index.get(branch, [])
+                    if len(prs) == 1:
+                        details = diagnose_pr(self.git, self.checkout(name), prs[0].get('headRefOid'), epic)
+                        pst_errors.extend((f'`{name}` · ' if multi else '') + line for line in details)
+                parts = [branch_text, pr_text]
+                if not multi and not pst_errors and not (merged and pst == 'PST non disponibile'):
+                    parts.append(pst)
                 prefix = f'`{name}` · ' if multi else ''
                 block.append(prefix + '; '.join(cell(value) for value in parts if value) + '.')
                 if not merged and self.branch_activity and self.branch_is_dedicated(name, branch):
                     activity = self.branch_activity.summarize(name, branch)
-                    if activity is not None:
+                    if activity in NO_CONTRIBUTION and not status.startswith('Presente'):
+                        activity = None
+                    if activity is not None and not (check_push and not multi and activity == NO_PUSH):
                         block.append(activity)
-            if len(names) > 1:
+                    if check_push and not pr_text.startswith('NON DISPONIBILE'):
+                        daily_activity.append(activity)
+            if names and not ambiguous and ISSUE.fullmatch(issue_text):
+                planned_items.append(item)
+            if len(names) > 1 and not pst_errors and not (all_merged and pst == 'PST non disponibile'):
                 block.append(cell(pst) + '.')
+            if (check_push and daily_activity and len(daily_activity) == len(names)
+                    and all(value in NO_CONTRIBUTION for value in daily_activity)):
+                block.append('**🟠 Avanzamento · Preparazione prevista oggi. Al momento del recap '
+                             'non risultano nuovi commit pubblicati. Verifica l’avanzamento e pubblica '
+                             'le modifiche locali entro fine giornata.**')
             warning = None
-            if pst is not None:
-                warning = self.progress_warning(item, release['status'], 'PR non presente' if missing else '', ambiguous)
+            if pst_errors:
+                message = 'PST non disponibile. Verifica i tag Gherkin.'
+                if missing:
+                    message += ' PR non presente in ' + ', '.join(missing) + '.'
+                block.append(f'**🔴 Avanzamento · {message}**')
+                block.extend(pst_errors)
+            elif pst is not None and not all_merged:
+                warning = self.progress_warning(item, release['status'], 'PR non presente' if missing else '', ambiguous, product)
             if warning and missing and len(names) > 1:
                 warning = warning.replace('PR non presente', 'PR non presente in ' + ', '.join(missing))
             if warning:
@@ -564,14 +852,53 @@ class Recap:
             if identity not in seen:
                 lines.extend(block + [''])
                 seen.add(identity)
+        for epic in sorted(affected | traced):
+            lines.append(f'**{epic}**')
+            if epic in affected:
+                lines.append(self.generation_alert(epic))
+            if epic in traced:
+                lines.append(self.trace_alert(epic))
+            lines.append('')
         if not items:
-            lines.append('- Nessun work item nel manifest.')
+            lines.append('- Nessun work item da mostrare nel recap.')
         if other_allocations:
             lines += ['**Dettaglio altre allocazioni — escluse dal confronto**', '']
             for label, details in other_allocations.items():
                 lines.append(f'**{cell(label)}**')
                 lines.extend(f'- {cell(detail)}' for detail in details)
                 lines.append('')
+        if release_total:
+            lines += ['**Principal Lead · Riepilogo release**', '']
+            if schedule:
+                if unplanned:
+                    lines.append(f'**Attività da pianificare: {len(unplanned)}**. '
+                                 'Verifica le assegnazioni e aggiorna il calendario per le attività elencate sotto.')
+                else:
+                    lines.append('Nessuna attività da pianificare nel periodo verificato.')
+            else:
+                lines.append('Calendario non verificato. Il recap include anche le attività con avvio futuro.')
+            lines += ['', f'**Attività in release: {release_total}**',
+                      f'• Solo test di non regressione (NRT), fuori dal recap: **{nrt_count}**.']
+            if schedule:
+                lines.append(f'• Pianificate con avvio futuro, fuori dal recap: **{future_count}**.')
+                lines.append(f'• Nel recap di oggi: **{total}** '
+                             f'({total - len(unplanned)} nella sezione degli assegnatari e {len(unplanned)} da pianificare).')
+            else:
+                lines.append(f'• Nel recap di oggi: **{total}**.')
+            lines += ['', f'**Solo esecuzione: {len(execution_items)} su {release_total}** '
+                      f'({len(execution_items) - missing_size} con stima zero, {missing_size} senza stima).']
+            if execution_items:
+                lines.append('Il totale della release comprende già queste attività. '
+                             f'Quelle con soli test NRT sono **{execution_nrt}**.')
+            lines.append('')
+        if release['status'] == 'in-progress' and self.branch_activity and schedule:
+            lines.extend(contributor_summary(schedule, self.branch_activity, planned_items))
+        if repo_notes:
+            lines += ['**Repository da verificare nel manifest**', '', *repo_notes, '']
+        if pl_lines:
+            lines += ['**Attività da pianificare**', '', *pl_lines]
+        if completed_notes:
+            lines += ['**Attività completate da verificare**', '', *completed_notes, '']
         return lines + ['']
 
 
@@ -588,11 +915,13 @@ def main(argv=None):
     parser.add_argument('--slack-channel', default='C0CNVGFFP8T', help='ID canale Slack (default: canale di prova)')
     parser.add_argument('--schedule', action='store_true', help='Legge anche il calendario Google Sheets in sola lettura')
     parser.add_argument('--schedule-credentials', type=Path, help='JSON service account o drive-….env Gateboard (abilita il calendario)')
-    parser.add_argument('--spreadsheet', default='1_-IBpQp31oOWhu9NLKD-Z7tEwTemR9z2ac1P2wCu1EE')
-    parser.add_argument('--sheet', default='2026 Allocazione risorse')
+    parser.add_argument('--spreadsheet', help='Documento alternativo per il prodotto selezionato')
+    parser.add_argument('--sheet', help='Nome alternativo della scheda di allocazione')
     parser.add_argument('--schedule-from', type=date.fromisoformat, help='Limita il calendario da AAAA-MM-GG')
     parser.add_argument('--schedule-to', type=date.fromisoformat, help='Limita il calendario fino a AAAA-MM-GG')
     args = parser.parse_args(argv)
+    if args.spreadsheet and not args.product:
+        parser.error('--spreadsheet richiede --product per evitare di condividere il calendario fra prodotti')
     if args.release and (not args.product or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', args.release)):
         parser.error('--release richiede --product e un nome manifest valido')
     if args.schedule_from and args.schedule_to and args.schedule_from > args.schedule_to:
@@ -615,14 +944,19 @@ def main(argv=None):
             if not sys.stdin.isatty():
                 parser.error('--send-slack richiede SLACK_BOT_TOKEN o un terminale interattivo')
             token = getpass.getpass('Token del bot Slack (input nascosto): ')
-    schedule_data, schedule_warning = None, None
+    load_calendar = None
     if args.schedule or args.schedule_credentials:
-        from schedule import read_rows, Schedule
+        from schedule import DEFAULT_SHEET, SPREADSHEETS, read_rows, Schedule
         from zoneinfo import ZoneInfo
-        try:
+        today = datetime.now(ZoneInfo('Europe/Rome')).date()
+        sheet = args.sheet or DEFAULT_SHEET
+
+        @cache
+        def load_calendar(product):
+            spreadsheet = args.spreadsheet or SPREADSHEETS[product]
             people = []
             prefixes = {'PN', 'PIN'}
-            for path in sorted((repo / 'releases').glob('*/*.y*ml')):
+            for path in sorted((repo / 'releases' / product).glob('*.y*ml')):
                 try:
                     data = yaml.safe_load(path.read_text(encoding='utf-8'))
                     release = data.get('release', {}) if isinstance(data, dict) else {}
@@ -634,13 +968,17 @@ def main(argv=None):
                                 people.append(person['name'])
                 except (ValueError, AttributeError, TypeError, OSError, yaml.YAMLError):
                     continue
-            rows = read_rows(args.schedule_credentials, args.spreadsheet, args.sheet)
-            schedule_data = Schedule(rows, people, args.schedule_from, args.schedule_to,
-                                     datetime.now(ZoneInfo('Europe/Rome')).date(), prefixes)
-        except ValueError as exc:
-            schedule_warning = str(exc)
+            try:
+                rows = read_rows(args.schedule_credentials, spreadsheet, sheet)
+                schedule = Schedule(rows, people, args.schedule_from, args.schedule_to, today, prefixes)
+            except ValueError as exc:
+                return None, str(exc), None
+            source = (f'Calendario: [Allocazioni {product.upper()}]'
+                      f'(https://docs.google.com/spreadsheets/d/{spreadsheet}/edit) · {cell(sheet)}')
+            return schedule, None, source
+
     report = Recap(repo, paths, args.github, args.check_inputs,
-                   schedule_data, schedule_warning,
+                   load_calendar=load_calendar,
                    jira=args.jira or bool(os.getenv('JIRA_CLOUD_ID') and os.getenv('JIRA_API_TOKEN'))).render(args.product, args.release)
     print(report)
     if args.send_slack:

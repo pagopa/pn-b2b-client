@@ -8,10 +8,12 @@ from pathlib import Path
 import subprocess
 import sys
 
-import yaml
+from .run_cache import cached, count, read_yaml, sources
 
 sys.path.append(str(Path(__file__).resolve().parents[3]))
 from release_repositories import repositories
+
+from gherkin.errors import CompositeParserException
 
 from .core import parse_test_cases
 
@@ -20,8 +22,20 @@ class CollectionError(RuntimeError):
     pass
 
 
+class ContentError(CollectionError):
+    """Invalid scenario input, isolated from Git and infrastructure failures."""
+
+
+EPIC_ID = re.compile(r'QA-[0-9]+')
+
+
+def referenced_epics(content):
+    """Recover explicit work-item references when the Gherkin AST is unavailable."""
+    return {key for key in re.findall(r'@work-item:([^\s]+)', content) if EPIC_ID.fullmatch(key)}
+
+
 def validate_qa_epic(epic: str) -> None:
-    if not isinstance(epic, str) or not re.fullmatch(r'QA-[0-9]+', epic):
+    if not isinstance(epic, str) or not EPIC_ID.fullmatch(epic):
         raise CollectionError(f"Invalid QA Epic {epic!r}; expected QA-<number>")
 
 
@@ -49,7 +63,7 @@ def active_source_specs(repo: Path, *, primary_only: bool = False,
     for path in sorted((repo / 'releases').rglob('*')):
         if path.suffix not in {'.yaml', '.yml'}:
             continue
-        release = (yaml.safe_load(path.read_text(encoding='utf-8')) or {}).get('release', {})
+        release = read_yaml(path).get('release', {})
         if release.get('status') != 'in-progress':
             continue
         own: dict[str, set[tuple[str, str]]] = {}
@@ -80,6 +94,12 @@ def active_source_specs(repo: Path, *, primary_only: bool = False,
     return {epic: sorted(specs) for epic, specs in sorted(sources.items())}
 
 
+@cached
+def develop_revision(repo):
+    return collector_for(repo, '').git(
+        'rev-parse', '--verify', 'refs/remotes/origin/develop^{commit}').stdout.strip()
+
+
 def secondary_bases(repo: Path, specs: list[tuple[str, str]], primary: list[tuple[str, str]],
                     repo_paths: dict[str, Path] | None = None,
                     commits: dict[tuple[str, str], str] | None = None) -> dict[tuple[str, str], str]:
@@ -92,14 +112,13 @@ def secondary_bases(repo: Path, specs: list[tuple[str, str]], primary: list[tupl
                    for name, branch in primary}
     bases = {}
     for name, branch in sorted(selected.difference(primary)):
-        collector = ScenarioCollector(source_path(repo, name, repo_paths), '')
+        collector = collector_for(source_path(repo, name, repo_paths), '')
         if commits is None:
             head = collector.resolve(branch)
             develop = collector.resolve('develop')
         else:
             head = commits[name, branch]
-            develop = commits.get((name, 'develop')) or collector.git(
-                'rev-parse', '--verify', 'refs/remotes/origin/develop^{commit}').stdout.strip()
+            develop = commits.get((name, 'develop')) or develop_revision(collector.repo)
         bases[name, branch] = collector.git('merge-base', develop, head).stdout.strip()
     return bases
 
@@ -119,7 +138,7 @@ def collect_from_sources(repo: Path, epic: str, specs: list[tuple[str, str]],
         source_repo = source_path(repo, name, repo_paths)
         if not source_repo.is_dir():
             raise CollectionError(f"Repository '{name}' not found at {source_repo}")
-        collector = ScenarioCollector(source_repo, pattern)
+        collector = collector_for(source_repo, pattern)
         if commits is not None:
             collector.refs.update({branch: commits[name, branch] for branch in branches})
         branch_bases = {branch: base for (repository, branch), base in bases.items() if repository == name}
@@ -136,7 +155,7 @@ def collect_from_sources(repo: Path, epic: str, specs: list[tuple[str, str]],
                     contributors=sorted(set(previous.contributors + case.contributors)),
                     last_change_authors=sorted(set(previous.last_change_authors + case.last_change_authors)))
             else:
-                raise CollectionError(f"{epic} · {case.test_id}: divergent scenario versions across repositories "
+                raise ContentError(f"{epic} · {case.test_id}: divergent scenario versions across repositories "
                                       f"{previous.sources[0]['repo']} and {name or repo.name}")
     return [selected[key] for key in sorted(selected)]
 
@@ -144,6 +163,26 @@ def collect_from_sources(repo: Path, epic: str, specs: list[tuple[str, str]],
 def semantic_fingerprint(content):
     data = json.dumps(content, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(data.encode('utf-8')).hexdigest()
+
+
+@cached
+def collector_for(repo, pattern):
+    return ScenarioCollector(repo, pattern)
+
+
+@cached(hits="git_hits")
+def git_read(repo, args, allowed):
+    return run_git(repo, args, allowed)
+
+
+def run_git(repo, args, allowed, input=None, binary=False):
+    count('git')
+    result = subprocess.run(['git', '-C', str(repo), *args], input=input,
+                            capture_output=True, text=not binary)
+    if result.returncode not in allowed:
+        message = result.stderr.decode('utf-8', errors='replace') if binary else result.stderr
+        raise CollectionError(message.strip() or f"git {' '.join(args)} failed")
+    return result
 
 
 class ScenarioCollector:
@@ -166,12 +205,10 @@ class ScenarioCollector:
         self.checked_history = False
 
     def git(self, *args, allowed=(0,), input=None, binary=False):
-        result = subprocess.run(['git', '-C', str(self.repo), *args], input=input,
-                                capture_output=True, text=not binary)
-        if result.returncode not in allowed:
-            message = result.stderr.decode('utf-8', errors='replace') if binary else result.stderr
-            raise CollectionError(message.strip() or f"git {' '.join(args)} failed")
-        return result
+        # Only immutable reads on selected revisions. Batch reads already use blob_ids.
+        if input is None and not binary and args[0] in {'merge-base', 'diff', 'grep', 'show', 'ls-tree'}:
+            return git_read(self.repo, args, allowed)
+        return run_git(self.repo, args, allowed, input, binary)
 
     def resolve(self, branch):
         if branch not in self.refs:
@@ -235,14 +272,15 @@ class ScenarioCollector:
             return []
         if oid not in self.parsed_blobs:
             try:
+                count('parsed')
                 cases = parse_test_cases(self.blob_contents[oid].decode('utf-8'), self.pattern, defer_ids=True)
                 self.parsed_blobs[oid] = cases
                 versions = {}
                 for case in cases:
                     versions.setdefault(case.test_id, set()).add(self.fingerprint(case))
                 self.blob_versions[oid] = versions
-            except Exception as exc:
-                raise CollectionError(f"Cannot parse {commit}:{path}: {exc}") from exc
+            except (ValueError, CompositeParserException) as exc:
+                raise ContentError(f"Cannot parse {commit}:{path}: {exc}") from exc
         return self.parsed_blobs[oid]
 
     def changed_paths(self, commit, base, paths):
@@ -260,6 +298,8 @@ class ScenarioCollector:
 
     def index(self, commit, base=None):
         key = commit, base
+        if key in self.indexes:
+            count('index_hits')
         if key not in self.indexes:
             files = self.git('grep', '-l', '-z', '-F', '-e', '@work-item:', commit,
                              '--', '*.feature', allowed=(0, 1)).stdout
@@ -271,10 +311,10 @@ class ScenarioCollector:
                 try:
                     inherited = self.inherited(base, path)
                     cases = self.snapshot(commit, path)
-                except CollectionError as exc:
+                except ContentError as exc:
                     # A malformed file affects only the QA Epics it references.
                     content = self.blob_contents[self.blob_ids[commit, path]].decode('utf-8', errors='replace')
-                    for epic in re.findall(r'@work-item:([^\s]+)', content):
+                    for epic in referenced_epics(content):
                         errors.setdefault(epic, []).append(str(exc))
                     continue
                 for case in cases:
@@ -401,12 +441,13 @@ class ScenarioCollector:
         candidates = {}
         for branch in sorted(set(branches)):
             commit = self.resolve(branch)
+            sources(self.repo, [commit])
             base = (bases or {}).get(branch)
             if commit == base:
                 continue
             index = self.index(commit, base)
             if epic in self.index_errors[commit, base]:
-                raise CollectionError('\n'.join(self.index_errors[commit, base][epic]))
+                raise ContentError('\n'.join(self.index_errors[commit, base][epic]))
             for case, path in index.get(epic, []):
                 candidates.setdefault(case.test_id, []).append((case, branch, commit, path))
         selected, conflicts = [], []
@@ -438,5 +479,5 @@ class ScenarioCollector:
                     {'branch': branch, 'commit': commit, 'path': path}
                     for _, branch, commit, path in winner]))
         if conflicts:
-            raise CollectionError('\n\n'.join(conflicts))
+            raise ContentError('\n\n'.join(conflicts))
         return selected

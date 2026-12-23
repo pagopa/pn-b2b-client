@@ -2,7 +2,13 @@ name: Generate Xray
 
 on:
   workflow_call:
+    outputs:
+      blocked:
+        value: ${{ jobs.synchronize.outputs.blocked }}
     inputs:
+      validated_epics:
+        required: true
+        type: string
       automatic_sync:
         required: true
         type: boolean
@@ -39,6 +45,8 @@ concurrency:
 
 jobs:
   synchronize:
+    outputs:
+      blocked: ${{ steps.sync.outputs.blocked }}
     if: >-
       inputs.automatic_sync ||
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop' &&
@@ -72,7 +80,9 @@ jobs:
         run: python -m pip install -r tools/generators/pst/requirements.txt -r tools/generators/xray/requirements.txt
 
       - name: Synchronize manual Tests
+        id: sync
         env:
+          VALIDATED_EPICS: ${{ inputs.validated_epics }}
           EVENT_NAME: ${{ github.event_name }}
           QA_EPIC: ${{ inputs.qa_epic }}
           AUTOMATIC_SYNC: ${{ inputs.automatic_sync }}

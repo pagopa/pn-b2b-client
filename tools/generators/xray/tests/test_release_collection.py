@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 from unittest.mock import patch
@@ -83,6 +84,110 @@ class ReleaseCollectionTests(unittest.TestCase):
         self.commit(self.repo, "invalid new manual case")
         with self.assertRaisesRegex(CollectionError, "ID in brackets: Additional"):
             collect_release(self.repo, "QA-123")
+
+    def test_missing_manual_tag_is_reported_on_own_branch_only(self):
+        manifest = self.repo / "releases/product/1.yaml"
+        manifest.write_text(manifest.read_text() + "    - qa_epic: QA-456\n      branch: feature/other\n")
+        self.git(self.repo, "checkout", "-b", "feature/other")
+        (self.repo / "bad.feature").write_text("Feature: F\n @manual\n Scenario: [BAD] Missing\n  Then ok\n")
+        self.commit(self.repo, "missing tag")
+        with self.assertRaisesRegex(CollectionError, "needs @work-item"):
+            collect_release(self.repo, "QA-456")
+        group, = collect_release(self.repo, "QA-123")["test_sets"]
+        self.assertEqual(len(group["tests"]), 2)
+        self.assertEqual(group["unassigned"], ["[BAD] Missing"])
+
+    def test_invalid_manual_syntax_on_shared_primary_branch(self):
+        manifest = self.repo / "releases/product/1.yaml"
+        manifest.write_text(manifest.read_text() + "    - qa_epic: QA-456\n      branch: feature/local\n")
+        self.git(self.repo, "checkout", "feature/local")
+        (self.repo / "bad.feature").write_text("Feature: F\n @manual @work-item:QA-456\n Given broken\n")
+        self.commit(self.repo, "malformed manual file on shared branch")
+        with self.assertRaisesRegex(CollectionError, "Invalid manual feature"):
+            collect_release(self.repo, "QA-456")
+        group, = collect_release(self.repo, "QA-123")["test_sets"]
+        self.assertEqual(len(group["tests"]), 2)
+        self.assertEqual(group["unassigned"], ["bad.feature"])
+
+    def test_invalid_manual_syntax_on_another_branch_protects_deletions(self):
+        manifest = self.repo / "releases/product/1.yaml"
+        manifest.write_text(manifest.read_text() + "    - qa_epic: QA-456\n      branch: feature/other\n")
+        self.git(self.repo, "checkout", "-b", "feature/other")
+        (self.repo / "bad.feature").write_text("Feature: F\n @manual @work-item:QA-456\n Given broken\n")
+        self.commit(self.repo, "invalid syntax")
+        with self.assertRaisesRegex(CollectionError, "Invalid manual feature"):
+            collect_release(self.repo, "QA-456")
+        group, = collect_release(self.repo, "QA-123")["test_sets"]
+        self.assertEqual(len(group["tests"]), 2)
+        self.assertEqual(group["unassigned"], ["bad.feature"])
+
+    def test_trace_findings_exclude_manual_only_and_preserve_pst_error(self):
+        directory = self.repo.parent
+        source = directory / "pst.json"
+        outputs = directory / "outputs"
+        row = dict(reason="missing", manual=False, repository="qe_suit", branch="feature/one",
+                   path="login.feature", scenario="[A] login")
+        trace = {"QA-1": [row], "QA-2": [dict(row, manual=True)], "QA-3": [row]}
+        source.write_text(json.dumps({"snapshot": "same", "issues": {"QA-3": "duplicate"}, "trace": trace}))
+        with (
+            patch("issues.warn") as warning,
+            patch.dict(os.environ, {"PST_VALIDATION_FILE": str(source), "PST_OUTPUT_DIR": str(directory),
+                                    "GITHUB_RUN_ID": "42", "GITHUB_OUTPUT": str(outputs)}),
+            patch("validate_release.active_source_specs", return_value=dict.fromkeys(trace, [])),
+            patch("validate_release.resolve_pr_revisions", return_value={}),
+            patch("validate_release.revision_fingerprint", return_value="same"),
+            patch("validate_release.collect_release", return_value={"test_sets": []}),
+        ):
+            self.assertEqual(validate(self.repo, use_pr_sources=True), 0)
+            report = json.loads((directory / 'generation-issues.json').read_text())
+            self.assertIn("validated_epics=QA-1\n", outputs.read_text())
+            self.assertTrue(any("QA-1 · @work-item mancante" in call.args[0]
+                                for call in warning.call_args_list))
+            self.assertEqual(report["QA-1"]["trace"], [row])
+            self.assertEqual(report["QA-2"]["stage"], "Validazione Xray")
+            self.assertEqual(report["QA-3"]["stage"], "PST")
+            self.assertEqual(report["QA-3"]["trace"], [row])
+
+    def test_cached_manual_collection_is_identical(self):
+        from pst_generator.run_cache import phase
+        from preview import Parser
+        original = collect_release(self.repo)
+        with phase("manual"), patch("preview.Parser", wraps=Parser) as parser:
+            self.assertEqual(collect_release(self.repo), original)
+            self.assertEqual(parser.call_count, 2)
+            self.assertEqual(collect_release(self.repo), original)
+            self.assertEqual(parser.call_count, 2)
+        self.assertEqual(len(original["test_sets"][0]["tests"]), 2)
+
+    def test_partial_validation_pins_only_valid_epics_and_clears_fixed_issues(self):
+        from pst_generator.collection import ContentError
+        directory = self.repo.parent
+        source = directory / "pst.json"
+        report = directory / "generation-issues.json"
+        outputs = directory / "outputs"
+        source.write_text(json.dumps({"snapshot": "same", "issues": {"QA-1": "duplicate"}}))
+        good = {"test_sets": [{"tests": []}]}
+        with (
+            patch("issues.warn") as warning,
+            patch.dict(os.environ, {"PST_VALIDATION_FILE": str(source), "PST_OUTPUT_DIR": str(directory),
+                                    "GITHUB_RUN_ID": "42", "GITHUB_OUTPUT": str(outputs)}),
+            patch("validate_release.active_source_specs", return_value={"QA-1": [], "QA-2": [], "QA-3": []}),
+            patch("validate_release.resolve_pr_revisions", return_value={}),
+            patch("validate_release.revision_fingerprint", return_value="same"),
+            patch("validate_release.collect_release", side_effect=[ContentError("bad tag"), good]) as collect,
+        ):
+            self.assertEqual(validate(self.repo, use_pr_sources=True), 0)
+            self.assertEqual(set(json.loads(report.read_text())), {"QA-1", "QA-2"})
+            self.assertEqual(warning.call_count, 2)
+            self.assertIn("validated_epics=QA-3\n", outputs.read_text())
+            source.write_text(json.dumps({"snapshot": "same", "issues": {}}))
+            collect.side_effect = CollectionError("git failed")
+            with self.assertRaisesRegex(CollectionError, "git failed"):
+                validate(self.repo, use_pr_sources=True)
+            self.assertEqual(len(json.loads(report.read_text())), 2)
+            collect.side_effect = [good] * 3
+            self.assertEqual(validate(self.repo, use_pr_sources=True), 0)
+            self.assertEqual(json.loads(report.read_text()), {})
 
     def test_tag_removal_preserves_scenario_identity(self):
         self.git(self.repo, "checkout", "feature/local")

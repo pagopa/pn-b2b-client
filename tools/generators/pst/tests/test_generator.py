@@ -13,6 +13,24 @@ def parse_test_case(source: str, pattern: str):
 
 class GeneratorTest(unittest.TestCase):
 
+    def test_sections_separate_same_named_rules_and_keep_interleaved_scenarios_together(self):
+        source = """Feature: F
+  Rule: R
+    Scenario: [A] First
+      Then ok
+    Scenario: [C] Third
+      Then ok
+  Rule: R
+    Scenario: [B] Second
+      Then ok
+"""
+        cases = parse_test_cases(source, r"\[([^\]]+)\]")
+        markdown = render_document(sorted(cases, key=lambda case: case.test_id))
+        headings = [line for line in markdown.splitlines() if line.startswith("###")]
+        self.assertEqual(headings, ["### Regola di business 01", "#### A", "#### C",
+                                    "### Regola di business 02", "#### B"])
+        self.assertEqual(markdown.count("<summary>Tracciabilità</summary>"), 3)
+
     def test_comments_do_not_interrupt_scenario_description(self):
         source = ('Feature: Example\n'
                   '  Scenario: [CASE_1] Description\n'

@@ -56,6 +56,7 @@ def visual_blocks(markdown):
     """Use native dividers and headers, rather than same-weight text headings."""
     pattern = (r'(?m)^(### Assegnatario: [^\n]+|'
                r'\*\*Dettaglio altre allocazioni — escluse dal confronto\*\*|'
+               r'\*\*Principal Lead · Riepilogo release\*\*|'
                r'\*\*Contesto del recap\*\*|'
                r'\*\*Generatori — ultime esecuzioni su develop\*\*)$')
     parts = re.split(pattern, markdown)
@@ -190,8 +191,30 @@ def release_threads(markdown):
                          'siano presenti nell’SDP e che le informazioni siano corrette.')
             else:
                 root += '\n\nSDP: ' + sdp
-        attention = sum(block.count('**Da attenzionare:') for block in blocks)
-        root += (f'\n\nAvvisi di avanzamento: **{attention}** · Recap completo nel thread'
+        if blocks and blocks[0].startswith('Work item: **'):
+            root += '\n\n' + blocks.pop(0)
+        unavailable = blocks and blocks[0].startswith('Calendario NON DISPONIBILE:')
+        skipped = blocks and blocks[0] == 'Calendario non richiesto.'
+        alerts = re.findall(r'(?m)^\*\*([🔴🟠]) (Pianificazione|Avanzamento|Repository|Generazione|Tracciabilità) · ', '\n'.join(blocks))
+        planning = sum(area == 'Pianificazione' for _, area in alerts)
+        critical = sum(marker == '🔴' for marker, _ in alerts)
+        legacy = sum(block.count('**Da attenzionare:') for block in blocks)
+        repositories = sum(area == 'Repository' for _, area in alerts)
+        generation = sum(area in ('Generazione', 'Tracciabilità') for _, area in alerts)
+        progress = len(alerts) - planning - repositories - generation + legacy
+        if unavailable or skipped:
+            reason = '⚠️ Calendario non disponibile' if unavailable else 'Calendario non richiesto'
+            if progress:
+                root += (f'\n\n{reason}. Controlli basati sulle date non eseguiti.'
+                         f'\nAvvisi di avanzamento su GitHub: **{progress}**')
+            else:
+                root += f'\n\n{reason}. Controlli di pianificazione e avanzamento non eseguiti.'
+        else:
+            root += (f'\n\n🔴 Criticità: **{critical}** · 🟠 Warning: **{len(alerts) - critical + legacy}**'
+                     f'\nAvvisi di pianificazione: **{planning}** · Avvisi di avanzamento: **{progress}**')
+        if repositories:
+            root += f'\n🟠 Repository da verificare nel manifest: **{repositories}**'
+        root += ('\nRecap completo nel thread'
                  '\n\n**Per lo stand-up**\nUsa il recap come riferimento per il tuo aggiornamento '
                  'e segnala eventuali discrepanze o punti da discutere.')
         if context:

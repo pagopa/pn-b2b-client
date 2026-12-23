@@ -9,6 +9,10 @@ from gherkin.parser import Parser
 from gherkin.token_scanner import TokenScanner
 
 
+def _format_clauses(clauses: list[str]) -> list[str]:
+    return [f"• {clause}" for clause in clauses] if len(clauses) > 1 else clauses
+
+
 def manual_steps(scenario: dict) -> list[dict]:
     """Group Gherkin setup, operation and assertions into Xray-style steps."""
     result = []
@@ -31,25 +35,25 @@ def manual_steps(scenario: dict) -> list[dict]:
         if phase == "Given":
             if result:
                 raise ValueError(f"Given after an action cannot be converted in {scenario['name']}")
-            setup.append(text)
-            setup.extend(details)
+            setup.append("\n".join([text, *details]))
         elif phase == "When":
-            if keyword == "When" or current is None:
-                current = {"action": text, "data": list(setup), "expected_result": ""}
+            if keyword == "When":
+                current = {"action": [text], "data": _format_clauses(setup), "expected_result": ""}
                 result.append(current)
-                setup.clear()
+                setup = []
             else:
-                current["action"] += "\n" + text
+                current["action"].append(text)
             current["data"].extend(details)
         elif phase == "Then":
             if current is None:
-                current = {"action": "Verify the outcome", "data": list(setup),
-                           "expected_result": ""}
+                # A verification without a pending When never repeats the action.
+                current = {"action": ["-"], "data": _format_clauses(setup) or ["-"]}
                 result.append(current)
-                setup.clear()
-            current["expected_result"] += ("\n" if current["expected_result"] else "") + text
-            if details:
-                current["expected_result"] += "\n" + "\n".join(details)
+                setup = []
+            current["expected_result"] = "\n".join([text, *details])
+            current = None
+    for item in result:
+        item["action"] = "\n".join(_format_clauses(item["action"]))
     if not result and setup:
         raise ValueError(f"Manual scenario contains only preconditions: {scenario['name']}")
     if not result:
@@ -57,8 +61,13 @@ def manual_steps(scenario: dict) -> list[dict]:
     return result
 
 
-def preview(source: str, *, target_epic=None, inherited=None) -> dict | None:
-    document = Parser().parse(TokenScanner(source))
+def parse_document(source):
+    return Parser().parse(TokenScanner(source))
+
+
+def preview(source: str, *, target_epic=None, inherited=None, unassigned=None, document=None) -> dict | None:
+    if document is None:
+        document = parse_document(source)
     feature = document.get("feature")
     if not feature:
         raise ValueError("Input does not contain a Feature")
@@ -70,8 +79,19 @@ def preview(source: str, *, target_epic=None, inherited=None) -> dict | None:
     for index, child in enumerate(feature["children"]):
         if "rule" in child:
             rule = child["rule"]
-            if any("@manual" in {tag["name"] for tag in nested.get("scenario", {}).get("tags", [])}
-                   for nested in rule.get("children", [])):
+            rule_tags = feature_tags | {tag["name"] for tag in rule.get("tags", [])}
+            for nested in rule.get("children", []):
+                if "scenario" not in nested:
+                    continue
+                names = rule_tags | {tag["name"] for tag in nested["scenario"].get("tags", [])}
+                if "@manual" not in names:
+                    continue
+                owners = {tag.removeprefix("@work-item:") for tag in names if re.fullmatch(r"@work-item:QA-[0-9]+", tag)}
+                if target_epic and owners and target_epic not in owners:
+                    continue
+                if not owners and unassigned is not None:
+                    unassigned.append(nested["scenario"]["name"])
+                    continue
                 raise ValueError(f"Manual scenarios inside Rule are not supported yet: {rule['name']}")
             continue
         scenario = child.get("scenario")
@@ -84,6 +104,12 @@ def preview(source: str, *, target_epic=None, inherited=None) -> dict | None:
             continue
         work_items = {tag.removeprefix("@work-item:") for tag in feature_tags | tags
                       if tag.startswith("@work-item:")}
+        # A secondary branch can contribute to several Epics. A missing tag
+        # belongs in its owner's diagnostics, never infer a deletion elsewhere.
+        if (unassigned is not None and target_epic not in work_items
+                and (not work_items or any(not re.fullmatch(r"QA-[0-9]+", key) for key in work_items))):
+            unassigned.append(scenario["name"])
+            continue
         for epic in work_items:
             if not re.fullmatch(r"QA-[0-9]+", epic):
                 raise ValueError(f"Invalid QA Epic {epic!r}; expected QA-<number>")
