@@ -595,6 +595,30 @@ class RecapTest(unittest.TestCase):
             for unwanted in ('example.invalid', '@U123', '@here', '@everyone', '@channel'):
                 self.assertNotIn(unwanted, text)
 
+    def test_trace_only_has_own_counter_and_safe_diagnostic(self):
+        from slack_payload import release_threads, slack_text
+        self.output()
+        self.git('switch', '-q', 'output')
+        row = dict(path='file.feature', scenario='[CASE_A] [reset](https://example.invalid)',
+                   reason='missing', manual=False, repository='qe_suit', branch='feature/QA-123')
+        (self.repo / 'generation-issues.json').write_text(json.dumps({
+            'QA-123': {'run': '42', 'trace': [row]}}))
+        self.git('add', 'generation-issues.json')
+        self.git('commit', '-qm', 'trace')
+        self.git('update-ref', 'refs/remotes/origin/pst-output', 'HEAD')
+        self.git('switch', '-q', 'develop')
+        recap = Recap(self.repo)
+        text = recap.render()
+        thread, = release_threads(text)
+        self.assertIn('🟠 Tracciabilità · **1** scenario su **1** Epic', thread['root'])
+        self.assertNotIn('Anomalie PST', text)
+        self.assertNotIn('example.invalid', slack_text(text))
+        self.assertIn('file.feature · [CASE_A]', text)
+        self.assertIn('actions/runs/42', text)
+        self.assertEqual(text.count('CASE_A'), 1)
+        recap.trace_issues['QA-123']['trace'][0]['reason'] = 'malformed'
+        self.assertIn('🔴 Tracciabilità', recap.render())
+
     def test_generation_alert_in_thread_and_summary(self):
         from slack_payload import release_threads
         self.output()

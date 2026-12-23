@@ -109,6 +109,44 @@ class ReleaseCollectionTests(unittest.TestCase):
         self.assertEqual(len(group["tests"]), 2)
         self.assertEqual(group["unassigned"], ["bad.feature"])
 
+    def test_trace_findings_exclude_manual_only_and_preserve_pst_error(self):
+        directory = self.repo.parent
+        source = directory / "pst.json"
+        outputs = directory / "outputs"
+        row = dict(reason="missing", manual=False, repository="qe_suit", branch="feature/one",
+                   path="login.feature", scenario="[A] login")
+        trace = {"QA-1": [row], "QA-2": [dict(row, manual=True)], "QA-3": [row]}
+        source.write_text(json.dumps({"snapshot": "same", "issues": {"QA-3": "duplicate"}, "trace": trace}))
+        with (
+            patch("issues.warn") as warning,
+            patch.dict(os.environ, {"PST_VALIDATION_FILE": str(source), "PST_OUTPUT_DIR": str(directory),
+                                    "GITHUB_RUN_ID": "42", "GITHUB_OUTPUT": str(outputs)}),
+            patch("validate_release.active_source_specs", return_value=dict.fromkeys(trace, [])),
+            patch("validate_release.resolve_pr_revisions", return_value={}),
+            patch("validate_release.revision_fingerprint", return_value="same"),
+            patch("validate_release.collect_release", return_value={"test_sets": []}),
+        ):
+            self.assertEqual(validate(self.repo, use_pr_sources=True), 0)
+            report = json.loads((directory / 'generation-issues.json').read_text())
+            self.assertIn("validated_epics=QA-1\n", outputs.read_text())
+            self.assertTrue(any("QA-1 · @work-item mancante" in call.args[0]
+                                for call in warning.call_args_list))
+            self.assertEqual(report["QA-1"]["trace"], [row])
+            self.assertEqual(report["QA-2"]["stage"], "Validazione Xray")
+            self.assertEqual(report["QA-3"]["stage"], "PST")
+            self.assertEqual(report["QA-3"]["trace"], [row])
+
+    def test_cached_manual_collection_is_identical(self):
+        from pst_generator.run_cache import phase
+        from preview import Parser
+        original = collect_release(self.repo)
+        with phase("manual"), patch("preview.Parser", wraps=Parser) as parser:
+            self.assertEqual(collect_release(self.repo), original)
+            self.assertEqual(parser.call_count, 2)
+            self.assertEqual(collect_release(self.repo), original)
+            self.assertEqual(parser.call_count, 2)
+        self.assertEqual(len(original["test_sets"][0]["tests"]), 2)
+
     def test_partial_validation_pins_only_valid_epics_and_clears_fixed_issues(self):
         from pst_generator.collection import ContentError
         directory = self.repo.parent
@@ -118,6 +156,7 @@ class ReleaseCollectionTests(unittest.TestCase):
         source.write_text(json.dumps({"snapshot": "same", "issues": {"QA-1": "duplicate"}}))
         good = {"test_sets": [{"tests": []}]}
         with (
+            patch("issues.warn") as warning,
             patch.dict(os.environ, {"PST_VALIDATION_FILE": str(source), "PST_OUTPUT_DIR": str(directory),
                                     "GITHUB_RUN_ID": "42", "GITHUB_OUTPUT": str(outputs)}),
             patch("validate_release.active_source_specs", return_value={"QA-1": [], "QA-2": [], "QA-3": []}),
@@ -127,6 +166,7 @@ class ReleaseCollectionTests(unittest.TestCase):
         ):
             self.assertEqual(validate(self.repo, use_pr_sources=True), 0)
             self.assertEqual(set(json.loads(report.read_text())), {"QA-1", "QA-2"})
+            self.assertEqual(warning.call_count, 2)
             self.assertIn("validated_epics=QA-3\n", outputs.read_text())
             source.write_text(json.dumps({"snapshot": "same", "issues": {}}))
             collect.side_effect = CollectionError("git failed")

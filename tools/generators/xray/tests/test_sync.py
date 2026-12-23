@@ -459,9 +459,11 @@ class SynchronizationTests(unittest.TestCase):
             patch("sync.revision_fingerprint", return_value="pinned"),
             patch("sync.JiraClient"), patch("sync.post", return_value="token"),
             patch("sync.collect_release", return_value={"test_sets": [{"tests": []}]}) as collect,
+            patch("issues.warn") as warning,
             patch("sync.synchronize", side_effect=[SyncBlocked("Test Done"), None]),
         ):
             self.assertEqual(main(), 0)
+            warning.assert_called_once_with("QA-1 · Xray · Test Done")
             self.assertEqual([call.args[1] for call in collect.call_args_list], ["QA-1", "QA-3"])
             self.assertEqual(output.read_text(), 'blocked={"QA-1": "Test Done"}\n')
             for invalid in ("", "QA-999"):

@@ -37,6 +37,51 @@ class CollectionTest(unittest.TestCase):
         self.assertIn('PST non previsto', result.stdout)
         self.assertFalse((self.repo / 'pst/pst_QA-123.md').exists())
 
+    def test_changed_scenarios_only_and_inherited_traceability(self):
+        from pst_generator.traceability import changed_findings
+        path = self.repo / 'legacy.feature'
+        old = '  Scenario: [OLD] Legacy\n    Then done\n'
+        path.write_text('Feature: F\n' + old + '  Scenario: [EDIT] Existing\n    Then old\n')
+        self.commit('legacy')
+        base = self.git('rev-parse', 'HEAD')
+        path.write_text('Feature: F\n Rule: New heading\n' + old + """
+  Scenario: [EDIT] Existing
+    Then changed
+  @ignore
+  Scenario: No identifier
+    Then ignored
+  @manual @work-item:/QA-123
+  Scenario: [BAD] Wrong tag
+    Then ok
+  @work-item:QA-456
+  Rule: Tagged
+    Scenario Outline: [GOOD] Inherits
+      Then <result>
+      Examples:
+        | result |
+        | ok |
+""")
+        (self.repo / 'tagged.feature').write_text('@work-item:QA-456\nFeature: G\n' + old)
+        self.commit('change')
+        rows = list(changed_findings(self.collector(), base, self.git('rev-parse', 'HEAD')))
+        self.assertEqual([(r['scenario'], r['reason'], r['manual']) for r in rows], [
+            ('[EDIT] Existing', 'missing', False), ('No identifier', 'missing', False),
+            ('[BAD] Wrong tag', 'malformed', True)])
+
+    def test_phase_cache_is_discarded_after_exit(self):
+        from pst_generator.run_cache import phase, read_yaml
+        from pst_generator.collection import collector_for
+        config = self.repo / 'settings.yaml'
+        config.write_text('version: 1')
+        with phase('one'):
+            first = collector_for(self.repo, '')
+            self.assertIs(first, collector_for(self.repo, ''))
+            self.assertEqual(read_yaml(config)['version'], 1)
+        config.write_text('version: 2')
+        with phase('two'):
+            self.assertIsNot(first, collector_for(self.repo, ''))
+            self.assertEqual(read_yaml(config)['version'], 2)
+
     def test_legacy_empty_repo_defaults_to_primary_repository(self):
         release = self.repo / 'releases/product/1.yaml'
         release.parent.mkdir(parents=True)

@@ -145,6 +145,7 @@ class Recap:
             self.pst_ref = None
 
         self.generation_issues = {}
+        self.trace_issues = {}
         if self.pst_ref:
             for filename in ('xray-blocks.json', 'generation-issues.json'):
                 try:
@@ -154,23 +155,56 @@ class Recap:
                 try:
                     data = json.loads(raw)
                     for key, issue in data.items():
-                        if (EPIC.fullmatch(key) and isinstance(issue, dict)
-                                and issue.get('stage') in ('PST', 'Validazione Xray', 'Xray')
-                                and isinstance(issue.get('message'), str)
+                        if not (EPIC.fullmatch(key) and isinstance(issue, dict)
                                 and re.fullmatch(r'[0-9]+', str(issue.get('run')))):
+                            continue
+                        trace = issue.get('trace')
+                        if isinstance(trace, list) and trace and all(
+                                isinstance(row, dict) and row.get('reason') in ('missing', 'malformed')
+                                and isinstance(row.get('manual'), bool)
+                                and all(isinstance(row.get(field), str)
+                                        for field in ('path', 'scenario', 'repository', 'branch'))
+                                for row in trace):
+                            self.trace_issues[key] = issue
+                        if (issue.get('stage') in ('PST', 'Validazione Xray', 'Xray')
+                                and isinstance(issue.get('message'), str)):
                             self.generation_issues[key] = issue
                 except (ValueError, AttributeError, TypeError):
                     print(f'Diagnostica non leggibile: {filename}', file=sys.stderr)
 
-    def generation_alert(self, epic):
-        issue = self.generation_issues[epic]
+    @staticmethod
+    def diagnostic_text(text):
         # slack_text converts Markdown links even inside code spans. Remove URLs
         # first, then keep the diagnostic on its own line, away from the trusted link.
         message = re.sub(r'(?i)(?:[a-z][a-z0-9+.-]*://|www\.)[^\s)\]<>|]*',
-                         'URL omesso', issue['message'][:500])
+                         'URL omesso', text[:500])
         message = re.sub(r'[^\w .,À-ÿ:/@\[\]()+·-]', ' ', message)
         message = re.sub(r'@(?!(?:manual|work-item)\b)', '', message)
-        message = ' '.join(message.split()).replace('](', '] (') or 'Verifica il log della run'
+        return ' '.join(message.split()).replace('](', '] (') or 'Verifica il log della run'
+
+    @staticmethod
+    def trace_marker(rows):
+        return '🔴' if any(r['manual'] or r['reason'] == 'malformed' for r in rows) else '🟠'
+
+    def trace_alert(self, epic):
+        issue = self.trace_issues[epic]
+        rows = issue['trace']
+        count = len(rows)
+        label = 'scenario da verificare' if count == 1 else 'scenari da verificare'
+        lines = [f'**{self.trace_marker(rows)} Tracciabilità · {count} {label}**']
+        for row in rows[:8]:
+            problem = 'malformato' if row['reason'] == 'malformed' else 'mancante'
+            detail = f"{row['repository']} · {Path(row['path']).name} · {row['scenario']}"
+            lines.append(f"• @work-item {problem} · `{self.diagnostic_text(detail)}`")
+        if count > 8:
+            lines.append(f'Altri {count - 8} scenari nel log della run.')
+        if epic not in self.generation_issues or self.generation_issues[epic]['run'] != issue['run']:
+            lines.append(f"[Dettagli run](https://github.com/pagopa/pn-b2b-client/actions/runs/{issue['run']})")
+        return '\n'.join(lines)
+
+    def generation_alert(self, epic):
+        issue = self.generation_issues[epic]
+        message = self.diagnostic_text(issue['message'])
         label = {'PST': 'PST non aggiornato',
                  'Validazione Xray': 'Validazione Xray fallita',
                  'Xray': 'Operazioni Xray sospese'}[issue['stage']]
@@ -623,6 +657,12 @@ class Recap:
             areas = {'PST' if self.generation_issues[key]['stage'] == 'PST' else 'Xray' for key in affected}
             label = 'PST/Xray' if len(areas) > 1 else next(iter(areas))
             summary += f'\n🔴 Anomalie {label} · **{len(affected)}** Epic'
+        traced = {item.get('qa_epic') for item in manifest_items
+                  if str(item.get('qa_epic')) in self.trace_issues}
+        if traced:
+            rows = [row for key in traced for row in self.trace_issues[key]['trace']]
+            noun = 'scenario' if len(rows) == 1 else 'scenari'
+            summary += f'\n{self.trace_marker(rows)} Tracciabilità · **{len(rows)}** {noun} su **{len(traced)}** Epic'
         lines[summary_index:summary_index] = [summary, '']
         validation = validation_start(release)
         identities = Counter((item.get('id'), item.get('qa_epic')) for item in items
@@ -707,6 +747,9 @@ class Recap:
             if epic in affected:
                 block.append(self.generation_alert(epic))
                 affected.discard(epic)
+            if epic in traced:
+                block.append(self.trace_alert(epic))
+                traced.discard(epic)
             if without_branch(item):
                 block.append('Verifica senza branch · PR e PST non previsti.')
                 pst = None
@@ -762,7 +805,7 @@ class Recap:
                     branch_text = f'branch `{cell(branch)}` non trovato in `{name}`'
                 else:
                     branch_text = f'branch QA in `{name}` non verificabile: {cell(status)}'
-                if (epic not in self.generation_issues and pst == 'PST non disponibile' and release['status'] == 'in-progress'
+                if (epic not in self.generation_issues and epic not in self.trace_issues and pst == 'PST non disponibile' and release['status'] == 'in-progress'
                         and not merged and '[Apri PR](' in pr_text and category != 'done'
                         and self.branch_is_dedicated(name, branch)):
                     index, _, _ = self.pr_index(name)
@@ -809,8 +852,13 @@ class Recap:
             if identity not in seen:
                 lines.extend(block + [''])
                 seen.add(identity)
-        for epic in sorted(affected):
-            lines.extend([f'**{epic}**', self.generation_alert(epic), ''])
+        for epic in sorted(affected | traced):
+            lines.append(f'**{epic}**')
+            if epic in affected:
+                lines.append(self.generation_alert(epic))
+            if epic in traced:
+                lines.append(self.trace_alert(epic))
+            lines.append('')
         if not items:
             lines.append('- Nessun work item da mostrare nel recap.')
         if other_allocations:

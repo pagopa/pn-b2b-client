@@ -21,7 +21,7 @@ def warn(message):
     print(f"::warning::{data}", flush=True)
 
 
-def publish(issues, validated, snapshot):
+def publish(issues, validated, snapshot, trace):
     run = os.environ["GITHUB_RUN_ID"]
     report = {epic: {"run": run, "stage": stage, "message": describe(message)[:500]}
               for epic, (stage, message) in issues.items()}
@@ -34,12 +34,22 @@ def publish(issues, validated, snapshot):
         title = f"{', '.join(epics)} · {label}"
         warn(f"{title} · {describe(message)}")
         lines.extend(["", title, "", *("    " + line for line in message.splitlines())])
+    if trace:
+        lines.extend(["", f"Tracciabilità · scenari da verificare: {sum(map(len, trace.values()))} · Epic: {len(trace)}", ""])
+    for epic, findings in trace.items():
+        report.setdefault(epic, {"run": run})["trace"] = findings
+        for item in findings:
+            problem = "malformato" if item["reason"] == "malformed" else "mancante"
+            detail = (f"{epic} · @work-item {problem} · {item['repository']}/{item['branch']} · "
+                      f"{item['path']} · {item['scenario']}")
+            warn(detail)
+            lines.append("    " + " ".join(detail.split()))
     path = Path(os.environ["PST_OUTPUT_DIR"]) / "generation-issues.json"
     if path.exists():
         previous = json.loads(path.read_text(encoding="utf-8"))
         for epic, issue in report.items():
             prior = previous.get(epic, {})
-            if prior.get("stage") == issue["stage"] and prior.get("message") == issue["message"]:
+            if prior and {**issue, "run": prior.get("run")} == prior:
                 issue["run"] = prior["run"]
     path.write_text(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:

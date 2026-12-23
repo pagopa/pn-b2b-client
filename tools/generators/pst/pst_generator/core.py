@@ -131,11 +131,11 @@ def parse_test_cases(source: str, id_pattern: str, *, defer_ids: bool = False) -
         inherited = feature.get("tags", []) + (rule.get("tags", []) if rule else [])
         tags = [tag["name"] for tag in inherited + scenario.get("tags", [])]
         match = re.search(id_pattern, scenario["name"])
-        if not match:
+        # Collection also needs untagged scenarios without IDs for PR diagnostics.
+        if not match and not defer_ids:
             if not any(tag.startswith('@work-item:') for tag in tags):
                 continue
-            if not defer_ids:
-                raise ValueError(f"Scenario title must contain a test ID: {scenario['name']}")
+            raise ValueError(f"Scenario title must contain a test ID: {scenario['name']}")
         scenario_steps = scenario["steps"]
         if rule:
             setup = [step for parent in (feature, rule) for node in parent["children"]
