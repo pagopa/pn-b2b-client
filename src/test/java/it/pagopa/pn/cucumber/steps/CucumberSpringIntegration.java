@@ -87,7 +87,7 @@ import it.pagopa.pn.cucumber.steps.ingestionPagamenti.service.PaymentErrorQueueS
 import it.pagopa.pn.cucumber.steps.messaggiCortesiaEmail.service.TestEmailInboxService;
 import it.pagopa.pn.cucumber.utils.LambdaInvoker;
 import it.pagopa.pn.cucumber.utils.notificationsearch.NotificationSearchCriteriaMapper;
-import it.pagopa.pn.cucumber.utils.notificationsearch.OldNotificationSearchService;
+import it.pagopa.pn.cucumber.utils.notificationsearch.NotificationSearchService;
 import it.pagopa.pn.cucumber.utils.validator.SchemaValidator;
 import org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -352,7 +352,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         TestEmailInboxService.class,
         PaymentEventsSettings.class,
         NationalRegistryBatchService.class,
-        OldNotificationSearchService.class,
+        NotificationSearchService.class,
         NationalRegistryRequestService.class
 })
 @EnableScheduling
