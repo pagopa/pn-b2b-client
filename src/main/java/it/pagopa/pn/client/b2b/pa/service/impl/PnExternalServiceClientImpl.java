@@ -4,6 +4,7 @@ package it.pagopa.pn.client.b2b.pa.service.impl;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import it.pagopa.pn.client.b2b.pa.domain.DataVaultRecipientAddresses;
 import it.pagopa.pn.client.b2b.pa.service.utils.InteropTokenInjector;
 import it.pagopa.pn.client.b2b.pa.service.utils.SettableApiKey;
 import it.pagopa.pn.client.b2b.pa.service.utils.SettableBearerToken;
@@ -245,6 +246,21 @@ public class PnExternalServiceClientImpl {
 
     public String getInternalIdFromTaxId(String recipientType, String taxId) {
         return getInternalIdFromTaxIdWithHttpInfo(recipientType, taxId).getBody();
+    }
+
+    /**
+     * Indirizzi dei destinatari salvati su data-vault: con normalized a false quelli originali, con normalized a null
+     * quelli normalizzati o, se mancano, gli originali.
+     */
+    public List<DataVaultRecipientAddresses> getNotificationAddresses(String iun, Boolean normalized) {
+        final MultiValueMap<String, String> queryParams = new LinkedMultiValueMap<>();
+        if (normalized != null) {
+            queryParams.add("normalized", normalized.toString());
+        }
+        ParameterizedTypeReference<List<DataVaultRecipientAddresses>> returnType = new ParameterizedTypeReference<>() {
+        };
+        return invokeAPI(restTemplate, dataVaultBasePath, "/datavault-private/v1/notifications/{iun}/addresses", HttpMethod.GET,
+                Map.of("iun", iun), queryParams, null, new HttpHeaders(), List.of(MediaType.APPLICATION_JSON), null, returnType).getBody();
     }
 
     private ResponseEntity<List<HashMap<String, String>>> pgGroupInfoWithHttpInfo(String bearerToken) throws RestClientException {
