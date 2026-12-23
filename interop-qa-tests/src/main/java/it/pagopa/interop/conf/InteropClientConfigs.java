@@ -18,9 +18,6 @@ public class InteropClientConfigs {
     @Value("${m2m.v3.base-url}")
     private String m2mV3BaseUrl;
 
-    @Value("${remote-wellknown-url}")
-    private String remoteWellknownUrl;
-
     @Value("${session.tokens.duration.seconds}")
     private Long sessionTokenDurationSec;
 

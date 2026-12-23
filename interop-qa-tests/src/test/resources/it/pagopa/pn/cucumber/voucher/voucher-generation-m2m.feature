@@ -35,6 +35,21 @@ Feature: Generazione del voucher m2m richiesta da un Ente
     When l'utente richiede la generazione del voucher M2M
     Then si ottiene la corretta generazione del voucher
 
+  @voucher_generation_m2m_kms_signature
+  Scenario Outline: [VOUCHER_M2M_KMS_SIGNATURE] Il voucher <profilo> e' firmato con la chiave KMS M2M
+    Given l'utente è un "admin" di "PA1"
+    And "PA1" ha già creato 1 client "API"
+    And "PA1" ha già inserito l'utente con ruolo "admin" come membro di quel client
+    And il client e' configurato per un voucher con profilo "<profilo>"
+    And un "admin" di "PA1" ha caricato una chiave pubblica nel client
+    When l'utente richiede la generazione del voucher M2M
+    Then il voucher di profilo "<profilo>" e' firmato con la chiave KMS M2M
+
+    Examples:
+      | profilo   |
+      | M2M       |
+      | M2M_ADMIN |
+
   @voucher_generation_m2m3
   Scenario: [VOUCHER_GENERATION_M2M_3] La generazione del JWT va a buon fine quando viene rimossa una chiave dal client
     Given l'utente è un "admin" di "PA1"
@@ -97,4 +112,3 @@ Scenario: [VOUCHER_GENERATION_M2M_8] La generazione del JWT fallisce quando il c
     Given "PA1" cancella quel client
     When l'utente richiede la generazione del voucher M2M
     Then si ottiene status code 400
-

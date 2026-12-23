@@ -3,6 +3,7 @@ package it.pagopa.pn.interop.cucumber.steps.authorization;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import it.pagopa.interop.authorization.enums.M2MRole;
 import it.pagopa.interop.authorization.service.ClientAdminConfig;
 import it.pagopa.interop.authorization.service.IAuthorizationClient;
 import it.pagopa.interop.authorization.service.IAuthorizationClient.Users;
@@ -53,6 +54,14 @@ public class ClientUserAddStep {
     public void editClientAdminSuccessfully() {
         editClientAdmin();
         checkClientAdminEdited();
+    }
+
+    /** Assigns a client administrator only for the administrator voucher profile. */
+    @Given("il client e' configurato per un voucher con profilo {string}")
+    public void configureClientForM2MVoucher(String profile) {
+        if (M2MRole.valueOf(profile) == M2MRole.M2M_ADMIN) {
+            editClientAdminSuccessfully();
+        }
     }
 
     @When("l'utente tenta la modifica dell'amministratore del client indicando se stesso")
