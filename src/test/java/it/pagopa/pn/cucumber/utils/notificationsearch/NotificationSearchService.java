@@ -197,14 +197,16 @@ public class NotificationSearchService {
     }
 
     /**
+     * Mappa i campi booleani del filtro di ricerca come 'visualizzata' o 'allegati disponibili'
+     *
      * null o vuoto = nessun filtro
      */
-    private static Boolean yesNo(String value) {
+    private static Boolean mapperBooleanFilters(String value) {
         if (value == null || value.isBlank()) {
             return null;
         }
         return switch (value.toUpperCase()) {
-            case "SI", "SÌ" -> true;
+            case "SI" -> true;
             case "NO" -> false;
             default -> throw new IllegalArgumentException("Valore SI/NO non valido: " + value);
         };
