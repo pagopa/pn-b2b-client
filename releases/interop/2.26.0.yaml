@@ -735,7 +735,7 @@ release:
 
       # Valori: pn-b2b-client | qe_suit (repository degli scenari QA).
       # OBBLIGATORIO.
-      repo: qe_suit
+      repo: pn-b2b-client
       # Compilati dalla PR di epic_generator, oppure con riferimenti esistenti.
       # Chiave Jira QA-<numero> oppure vuoto; non rimuovere il campo.
       # La coppia (id, qa_epic) valorizzata deve essere unica.
