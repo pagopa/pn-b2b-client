@@ -5,12 +5,12 @@ import it.pagopa.common.pdf.visualtest.PdfDocumentTemplate;
 import it.pagopa.pn.cucumber.steps.visualtest.SendFieldLocators;
 import it.pagopa.pn.cucumber.steps.visualtest.SendFieldValidators;
 
-/** Attestazione opponibile a terzi: notifica presa in carico. */
-public final class SenderAckTemplate {
+/** Deposito dell'avviso di avvenuta ricezione per irreperibilità. */
+public final class AnalogDeliveryWorkflowFailureLegalFactTemplate {
 
-    public static final String KEY = "SENDER_ACK";
+    public static final String KEY = "ANALOG_DELIVERY_WORKFLOW_FAILURE_LEGAL_FACT";
 
-    private SenderAckTemplate() {
+    private AnalogDeliveryWorkflowFailureLegalFactTemplate() {
     }
 
     public static PdfDocumentTemplate build() {
@@ -20,17 +20,17 @@ public final class SenderAckTemplate {
                         SendFieldLocators.iun(),
                         SendFieldValidators.iun(),
                         MaskStrategy.INLINE_VALUE)
-                .field("Data presa in carico",
+                .field("Data deposito",
                         SendFieldLocators.date(),
                         SendFieldValidators.dataItaliana(),
                         MaskStrategy.INLINE_VALUE)
-                .field("Ora presa in carico",
+                .field("Ora deposito",
                         SendFieldLocators.time(),
                         SendFieldValidators.oraHHmm(),
                         MaskStrategy.INLINE_VALUE)
                 .field("Codice fiscale destinatario",
-                        SendFieldLocators.codiceFiscalePf(),
-                        SendFieldValidators.codiceFiscalePf(),
+                        SendFieldLocators.codiceFiscalePg(),
+                        SendFieldValidators.codiceFiscalePg(),
                         MaskStrategy.TIGHT_BOX)
                 .build();
     }

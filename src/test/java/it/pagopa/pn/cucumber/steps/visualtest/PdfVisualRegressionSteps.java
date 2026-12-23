@@ -187,7 +187,7 @@ public class PdfVisualRegressionSteps {
      */
     @Given("viene aperto e chiuso un disservizio della funzionalità {string}")
     public void vieneApertoEChiusoUnDisservizio(String functionality) {
-        GoldenMasterProvider.assumeGoldenMasterInRepo(VisualDocument.MALFUNCTION);
+        GoldenMasterProvider.assumeGoldenMasterInRepo(VisualDocument.LEGAL_FACT_MALFUNCTION);
         createdDowntimeFunctionality = PnFunctionality.valueOf(functionality);
         createdDowntimeStart = OffsetDateTime.now().minusMinutes(2).withNano(0);
         downtimeLogsClient.addStatusChangeEvent(downtimeOperatorUid, List.of(downtimeEvent(PnFunctionalityStatus.KO,
@@ -238,7 +238,7 @@ public class PdfVisualRegressionSteps {
                 .sourceType(PnStatusUpdateEvent.SourceTypeEnum.OPERATOR)
                 .source("pn-b2b-client visual regression")
                 // Required by the Template Engine (MalfunctionLegalFact.htmlDescription): without it the attestation
-                // is never generated. Same text as the golden master fixture (malfunction.json).
+                // is never generated. Same text as the golden master fixture (legal-fact-malfunction.json).
                 .htmlDescription(DOWNTIME_DESCRIPTION);
     }
 

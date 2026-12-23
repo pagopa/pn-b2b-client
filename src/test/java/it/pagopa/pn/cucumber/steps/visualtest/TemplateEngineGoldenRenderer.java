@@ -33,17 +33,18 @@ public class TemplateEngineGoldenRenderer {
     public byte[] render(VisualDocument document) {
         VisualFixture fixture = VisualFixture.load(document);
         Resource pdf = switch (document) {
-            case SENDER_ACK -> client.notificationReceivedLegalFact(LANGUAGE,
+            case NOTIFICATION_RECEIVED_LEGAL_FACT -> client.notificationReceivedLegalFact(LANGUAGE,
                     fixture.templateEngineRequest(NotificationReceivedLegalFact.class));
-            case PEC_DELIVERY -> client.pecDeliveryWorkflowLegalFact(LANGUAGE,
-                    fixture.templateEngineRequest(PecDeliveryWorkflowLegalFact.class));
-            case NOTIFICATION_VIEWED -> client.notificationViewedLegalFact(LANGUAGE,
+            case PEC_DELIVERY_WORKFLOW_LEGAL_FACT_SUCCESS, PEC_DELIVERY_WORKFLOW_LEGAL_FACT_FAILURE ->
+                    client.pecDeliveryWorkflowLegalFact(LANGUAGE,
+                            fixture.templateEngineRequest(PecDeliveryWorkflowLegalFact.class));
+            case NOTIFICATION_VIEWED_LEGAL_FACT -> client.notificationViewedLegalFact(LANGUAGE,
                     fixture.templateEngineRequest(NotificationViewedLegalFact.class));
-            case ANALOG_FAILURE -> client.analogDeliveryWorkflowFailureLegalFact(LANGUAGE,
+            case ANALOG_DELIVERY_WORKFLOW_FAILURE_LEGAL_FACT -> client.analogDeliveryWorkflowFailureLegalFact(LANGUAGE,
                     fixture.templateEngineRequest(AnalogDeliveryWorkflowFailureLegalFact.class));
-            case NOTIFICATION_CANCELLED -> client.notificationCancelledLegalFact(LANGUAGE,
+            case NOTIFICATION_CANCELLED_LEGAL_FACT -> client.notificationCancelledLegalFact(LANGUAGE,
                     fixture.templateEngineRequest(NotificationCancelledLegalFact.class));
-            case MALFUNCTION -> client.legalFactMalfunction(LANGUAGE,
+            case LEGAL_FACT_MALFUNCTION -> client.legalFactMalfunction(LANGUAGE,
                     fixture.templateEngineRequest(MalfunctionLegalFact.class));
             case ANALOG_DELIVERY_WORKFLOW_TIMEOUT_LEGAL_FACT ->client.analogDeliveryWorkflowTimeoutLegalFact(LANGUAGE,
                     fixture.templateEngineRequest(AnalogDeliveryWorkflowTimeoutLegalFact.class));
