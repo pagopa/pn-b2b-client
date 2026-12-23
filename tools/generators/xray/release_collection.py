@@ -1,7 +1,6 @@
 """Collect manual Xray previews from the same release sources as the PST."""
 
 from pathlib import Path
-import re
 import sys
 
 from gherkin.errors import CompositeParserException
@@ -9,7 +8,7 @@ from gherkin.errors import CompositeParserException
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pst"))
 from pst_generator.collection import (CollectionError, ContentError, ScenarioCollector, collector_for,
                                       active_source_specs, collect_from_sources,
-                                      secondary_bases, semantic_fingerprint, validate_qa_epic)
+                                      referenced_epics, secondary_bases, semantic_fingerprint, validate_qa_epic)
 from pst_generator.run_cache import cached, read_yaml
 from pst_generator.core import scenario_content
 from pst_generator.state import source_path
@@ -96,10 +95,12 @@ def collect_release(repo: Path, qa_epic: str | None = None,
                     except (ValueError, CompositeParserException) as exc:
                         # A broken file on another PR must not suppress all other
                         # Epics. Keep the deletion guard even if no tag can be read.
-                        if (isinstance(exc, CompositeParserException) and base and branch != "develop"
-                                and not re.search(rf"@work-item:{epic}(?![0-9])", content)):
-                            unassigned.append(path)
-                            continue
+                        if isinstance(exc, CompositeParserException):
+                            owners = referenced_epics(content)
+                            secondary = base and branch != "develop"
+                            if epic not in owners and (owners or secondary):
+                                unassigned.append(path)
+                                continue
                         raise ContentError(f"Invalid manual feature {name or repo.name} "
                                               f"{branch}:{path}: {exc}") from exc
         cases = collect_from_sources(repo, epic, specs, pattern, repo_paths, commits=commits, bases=bases)

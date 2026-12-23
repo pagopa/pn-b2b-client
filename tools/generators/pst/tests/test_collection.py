@@ -68,6 +68,33 @@ class CollectionTest(unittest.TestCase):
             ('[EDIT] Existing', 'missing', False), ('No identifier', 'missing', False),
             ('[BAD] Wrong tag', 'malformed', True)])
 
+    def test_shared_branch_limits_parse_failure_and_keeps_other_findings(self):
+        from pst_generator.traceability import check_branches
+        config = self.repo / 'config.yaml'
+        config.write_text('{}')
+        self.git('update-ref', 'refs/remotes/origin/develop', 'HEAD')
+        (self.repo / 'bad.feature').write_text(
+            'Feature: Broken\n  @work-item:QA-456\n  Given invalid\n')
+        (self.repo / 'other.feature').write_text(
+            'Feature: Other\n  Scenario: [NEW] Missing tag\n    Then done\n')
+        self.commit('shared change')
+        spec = ('', 'shared')
+        resolved = {spec: ('shared', self.git('rev-parse', 'HEAD'), True)}
+        issues = {}
+        with patch('pst_generator.traceability.active_source_specs',
+                   return_value={'QA-123': [spec], 'QA-456': [spec]}):
+            trace = check_branches(self.repo, config, resolved, {}, issues)
+        self.assertEqual(set(issues), {'QA-456'})
+        self.assertIn('bad.feature', issues['QA-456'])
+        self.assertEqual(trace['QA-123'][0]['scenario'], '[NEW] Missing tag')
+
+    def test_zero_epic_is_a_valid_traceability_tag(self):
+        from pst_generator.traceability import changed_findings
+        base = self.git('rev-parse', 'HEAD')
+        self.write_scenario('zero.feature', 'ZERO', 'done', epic='QA-0')
+        self.commit('zero')
+        self.assertEqual(list(changed_findings(self.collector(), base, self.git('rev-parse', 'HEAD'))), [])
+
     def test_phase_cache_is_discarded_after_exit(self):
         from pst_generator.run_cache import phase, read_yaml
         from pst_generator.collection import collector_for

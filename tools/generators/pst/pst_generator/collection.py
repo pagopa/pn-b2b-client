@@ -26,8 +26,16 @@ class ContentError(CollectionError):
     """Invalid scenario input, isolated from Git and infrastructure failures."""
 
 
+EPIC_ID = re.compile(r'QA-[0-9]+')
+
+
+def referenced_epics(content):
+    """Recover explicit work-item references when the Gherkin AST is unavailable."""
+    return {key for key in re.findall(r'@work-item:([^\s]+)', content) if EPIC_ID.fullmatch(key)}
+
+
 def validate_qa_epic(epic: str) -> None:
-    if not isinstance(epic, str) or not re.fullmatch(r'QA-[0-9]+', epic):
+    if not isinstance(epic, str) or not EPIC_ID.fullmatch(epic):
         raise CollectionError(f"Invalid QA Epic {epic!r}; expected QA-<number>")
 
 
@@ -306,7 +314,7 @@ class ScenarioCollector:
                 except ContentError as exc:
                     # A malformed file affects only the QA Epics it references.
                     content = self.blob_contents[self.blob_ids[commit, path]].decode('utf-8', errors='replace')
-                    for epic in re.findall(r'@work-item:([^\s]+)', content):
+                    for epic in referenced_epics(content):
                         errors.setdefault(epic, []).append(str(exc))
                     continue
                 for case in cases:

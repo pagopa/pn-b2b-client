@@ -97,6 +97,18 @@ class ReleaseCollectionTests(unittest.TestCase):
         self.assertEqual(len(group["tests"]), 2)
         self.assertEqual(group["unassigned"], ["[BAD] Missing"])
 
+    def test_invalid_manual_syntax_on_shared_primary_branch(self):
+        manifest = self.repo / "releases/product/1.yaml"
+        manifest.write_text(manifest.read_text() + "    - qa_epic: QA-456\n      branch: feature/local\n")
+        self.git(self.repo, "checkout", "feature/local")
+        (self.repo / "bad.feature").write_text("Feature: F\n @manual @work-item:QA-456\n Given broken\n")
+        self.commit(self.repo, "malformed manual file on shared branch")
+        with self.assertRaisesRegex(CollectionError, "Invalid manual feature"):
+            collect_release(self.repo, "QA-456")
+        group, = collect_release(self.repo, "QA-123")["test_sets"]
+        self.assertEqual(len(group["tests"]), 2)
+        self.assertEqual(group["unassigned"], ["bad.feature"])
+
     def test_invalid_manual_syntax_on_another_branch_protects_deletions(self):
         manifest = self.repo / "releases/product/1.yaml"
         manifest.write_text(manifest.read_text() + "    - qa_epic: QA-456\n      branch: feature/other\n")
