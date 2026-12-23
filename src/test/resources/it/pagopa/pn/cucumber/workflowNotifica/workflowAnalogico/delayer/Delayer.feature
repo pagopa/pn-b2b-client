@@ -537,7 +537,7 @@
       And verifica la corretta pianificazione di ogni test case
 
 
-    @delayerSkipSenderLimitFlagOn
+    @delayerSkipSenderLimitFlagOn @work-item:QA-20172
     #Verifica il job EVALUATE_SENDER_PRIORITY: il riordino per senderPriority all'interno dello stesso
     #mittente scambia lo slot temporale (virtualNotificationSentAt) e, insieme ad esso, skipSenderLimit.
     Scenario: [DELAYER-TC20] Verifica lo scambio di skipSenderLimit nel riordino per senderPriority e l'esclusione delle nuove spedizioni ritardate
@@ -560,9 +560,9 @@
         | seed                   |
         | tcResiduoBuonoRitardo_ |
       Then verifica che dopo il riordino per priorità mittente le spedizioni siano:
-        | requestId               | virtualNotificationSentAt | skipSenderLimit |
-        | tcResiduoBuonoRitardo_1 | 2026-09-01T08:00:01Z      | true            |
-        | tcResiduoBuonoRitardo_3 | 2026-09-07T08:00:02Z      | false           |
+        | requestId               | virtualNotificationSentAt | skipSenderLimit | ttl     |
+        | tcResiduoBuonoRitardo_1 | 2026-09-01T08:00:01Z      | true            | present |
+        | tcResiduoBuonoRitardo_3 | 2026-09-07T08:00:02Z      | false           | present |
       And verifica la corretta pianificazione di ogni test case
 
     @delayerSkipSenderLimitFlagOff
