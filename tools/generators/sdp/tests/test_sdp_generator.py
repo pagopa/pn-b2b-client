@@ -26,6 +26,33 @@ class SDPTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, r'work-items\[1\]\.repo/repos: '):
                     validate(self.release)
 
+    def test_reports_independent_errors_even_with_invalid_field_types(self):
+        release = self.release
+        release.update(quarter=None, delivery={'test': '2026-02-30'})
+        item = release['work-items'][0]
+        item.update(id=[], qa_epic={}, sequence=[], strategies=None, resources=42)
+        release['work-items'].extend([None, dict(item, id='PN-2', qa_epic='QA-2', sequence=2)])
+        release['out_of_scope'] = [{'id': 'PN-2', 'reason': ''}]
+        with self.assertRaises(ValueError) as raised:
+            validate(release)
+        message = str(raised.exception)
+        for field in ('release.quarter', 'delivery.test', 'work-items[1].id', 'work-items[1].qa_epic',
+                      'work-items[1].sequence', 'work-items[1].resources', 'work-items[2] deve essere una mappa',
+                      'QA-2 · PN-2 · work-items[3].strategies', 'esclusione duplicata', 'out_of_scope[1].reason'):
+            self.assertIn(field, message)
+
+    def test_branchless_errors_report_actual_fields_once(self):
+        item = self.release['work-items'][0]
+        del item['repo'], item['branch']
+        item.update(strategies=[], priority='unrecognized')
+        with self.assertRaises(ValueError) as raised:
+            validate(self.release)
+        message = str(raised.exception)
+        self.assertIn('Errori: 2', message)
+        self.assertIn('.strategies', message)
+        self.assertIn('.priority', message)
+        self.assertNotIn('.repo/repos', message)
+
     def test_multiple_repositories_preserve_one_planning_row(self):
         before = render(self.release)
         item = self.release['work-items'][0]
