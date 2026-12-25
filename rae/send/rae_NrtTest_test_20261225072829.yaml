@@ -1,0 +1,634 @@
+rae:
+  release: ''
+  scope: NIGHTLY
+  issue_jira: ''
+  data_ora: '2026-12-25T05:32:21Z'
+  durata: 01:55:41
+  numero_ko: 27
+  run: https://eu-south-1.console.aws.amazon.com/codesuite/codebuild/151559006927/projects/pn-RunE2eTestsCodeBuildProject/build/pn-RunE2eTestsCodeBuildProject%3A5b94672f-5a40-4cf6-b2bf-46433c2f0d53/?region=eu-south-1
+  suite: NrtTest_test
+  environment: test
+  executor: codebuild
+  source_branch: test
+ko_know: []
+ko:
+- id_test: '[B2B-RECIPIENT_LEGALFACT_3] Invio notifica e download atto opponibile PEC_RECEIPT_scenario positivo
+    [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: Unexpected exception thrown: org.springframework.web.client.HttpClientErrorException$Forbidden: 403 Forbidden: [{"message":"User is not authorized to access this resource with an explicit deny in an identity-based policy"}]
+    	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.createAssertionFailedError(AssertDoesNotThrow.java:84)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:53)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:36)
+    	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3136)
+    	at it.pagopa.pn.cucumber.steps.recipient.RicezioneNotificheWebSteps.vieneDisabilitatoSercqPerEnte(RicezioneNotificheWebSteps.java:1222)
+    	at ✽.viene disabilitato il servizio SERCQ SEND per il comune "Comune_1"(classpath:it/pagopa/pn/cucumber/ApiB2bDestinatariStrutturati.feature:349)
+    Caused by: org.springframework.web.client.HttpClientErrorException$Forbidden: 403 Forbidden: [{"message":"User is not authorized to access this resource with an explicit deny in an identity-based policy"}]
+    	at org.springframework.web.client.HttpClientErrorException.create(HttpClientErrorException.java:109)
+    	at org.springframework.web.client.DefaultResponseErrorHandler.handleError(DefaultResponseErrorHandler.java:186)
+    	at org.springframework.web.client.DefaultResponseErrorHandler.handleError(DefaultResponseErrorHandler.java:125)
+    	at org.springframework.web.client.ResponseErrorHandler.handleError(ResponseErrorHandler.java:63)
+    	at org.springframework.web.client.RestTemplate.handleResponse(RestTemplate.java:819)
+    	at org.springframework.web.client.RestTemplate.doExecute(RestTemplate.java:777)
+    	at org.springframework.web.client.RestTemplate.exchange(RestTemplate.java:670)
+    	at it.pagopa.pn.client.b2b.generated.openapi.clients.userattributesb2b.ApiClient.invokeAPI(ApiClient.java:658)
+    	at it.pagopa.pn.client.b2b.generated.openapi.clients.userattributesb2b.api.LegalApi.getLegalAddressByRecipientWithHttpInfo(LegalApi.java:152)
+    	at it.pagopa.pn.client.b2b.generated.openapi.clients.userattributesb2b.api.LegalApi.getLegalAddressByRecipient(LegalApi.java:122)
+    	at it.pagopa.pn.client.b2b.pa.service.impl.B2BUserAttributesExternalClientImpl.getLegalAddressByRecipient(B2BUserAttributesExternalClientImpl.java:180)
+    	at it.pagopa.pn.cucumber.steps.recipient.RicezioneNotificheWebSteps.lambda$vieneDisabilitatoSercqPerEnte$37(RicezioneNotificheWebSteps.java:1223)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:49)
+    	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:36)
+    	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3136)
+    	at it.pagopa.pn.cucumber.steps.recipient.RicezioneNotificheWebSteps.vieneDisabilitatoSercqPerEnte(RicezioneNotificheWebSteps.java:1222)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+    	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+    	at io.cucumber.java.Invoker.doInvoke(Invoker.java:66)
+    	at io.cucumber.java.Invoker.invoke(Invoker.java:24)
+    	at io.cucumber.java.AbstractGlueDefinition.invokeMethod(AbstractGlueDefinition.java:47)
+    	at io.cucumber.java.JavaStepDefinition.execute(JavaStepDefinition.java:29)
+    	at io.cucumber.core.runner.CoreStepDefinition.execute(CoreStepDefinition.java:66)
+    	at io.cucumber.core.runner.PickleStepDefinitionMatch.runStep(PickleStepDefinitionMatch.java:63)
+    	at io.cucumber.core.runner.ExecutionMode$1.execute(ExecutionMode.java:10)
+    	at io.cucumber.core.runner.TestStep.executeStep(TestStep.java:85)
+    	at io.cucumber.core.runner.TestStep.run(TestStep.java:57)
+    	at io.cucumber.core.runner.PickleStepTestStep.run(PickleStepTestStep.java:51)
+    	at io.cucumber.core.runner.TestCase.run(TestCase.java:84)
+    	at io.cucumber.core.runner.Runner.runPickle(Runner.java:75)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.lambda$runTestCase$4(CucumberEngineExecutionContext.java:112)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.lambda$runTestCase$5(CucumberExecutionContext.java:129)
+    	at io.cucumber.core.runtime.RethrowingThrowableCollector.executeAndThrow(RethrowingThrowableCollector.java:23)
+    	at io.cucumber.core.runtime.CucumberExecutionContext.runTestCase(CucumberExecutionContext.java:129)
+    	at io.cucumber.junit.platform.engine.CucumberEngineExecutionContext.runTestCase(CucumberEngineExecutionContext.java:109)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:164)
+    	at io.cucumber.junit.platform.engine.NodeDescriptor$PickleDescriptor.execute(NodeDescriptor.java:90)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+    	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+    	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+    	at org.junit.platform.engine.support.hierarchical.ForkJoinPoolHierarchicalTestExecutorService$ExclusiveTask.compute(ForkJoinPoolHierarchicalTestExecutorService.java:185)
+    	at java.base/java.util.concurrent.RecursiveAction.exec(RecursiveAction.java:194)
+    	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:373)
+    	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1182)
+    	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1655)
+    	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1622)
+    	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:165)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[RADD_ANAGRAFICA_CRUD_5] inserimento sportello RADD con endValidity a null (controllo manuale che sportello
+    sia utilizzabile ) [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: [Il costo differisce da quanto previsto] 
+    expected: 813
+    but was : 1122{VERSION: V26, IUN: MLWH-XUAL-MXMK-202612-X-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.verifyPriceAndWeightInvioCartaceo(B2bStepsV26.java:403)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.verifyPriceAndWeightInvioCartaceo(AvanzamentoNotificheB2bSteps.java:1477)
+    	at ✽.viene verificato il costo di 813 e il peso di 20 nei details dell'elemento di timeline letto(classpath:it/pagopa/pn/cucumber/Radd/RaddAlternative/AnagraficaRaddAlternative/RaddAlternativeAngraficaSportelli.feature:290)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[RADD_ANAGRAFICA_CRUD_6] inserimento sportello RADD con startValidity avanti di giorni (controllo manuale
+    che il sportello non sia attivo) [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: [Il costo differisce da quanto previsto] 
+    expected: 813
+    but was : 962{VERSION: V26, IUN: NMXH-GMHU-RETK-202612-J-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.verifyPriceAndWeightInvioCartaceo(B2bStepsV26.java:403)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.verifyPriceAndWeightInvioCartaceo(AvanzamentoNotificheB2bSteps.java:1477)
+    	at ✽.viene verificato il costo di 813 e il peso di 20 nei details dell'elemento di timeline letto(classpath:it/pagopa/pn/cucumber/Radd/RaddAlternative/AnagraficaRaddAlternative/RaddAlternativeAngraficaSportelli.feature:316)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[RADD_ANAGRAFICA_CRUD_17] cancellazione sportello RADD con endDate > endValidity dello sportello controllo
+    sportello ancora aperto [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: [Il costo differisce da quanto previsto] 
+    expected: 806
+    but was : 955{VERSION: V26, IUN: HRMV-VRYR-WGXJ-202612-E-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.verifyPriceAndWeightInvioCartaceo(B2bStepsV26.java:403)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.verifyPriceAndWeightInvioCartaceo(AvanzamentoNotificheB2bSteps.java:1477)
+    	at ✽.viene verificato il costo di 806 e il peso di 10 nei details dell'elemento di timeline letto(classpath:it/pagopa/pn/cucumber/Radd/RaddAlternative/AnagraficaRaddAlternative/RaddAlternativeAngraficaSportelli.feature:487)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[RADD_FILTRO_ATTO-INTERO_1] invio notifica 890 coperto da RADD e controllo diminuzione costi filtro
+    base (eseguire controllo manuale costi del F24) [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: [Il costo differisce da quanto previsto] 
+    expected: 875
+    but was : 1092{VERSION: V26, IUN: JQDL-HRQY-XNUJ-202612-Z-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.verifyPriceAndWeightInvioCartaceo(B2bStepsV26.java:403)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.verifyPriceAndWeightInvioCartaceo(AvanzamentoNotificheB2bSteps.java:1477)
+    	at ✽.viene verificato il costo di 875 e il peso di 10 nei details dell'elemento di timeline letto(classpath:it/pagopa/pn/cucumber/Radd/RaddAlternative/AnagraficaRaddAlternative/RaddAlternativeAttoIntero.feature:25)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[RADD_FILTRO_ATTO-INTERO_2] invio notifica AR coperto da RADD e controllo diminuzione costi filtro base
+    (eseguire controllo manuale costi del F24) [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: [Il costo differisce da quanto previsto] 
+    expected: 365
+    but was : 382{VERSION: V26, IUN: MQGQ-ADEU-HKQX-202612-T-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.verifyPriceAndWeightInvioCartaceo(B2bStepsV26.java:403)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.verifyPriceAndWeightInvioCartaceo(AvanzamentoNotificheB2bSteps.java:1477)
+    	at ✽.viene verificato il costo di 365 e il peso di 10 nei details dell'elemento di timeline letto(classpath:it/pagopa/pn/cucumber/Radd/RaddAlternative/AnagraficaRaddAlternative/RaddAlternativeAttoIntero.feature:46)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[RADD_FILTRO_ATTO-INTERO_3] invio notifica RS coperto da RADD e controllo diminuzione costi filtro base
+    (eseguire controllo manuale costi del F24) [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: [Il costo differisce da quanto previsto] 
+    expected: 225
+    but was : 250{VERSION: V26, IUN: EYAD-NDPE-MATL-202612-W-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.verifyPriceAndWeightInvioCartaceo(B2bStepsV26.java:403)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.verifyPriceAndWeightInvioCartaceo(AvanzamentoNotificheB2bSteps.java:1477)
+    	at ✽.viene verificato il costo di 225 e il peso di 10 nei details dell'elemento di timeline letto(classpath:it/pagopa/pn/cucumber/Radd/RaddAlternative/AnagraficaRaddAlternative/RaddAlternativeAttoIntero.feature:66)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[RADD_FILTRO_ATTO-INTERO_5] invio notifica RS coperto da RADD e controllo diminuzione costi filtro con
+    rule typeWithNextResult DOCUMENT e AAR [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: [Il costo differisce da quanto previsto] 
+    expected: 225
+    but was : 250{VERSION: V26, IUN: VJLZ-VNWP-RVDQ-202612-A-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.verifyPriceAndWeightInvioCartaceo(B2bStepsV26.java:403)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.verifyPriceAndWeightInvioCartaceo(AvanzamentoNotificheB2bSteps.java:1477)
+    	at ✽.viene verificato il costo di 225 e il peso di 10 nei details dell'elemento di timeline letto(classpath:it/pagopa/pn/cucumber/Radd/RaddAlternative/AnagraficaRaddAlternative/RaddAlternativeAttoIntero.feature:86)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[RADD_FILTRO_ATTO-INTERO_8] invio notifica 890 coperto da RADD con cap con 2 configurazione [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: [Il costo differisce da quanto previsto] 
+    expected: 875
+    but was : 1092{VERSION: V26, IUN: LVDJ-NMHE-LPNK-202612-M-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.verifyPriceAndWeightInvioCartaceo(B2bStepsV26.java:403)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.verifyPriceAndWeightInvioCartaceo(AvanzamentoNotificheB2bSteps.java:1477)
+    	at ✽.viene verificato il costo di 875 e il peso di 10 nei details dell'elemento di timeline letto(classpath:it/pagopa/pn/cucumber/Radd/RaddAlternative/AnagraficaRaddAlternative/RaddAlternativeAttoIntero.feature:107)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[RADD_FILTRO_ATTO-INTERO_9] invio notifica 890 con 2 tentativi coperto da RADD e controllo diminuzione
+    costi filtro base (eseguire controllo manuale costi del F24) [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: [Il costo differisce da quanto previsto] 
+    expected: 875
+    but was : 1092{VERSION: V26, IUN: YKYG-XUZJ-DKZN-202612-A-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.verifyPriceAndWeightInvioCartaceo(B2bStepsV26.java:403)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.verifyPriceAndWeightInvioCartaceo(AvanzamentoNotificheB2bSteps.java:1477)
+    	at ✽.viene verificato il costo di 875 e il peso di 10 nei details dell'elemento di timeline letto(classpath:it/pagopa/pn/cucumber/Radd/RaddAlternative/AnagraficaRaddAlternative/RaddAlternativeAttoIntero.feature:131)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[RADD_FILTRO_ATTO-INTERO_10] invio notifica AR con 2 tentativi coperto da RADD e controllo diminuzione
+    costi filtro base (eseguire controllo manuale costi del F24) [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: [Il costo differisce da quanto previsto] 
+    expected: 365
+    but was : 382{VERSION: V26, IUN: LPUZ-MRPQ-PYHV-202612-G-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.verifyPriceAndWeightInvioCartaceo(B2bStepsV26.java:403)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.verifyPriceAndWeightInvioCartaceo(AvanzamentoNotificheB2bSteps.java:1477)
+    	at ✽.viene verificato il costo di 365 e il peso di 10 nei details dell'elemento di timeline letto(classpath:it/pagopa/pn/cucumber/Radd/RaddAlternative/AnagraficaRaddAlternative/RaddAlternativeAttoIntero.feature:183)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[RADD_ALT-JWT-9] PF -  Recupero notifica con codice IUN esistente associato e JWT creato da JWKS oltre
+    50KB [cucumber-report.json]'
+  error_log: |
+    java.lang.NullPointerException: Cannot invoke "it.pagopa.pn.client.b2b.radd.generated.openapi.clients.externalb2braddalt.model.ActInquiryResponse.getResult()" because "this.actInquiryResponse" is null
+    	at it.pagopa.pn.cucumber.steps.pa.RaddAltSteps.vieneRestituitoUnMessaggioDiErrore(RaddAltSteps.java:231)
+    	at ✽.Viene restituito un messaggio di errore "input non valido" con codice di errore 10 su radd alternative(classpath:it/pagopa/pn/cucumber/Radd/RaddAlternative/RaddAlternativeJWT.feature:61)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[VISUALIZZAZIONE_POST_120_GG_DECEDUTO] In caso di notifica visualizzata dopo più di 120 giorni, la visualizzazione
+    non deve produrre gli elementi di timeline di visualizzazione, nè la relativa attestazione opponibile [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: [La timeline caricata da B2B NON dovrebbe contenere un timelineElement di questo tipo 
+     category: NOTIFICATION_VIEWED
+    loadTimeline: true
+    details: NOT_NULL
+    details_recIndex: 0
+    ] 
+    expected: null
+    but was : class TimelineElementV28 {
+        elementId: NOTIFICATION_VIEWED.IUN_VYKA-HREY-QWET-202608-L-1.RECINDEX_0
+        timestamp: 2026-08-26T08:12:58.576004544Z
+        ingestionTimestamp: 2026-08-26T08:13:43.885821428Z
+        eventTimestamp: 2026-08-26T08:12:58.576004544Z
+        notificationSentAt: 2026-08-26T07:58:38.093942817Z
+        legalFactsIds: [class LegalFactsIdV20 {
+            key: safestorage://PN_LEGAL_FACTS-a2943912e1dc45cdb474f82ef87b71a6.pdf
+            category: RECIPIENT_ACCESS
+        }]
+        category: NOTIFICATION_VIEWED
+        details: class TimelineElementDetailsV28 {
+            legalFactId: null
+            recIndex: 0
+            oldAddress: null
+            normalizedAddress: null
+            notificationRequestId: null
+            paProtocolNumber: null
+            idempotenceToken: null
+            generatedAarUrl: null
+            physicalAddress: null
+            endWorkflowStatus: null
+            completionWorkflowDate: null
+            legalFactGenerationDate: null
+            digitalAddress: null
+            digitalAddressSource: null
+            isAvailable: null
+            attemptDate: null
+            eventTimestamp: 2026-08-26T08:12:58.576004544Z
+            raddType: null
+            raddTransactionId: null
+            delegateInfo: null
+            notificationCost: null
+            deliveryMode: null
+            contactPhase: null
+            sentAttemptMade: null
+            sendDate: null
+            refusalReasons: null
+            schedulingDate: null
+            lastAttemptDate: null
+            ioSendMessageResult: null
+            retryNumber: null
+            nextDigitalAddressSource: null
+            nextSourceAttemptsMade: null
+            nextLastAttemptMadeForSource: null
+            responseStatus: null
+            notificationDate: null
+            deliveryFailureCause: null
+            deliveryDetailCode: null
+            sendingReceipts: null
+            shouldRetry: null
+            serviceLevel: null
+            relatedRequestId: null
+            productType: null
+            analogCost: null
+            numberOfPages: null
+            envelopeWeight: null
+            prepareRequestId: null
+            newAddress: null
+            attachments: null
+            sendRequestId: null
+            registeredLetterCode: null
+            aarKey: null
+            reasonCode: null
+            reason: null
+            recipientType: null
+            amount: null
+            creditorTaxId: null
+            noticeCode: null
+            idF24: null
+            paymentSourceChannel: null
+            uncertainPaymentDate: null
+            schedulingAnalogDate: null
+            cancellationRequestId: null
+            notRefinedRecipientIndexes: []
+            foundAddress: null
+            failureCause: null
+            recIndexes: []
+            registry: null
+            invalidatedTimelineAndStatusHistory: []
+        }
+    }{VERSION: V26, IUN: VYKA-HREY-QWET-202608-L-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkIfTimelineElementExistsFromData(B2bStepsV26.java:517)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.checkIfTimelineElementExists(AvanzamentoNotificheB2bSteps.java:1058)
+    	at ✽.viene verificato che l'elemento di timeline "NOTIFICATION_VIEWED" non esista(classpath:it/pagopa/pn/cucumber/correzioneTimeline/TimelineReworkFase4.feature:467)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[VISUALIZZAZIONE_ENTRO_120_GG_ATTESTAZIONE_OPPONIBILE] In caso di notifica perfezionata visualizzata
+    entro 120 giorni, la visualizzazione produce gli elementi di timeline di visualizzazione e la relativa attestazione
+    opponibile [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: [Il risultato del polling deve essere valorizzato] 
+    Expecting value to be true but was false{VERSION: V26, IUN: KVMU-UZNG-EYEZ-202612-U-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkIfStatusExists(B2bStepsV26.java:657)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.readEventsUpToStatus(B2bStepsV26.java:224)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.readEventsUpToStatus(AvanzamentoNotificheB2bSteps.java:169)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.readingEventUpToTheStatusOfNotification(AvanzamentoNotificheB2bSteps.java:113)
+    	at ✽.vengono letti gli eventi fino allo stato della notifica "EFFECTIVE_DATE"(classpath:it/pagopa/pn/cucumber/correzioneTimeline/TimelineReworkFase4.feature:486)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[B2B_TIMELINE_ANALOG_76]  Invio notifica mono destinatario a PF analogica con restituzione indirizzo
+    fisico italiano da ANPR - Mock (successo al secondo tentativo) [cucumber-report.json]'
+  error_log: |
+    java.lang.AssertionError: [La timeline caricata da B2B dovrebbe contenere un timelineElement di questo tipo 
+     category: SEND_ANALOG_FEEDBACK
+    loadTimeline: true
+    details: NOT_NULL
+    details_recIndex: 0
+    details_sentAttemptMade: 1
+    details_responseStatus: OK
+    details_physicalAddress: {"address": "Via Umbria 5/L KM 24123", "municipality": "PADOVA", "zip": "35127"}
+    ] 
+    Expecting actual not to be null{VERSION: V26, IUN: GPRG-DXZE-AWVR-202612-V-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1182)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkIfTimelineElementExistsFromData(B2bStepsV26.java:517)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.checkIfTimelineElementExists(AvanzamentoNotificheB2bSteps.java:1058)
+    	at ✽.viene verificato che l'elemento di timeline "SEND_ANALOG_FEEDBACK" esista(classpath:it/pagopa/pn/cucumber/nationalRegistries/AvanzamentoNotificheB2bPFAnalogicoNR.feature:76)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[B2B_TIMELINE_7915_2] Invio Notifica mono destinatario a PG con recupero del domicilio digitale - IPA
+    KO - INIPEC OK [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: [Non è stato trovato nessun elemento con category PUBLIC_REGISTRY_RESPONSE
+    Di seguito la timeline completa:
+    VALIDATE_NORMALIZE_ADDRESSES_REQUEST EventId: VALIDATE_NORMALIZE_ADDRESSES_REQUEST.IUN_VXQV-GVND-PHXL-202612-N-1
+    NORMALIZED_ADDRESS EventId: NORMALIZED_ADDRESS.IUN_VXQV-GVND-PHXL-202612-N-1.RECINDEX_0
+    SENDER_ACK_CREATION_REQUEST EventId: SENDERACK_LEGALFACT_CREATION_REQUEST.IUN_VXQV-GVND-PHXL-202612-N-1
+    REQUEST_ACCEPTED EventId: REQUEST_ACCEPTED.IUN_VXQV-GVND-PHXL-202612-N-1
+    AAR_CREATION_REQUEST EventId: AAR_CREATION_REQUEST.IUN_VXQV-GVND-PHXL-202612-N-1.RECINDEX_0
+    AAR_GENERATION EventId: AAR_GEN.IUN_VXQV-GVND-PHXL-202612-N-1.RECINDEX_0
+    GET_ADDRESS EventId: GET_ADDRESS.IUN_VXQV-GVND-PHXL-202612-N-1.RECINDEX_0.SOURCE_PLATFORM.ATTEMPT_0
+    GET_ADDRESS EventId: GET_ADDRESS.IUN_VXQV-GVND-PHXL-202612-N-1.RECINDEX_0.SOURCE_SPECIAL.ATTEMPT_0
+    PUBLIC_REGISTRY_CALL EventId: NATIONAL_REGISTRY_CALL.IUN_VXQV-GVND-PHXL-202612-N-1.RECINDEX_0.DELIVERYMODE_DIGITAL.CONTACTPHASE_CHOOSE_DELIVERY.ATTEMPT_0
+    ] 
+    Expecting value to be true but was false{VERSION: V26, IUN: VXQV-GVND-PHXL-202612-N-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkIfTimelineElementExists(B2bStepsV26.java:474)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.readingEventUpToTheTimelineElementOfNotificationPerUtente(AvanzamentoNotificheB2bSteps.java:554)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.vieneVerificatoCheNellElementoDiTimelineDellaNotificaSiaPresenteIlCampoDigitalAddressDaNationalRegistryPerLUtente(AvanzamentoNotificheB2bSteps.java:604)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.vieneVerificatoCheElementoTimelineSianoConfiguratoCampoDigitalAddressNationalRegistry(AvanzamentoNotificheB2bSteps.java:611)
+    	at ✽.viene verificato che nell'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE" sia presente il campo Digital Address da National Registry(classpath:it/pagopa/pn/cucumber/nationalRegistries/AvanzamentoNotificheB2bPGDigitaleNR.feature:77)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[B2B_TIMELINE_7915_3] Invio Notifica mono destinatario a PG con recupero del domicilio digitale - IPA
+    non Trovato - INIPEC non Trovato - INAD Trovato - Mock [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: [Non è stato trovato nessun elemento con category PUBLIC_REGISTRY_RESPONSE
+    Di seguito la timeline completa:
+    VALIDATE_NORMALIZE_ADDRESSES_REQUEST EventId: VALIDATE_NORMALIZE_ADDRESSES_REQUEST.IUN_YRTW-HWDA-KYHQ-202612-H-1
+    NORMALIZED_ADDRESS EventId: NORMALIZED_ADDRESS.IUN_YRTW-HWDA-KYHQ-202612-H-1.RECINDEX_0
+    SENDER_ACK_CREATION_REQUEST EventId: SENDERACK_LEGALFACT_CREATION_REQUEST.IUN_YRTW-HWDA-KYHQ-202612-H-1
+    REQUEST_ACCEPTED EventId: REQUEST_ACCEPTED.IUN_YRTW-HWDA-KYHQ-202612-H-1
+    AAR_CREATION_REQUEST EventId: AAR_CREATION_REQUEST.IUN_YRTW-HWDA-KYHQ-202612-H-1.RECINDEX_0
+    AAR_GENERATION EventId: AAR_GEN.IUN_YRTW-HWDA-KYHQ-202612-H-1.RECINDEX_0
+    GET_ADDRESS EventId: GET_ADDRESS.IUN_YRTW-HWDA-KYHQ-202612-H-1.RECINDEX_0.SOURCE_PLATFORM.ATTEMPT_0
+    GET_ADDRESS EventId: GET_ADDRESS.IUN_YRTW-HWDA-KYHQ-202612-H-1.RECINDEX_0.SOURCE_SPECIAL.ATTEMPT_0
+    PUBLIC_REGISTRY_CALL EventId: NATIONAL_REGISTRY_CALL.IUN_YRTW-HWDA-KYHQ-202612-H-1.RECINDEX_0.DELIVERYMODE_DIGITAL.CONTACTPHASE_CHOOSE_DELIVERY.ATTEMPT_0
+    ] 
+    Expecting value to be true but was false{VERSION: V26, IUN: YRTW-HWDA-KYHQ-202612-H-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkIfTimelineElementExists(B2bStepsV26.java:474)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.readingEventUpToTheTimelineElementOfNotificationPerUtente(AvanzamentoNotificheB2bSteps.java:554)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.vieneVerificatoCheNellElementoDiTimelineDellaNotificaSiaPresenteIlCampoDigitalAddressDaNationalRegistryPerLUtente(AvanzamentoNotificheB2bSteps.java:604)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.vieneVerificatoCheElementoTimelineSianoConfiguratoCampoDigitalAddressNationalRegistry(AvanzamentoNotificheB2bSteps.java:611)
+    	at ✽.viene verificato che nell'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE" sia presente il campo Digital Address da National Registry(classpath:it/pagopa/pn/cucumber/nationalRegistries/AvanzamentoNotificheB2bPGDigitaleNR.feature:122)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[B2B_TIMELINE_7597_3] Invio Notifica mono destinatario a PG con recupero del domicilio digitale - IPA
+    risponde lista vuota e parte chiamata INIPEC Trovato - Mock [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: [Non è stato trovato nessun elemento con category PUBLIC_REGISTRY_RESPONSE
+    Di seguito la timeline completa:
+    VALIDATE_NORMALIZE_ADDRESSES_REQUEST EventId: VALIDATE_NORMALIZE_ADDRESSES_REQUEST.IUN_KRKM-YUKN-RKPG-202612-V-1
+    NORMALIZED_ADDRESS EventId: NORMALIZED_ADDRESS.IUN_KRKM-YUKN-RKPG-202612-V-1.RECINDEX_0
+    SENDER_ACK_CREATION_REQUEST EventId: SENDERACK_LEGALFACT_CREATION_REQUEST.IUN_KRKM-YUKN-RKPG-202612-V-1
+    REQUEST_ACCEPTED EventId: REQUEST_ACCEPTED.IUN_KRKM-YUKN-RKPG-202612-V-1
+    AAR_CREATION_REQUEST EventId: AAR_CREATION_REQUEST.IUN_KRKM-YUKN-RKPG-202612-V-1.RECINDEX_0
+    AAR_GENERATION EventId: AAR_GEN.IUN_KRKM-YUKN-RKPG-202612-V-1.RECINDEX_0
+    GET_ADDRESS EventId: GET_ADDRESS.IUN_KRKM-YUKN-RKPG-202612-V-1.RECINDEX_0.SOURCE_PLATFORM.ATTEMPT_0
+    GET_ADDRESS EventId: GET_ADDRESS.IUN_KRKM-YUKN-RKPG-202612-V-1.RECINDEX_0.SOURCE_SPECIAL.ATTEMPT_0
+    PUBLIC_REGISTRY_CALL EventId: NATIONAL_REGISTRY_CALL.IUN_KRKM-YUKN-RKPG-202612-V-1.RECINDEX_0.DELIVERYMODE_DIGITAL.CONTACTPHASE_CHOOSE_DELIVERY.ATTEMPT_0
+    ] 
+    Expecting value to be true but was false{VERSION: V26, IUN: KRKM-YUKN-RKPG-202612-V-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkIfTimelineElementExists(B2bStepsV26.java:474)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.readingEventUpToTheTimelineElementOfNotificationPerUtente(AvanzamentoNotificheB2bSteps.java:554)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.vieneVerificatoCheNellElementoDiTimelineDellaNotificaSiaPresenteIlCampoDigitalAddressDaNationalRegistryPerLUtente(AvanzamentoNotificheB2bSteps.java:604)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.vieneVerificatoCheElementoTimelineSianoConfiguratoCampoDigitalAddressNationalRegistry(AvanzamentoNotificheB2bSteps.java:611)
+    	at ✽.viene verificato che nell'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE" sia presente il campo Digital Address da National Registry(classpath:it/pagopa/pn/cucumber/nationalRegistries/AvanzamentoNotificheB2bPGDigitaleNR.feature:218)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[ooTC_RICERCA_DOMICILIO_DIGITALE_PG_INIPEC_INAD_1] Invio verso PG con ricerca indirizzo IPA - INIPEC
+    e INAD nessun indirizzo valido su INAD [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: [Non è stato trovato nessun elemento con category PUBLIC_REGISTRY_RESPONSE
+    Di seguito la timeline completa:
+    VALIDATE_NORMALIZE_ADDRESSES_REQUEST EventId: VALIDATE_NORMALIZE_ADDRESSES_REQUEST.IUN_GEUP-TRVG-PDMG-202612-Z-1
+    NORMALIZED_ADDRESS EventId: NORMALIZED_ADDRESS.IUN_GEUP-TRVG-PDMG-202612-Z-1.RECINDEX_0
+    SENDER_ACK_CREATION_REQUEST EventId: SENDERACK_LEGALFACT_CREATION_REQUEST.IUN_GEUP-TRVG-PDMG-202612-Z-1
+    REQUEST_ACCEPTED EventId: REQUEST_ACCEPTED.IUN_GEUP-TRVG-PDMG-202612-Z-1
+    AAR_CREATION_REQUEST EventId: AAR_CREATION_REQUEST.IUN_GEUP-TRVG-PDMG-202612-Z-1.RECINDEX_0
+    AAR_GENERATION EventId: AAR_GEN.IUN_GEUP-TRVG-PDMG-202612-Z-1.RECINDEX_0
+    GET_ADDRESS EventId: GET_ADDRESS.IUN_GEUP-TRVG-PDMG-202612-Z-1.RECINDEX_0.SOURCE_PLATFORM.ATTEMPT_0
+    GET_ADDRESS EventId: GET_ADDRESS.IUN_GEUP-TRVG-PDMG-202612-Z-1.RECINDEX_0.SOURCE_SPECIAL.ATTEMPT_0
+    PUBLIC_REGISTRY_CALL EventId: NATIONAL_REGISTRY_CALL.IUN_GEUP-TRVG-PDMG-202612-Z-1.RECINDEX_0.DELIVERYMODE_DIGITAL.CONTACTPHASE_CHOOSE_DELIVERY.ATTEMPT_0
+    ] 
+    Expecting value to be true but was false{VERSION: V26, IUN: GEUP-TRVG-PDMG-202612-Z-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkIfTimelineElementExists(B2bStepsV26.java:474)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.readEventsUpToTimelineElement(B2bStepsV26.java:170)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.readEventsUpToTimelineElement(AvanzamentoNotificheB2bSteps.java:224)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.readEventUpToTimelineElement(AvanzamentoNotificheB2bSteps.java:197)
+    	at ✽.vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE"(classpath:it/pagopa/pn/cucumber/nationalRegistries/AvanzamentoNotificheB2bPGDigitaleNR.feature:316)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[TC_RICERCA_DOMICILIO_DIGITALE_PG_INIPEC_INAD_2] Invio verso PG con ricerca indirizzo IPA - INIPEC e
+    INAD nessun indirizzo valido su INAD [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: [Non è stato trovato nessun elemento con category PUBLIC_REGISTRY_RESPONSE
+    Di seguito la timeline completa:
+    VALIDATE_NORMALIZE_ADDRESSES_REQUEST EventId: VALIDATE_NORMALIZE_ADDRESSES_REQUEST.IUN_DPXA-AZKX-AJQG-202612-U-1
+    NORMALIZED_ADDRESS EventId: NORMALIZED_ADDRESS.IUN_DPXA-AZKX-AJQG-202612-U-1.RECINDEX_0
+    SENDER_ACK_CREATION_REQUEST EventId: SENDERACK_LEGALFACT_CREATION_REQUEST.IUN_DPXA-AZKX-AJQG-202612-U-1
+    REQUEST_ACCEPTED EventId: REQUEST_ACCEPTED.IUN_DPXA-AZKX-AJQG-202612-U-1
+    AAR_CREATION_REQUEST EventId: AAR_CREATION_REQUEST.IUN_DPXA-AZKX-AJQG-202612-U-1.RECINDEX_0
+    AAR_GENERATION EventId: AAR_GEN.IUN_DPXA-AZKX-AJQG-202612-U-1.RECINDEX_0
+    GET_ADDRESS EventId: GET_ADDRESS.IUN_DPXA-AZKX-AJQG-202612-U-1.RECINDEX_0.SOURCE_PLATFORM.ATTEMPT_0
+    GET_ADDRESS EventId: GET_ADDRESS.IUN_DPXA-AZKX-AJQG-202612-U-1.RECINDEX_0.SOURCE_SPECIAL.ATTEMPT_0
+    PUBLIC_REGISTRY_CALL EventId: NATIONAL_REGISTRY_CALL.IUN_DPXA-AZKX-AJQG-202612-U-1.RECINDEX_0.DELIVERYMODE_DIGITAL.CONTACTPHASE_CHOOSE_DELIVERY.ATTEMPT_0
+    ] 
+    Expecting value to be true but was false{VERSION: V26, IUN: DPXA-AZKX-AJQG-202612-U-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkIfTimelineElementExists(B2bStepsV26.java:474)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.readEventsUpToTimelineElement(B2bStepsV26.java:170)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.readEventsUpToTimelineElement(AvanzamentoNotificheB2bSteps.java:224)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.readEventUpToTimelineElement(AvanzamentoNotificheB2bSteps.java:197)
+    	at ✽.vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE"(classpath:it/pagopa/pn/cucumber/nationalRegistries/AvanzamentoNotificheB2bPGDigitaleNR.feature:349)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[TC_RICERCA_DOMICILIO_DIGITALE_PG_INIPEC_INAD_23] Invio verso PG con ricerca indirizzo IPA - INIPEC
+    e INAD indirizzo trovato su INAD [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: [Non è stato trovato nessun elemento con category PUBLIC_REGISTRY_RESPONSE
+    Di seguito la timeline completa:
+    VALIDATE_NORMALIZE_ADDRESSES_REQUEST EventId: VALIDATE_NORMALIZE_ADDRESSES_REQUEST.IUN_RYXR-EQXP-NURP-202612-N-1
+    NORMALIZED_ADDRESS EventId: NORMALIZED_ADDRESS.IUN_RYXR-EQXP-NURP-202612-N-1.RECINDEX_0
+    SENDER_ACK_CREATION_REQUEST EventId: SENDERACK_LEGALFACT_CREATION_REQUEST.IUN_RYXR-EQXP-NURP-202612-N-1
+    REQUEST_ACCEPTED EventId: REQUEST_ACCEPTED.IUN_RYXR-EQXP-NURP-202612-N-1
+    AAR_CREATION_REQUEST EventId: AAR_CREATION_REQUEST.IUN_RYXR-EQXP-NURP-202612-N-1.RECINDEX_0
+    AAR_GENERATION EventId: AAR_GEN.IUN_RYXR-EQXP-NURP-202612-N-1.RECINDEX_0
+    GET_ADDRESS EventId: GET_ADDRESS.IUN_RYXR-EQXP-NURP-202612-N-1.RECINDEX_0.SOURCE_PLATFORM.ATTEMPT_0
+    GET_ADDRESS EventId: GET_ADDRESS.IUN_RYXR-EQXP-NURP-202612-N-1.RECINDEX_0.SOURCE_SPECIAL.ATTEMPT_0
+    PUBLIC_REGISTRY_CALL EventId: NATIONAL_REGISTRY_CALL.IUN_RYXR-EQXP-NURP-202612-N-1.RECINDEX_0.DELIVERYMODE_DIGITAL.CONTACTPHASE_CHOOSE_DELIVERY.ATTEMPT_0
+    ] 
+    Expecting value to be true but was false{VERSION: V26, IUN: RYXR-EQXP-NURP-202612-N-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkIfTimelineElementExists(B2bStepsV26.java:474)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.readEventsUpToTimelineElement(B2bStepsV26.java:170)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.readEventsUpToTimelineElement(AvanzamentoNotificheB2bSteps.java:224)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.readEventUpToTimelineElement(AvanzamentoNotificheB2bSteps.java:197)
+    	at ✽.vengono letti gli eventi fino all'elemento di timeline della notifica "PUBLIC_REGISTRY_RESPONSE"(classpath:it/pagopa/pn/cucumber/nationalRegistries/AvanzamentoNotificheB2bPGDigitaleNR.feature:411)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[SS-BIDIRECTIONAL-TAGS-1.1] Il documento originale riporta il riferimento al documento trasformato [Examples:
+    (senza nome) | Example #2 | line: 38] [cucumber-report.json]'
+  error_log: |
+    java.lang.AssertionError: [Documenti trasformati tramite NORMALIZZAZIONE ricevuti dal recapitista per il destinatario 0] 
+    Expected size: 1 but was: 0 in:
+    []{VERSION: V26, IUN: KUTD-ZMYE-LMUJ-202612-A-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1182)
+    	at it.pagopa.pn.cucumber.steps.pa.InvioNotificheB2bSteps.checkTransformedDocumentReceived(InvioNotificheB2bSteps.java:1441)
+    	at ✽.il recapitista ha ricevuto per il destinatario 0 il documento della notifica trasformato tramite normalizzazione(classpath:it/pagopa/pn/cucumber/safeStorage/BidirectionalDocumentTags.feature:32)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[SS-BIDIRECTIONAL-TAGS-1.2] Il documento trasformato riporta il riferimento al documento originale [Examples:
+    (senza nome) | Example #2 | line: 64] [cucumber-report.json]'
+  error_log: |
+    java.lang.AssertionError: [Documenti trasformati tramite NORMALIZZAZIONE ricevuti dal recapitista per il destinatario 0] 
+    Expected size: 1 but was: 0 in:
+    []{VERSION: V26, IUN: JKGR-RGNV-LYAT-202612-M-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1182)
+    	at it.pagopa.pn.cucumber.steps.pa.InvioNotificheB2bSteps.checkTransformedDocumentReceived(InvioNotificheB2bSteps.java:1441)
+    	at ✽.il recapitista ha ricevuto per il destinatario 0 il documento della notifica trasformato tramite normalizzazione(classpath:it/pagopa/pn/cucumber/safeStorage/BidirectionalDocumentTags.feature:58)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[SS-BIDIRECTIONAL-TAGS-1.3] Il documento originale trasformato più volte riporta il riferimento a ogni
+    documento trasformato [cucumber-report.json]'
+  error_log: |
+    java.lang.AssertionError: [Documenti trasformati tramite NORMALIZZAZIONE ricevuti dal recapitista per il destinatario 0] 
+    Expected size: 1 but was: 0 in:
+    []{VERSION: V26, IUN: LARH-ZWYU-LZVE-202612-Y-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1182)
+    	at it.pagopa.pn.cucumber.steps.pa.InvioNotificheB2bSteps.checkTransformedDocumentReceived(InvioNotificheB2bSteps.java:1441)
+    	at ✽.il recapitista ha ricevuto per il destinatario 0 il documento della notifica trasformato tramite normalizzazione(classpath:it/pagopa/pn/cucumber/safeStorage/BidirectionalDocumentTags.feature:85)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[SS-BIDIRECTIONAL-TAGS-2.1] Il collegamento non cancella né modifica le informazioni già presenti sul
+    documento originale [Examples: (senza nome) | Example #2 | line: 118] [cucumber-report.json]'
+  error_log: |
+    java.lang.AssertionError: [Documenti trasformati tramite NORMALIZZAZIONE ricevuti dal recapitista per il destinatario 0] 
+    Expected size: 1 but was: 0 in:
+    []{VERSION: V26, IUN: UZMJ-UXAJ-KQXY-202612-Z-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1182)
+    	at it.pagopa.pn.cucumber.steps.pa.InvioNotificheB2bSteps.checkTransformedDocumentReceived(InvioNotificheB2bSteps.java:1441)
+    	at ✽.il recapitista ha ricevuto per il destinatario 0 il documento della notifica trasformato tramite normalizzazione(classpath:it/pagopa/pn/cucumber/safeStorage/BidirectionalDocumentTags.feature:111)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[B2B_TIMELINE_FIX_7179_8_2] Notifica multi destinatario con workflow analogico con un destinatario irreperibile
+    [cucumber-report.json]'
+  error_log: |
+    java.lang.AssertionError: [I relatedTimelineElements del notificationStatusHistoryElement non contengono l'evento DIGITAL_SUCCESS_WORKFLOW per il recipient 0] 
+    Expecting actual not to be null{VERSION: V26, IUN: RHMH-EPAW-NGLG-202612-G-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1182)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkEventPresenceForRecipient(B2bStepsV26.java:289)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.readingEventUpToTheStatusOfNotification(AvanzamentoNotificheB2bSteps.java:124)
+    	at ✽.vengono letti gli eventi fino allo stato della notifica "DELIVERING" per il destinatario 0 e presente l'evento "DIGITAL_SUCCESS_WORKFLOW"(classpath:it/pagopa/pn/cucumber/workflowNotifica/b2b/AvanzamentoNotificheB2bPFPGDigitaleAnalogico.feature:210)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
+- id_test: '[B2B_GIACENZA_890_WI1.1_13] Non Attesa elemento di timeline SEND_ANALOG_FEEDBACK con physicalAddress
+    FAIL-Giacenza-gt10_890_no_recag012 (Scenario negativo) [cucumber-report.json]'
+  error_log: |
+    org.opentest4j.AssertionFailedError: [La ricerca non avrebbe dovuto restituire nessun elemento con category SEND_ANALOG_FEEDBACK
+    Di seguito la timeline completa:
+    VALIDATE_NORMALIZE_ADDRESSES_REQUEST EventId: VALIDATE_NORMALIZE_ADDRESSES_REQUEST.IUN_XPJN-VHEQ-AZTL-202612-X-1
+    NORMALIZED_ADDRESS EventId: NORMALIZED_ADDRESS.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0
+    SENDER_ACK_CREATION_REQUEST EventId: SENDERACK_LEGALFACT_CREATION_REQUEST.IUN_XPJN-VHEQ-AZTL-202612-X-1
+    REQUEST_ACCEPTED EventId: REQUEST_ACCEPTED.IUN_XPJN-VHEQ-AZTL-202612-X-1
+    AAR_CREATION_REQUEST EventId: AAR_CREATION_REQUEST.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0
+    AAR_GENERATION EventId: AAR_GEN.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0
+    GET_ADDRESS EventId: GET_ADDRESS.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0.SOURCE_PLATFORM.ATTEMPT_0
+    GET_ADDRESS EventId: GET_ADDRESS.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0.SOURCE_SPECIAL.ATTEMPT_0
+    PUBLIC_REGISTRY_CALL EventId: NATIONAL_REGISTRY_CALL.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0.DELIVERYMODE_DIGITAL.CONTACTPHASE_CHOOSE_DELIVERY.ATTEMPT_0
+    PUBLIC_REGISTRY_RESPONSE EventId: NATIONAL_REGISTRY_RESPONSE.CORRELATIONID_NATIONAL_REGISTRY_CALL.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0.DELIVERYMODE_DIGITAL.CONTACTPHASE_CHOOSE_DELIVERY.ATTEMPT_0
+    GET_ADDRESS EventId: GET_ADDRESS.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0.SOURCE_GENERAL.ATTEMPT_0
+    PROBABLE_SCHEDULING_ANALOG_DATE EventId: PROBABLE_SCHEDULING_ANALOG_DATE.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0
+    SCHEDULE_ANALOG_WORKFLOW EventId: SCHEDULE_ANALOG_WORKFLOW.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0
+    PREPARE_ANALOG_DOMICILE EventId: PREPARE_ANALOG_DOMICILE.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0.ATTEMPT_0
+    SEND_ANALOG_DOMICILE EventId: SEND_ANALOG_DOMICILE.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0.ATTEMPT_0
+    SEND_ANALOG_PROGRESS EventId: SEND_ANALOG_PROGRESS.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0.ATTEMPT_0.IDX_1 DeliveryDetailCode: CON080
+    SEND_ANALOG_PROGRESS EventId: SEND_ANALOG_PROGRESS.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0.ATTEMPT_0.IDX_4 DeliveryDetailCode: CON020
+    SEND_ANALOG_PROGRESS EventId: SEND_ANALOG_PROGRESS.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0.ATTEMPT_0.IDX_2 DeliveryDetailCode: RECAG010
+    SEND_ANALOG_PROGRESS EventId: SEND_ANALOG_PROGRESS.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0.ATTEMPT_0.IDX_3 DeliveryDetailCode: RECAG011A
+    SEND_ANALOG_PROGRESS EventId: SEND_ANALOG_PROGRESS.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0.ATTEMPT_0.IDX_5 DeliveryDetailCode: RECAG011B
+    SEND_ANALOG_PROGRESS EventId: SEND_ANALOG_PROGRESS.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0.ATTEMPT_0.IDX_6 DeliveryDetailCode: RECAG011B
+    SEND_ANALOG_FEEDBACK EventId: SEND_ANALOG_FEEDBACK.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0.ATTEMPT_0 DeliveryDetailCode: PNAG012
+    ANALOG_SUCCESS_WORKFLOW EventId: ANALOG_SUCCESS_WORKFLOW.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0
+    SCHEDULE_REFINEMENT EventId: SCHEDULE_REFINEMENT_WORKFLOW.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0
+    SEND_ANALOG_PROGRESS EventId: SEND_ANALOG_PROGRESS.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0.ATTEMPT_0.IDX_7 DeliveryDetailCode: RECAG007A
+    SEND_ANALOG_PROGRESS EventId: SEND_ANALOG_PROGRESS.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0.ATTEMPT_0.IDX_8 DeliveryDetailCode: RECAG007B
+    SEND_ANALOG_PROGRESS EventId: SEND_ANALOG_PROGRESS.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0.ATTEMPT_0.IDX_9 DeliveryDetailCode: RECAG007C
+    REFINEMENT EventId: REFINEMENT.IUN_XPJN-VHEQ-AZTL-202612-X-1.RECINDEX_0
+    ] 
+    Expecting value to be false but was true{VERSION: V26, IUN: XPJN-VHEQ-AZTL-202612-X-1 }
+    	at it.pagopa.pn.cucumber.steps.SharedSteps.throwAssertionErrorWithIUN(SharedSteps.java:1180)
+    	at it.pagopa.pn.cucumber.steps.pa.b2bVersions.B2bStepsV26.checkIfTimelineElementExists(B2bStepsV26.java:474)
+    	at it.pagopa.pn.cucumber.steps.pa.AvanzamentoNotificheB2bSteps.readingNotEventUpToTheTimelineElementOfNotification(AvanzamentoNotificheB2bSteps.java:396)
+    	at ✽.viene controllato che l'elemento di timeline della notifica "SEND_ANALOG_FEEDBACK" non esiste(classpath:it/pagopa/pn/cucumber/workflowNotifica/b2b/giacenzaAttoGiudiziario890/GestioneGiacenzaAttoGiudiziario890.feature:837)
+  procedure: ''
+  result: ''
+  link_prod_bug: ''
+  link_suite_bug: ''
