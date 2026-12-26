@@ -24,9 +24,9 @@ dalla sola mancanza di un PST né equiparare un PST presente a un PST approvato.
 ## Calendario risorse
 
 Integrata la lettura in sola lettura del foglio `2026 Allocazione risorse`
-con il service account di Gateboard. Confronta preparazione pianificata e
+con il service account di Gateboard. Confronta realizzazione dei test pianificata e
 stima del manifest, date e persone; distingue l'esecuzione EX-. Per convenzione,
-una data passata allocata alla preparazione sulla risorsa assegnata attesta
+una data passata allocata alla realizzazione dei test sulla risorsa assegnata attesta
 l'avvio del lavoro, senza determinarne il completamento. Sono disponibili
 filtri di periodo; senza filtri sono incluse anche le allocazioni storiche.
 Il termine superato invita alla verifica, senza certificare un ritardo reale.

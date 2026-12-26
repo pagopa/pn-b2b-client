@@ -54,7 +54,14 @@ rimane in sola lettura. Il calcolo usa gli SHA originali del push. Se gli oggett
 non sono raggiungibili dal riferimento scaricato, per esempio dopo un force push, il recap
 riporta il push con il dettaglio dei commit non verificabile.
 
-Nelle release `in-progress`, per le QE Epic in corso con preparazione
+Se la realizzazione dei test termina oggi e Jira indica una QE Epic da avviare
+o in corso, il Daily segnala in rosso l’assenza verificata di nuovi commit
+pubblicati oggi, PR e PST. Il PL verifica eventuali impedimenti. Un dato
+non verificabile non equivale a un’assenza. In presenza di evidenze, il recap
+invita il contributor a verificare lo stato Jira. Le date di sola esecuzione
+non determinano la scadenza della realizzazione dei test.
+
+Nelle release `in-progress`, per le QE Epic in corso con realizzazione dei test
 pianificata oggi, un avviso arancione ricorda di pubblicare le modifiche
 entro fine giornata se, al momento del recap, non risultano nuovi commit
 sui branch dedicati. Per più repository basta un contributo su uno di essi.
@@ -69,7 +76,7 @@ integrata sul repository identificato richiedono una verifica dell'integrazione.
 
 Nel riepilogo del Principal Lead il controllo per persona è distinto dal
 controllo per branch. Per ogni release in corso si raggruppano le attività
-con preparazione assegnata oggi che prevedono un branch. Si escludono i soli
+con realizzazione dei test assegnata oggi che prevedono un branch. Si escludono i soli
 NRT, le esecuzioni e le attribuzioni ambigue. La stessa persona appare una
 sola volta per release. Basta un push con nuovi commit su qualsiasi branch
 di `pn-b2b-client` o `qe_suit`, anche su attività esterne alla release.
@@ -108,13 +115,19 @@ senza `--resolve-pr-sources`. Può essere costoso. Una differenza negli
 input non dimostra una modifica degli scenari. In `planned` ed `execution`
 l'aggiornamento automatico del PST non è previsto.
 
-Il report usa frasi brevi e link `Apri PST`, `Apri PR`, `Apri run`.
+La realizzazione dei test comprende la scrittura degli scenari e l’eventuale
+implementazione dei test automatici. In revisione, pronti per l’esecuzione
+o in esecuzione, i test mantengono le date pianificate senza avvisi di ritardo
+sulla realizzazione dei test. Lo stato corrente non prova quando è terminato il lavoro.
+In revisione il recap segnala le PR ancora in Draft o con modifiche richieste.
+
+Il report usa frasi brevi e link `Leggi PST`, `Leggi PR`, `Apri run`.
 Per ogni attività mostra le risorse pianificate da `resources` (nome e ruolo
 TA/TM) e l'effort previsto da `size` in gg/uomo. Non legge assegnatari o
 consuntivi Jira e non ripartisce la stima tra più persone. Nel recap, zero indica «solo esecuzione».
 Se manca la stima, il recap presume «solo esecuzione» salvo che il calendario
-mostri una preparazione attribuibile agli assegnatari. In quel caso usa la
-data della preparazione anche se esiste una successiva esecuzione, mostra
+mostri una realizzazione dei test attribuibile agli assegnatari. In quel caso usa la
+data della realizzazione dei test anche se esiste una successiva esecuzione, mostra
 «stima mancante» e non calcola lo scostamento. Il dato nel manifest resta
 assente e il riepilogo del PL esclude questa attività dal conteggio
 «solo esecuzione». Stime non numeriche o negative
@@ -165,14 +178,14 @@ Per sostituire il documento indicare `--spreadsheet ID` insieme a `--product sen
 o `--product interop`. L’opzione `--sheet` cambia il nome della scheda per tutti
 i prodotti selezionati.
 
-Il report mostra periodo effettivamente letto, effort di preparazione
+Il report mostra periodo effettivamente letto, effort di realizzazione dei test
 pianificato sulle sole risorse assegnate nel manifest, prima/ultima data e
 differenza rispetto a `size`. QA Epic e PN/PIN sono sempre mostrati insieme.
 Le allocazioni delle altre persone sono elencate separatamente, con fase,
 giornate e periodo, e non entrano nello scostamento o nelle date dell'attività
 corrente. Non sono automaticamente considerate storico: potrebbero indicare
 anche un'assegnazione da aggiornare. Senza risorse definite, o se manca la
-preparazione di parte delle risorse assegnate, il confronto è indicato come
+realizzazione dei test di parte delle risorse assegnate, il confronto è indicato come
 non disponibile o incompleto. Le righe
 persona e le colonne data sono riconosciute dal foglio; in assenza di
 intestazione persona si cercano corrispondenze esatte dei nomi normalizzati
@@ -180,7 +193,7 @@ del manifest, senza attribuzioni per somiglianza.
 
 Il recap esclude dai dettagli e dai conteggi le attività con sole strategie
 NRT, comprese quelle AD-HOC. Con calendario disponibile, per le attività
-non completate si usa la prima data di preparazione sugli assegnatari o,
+non completate si usa la prima data di realizzazione dei test sugli assegnatari o,
 per «solo esecuzione», la prima data con `Ex-<Jira Key>`. Se la data è
 successiva a oggi, l’attività è nascosta. Se manca, compare una sola volta
 a fine release nella sezione «Principal Lead · Riepilogo release», sotto «Attività da pianificare».
@@ -191,7 +204,7 @@ La sola esecuzione è un dato trasversale. Il riepilogo distingue stime zero
 e assenti e indica quanti di questi work item sono già esclusi come solo NRT.
 I riferimenti ambigui restano visibili senza attribuzione automatica.
 
-Come in Gateboard, `PIN-…`/`PN-…` rappresentano preparazione e `EX-PIN-…`/
+Come in Gateboard, `PIN-…`/`PN-…` rappresentano realizzazione dei test e `EX-PIN-…`/
 `EX-PN-…` esecuzione. La giornata vale 8 ore, ripartite tra i riferimenti
 distinti della cella in quote uguali. Con cinque PN ciascuno riceve 0,2 gg.
 Una quota esplicita dopo la chiave (es. `PN-123 (2h)`, `PN-123 25%` o
@@ -202,7 +215,7 @@ specifica una quota, prevale quella di esecuzione.
 Il recap segnala le giornate oltre le 8 ore e le quote nulle.
 Si sommano i contributi di persone diverse. I duplicati della
 stessa persona, data, riferimento e fase sono segnalati e non ricontati.
-L'esecuzione rimane fuori dal confronto con la stima di preparazione.
+L'esecuzione rimane fuori dal confronto con la stima di realizzazione dei test.
 
 `--schedule-from AAAA-MM-GG` e `--schedule-to AAAA-MM-GG` limitano il periodo.
 Senza limiti viene letto l'intero calendario: verificare che sia il periodo
@@ -216,18 +229,26 @@ Il riepilogo Slack distingue pianificazione e avanzamento. I conteggi
 indicano segnalazioni, quindi uno stesso work item può contribuire a più voci.
 Il dettaglio rimane nel thread, sotto l’assegnatario.
 
+Dalla revisione in poi, se il calendario prevede almeno un giorno e oltre il
+20% in meno della stima, il recap mostra in verde il risparmio potenziale
+al posto dello scostamento arancione. Il confronto richiede un calendario
+senza filtri di data, nessuna ulteriore giornata di realizzazione prevista
+e allocazioni di realizzazione attribuibili ai soli assegnatari.
+La nota non entra nel conteggio degli avvisi. Il recap non legge consuntivi
+e non certifica la performance individuale. Gli avvisi su PR, PST e Xray restano attivi.
+
 | Controllo | Quando scatta | Livello |
 | --- | --- | --- |
 | Pianificazione assente | Nessuna allocazione della fase richiesta sugli assegnatari nel periodo letto | 🟠 in `planned`, 🔴 in `in-progress` |
-| Scostamento | Preparazione oltre il 20% in più della stima, oppure oltre il 20% in meno con almeno un giorno di differenza | 🟠 |
-| Finestra di validazione | Ultimo giorno di preparazione successivo alla data del primo ambiente tra `dev` e `prod` in `delivery` | 🔴 |
-| Termine superato | Ultimo giorno di preparazione passato e categoria Jira `new` o `indeterminate` | 🔴 |
-| Evidenze mancanti | Trascorso almeno un giorno di calendario dal primo giorno di preparazione, ove siano previsti PR e PST | 🔴 se manca il PST, 🟠 se manca solo la PR |
+| Scostamento | Realizzazione dei test oltre il 20% in più della stima, oppure oltre il 20% in meno con almeno un giorno di differenza | 🟠 |
+| Finestra di validazione | Ultimo giorno di realizzazione dei test successivo alla data del primo ambiente tra `dev` e `prod` in `delivery` | 🔴 |
+| Termine superato | Ultimo giorno di realizzazione dei test passato e categoria Jira `new` o `indeterminate` | 🔴 |
+| Evidenze mancanti | Trascorso almeno un giorno di calendario dal primo giorno di realizzazione dei test, ove siano previsti PR e PST | 🔴 se manca il PST, 🟠 se manca solo la PR |
 
 I primi tre controlli si applicano in `planned` e `in-progress`, gli ultimi due
 solo in `in-progress`. Le attività completate (categoria Jira `done`) e i
 riferimenti ambigui sono esclusi. Le allocazioni di esecuzione e di persone
-diverse dagli assegnatari rimangono separate dalla preparazione.
+diverse dagli assegnatari rimangono separate dalla realizzazione dei test.
 Una PR già integrata verso `develop` è considerata presente. Se mancano sia
 PR sia PST, compare una sola criticità. Le letture fallite di GitHub non sono
 prova di assenza. Se il calendario è disattivato o illeggibile, il messaggio
@@ -240,7 +261,7 @@ Le giornate sono mostrate con al massimo due decimali. Il confronto usa
 i valori prima dell’arrotondamento per la visualizzazione. Con filtri di periodo
 il recap non genera warning percentuali. Con una data finale esplicita
 non segnala come critica una scadenza che potrebbe essere troncata dal filtro.
-Se la preparazione copre solo parte degli assegnatari, il confronto con la stima
+Se la realizzazione dei test copre solo parte degli assegnatari, il confronto con la stima
 è incompleto e il termine non genera una criticità. Il primo ambiente di
 validazione è normalmente `test` per SEND e `qa` per INTEROP. Se manca la sua
 data il controllo della finestra viene omesso.

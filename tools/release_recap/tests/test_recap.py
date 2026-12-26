@@ -49,7 +49,7 @@ class RecapTest(unittest.TestCase):
         self.assertIn('QA-1 · PN-1', main)
         self.assertIn('QA-2 · PN-2', main)
         self.assertIn('solo esecuzione', main)
-        self.assertNotIn('nessuna preparazione', main)
+        self.assertNotIn('il calendario non prevede la realizzazione dei test', main)
         for number in (4, 5, 7):
             self.assertNotIn(f'QA-{number}', report)
         for number in (3, 6):
@@ -175,7 +175,7 @@ class RecapTest(unittest.TestCase):
             release = {'status': 'in-progress', 'version': '1', 'work-items': [item]}
             url = 'https://github.com/pagopa/pn-b2b-client/pull/1449'
             proof = recap.merged_label({'url': url, 'mergedAt': '2026-12-17T17:34:39Z'})
-            opened = f'PR in Draft. [Apri PR]({url})'
+            opened = f'PR in Draft. [Leggi PR]({url})'
             with (patch.object(recap, 'branch_status', return_value='ATTENZIONE: branch assente'),
                   patch.object(recap, 'pst_summary', return_value='PST non disponibile'),
                   patch.object(recap, 'pr_status', side_effect=['PR non presente',
@@ -267,6 +267,34 @@ class RecapTest(unittest.TestCase):
         other = source.replace('@manual', '@manual @work-item:/QA-1234')
         self.assertFalse(tag_errors(other, [range(1, 5)], 'QA-123'))
 
+    def test_review_and_execution_do_not_imply_late_preparation(self):
+        for state, draft, decision, expected in [
+            ('Pronto per la revisione', True, None, 'Ready for review'),
+            ('Pronta per la revisione', False, 'CHANGES_REQUESTED', 'ripianificare'),
+            ('READY FOR REVIEW', False, 'REVIEW_REQUIRED', None),
+            ('READY FOR EXECUTION', False, 'APPROVED', None),
+            ('IN EXECUTION', False, 'APPROVED', None),
+            ('In corso', True, None, 'superato con QE Epic aperta'),
+        ]:
+            with self.subTest(state=state):
+                recap, item = self.started_recap()
+                item['repo'] = 'pn-b2b-client'
+                recap.github = True
+                recap.jira_statuses['QA-123'] = dict(name=state, category='indeterminate')
+                pr = dict(isDraft=draft, reviewDecision=decision, url='https://example.org/1')
+                recap.pr_indexes['pn-b2b-client'] = ({'feature/QA-123': [pr]}, False, None)
+                release = {'status': 'in-progress', 'version': '1', 'work-items': [item]}
+                with (patch.object(recap, 'pst_status', return_value='[PST disponibile](https://example.org/pst)'),
+                      patch.object(recap, 'pst_presence', return_value=True)):
+                    report = '\n'.join(recap.release_lines('interop', Path('1.yaml'), release))
+                self.assertIn('[Leggi PR]', report)
+                self.assertIn('[Leggi PST]', report)
+                self.assertIn('02/12', report)
+                self.assertEqual('superato' in report, state == 'In corso')
+                self.assertEqual(report.count('Avanzamento ·'), int(expected is not None))
+                if expected:
+                    self.assertIn(expected, report)
+
     def test_missing_repo_uses_actual_branch_for_daily_check(self):
         from branch_activity import CREATED_ONLY
         from slack_payload import release_threads
@@ -284,11 +312,43 @@ class RecapTest(unittest.TestCase):
             activity.summarize.assert_called_once_with('qe_suit', 'feature/QA-123')
         self.assertIn('Repository non specificato', report)
         self.assertIn('repo: qe_suit', report)
-        self.assertIn('pubblica le modifiche locali', report)
+        self.assertIn('deve pubblicare le modifiche locali', report)
         self.assertNotIn('non trovato in', report)
         thread, = release_threads(report)
         self.assertIn('Warning: **2**', thread['root'])
         self.assertIn('Avvisi di avanzamento: **1**', thread['root'])
+
+    def test_deadline_today_distinguishes_missing_evidence_from_unavailable_data(self):
+        from branch_activity import NO_PUSH, UNAVAILABLE
+        from slack_payload import release_threads
+        for category, activity_text, pr, pst, expected in (
+                ('new', NO_PUSH, 'PR non presente', 'PST non disponibile', '🔴'),
+                ('indeterminate', NO_PUSH, 'PR non presente', 'PST non disponibile', '🔴'),
+                ('new', UNAVAILABLE, 'PR non presente', 'PST non disponibile', None),
+                ('new', NO_PUSH, 'NON DISPONIBILE', 'PST non disponibile', None),
+                ('new', NO_PUSH, 'PR non presente', 'NON DISPONIBILE', None),
+                ('new', NO_PUSH, 'PR in Draft. [Leggi PR](https://example.org)', 'PST non disponibile', '🟠'),
+                ('new', 'Push oggi · 1 commit di oggi', 'PR non presente', 'PST non disponibile', '🟠'),
+                ('indeterminate', 'Push oggi · 1 commit di oggi', 'PR non presente', 'PST non disponibile', '🟠')):
+            with self.subTest(category=category, activity=activity_text, pr=pr, pst=pst):
+                recap, item = self.started_recap('03/12/26')
+                recap.github = True
+                item['repo'] = 'pn-b2b-client'
+                state = 'Da completare' if category == 'new' else 'In corso'
+                recap.jira_statuses['QA-123'] = dict(name=state, category=category)
+                with (patch.object(recap, 'branch_activity') as activity,
+                      patch.object(recap, 'pr_status', return_value=pr),
+                      patch.object(recap, 'merged_status', return_value='PR non presente'),
+                      patch.object(recap, 'pst_summary', return_value=pst)):
+                    activity.summarize.return_value = activity_text
+                    report = '\n'.join(recap.release_lines('send', Path('1.yaml'),
+                                         {'status': 'in-progress', 'version': '1', 'work-items': [item]}))
+                self.assertEqual(report.count('Avanzamento ·'), int(bool(expected)))
+                if expected:
+                    self.assertIn(f'{expected} Avanzamento · La realizzazione dei test', report)
+                if expected == '🔴':
+                    self.assertIn('Il PL deve verificare eventuali impedimenti', report)
+                    self.assertIn('Criticità: **1**', release_threads(report)[0]['root'])
 
     def test_daily_warning_requires_all_repositories_to_be_verified(self):
         from branch_activity import NO_PUSH, UNAVAILABLE
@@ -303,7 +363,7 @@ class RecapTest(unittest.TestCase):
                 activity.summarize.side_effect = [NO_PUSH, second]
                 report = '\n'.join(recap.release_lines('interop', Path('1.yaml'),
                                  {'status': 'in-progress', 'work-items': [item]}))
-            self.assertEqual(report.count('pubblica le modifiche locali'), int(warn))
+            self.assertEqual(report.count('deve pubblicare le modifiche locali'), int(warn))
 
     def test_daily_warning_only_for_verified_absence_on_a_planned_day(self):
         from branch_activity import NO_PUSH, MERGE_ONLY, UNAVAILABLE
@@ -320,11 +380,11 @@ class RecapTest(unittest.TestCase):
                 recap.github = True
                 recap.jira_statuses['QA-123'] = {'name': 'Jira', 'category': category}
                 with (patch.object(recap, 'branch_activity') as activity,
-                      patch.object(recap, 'pr_status', return_value='PR in Draft. [Apri PR](https://example.com)')):
+                      patch.object(recap, 'pr_status', return_value='PR in Draft. [Leggi PR](https://example.com)')):
                     activity.summarize.return_value = activity_text
                     report = '\n'.join(recap.release_lines('interop', Path('1.yaml'),
                                      {'status': 'in-progress', 'work-items': [item]}))
-                self.assertEqual('pubblica le modifiche locali' in report, expected)
+                self.assertEqual('deve pubblicare le modifiche locali' in report, expected)
                 self.assertEqual('PR ancora aperta' in report, category == 'done')
 
     def test_single_repo_merged_pr_does_not_trigger_missing_pr(self):
@@ -397,7 +457,7 @@ class RecapTest(unittest.TestCase):
         text = Recap(self.repo, schedule=schedule).render()
         self.assertIn('Periodo non limitato', text)
         self.assertEqual(text.count('allocazioni non attribuite alla singola QA Epic'), 2)
-        self.assertNotIn('preparazione pianificata: 2', text)
+        self.assertNotIn('realizzazione dei test pianificata: 2', text)
 
     def send_manifest(self):
         path = self.repo / 'releases/send/GA27Q1.A.yaml'
@@ -659,7 +719,7 @@ class RecapTest(unittest.TestCase):
         self.output('# PST\n<details><summary>Warning: fonti mancanti</summary></details>')
         text = Recap(self.repo).render()
         self.assertIn('PST con warning da verificare', text)
-        self.assertIn('[Apri PST]', text)
+        self.assertIn('[Leggi PST]', text)
         self.assertNotIn('| Work item |', text)
         self.assertNotIn('; integrità verificata', text)
         self.assertIn('integrità verificata', Recap(self.repo).pst_status('QA-123', 'in-progress'))
@@ -712,7 +772,7 @@ class RecapTest(unittest.TestCase):
     def test_approved_pr_does_not_approve_pst(self):
         recap = Recap(self.repo, github=True)
         with patch('recap.run', return_value=json.dumps([{'url': 'https://example/pr/1', 'isDraft': False, 'reviewDecision': 'APPROVED', 'headRefName': 'feature/QA-123', 'isCrossRepository': False}])):
-            self.assertIn('PR approvata. [Apri PR]', recap.pr_status('qe_suit', 'feature/QA-123'))
+            self.assertIn('PR approvata. [Leggi PR]', recap.pr_status('qe_suit', 'feature/QA-123'))
 
     def test_many_branches_require_one_pr_query_per_repository(self):
         recap = Recap(self.repo, github=True)

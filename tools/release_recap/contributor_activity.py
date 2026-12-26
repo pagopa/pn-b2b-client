@@ -56,13 +56,13 @@ def contributor_summary(schedule, activity, items):
     lines = []
     if missing:
         lines += ['**🟠 Contributi non rilevati oggi**',
-                  f'Per **{len(missing)} su {verified}** contributor verificati con preparazione prevista oggi '
+                  f'Per **{len(missing)} su {verified}** contributor verificati con la realizzazione dei test in programma oggi '
                   'non risultano push con nuovi commit nei due repository.', '']
         for person, tasks in sorted(missing):
             lines.append(f'• **{person}** · ' + ', '.join(tasks))
-        lines += ['', 'Verifica eventuali impedimenti e ricorda di pubblicare le modifiche locali entro fine giornata.', '']
+        lines += ['', 'Il PL verifica eventuali impedimenti. I contributor pubblicano le modifiche locali entro fine giornata.', '']
     elif verified and not unknown:
-        lines += [f'🟢 Tutti i contributor con preparazione prevista oggi hanno pubblicato nuovi commit '
+        lines += [f'🟢 Tutti i contributor con la realizzazione dei test in programma oggi hanno pubblicato nuovi commit '
                   f'(**{verified} su {verified}**).', '']
     if unknown:
         lines += [f'Verifica contributi incompleta per **{len(unknown)} su {verified + len(unknown)}** '

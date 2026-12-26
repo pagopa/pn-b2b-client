@@ -163,10 +163,10 @@ class SlackTest(unittest.TestCase):
         self.assertEqual(post.call_count, 1)
 
     def test_readable_slack_format_with_links(self):
-        text = slack_text('# Release Recap\n**INTEROP 2.26.0**\n- **QA-123:** [Apri PST](https://example/pst).')
+        text = slack_text('# Release Recap\n**INTEROP 2.26.0**\n- **QA-123:** [Leggi PST](https://example/pst).')
         self.assertIn('*Release Recap*', text)
         self.assertIn('*INTEROP 2.26.0*', text)
-        self.assertIn('*QA-123:* <https://example/pst|Apri PST>', text)
+        self.assertIn('*QA-123:* <https://example/pst|Leggi PST>', text)
         self.assertNotIn('**', text)
 
     def test_mentions_are_escaped_and_unfurls_disabled(self):
