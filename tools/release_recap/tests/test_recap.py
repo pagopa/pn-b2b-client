@@ -268,6 +268,22 @@ class RecapTest(unittest.TestCase):
         other = source.replace('@manual', '@manual @work-item:/QA-1234')
         self.assertFalse(tag_errors(other, [range(1, 5)], 'QA-123'))
 
+    def test_review_with_only_future_work_remains_visible_and_counts_once(self):
+        from slack_payload import release_threads
+        recap, item = self.started_recap(first='02/12/26', next_day='PIN-1')
+        schedule = recap.calendar('interop')[0]
+        schedule.allocations['PIN-1'] = [row for row in schedule.allocations['PIN-1'] if row[1] > schedule.today]
+        recap.jira_statuses['QA-123'] = dict(name='Pronto per la revisione', category='indeterminate')
+        release = {'status': 'in-progress', 'version': '1', 'work-items': [item]}
+        report = '\n'.join(recap.release_lines('interop', Path('1.yaml'), release))
+        self.assertIn('Alice Example deve verificare', report)
+        self.assertIn('Pianificate con avvio futuro, fuori dal recap: **0**', report)
+        self.assertIn('Nel recap di oggi: **1**', report)
+        self.assertIn('Avvisi di pianificazione: **1**', release_threads(report)[0]['root'])
+        recap.jira_statuses['QA-123']['name'] = 'Da completare'
+        report = '\n'.join(recap.release_lines('interop', Path('1.yaml'), release))
+        self.assertIn('Pianificate con avvio futuro, fuori dal recap: **1**', report)
+
     def test_review_and_execution_do_not_imply_late_preparation(self):
         for state, draft, decision, expected in [
             ('Pronto per la revisione', True, None, 'Ready for review'),
@@ -454,7 +470,7 @@ class RecapTest(unittest.TestCase):
         recap, item = self.started_recap()
         with patch.object(recap, 'pst_presence', return_value=False):
             warning = recap.progress_warning(item, 'in-progress', 'PR non presente')
-        self.assertIn('attività iniziata il 02/12, da un giorno', warning)
+        self.assertIn('il calendario prevedeva l’avvio il 02/12 (un giorno fa)', warning)
         self.assertIn('🔴 Avanzamento', warning)
         self.assertIn('PR non presente e PST non disponibile', warning)
 

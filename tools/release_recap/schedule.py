@@ -248,7 +248,7 @@ class Schedule:
         return details
 
     def summary(self, item, ambiguous=False, formatted=False, *, phase=None, category=None, validation=None,
-                past_preparation=False):
+                past_preparation=False, in_review=False):
         reference = item.get('id')
         if not isinstance(reference, str) or not re.fullmatch(r'[A-Z][A-Z0-9]*-[1-9][0-9]*', reference, re.I):
             return 'calendario non associabile: riferimento Prodotto non valido'
@@ -306,9 +306,8 @@ class Schedule:
                     if (past_preparation and significant and delta < 0 and last <= self.today
                             and phase in ('in-progress', 'execution') and not any(not row[3] for row in other)):
                         percent = f'{-delta / estimate:.1%}'.replace('.', ',')
-                        message = (f'🟢 Efficienza · Il calendario prevede {format_days(-delta)} gg/uomo '
-                                   f'in meno rispetto alla stima ({percent}). '
-                                   'Il consuntivo deve confermare il risparmio.')
+                        message = (f'🔵 Efficienza potenziale · Per la realizzazione dei test il calendario prevede '
+                                   f'{format_days(-delta)} gg/uomo in meno rispetto alla stima iniziale (−{percent}).')
                         parts.append(f'**{message}**' if formatted else message)
                     else:
                         difference = format_days(delta, signed=True)
@@ -316,6 +315,19 @@ class Schedule:
                                      f'scostamento dal previsto: {difference} gg/uomo')
                         if active and significant:
                             parts.append(f'**🟠 Pianificazione · scostamento oltre il 20% ({delta / estimate:+.1%}).**')
+            if in_review and last > self.today:
+                future = defaultdict(float)
+                for person, day, allocated, _ in preparation:
+                    if day > self.today:
+                        future[normalized_name(person)] += allocated
+                owners = {normalized_name(r['name']): r['name'].strip() for r in item['resources']
+                          if isinstance(r, dict) and isinstance(r.get('name'), str)}
+                names = ' e '.join(owners[key] for key in sorted(future))
+                verb = 'deve' if len(future) == 1 else 'devono'
+                days = format_days(sum(future.values()) / 8)
+                parts.append(f'**🟠 Pianificazione · La QE Epic è pronta per la revisione, ma il calendario '
+                             f'prevede ancora {days} gg/uomo per la realizzazione dei test dopo oggi. '
+                             f'{names} {verb} verificare il piano e liberare solo il tempo che non serve più.**')
             if active and validation and last > validation:
                 parts.append(f'**🔴 Pianificazione · Il calendario prevede che la realizzazione dei test termini il {last:%d/%m/%Y}, '
                              f'dopo l’inizio della validazione del {validation:%d/%m/%Y}.**')

@@ -25,11 +25,27 @@ dalla sola mancanza di un PST né equiparare un PST presente a un PST approvato.
 
 Integrata la lettura in sola lettura del foglio `2026 Allocazione risorse`
 con il service account di Gateboard. Confronta realizzazione dei test pianificata e
-stima del manifest, date e persone; distingue l'esecuzione EX-. Per convenzione,
-una data passata allocata alla realizzazione dei test sulla risorsa assegnata attesta
-l'avvio del lavoro, senza determinarne il completamento. Sono disponibili
+stima del manifest, date e persone. Distingue l'esecuzione EX-. Il recap usa
+la prima data pianificata come riferimento per gli avvisi. Anche per le date
+trascorse, il calendario da solo non certifica l'avvio del lavoro né il tempo
+effettivamente impiegato. Sono disponibili
 filtri di periodo; senza filtri sono incluse anche le allocazioni storiche.
 Il termine superato invita alla verifica, senza certificare un ritardo reale.
+
+## Da riprendere nel Performance & Capacity Management
+
+Ogni componente del team aggiorna tempestivamente la propria pianificazione
+quando cambiano priorità, impegni o date previste. Il Principal Lead usa il
+calendario aggiornato per verificare la sostenibilità degli impegni, il rispetto
+delle scadenze future e l'impatto delle variazioni sulle dipendenze.
+
+Valutare la puntualità e l'accuratezza degli aggiornamenti (Planning Discipline)
+separatamente dall'aderenza al piano. Per ricostruire quando il piano è cambiato
+servono versioni datate del calendario. Una differenza tra calendario, Jira e
+GitHub richiede un confronto con il contributor prima di trarre conclusioni.
+
+Nel Daily, descrivere gli scostamenti favorevoli come efficienza potenziale,
+senza richiedere una consuntivazione o dedurre un risparmio effettivo.
 
 ## Da definire
 

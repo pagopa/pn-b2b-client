@@ -1,8 +1,9 @@
 """Per-release planning, cross-repository evidence of remote publication."""
-from collections import defaultdict
+from collections import Counter, defaultdict
+import re
 
 from release_repositories import SUPPORTED
-from schedule import explicit_zero, normalized_name
+from schedule import explicit_zero, format_days, normalized_name
 
 
 # Explicit aliases only. Never infer absence from a guessed GitHub login.
@@ -24,47 +25,114 @@ LOGINS = {
 }
 
 
-def contributor_summary(schedule, activity, items):
+QA_KEY = re.compile(r'(?<![A-Z0-9])QA-[1-9][0-9]*(?![A-Z0-9])', re.I)
+LABELS = {
+    'all': '🟢 Push su tutte le attività pianificate',
+    'some': '🟡 Push su parte delle attività pianificate',
+    'other': '🟠 Push solo su altre attività',
+    'none': '🔴 Nessun nuovo commit pubblicato (merge esclusi)',
+    'unknown': '⚪ Non valutabile',
+}
+
+
+def branch_epic(repo, branch, cards):
+    """Use a unique manifest mapping or an unambiguous QA key, including hotfix branches."""
+    if branch in {'develop', 'main', 'master'}:
+        return None
+    keys = {key.upper() for key in QA_KEY.findall(branch)}
+    keys.update(cards.get((repo, branch), ()))
+    return next(iter(keys)) if len(keys) == 1 else None
+
+
+def contributor_summary(schedule, activity, items, branch_cards=None, *, item_notes=None):
     if not schedule or not activity or schedule.today != activity.now.date():
         return []
-    plans = defaultdict(set)
+    cards = branch_cards or {}
+    plans = defaultdict(Counter)
     display = {}
     for item in items:
         if explicit_zero(item):
             continue
+        epic = item['qa_epic']
         _, assigned, _ = schedule.assigned_allocations(item)
-        for person, day, _, execution in assigned:
-            if execution or day != schedule.today:
+        for person, day, hours, execution in assigned:
+            if execution or day != schedule.today or hours <= 0:
                 continue
             key = normalized_name(person)
             display[key] = person
-            plans[key].add(item['qa_epic'])
+            plans[key][epic] += hours
+    if not plans:
+        return []
 
-    missing, unknown = [], []
-    verified = 0
-    for key, tasks in plans.items():
+    totals = Counter()
+    details = []
+    for key, plan in sorted(plans.items()):
         logins = LOGINS.get(key)
-        results = [activity.published_today(repo, logins) for repo in SUPPORTED] if logins else []
-        if True in results:
-            verified += 1
-        elif not results or None in results:
-            unknown.append(display[key])
+        issues = []
+        observed = Counter()
+        notes = []
+        if not logins:
+            issues.append('account GitHub da verificare')
         else:
-            verified += 1
-            missing.append((display[key], sorted(tasks)))
+            for repo in SUPPORTED:
+                pushes = activity.publications_today(repo, logins)
+                if not pushes.complete:
+                    issues.append(f'dati incompleti in `{repo}`')
+                for counts, reason in ((pushes.merges, 'solo merge'), (pushes.unavailable, 'commit non verificabili')):
+                    for branch, count in sorted(counts.items()):
+                        task = branch_epic(repo, branch, cards) or 'QE Epic non identificata'
+                        notes.append(f'• {task} · `{repo}` · {count} push ({reason})')
+                for branch, count in pushes.contributions.items():
+                    epic = branch_epic(repo, branch, cards)
+                    if epic:
+                        observed[epic, repo] += count
+                    else:
+                        issues.append(f'push non associabile a una sola QE Epic in `{repo}`')
 
-    lines = []
-    if missing:
-        lines += ['**🟠 Contributi non rilevati oggi**',
-                  f'Per **{len(missing)} su {verified}** contributor verificati con la realizzazione dei test in programma oggi '
-                  'non risultano push con nuovi commit nei due repository.', '']
-        for person, tasks in sorted(missing):
-            lines.append(f'• **{person}** · ' + ', '.join(tasks))
-        lines += ['', 'Il PL verifica eventuali impedimenti. I contributor pubblicano le modifiche locali entro fine giornata.', '']
-    elif verified and not unknown:
-        lines += [f'🟢 Tutti i contributor con la realizzazione dei test in programma oggi hanno pubblicato nuovi commit '
-                  f'(**{verified} su {verified}**).', '']
-    if unknown:
-        lines += [f'Verifica contributi incompleta per **{len(unknown)} su {verified + len(unknown)}** '
-                  f'({", ".join(sorted(unknown))}). Verifica gli account GitHub e la disponibilità dei dati.', '']
-    return lines
+        found = {epic for epic, _ in observed}
+        matched = found.intersection(plan)
+        if issues:
+            status = 'unknown'
+        elif len(matched) == len(plan):
+            status = 'all'
+        elif matched:
+            status = 'some'
+        elif found:
+            status = 'other'
+        else:
+            status = 'none'
+        totals[status] += 1
+        if item_notes is not None and not issues:
+            for epic in plan:
+                if epic in matched:
+                    note = f'🟢 {display[key]} ha pubblicato modifiche per {epic}.'
+                elif found:
+                    others = ', '.join(sorted(found))
+                    note = f'🟠 {display[key]} ha pubblicato modifiche per {others}, ma non per {epic}.'
+                else:
+                    continue  # The branch check already reports missing commits.
+                item_notes.setdefault(epic, []).append(note)
+        if status == 'all' and not found.difference(plan) and not notes:
+            continue
+        details.append(f'**{display[key]}** · {LABELS[status]}')
+        for epic, hours in sorted(plan.items()):
+            count = sum(n for (task, _), n in observed.items() if task == epic)
+            result = f'{count} push (merge esclusi)' if count or not issues else 'verifica incompleta'
+            details.append(f'• {epic} · {format_days(hours / 8)} gg/uomo in calendario · {result}')
+        for (epic, repo), count in sorted(observed.items()):
+            if epic not in plan:
+                details.append(f'• Altra attività · {epic} · `{repo}` · {count} push')
+        details.extend(notes)
+        if issues:
+            details.append('Il PL verifica i dati mancanti o ambigui (' + ', '.join(dict.fromkeys(issues)) + ').')
+        elif status == 'none':
+            details.append('Il contributor verifica di aver pubblicato le modifiche e aggiorna il calendario se necessario. '
+                           'Il PL verifica eventuali impedimenti e l’impatto sulle scadenze.')
+        elif status != 'all':
+            details.append('Il contributor verifica le priorità e aggiorna il calendario se necessario. '
+                           'Il PL verifica l’impatto su scadenze e dipendenze.')
+        details.append('')
+
+    summary = [f'**🎯 Aderenza alla pianificazione · {schedule.today:%d/%m/%Y} · {len(plans)} contributor**']
+    summary.extend(f'{label} · **{totals[status]}**' for status, label in LABELS.items() if totals[status])
+    return ['\n'.join(summary), '', *details]

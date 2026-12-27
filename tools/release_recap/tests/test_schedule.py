@@ -35,12 +35,12 @@ class ScheduleTest(unittest.TestCase):
         options = dict(phase='in-progress', formatted=True, category='indeterminate')
         text = schedule.summary(self.item(size=3), past_preparation=True, **options)
         self.assertIn('0,33 gg/uomo', text)
-        self.assertIn('🟢 Efficienza', text)
-        self.assertIn('2,67 gg/uomo in meno rispetto alla stima (88,9%)', text)
+        self.assertIn('🔵 Efficienza potenziale', text)
+        self.assertIn('2,67 gg/uomo in meno rispetto alla stima iniziale (−88,9%)', text)
         self.assertNotIn('🟠', text)
         self.assertNotIn('Scostamento dalla stima', text)
         self.assertIn('🟠', schedule.summary(self.item(size=3), **options))
-        self.assertNotIn('🟢', schedule.summary(self.item(size=1), past_preparation=True, **options))
+        self.assertNotIn('🔵', schedule.summary(self.item(size=1), past_preparation=True, **options))
 
     def test_no_efficiency_note_for_future_filtered_or_unattributed_work(self):
         today = date(2026, 12, 3)
@@ -49,7 +49,27 @@ class ScheduleTest(unittest.TestCase):
                          Schedule(rows, today=today, end=today),
                          Schedule(rows + [['Bob Example', 'PIN-1', '']], today=today)):
             text = schedule.summary(self.item(size=5), phase='in-progress', past_preparation=True)
-            self.assertNotIn('🟢', text)
+            self.assertNotIn('🔵', text)
+
+    def test_review_checks_only_future_preparation_for_assigned_people(self):
+        item = self.item(size=2)
+        item['resources'].append({'name': 'Bob Example'})
+        rows = self.rows('PIN-1', 'PIN-1 4h EX-PIN-2 4h')
+        rows.extend([['Bob Example', 'PIN-1', 'EX-PIN-1'], ['Other', '', 'PIN-1']])
+        options = dict(phase='in-progress', formatted=True, in_review=True, past_preparation=True)
+        schedule = Schedule(rows, today=date(2026, 12, 3))
+        text = schedule.summary(item, **options)
+        self.assertIn('ancora 0,5 gg/uomo', text)
+        self.assertIn('Alice Example deve verificare', text)
+        self.assertNotIn('Bob Example', text)
+        self.assertNotIn('🔵', text)
+        self.assertNotIn('liberare', schedule.summary(item, ambiguous=True, **options))
+        self.assertNotIn('liberare', schedule.summary(self.item(size=0), **options))
+        self.assertNotIn('liberare', Schedule(rows, today=date(2026, 12, 4)).summary(item, **options))
+        rows[2][-1] = 'PIN-1'
+        text = Schedule(rows, today=date(2026, 12, 3)).summary(item, **options)
+        self.assertIn('ancora 1,5 gg/uomo', text)
+        self.assertIn('Alice Example e Bob Example devono verificare', text)
 
     def test_formatted_single_day_and_deadline_are_compact(self):
         schedule = Schedule(self.rows('PIN-1', ''), today=date(2026, 12, 3))

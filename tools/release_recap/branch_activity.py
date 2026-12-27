@@ -1,7 +1,8 @@
 """Summarize today's remote branch updates using local commit objects."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from contextlib import ExitStack
+from dataclasses import dataclass, field
 from datetime import datetime
 import json
 from pathlib import Path
@@ -19,6 +20,14 @@ UNAVAILABLE = 'Push di oggi non verificabili'
 ROME = ZoneInfo('Europe/Rome')
 SHA = re.compile(r'[0-9a-f]{40}')
 ZERO_SHA = '0' * 40
+
+
+@dataclass
+class Publications:
+    contributions: Counter = field(default_factory=Counter)
+    merges: Counter = field(default_factory=Counter)
+    unavailable: Counter = field(default_factory=Counter)
+    complete: bool = True
 
 
 class BranchActivity:
@@ -63,9 +72,12 @@ class BranchActivity:
                     raise ValueError('Timestamp GitHub senza fuso orario')
                 if self.day_start <= stamp.timestamp() <= self.cutoff:
                     before, after = entry.get('before'), entry['after']
+                    if not all(isinstance(sha, (str, type(None))) for sha in (before, after)):
+                        raise ValueError('Estremi del push non validi')
                     if kind in ('push', 'force_push', 'branch_creation'):
                         actor = (entry.get('actor') or {}).get('login')
-                        pushes.append((actor.casefold() if actor else None, kind, before, after))
+                        pushes.append((actor.casefold() if actor else None, kind, before, after,
+                                       ref.removeprefix('refs/heads/')))
                     if kind == 'branch_creation' and isinstance(after, str) and SHA.fullmatch(after):
                         # A first push may already contain commits, or just point to develop.
                         by_ref[ref].add((None, after))
@@ -85,14 +97,14 @@ class BranchActivity:
                 self.repositories[name] = None
         return self.repositories[name]
 
-    def published_today(self, name, logins):
-        """True for a verified push, False for absence, None for incomplete evidence."""
+    def publications_today(self, name, logins):
+        """Verified push counts by branch and whether the observation is complete."""
         if self.load_repository(name) is None:
-            return None
-        result = False
-        for actor, kind, before, after in self.pushes[name]:
+            return Publications(complete=False)
+        result = Publications()
+        for actor, kind, before, after, branch in self.pushes[name]:
             if actor is None:
-                result = None
+                result.complete = False
                 continue
             if actor not in logins:
                 continue
@@ -108,13 +120,23 @@ class BranchActivity:
                     # Follow the pushed branch, excluding commits imported by a merge.
                     commits = self.git(self.checkout(name), 'rev-list', '--first-parent',
                                        '--no-merges', '--max-count=1', f'{before}..{after}', '--')
-                    self.contributions[key] = bool(commits.strip())
+                    if commits.strip():
+                        self.contributions[key] = 'commit'
+                    elif kind != 'branch_creation' and self.git(
+                            self.checkout(name), 'rev-list', '--first-parent', '--merges',
+                            '--max-count=1', f'{before}..{after}', '--').strip():
+                        self.contributions[key] = 'merge'
+                    else:
+                        self.contributions[key] = 'empty'
                 except (ValueError, OSError, subprocess.TimeoutExpired):
                     self.contributions[key] = None
-            if self.contributions[key] is True:
-                return True
-            if self.contributions[key] is None:
-                result = None
+            if self.contributions[key] == 'commit':
+                result.contributions[branch] += 1
+            elif self.contributions[key] == 'merge':
+                result.merges[branch] += 1
+            elif self.contributions[key] is None:
+                result.complete = False
+                result.unavailable[branch] += 1
         return result
 
     def summarize(self, name, branch):
