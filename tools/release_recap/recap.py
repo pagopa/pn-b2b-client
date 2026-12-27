@@ -857,11 +857,18 @@ class Recap:
                           and all(value in NO_CONTRIBUTION for value in daily_activity))
             deadline_alert = None
             if due_today and names and not pst_errors:
-                published = any(value and value.startswith('Push oggi · ') and 'commit di' in value
-                                for value in daily_activity)
-                evidence_text = ('GitHub mostra nuovi commit pubblicati oggi' if published else
-                                 'la PR è presente' if has_pr else
-                                 'il PST è disponibile' if '[Leggi PST](' in (pst or '') else None)
+                # A push today can contain only older commits. Prefer today's work across repositories.
+                if any(re.match(r'^Push oggi · [1-9][0-9]* commit di oggi\b', value or '') for value in daily_activity):
+                    evidence_text = 'GitHub mostra commit creati oggi'
+                elif any(re.match(r'^Push oggi · [1-9][0-9]* commit di giorni precedenti\b', value or '')
+                         for value in daily_activity):
+                    evidence_text = 'oggi GitHub ha ricevuto commit creati nei giorni precedenti'
+                elif has_pr:
+                    evidence_text = 'la PR è presente'
+                elif '[Leggi PST](' in (pst or ''):
+                    evidence_text = 'il PST è disponibile'
+                else:
+                    evidence_text = None
                 if no_commits and len(missing) == len(names) and pst == 'PST non disponibile':
                     jira = cell(jira_status['name'])
                     deadline_alert = (f'**🔴 Avanzamento · La realizzazione dei test dovrebbe concludersi oggi. '

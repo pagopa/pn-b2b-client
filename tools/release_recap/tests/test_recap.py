@@ -362,12 +362,19 @@ class RecapTest(unittest.TestCase):
                 ('new', NO_PUSH, 'PR in Draft. [Leggi PR](https://example.org)', 'PST non disponibile', '🟠'),
                 ('indeterminate', NO_PUSH, 'PR in Draft. [Leggi PR](https://example.org)', 'PST non disponibile', '🟠'),
                 ('indeterminate', NO_PUSH, 'PR non presente', 'PST disponibile. [Leggi PST](https://example.org)', '🟠'),
+                ('new', 'Push oggi · 2 commit di giorni precedenti · +0 / −0 righe oggi',
+                 'PR non presente', 'PST non disponibile', '🟠'),
+                ('new', 'Push oggi · 1 commit di oggi, 1 precedente · Gherkin oggi sì',
+                 'PR non presente', 'PST non disponibile', '🟠'),
+                ('new', 'Push oggi · dettaglio dei commit non verificabile',
+                 'PR non presente', 'PST non disponibile', None),
                 ('new', 'Push oggi · 1 commit di oggi', 'PR non presente', 'PST non disponibile', '🟠'),
                 ('indeterminate', 'Push oggi · 1 commit di oggi', 'PR non presente', 'PST non disponibile', '🟠')):
             with self.subTest(category=category, activity=activity_text, pr=pr, pst=pst):
                 recap, item = self.started_recap('03/12/26')
                 recap.github = True
                 item['repo'] = 'pn-b2b-client'
+                recap.pr_indexes['pn-b2b-client'] = ({}, False, None)
                 state = 'Da completare' if category == 'new' else 'In corso'
                 recap.jira_statuses['QA-123'] = dict(name=state, category=category)
                 with (patch.object(recap, 'branch_activity') as activity,
@@ -380,6 +387,11 @@ class RecapTest(unittest.TestCase):
                 self.assertEqual(report.count('Avanzamento ·'), int(bool(expected)))
                 if expected:
                     self.assertIn(f'{expected} Avanzamento · La realizzazione dei test', report)
+                if 'commit di giorni precedenti' in activity_text:
+                    self.assertIn('oggi GitHub ha ricevuto commit creati nei giorni precedenti', report)
+                    self.assertNotIn('commit creati oggi', report)
+                if category == 'new' and 'commit di oggi' in activity_text:
+                    self.assertIn('GitHub mostra commit creati oggi', report)
                 if expected == '🟠' and category == 'indeterminate':
                     self.assertIn('verificare il completamento e aggiornare Jira', report)
                     self.assertNotIn('deve pubblicare le modifiche locali', report)

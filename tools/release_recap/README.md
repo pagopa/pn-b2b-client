@@ -65,7 +65,9 @@ Nelle release `in-progress`, per le QE Epic in corso con realizzazione dei test
 pianificata oggi, un avviso arancione ricorda di pubblicare le modifiche
 entro fine giornata se, al momento del recap, non risultano nuovi commit
 sui branch dedicati. Per più repository basta un contributo su uno di essi.
-Un commit precedente pubblicato oggi conta. La sola creazione del branch
+Un commit creato nei giorni precedenti e pubblicato oggi conta come pubblicazione.
+L’avviso di scadenza distingue la data del push dalla data di creazione del commit.
+La sola creazione del branch
 e i merge senza altri commit non bastano. Il primo push viene confrontato
 con `origin/develop`. Dati incompleti non giustificano un avviso di mancato
 push. Il controllo riguarda il branch, non attribuisce il lavoro a una persona.
