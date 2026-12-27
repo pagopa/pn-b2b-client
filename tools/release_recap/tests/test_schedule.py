@@ -29,6 +29,28 @@ class ScheduleTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'bug'):
                 read_rows()
 
+    def test_review_savings_are_potential_and_replace_the_warning(self):
+        rows = self.rows('PIN-1 PIN-2 PIN-3', 'EX-PIN-1')
+        schedule = Schedule(rows, today=date(2026, 12, 4))
+        options = dict(phase='in-progress', formatted=True, category='indeterminate')
+        text = schedule.summary(self.item(size=3), past_preparation=True, **options)
+        self.assertIn('0,33 gg/uomo', text)
+        self.assertIn('🟢 Efficienza', text)
+        self.assertIn('2,67 gg/uomo in meno rispetto alla stima (88,9%)', text)
+        self.assertNotIn('🟠', text)
+        self.assertNotIn('Scostamento dalla stima', text)
+        self.assertIn('🟠', schedule.summary(self.item(size=3), **options))
+        self.assertNotIn('🟢', schedule.summary(self.item(size=1), past_preparation=True, **options))
+
+    def test_no_efficiency_note_for_future_filtered_or_unattributed_work(self):
+        today = date(2026, 12, 3)
+        rows = self.rows('PIN-1', '')
+        for schedule in (Schedule(self.rows('PIN-1', 'PIN-1'), today=today),
+                         Schedule(rows, today=today, end=today),
+                         Schedule(rows + [['Bob Example', 'PIN-1', '']], today=today)):
+            text = schedule.summary(self.item(size=5), phase='in-progress', past_preparation=True)
+            self.assertNotIn('🟢', text)
+
     def test_formatted_single_day_and_deadline_are_compact(self):
         schedule = Schedule(self.rows('PIN-1', ''), today=date(2026, 12, 3))
         text = schedule.summary(self.item(), formatted=True)
@@ -115,7 +137,7 @@ class ScheduleTest(unittest.TestCase):
     def test_calendar_effort_is_compared_to_estimate_without_actuals(self):
         schedule = Schedule(self.rows(), today=date(2026, 12, 3))
         text = schedule.summary(self.item())
-        self.assertIn('preparazione pianificata: 2 gg/uomo', text)
+        self.assertIn('realizzazione dei test pianificata: 2 gg/uomo', text)
         self.assertIn('scostamento dal previsto: +1 gg/uomo', text)
         self.assertIn('termine pianificato domani', text)
         self.assertNotIn('completato', text)
@@ -123,7 +145,7 @@ class ScheduleTest(unittest.TestCase):
     def test_execution_is_excluded_from_preparation_estimate(self):
         schedule = Schedule(self.rows('PIN-1', 'EX-PIN-1'), today=date(2026, 12, 5))
         text = schedule.summary(self.item())
-        self.assertIn('preparazione pianificata: 1 gg/uomo', text)
+        self.assertIn('realizzazione dei test pianificata: 1 gg/uomo', text)
         self.assertIn('effort pianificato coerente', text)
         self.assertIn('esecuzione pianificata: 1 gg/uomo', text)
         self.assertIn('completamento da verificare', text)
@@ -158,7 +180,7 @@ class ScheduleTest(unittest.TestCase):
             self.assertIsNone(schedule.preparation_start(item))
             text = schedule.summary(item, phase='in-progress')
             self.assertIn('esecuzione pianificata: 1 gg/uomo il 04/12/2026', text)
-            self.assertNotIn('preparazione', text)
+            self.assertNotIn('realizzazione dei test', text)
             self.assertNotIn('scostamento', text)
             rows = self.rows(preparation, '')
             rows.append(['Bob Example', 'Ex-PIN-1', 'PIN-1'])
@@ -171,10 +193,10 @@ class ScheduleTest(unittest.TestCase):
             item = self.item(None)
             self.assertEqual(schedule.planned_start(item), date(2026, 12, 3))
             text = schedule.summary(item, phase='in-progress')
-            self.assertIn('preparazione pianificata: 1 gg/uomo', text)
-            self.assertIn('Aggiungi la stima', text)
+            self.assertIn('realizzazione dei test pianificata: 1 gg/uomo', text)
+            self.assertIn('Il PL deve aggiungere la stima', text)
             self.assertNotIn('scostamento', text)
-            self.assertNotIn('Aggiungi la stima', schedule.summary(item, phase='in-progress', category='done'))
+            self.assertNotIn('Il PL deve aggiungere la stima', schedule.summary(item, phase='in-progress', category='done'))
 
     def test_execution_marker_takes_precedence_for_same_reference(self):
         schedule = Schedule(self.rows('PIN-1 EX-PIN-1', ''))
@@ -219,11 +241,11 @@ class ScheduleTest(unittest.TestCase):
                 ['Other Person', 'PIN-1', '', 'EX-PIN-1'],
                 ['Alice Example', '', 'PIN-1', 'PIN-1']]
         text = Schedule(rows, today=date(2026, 12, 3)).summary(self.item(size=2))
-        self.assertIn('preparazione pianificata: 2 gg/uomo sulle risorse assegnate (03/12/2026–04/12/2026)', text)
+        self.assertIn('realizzazione dei test pianificata: 2 gg/uomo sulle risorse assegnate (03/12/2026–04/12/2026)', text)
         self.assertIn('effort pianificato coerente con la stima', text)
         self.assertNotIn('scostamento dal previsto: +1', text)
         self.assertNotIn('termine pianificato superato', text)
-        self.assertIn('Other Person: 1 gg/uomo preparazione (30/09/2026', text)
+        self.assertIn('Other Person: 1 gg/uomo di realizzazione dei test (30/09/2026', text)
         self.assertIn('Other Person: 1 gg/uomo esecuzione (04/12/2026', text)
 
     def test_unassigned_resources_do_not_produce_estimate_comparison(self):
@@ -238,7 +260,7 @@ class ScheduleTest(unittest.TestCase):
         item = self.item(size=3)
         item['resources'].append({'name': 'Bob Example'})
         text = Schedule(self.rows()).summary(item)
-        self.assertIn('confronto con la stima incompleto', text)
+        self.assertIn('Il confronto con la stima è incompleto', text)
         self.assertNotIn('scostamento dal previsto', text)
 
     def test_headerless_person_column_uses_known_names(self):

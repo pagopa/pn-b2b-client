@@ -413,7 +413,7 @@ class Recap:
                     decision = {'APPROVED': 'PR approvata', 'CHANGES_REQUESTED': 'PR con modifiche richieste',
                                 'REVIEW_REQUIRED': 'PR pronta per review, ancora senza approvazione'}.get(
                                     pr.get('reviewDecision'), 'PR pronta per review, esito non disponibile')
-                    labels.append(f'{"PR in Draft" if pr.get("isDraft") else decision}. [Apri PR]({pr["url"]})')
+                    labels.append(f'{"PR in Draft" if pr.get("isDraft") else decision}. [Leggi PR]({pr["url"]})')
                 self.cache[key] = ('; '.join(labels) if labels else
                                    'NON DISPONIBILE: elenco PR limitato' if limited else 'PR non presente')
             except (ValueError, OSError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
@@ -441,7 +441,7 @@ class Recap:
         if pr.get('mergedAt'):
             day = datetime.fromisoformat(pr['mergedAt'].replace('Z', '+00:00')).astimezone(ZoneInfo('Europe/Rome'))
             when = f' il {day:%d/%m/%Y}'
-        return f'PR integrata su `develop`{when}. [Apri PR]({pr["url"]})'
+        return f'PR integrata su `develop`{when}. [Leggi PR]({pr["url"]})'
 
     def repository_mismatch(self, item, epic, branch, names):
         """Resolve only a uniquely attributable QA branch or internal PR."""
@@ -462,7 +462,7 @@ class Recap:
         evidence = self.pr_status(other, branch)
         if evidence == 'PR non presente':
             evidence = self.merged_status(other, branch)
-        if evidence.startswith('PR ') and '[Apri PR](' in evidence:
+        if evidence.startswith('PR ') and '[Leggi PR](' in evidence:
             return other, evidence
         if self.branch_status(other, branch).startswith('Presente'):
             return other, evidence
@@ -562,13 +562,13 @@ class Recap:
         details = self.pst_status(epic, status)
         # Keep the diagnostics that need attention; routine checks belong to
         # the recap's footer rather than being repeated on every Epic.
-        details = details.replace('[PST disponibile]', '[Apri PST]')
+        details = details.replace('[PST disponibile]', '[Leggi PST]')
         details = details.replace('ATTENZIONE: PST assente nello snapshot pst-output', 'PST non disponibile')
         details = details.replace('ATTENZIONE: sezione Warning presente nel PST', 'PST con warning da verificare')
         hidden = {'integrità verificata', 'allineamento input non verificato',
                   'aggiornamento automatico PST non previsto in questa fase'}
         parts = [part for part in details.split('; ') if part not in hidden]
-        if parts and parts[0].startswith('[Apri PST]'):
+        if parts and parts[0].startswith('[Leggi PST]'):
             link = parts.pop(0)
             parts.append(link)
             if not any('PST con warning' in part for part in parts):
@@ -590,8 +590,8 @@ class Recap:
             lines += [f'Calendario NON DISPONIBILE: {cell(warning)}', '']
         if schedule:
             lines += [f'Calendario letto: {schedule.covered[0]:%d/%m/%Y}–{schedule.covered[-1]:%d/%m/%Y}. '
-                      'Un’allocazione di preparazione su una data passata attesta l’avvio dell’attività; '
-                      'non ne determina il completamento.', '']
+                      'Il recap usa la prima data pianificata per la realizzazione dei test come data di avvio. '
+                      'Il calendario non conferma il completamento dei test.', '']
             if not schedule.start and not schedule.end:
                 lines += ['Periodo non limitato: il confronto include tutte le allocazioni del foglio, anche storiche. '
                           'Usare i filtri di periodo se il riferimento Prodotto è riutilizzato.', '']
@@ -699,9 +699,9 @@ class Recap:
                 other, evidence = mismatch
                 source = (f'Il manifest indica `{names[0]}`' if item.get('repo') else
                           'Repository non specificato nel manifest')
-                proof = (f'La PR per `{cell(branch)}` è in `{other}`.' if '[Apri PR](' in evidence else
+                proof = (f'La PR per `{cell(branch)}` è in `{other}`.' if '[Leggi PR](' in evidence else
                          f'Branch `{cell(branch)}` trovato in `{other}`.')
-                link = f' {cell(evidence)}' if '[Apri PR](' in evidence else ''
+                link = f' {cell(evidence)}' if '[Leggi PR](' in evidence else ''
                 repo_notes.append(
                     f'**🟠 Repository · {epic} · {issue_text} — {cell(people)}**\n'
                     f'{source}. {proof} Verifica e aggiorna `repo: {other}` nel manifest.{link}')
@@ -727,11 +727,19 @@ class Recap:
                 continue
             block = [f'**{epic} · {cell(issue_text)} — {cell(people)}**']
             jira_status = self.jira_statuses.get(epic)
+            state = ' '.join((jira_status or {}).get('name', '').casefold().split())
+            in_review = state in {'pronto per la revisione', 'pronta per la revisione', 'ready for review'}
+            past_preparation = in_review or state in {
+                'completata', 'completato', 'done', 'completed',
+                'ready for execution', 'in execution', 'pronto per l’esecuzione', "pronto per l'esecuzione",
+                'in esecuzione',
+            }
             block.append(f'Stato Jira: **{cell(jira_status["name"])}**.' if jira_status
                          else 'Stato Jira non disponibile.')
             if schedule:
                 detail = schedule.summary(item, ambiguous, formatted=True, phase=release['status'],
-                                          category=(jira_status or {}).get('category'), validation=validation)
+                                          category=(jira_status or {}).get('category'), validation=validation,
+                                          past_preparation=past_preparation)
                 detail_lines = detail.splitlines()
                 if detail_lines and detail_lines[0].startswith('pianificato '):
                     block.append(f'{cell(effort)} · {cell(detail_lines.pop(0))}')
@@ -756,13 +764,17 @@ class Recap:
             else:
                 pst = self.pst_summary(epic, release['status'])
             if pst and self.generation_issues.get(epic, {}).get('stage') == 'PST':
-                pst = pst.replace('PST disponibile', 'PST precedente').replace('[Apri PST]', '[Apri PST precedente]')
+                pst = pst.replace('PST disponibile', 'PST precedente').replace('[Leggi PST]', '[Leggi PST precedente]')
             if mismatch:
                 block.append(f'🟠 {source}. {proof}')
                 names = (other,)
             category = (jira_status or {}).get('category')
-            check_push = (schedule and not ambiguous and release['status'] == 'in-progress'
-                          and category == 'indeterminate' and schedule.preparation_today(item))
+            planned_today = (schedule and not past_preparation and not ambiguous
+                             and release['status'] == 'in-progress' and schedule.preparation_today(item))
+            due_today = (planned_today and category in ('new', 'indeterminate')
+                         and schedule.preparation_due_today(item))
+            check_push = planned_today and (category == 'indeterminate' or due_today)
+            has_pr = False
             pst_errors = []
             daily_activity = []
             all_merged = bool(names)
@@ -783,6 +795,7 @@ class Recap:
                         pr_text = self.merged_status(name, branch)
                 if pr_text == 'PR non presente':
                     missing.append(name)
+                has_pr |= '[Leggi PR](' in pr_text
                 merged = pr_text.startswith('PR integrata')
                 all_merged = all_merged and merged
                 unresolved = (not multi and not item.get('repo') and not mismatch
@@ -792,11 +805,21 @@ class Recap:
                                       f'Repository non identificato. Verifica `repo` e il branch `{cell(branch)}` nel manifest.')
                     block.append('🟠 Repository non identificato. Verifica il manifest prima di controllare i push.')
                     continue
+                if in_review and not merged and name in self.pr_indexes:
+                    pulls = self.pr_indexes[name][0].get(branch, [])
+                    label = f'PR in `{name}`' if multi else 'PR'
+                    if any(pr.get('isDraft') for pr in pulls):
+                        block.append(f'**🟠 Avanzamento · Jira indica che i test sono pronti per la revisione, '
+                                     f'ma la {label} è ancora in Draft. '
+                                     'Per avviare la revisione, l’autore della PR deve selezionare `Ready for review` su GitHub.**')
+                    elif any(pr.get('reviewDecision') == 'CHANGES_REQUESTED' for pr in pulls):
+                        block.append(f'**🟠 Avanzamento · Il reviewer ha richiesto modifiche alla {label}. '
+                                     'L’autore della PR e il PL valutano se serve ripianificare la realizzazione dei test.**')
                 if category == 'done' and not merged and pr_text.startswith('PR '):
-                    reason = 'PR ancora aperta' if '[Apri PR](' in pr_text else 'nessuna PR integrata trovata'
+                    reason = 'PR ancora aperta' if '[Leggi PR](' in pr_text else 'nessuna PR integrata trovata'
                     block.append(f'**🔴 Avanzamento · Jira completata, {reason} in `{name}`. '
                                  'Verifica l’integrazione su develop.**')
-                    link = pr_text[pr_text.index('[Apri PR]'):] if '[Apri PR]' in pr_text else ''
+                    link = pr_text[pr_text.index('[Leggi PR]'):] if '[Leggi PR]' in pr_text else ''
                     completed_notes.append(f'• **{epic} · {issue_text} — {cell(people)}** · '
                                            f'{reason.capitalize()} in `{name}`. {cell(link)}'.rstrip())
                 if merged or status.startswith('Presente'):
@@ -806,7 +829,7 @@ class Recap:
                 else:
                     branch_text = f'branch QA in `{name}` non verificabile: {cell(status)}'
                 if (epic not in self.generation_issues and epic not in self.trace_issues and pst == 'PST non disponibile' and release['status'] == 'in-progress'
-                        and not merged and '[Apri PR](' in pr_text and category != 'done'
+                        and not merged and '[Leggi PR](' in pr_text and category != 'done'
                         and self.branch_is_dedicated(name, branch)):
                     index, _, _ = self.pr_index(name)
                     prs = index.get(branch, [])
@@ -822,7 +845,7 @@ class Recap:
                     activity = self.branch_activity.summarize(name, branch)
                     if activity in NO_CONTRIBUTION and not status.startswith('Presente'):
                         activity = None
-                    if activity is not None and not (check_push and not multi and activity == NO_PUSH):
+                    if activity is not None and not (check_push and not due_today and not multi and activity == NO_PUSH):
                         block.append(activity)
                     if check_push and not pr_text.startswith('NON DISPONIBILE'):
                         daily_activity.append(activity)
@@ -830,10 +853,40 @@ class Recap:
                 planned_items.append(item)
             if len(names) > 1 and not pst_errors and not (all_merged and pst == 'PST non disponibile'):
                 block.append(cell(pst) + '.')
-            if (check_push and daily_activity and len(daily_activity) == len(names)
-                    and all(value in NO_CONTRIBUTION for value in daily_activity)):
-                block.append('**🟠 Avanzamento · Preparazione prevista oggi. Al momento del recap '
-                             'non risultano nuovi commit pubblicati. Verifica l’avanzamento e pubblica '
+            no_commits = (bool(daily_activity) and len(daily_activity) == len(names)
+                          and all(value in NO_CONTRIBUTION for value in daily_activity))
+            deadline_alert = None
+            if due_today and names and not pst_errors:
+                # A push today can contain only older commits. Prefer today's work across repositories.
+                if any(re.match(r'^Push oggi · [1-9][0-9]* commit di oggi\b', value or '') for value in daily_activity):
+                    evidence_text = 'GitHub mostra commit creati oggi'
+                elif any(re.match(r'^Push oggi · [1-9][0-9]* commit di giorni precedenti\b', value or '')
+                         for value in daily_activity):
+                    evidence_text = 'oggi GitHub ha ricevuto commit creati nei giorni precedenti'
+                elif has_pr:
+                    evidence_text = 'la PR è presente'
+                elif '[Leggi PST](' in (pst or ''):
+                    evidence_text = 'il PST è disponibile'
+                else:
+                    evidence_text = None
+                if no_commits and len(missing) == len(names) and pst == 'PST non disponibile':
+                    jira = cell(jira_status['name'])
+                    deadline_alert = (f'**🔴 Avanzamento · La realizzazione dei test dovrebbe concludersi oggi. '
+                                      f'In Jira la QE Epic risulta ancora «{jira}». GitHub non mostra nuovi commit '
+                                      'pubblicati oggi sul branch. Il PL deve verificare eventuali impedimenti.**')
+                elif category == 'new' and evidence_text:
+                    deadline_alert = ('**🟠 Avanzamento · La realizzazione dei test dovrebbe concludersi oggi. '
+                                      f'Jira indica che la QE Epic è ancora da avviare, ma {evidence_text}. '
+                                      'Il contributor deve verificare e aggiornare lo stato in Jira.**')
+                elif category == 'indeterminate' and evidence_text:
+                    deadline_alert = ('**🟠 Avanzamento · La realizzazione dei test dovrebbe concludersi oggi. '
+                                      f'La QE Epic risulta ancora «{cell(jira_status["name"])}». Il contributor deve verificare '
+                                      'il completamento e aggiornare Jira.**')
+            if deadline_alert:
+                block.append(deadline_alert)
+            elif no_commits and category == 'indeterminate':
+                block.append('**🟠 Avanzamento · Il calendario prevede la realizzazione dei test per oggi. Al momento del recap '
+                             'non risultano nuovi commit pubblicati. Chi realizza i test deve pubblicare '
                              'le modifiche locali entro fine giornata.**')
             warning = None
             if pst_errors:
@@ -842,7 +895,7 @@ class Recap:
                     message += ' PR non presente in ' + ', '.join(missing) + '.'
                 block.append(f'**🔴 Avanzamento · {message}**')
                 block.extend(pst_errors)
-            elif pst is not None and not all_merged:
+            elif pst is not None and not all_merged and not (deadline_alert or '').startswith('**🔴'):
                 warning = self.progress_warning(item, release['status'], 'PR non presente' if missing else '', ambiguous, product)
             if warning and missing and len(names) > 1:
                 warning = warning.replace('PR non presente', 'PR non presente in ' + ', '.join(missing))

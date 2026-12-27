@@ -226,6 +226,14 @@ class Schedule:
         _, current, _ = self.assigned_allocations(item)
         return any(day == self.today and not execution for _, day, _, execution in current)
 
+    def preparation_due_today(self, item):
+        if self.end or explicit_zero(item):
+            return False
+        names, current, _ = self.assigned_allocations(item)
+        days = [(normalized_name(person), day) for person, day, _, execution in current if not execution]
+        return (max((day for _, day in days), default=None) == self.today
+                and names == {person for person, _ in days})
+
     def other_details(self, item):
         _, _, other = self.assigned_allocations(item)
         grouped = defaultdict(list)
@@ -235,11 +243,12 @@ class Schedule:
         for (_, is_execution), entries in grouped.items():
             first, last = min(entry[1] for entry in entries), max(entry[1] for entry in entries)
             days = sum(entry[2] for entry in entries) / 8
-            phase = 'esecuzione' if is_execution else 'preparazione'
+            phase = 'esecuzione' if is_execution else 'di realizzazione dei test'
             details.append(f'{entries[0][0]}: {format_days(days)} gg/uomo {phase} ({first:%d/%m/%Y}–{last:%d/%m/%Y})')
         return details
 
-    def summary(self, item, ambiguous=False, formatted=False, *, phase=None, category=None, validation=None):
+    def summary(self, item, ambiguous=False, formatted=False, *, phase=None, category=None, validation=None,
+                past_preparation=False):
         reference = item.get('id')
         if not isinstance(reference, str) or not re.fullmatch(r'[A-Z][A-Z0-9]*-[1-9][0-9]*', reference, re.I):
             return 'calendario non associabile: riferimento Prodotto non valido'
@@ -259,7 +268,7 @@ class Schedule:
             elif not allocations:
                 message = 'nessuna allocazione trovata nel periodo del foglio'
             else:
-                message = 'nessuna preparazione pianificata sulle risorse assegnate nel periodo'
+                message = 'il calendario non prevede la realizzazione dei test per le risorse assegnate nel periodo'
             if active:
                 severity = '🔴' if phase == 'in-progress' else '🟠'
                 message = f'**{severity} Pianificazione · {message}.**'
@@ -279,28 +288,38 @@ class Schedule:
                 period = f'il **{first:%d/%m}**' if first == last else f'dal **{dates}**'
                 parts.append(f'pianificato {label}: **{format_days(hours / 8)} gg/uomo**, {period}.')
             else:
-                parts.append(f'preparazione pianificata: {format_days(hours / 8)} gg/uomo sulle risorse assegnate ({first:%d/%m/%Y}–{last:%d/%m/%Y})')
+                parts.append(f'realizzazione dei test pianificata: {format_days(hours / 8)} gg/uomo sulle risorse assegnate ({first:%d/%m/%Y}–{last:%d/%m/%Y})')
             estimate = item.get('size')
             if estimate is None and active:
-                parts.append('**🟠 Pianificazione · Preparazione in calendario. Aggiungi la stima nel manifest.**')
+                parts.append('**🟠 Pianificazione · Il calendario prevede la realizzazione dei test. Il PL deve aggiungere la stima nel manifest.**')
             missing = planned - {normalized_name(entry[0]) for entry in preparation}
             if missing:
-                parts.append('preparazione non trovata per alcune risorse assegnate: confronto con la stima incompleto')
+                parts.append('Il confronto con la stima è incompleto perché il calendario non prevede la realizzazione dei test per alcune risorse assegnate')
             elif type(estimate) in (int, float) and math.isfinite(estimate) and estimate >= 0:
                 delta = round(hours / 8 - estimate, 12)
                 if delta == 0:
                     parts.append('**Allocazione coerente con la stima.**' if formatted else
                                  'effort pianificato coerente con la stima')
                 elif delta <= -1 or delta > 0:
-                    difference = format_days(delta, signed=True)
-                    parts.append(f'**Scostamento dalla stima: {difference} gg/uomo.**' if formatted else
-                                 f'scostamento dal previsto: {difference} gg/uomo')
-                    if active and not (self.start or self.end) and estimate > 0 and abs(delta) > estimate * 0.2:
-                        parts.append(f'**🟠 Pianificazione · scostamento oltre il 20% ({delta / estimate:+.1%}).**')
+                    significant = (not (self.start or self.end) and estimate > 0
+                                   and abs(delta) > estimate * 0.2)
+                    if (past_preparation and significant and delta < 0 and last <= self.today
+                            and phase in ('in-progress', 'execution') and not any(not row[3] for row in other)):
+                        percent = f'{-delta / estimate:.1%}'.replace('.', ',')
+                        message = (f'🟢 Efficienza · Il calendario prevede {format_days(-delta)} gg/uomo '
+                                   f'in meno rispetto alla stima ({percent}). '
+                                   'Il consuntivo deve confermare il risparmio.')
+                        parts.append(f'**{message}**' if formatted else message)
+                    else:
+                        difference = format_days(delta, signed=True)
+                        parts.append(f'**Scostamento dalla stima: {difference} gg/uomo.**' if formatted else
+                                     f'scostamento dal previsto: {difference} gg/uomo')
+                        if active and significant:
+                            parts.append(f'**🟠 Pianificazione · scostamento oltre il 20% ({delta / estimate:+.1%}).**')
             if active and validation and last > validation:
-                parts.append(f'**🔴 Pianificazione · fine preparazione il {last:%d/%m/%Y}, '
+                parts.append(f'**🔴 Pianificazione · Il calendario prevede che la realizzazione dei test termini il {last:%d/%m/%Y}, '
                              f'dopo l’inizio della validazione del {validation:%d/%m/%Y}.**')
-            if phase is None or active:
+            if (phase is None or active) and not past_preparation:
                 if (last < self.today and phase == 'in-progress' and not missing
                       and category in ('new', 'indeterminate') and not self.end):
                     parts.append(f'**🔴 Avanzamento · termine del {last:%d/%m/%Y} superato con QE Epic aperta.**')

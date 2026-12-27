@@ -123,7 +123,7 @@ class ContributorActivityTest(unittest.TestCase):
         self.items[2]['strategies'] = ['NRT TM STANDARD']
         recap.jira_statuses['QA-1'] = dict(category='done', name='Completata')
         with (patch.object(recap, 'branch_status', return_value='Presente'),
-              patch.object(recap, 'pr_status', return_value='PR in Draft. [Apri PR](https://example.org)'),
+              patch.object(recap, 'pr_status', return_value='PR in Draft. [Leggi PR](https://example.org)'),
               patch('recap.sdp_link', return_value='SDP: assente')):
             report = '\n'.join(recap.release_lines('send', Path('1.yaml'),
                              {'status': 'in-progress', 'work-items': self.items}))
