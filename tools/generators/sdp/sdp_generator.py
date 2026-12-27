@@ -43,9 +43,12 @@ ManifestLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, u
 
 def validate(release):
     """Validate the new release template, with field-specific errors."""
+    errors = []
+
     def require(condition, message):
         if not condition:
-            raise ValueError(message)
+            errors.append(message)
+        return bool(condition)
 
     def text(value):
         return isinstance(value, str) and bool(value.strip())
@@ -53,77 +56,103 @@ def validate(release):
     def choice(value, choices):
         return isinstance(value, str) and value in choices
 
-    require(isinstance(release, dict), 'release deve essere una mappa')
+    if not isinstance(release, dict):
+        raise ValueError('release deve essere una mappa')
     for key in ('version', 'description', 'product', 'quarter'):
         require(text(release.get(key)), f'release.{key} obbligatorio e non vuoto')
     require(choice(release.get('status'), STATES), 'release.status non valido')
-    require(choice(release['product'], {'SEND', 'INTEROP'}), 'release.product non valido')
-    require(re.fullmatch(r'\d{4}-Q[1-4]', release['quarter']), 'release.quarter: usare AAAA-QN')
+    if text(release.get('product')):
+        require(choice(release['product'], {'SEND', 'INTEROP'}), 'release.product non valido')
+    if text(release.get('quarter')):
+        require(re.fullmatch(r'\d{4}-Q[1-4]', release['quarter']), 'release.quarter: usare AAAA-QN')
     delivery = release.get('delivery', {})
-    require(isinstance(delivery, dict), 'delivery deve essere una mappa')
+    if not require(isinstance(delivery, dict), 'delivery deve essere una mappa'):
+        delivery = {}
     for environment, value in delivery.items():
         require(environment in {'dev', 'test', 'qa', 'uat', 'prod'}, f'Ambiente sconosciuto: {environment}')
         if value is not None:
-            require(isinstance(value, (str, date)), f'delivery.{environment}: data non valida')
-            require(re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(value)), f'delivery.{environment}: usare AAAA-MM-GG')
+            if not require(isinstance(value, (str, date)) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(value)),
+                           f'delivery.{environment}: usare AAAA-MM-GG'):
+                continue
             try:
                 date.fromisoformat(str(value))
             except ValueError:
-                raise ValueError(f'delivery.{environment}: data non valida') from None
+                errors.append(f'delivery.{environment}: data non valida')
 
     items = release.get('work-items')
-    require(isinstance(items, list), 'work-items deve essere una lista (anche vuota)')
+    if not require(isinstance(items, list), 'work-items deve essere una lista (anche vuota)'):
+        items = []
     identities, epics, included = set(), set(), set()
     for index, item in enumerate(items, 1):
         where = f'work-items[{index}]'
-        require(isinstance(item, dict), f'{where} deve essere una mappa')
+        if not require(isinstance(item, dict), f'{where} deve essere una mappa'):
+            continue
         key = item.get('id')
-        require(text(key) and ISSUE.fullmatch(key), f'{where}.id: chiave Jira non valida')
-        included.add(key)
+        epic = item.get('qa_epic')
+        valid_key = text(key) and ISSUE.fullmatch(key)
+        valid_epic = text(epic) and re.fullmatch(r'QA-\d+', epic)
+        labels = [value for value, valid in ((epic, valid_epic), (key, valid_key)) if valid]
+        if labels:
+            where = ' · '.join([*labels, where])
+        require(valid_key, f'{where}.id: chiave Jira non valida')
+        if valid_key:
+            included.add(key)
         sequence = item.get('sequence')
-        require(type(sequence) is int and sequence > 0, f'{where}.sequence: intero positivo richiesto')
-        require((key, sequence) not in identities, f'{where}: coppia (id, sequence) duplicata')
-        identities.add((key, sequence))
-        try:
-            names = repositories(item)
-        except ValueError as exc:
-            raise ValueError(f'{where}.repo/repos: {exc}') from exc
-        for field in (('qa_epic', 'branch') if names else ('qa_epic',)):
-            require(field in item, f'{where}.{field} deve essere presente, anche vuoto')
-            require(item[field] is None or isinstance(item[field], str), f'{where}.{field}: testo richiesto')
-        epic = item['qa_epic']
-        if epic:
-            require(re.fullmatch(r'QA-\d+', epic), f'{where}.qa_epic non valida')
+        if require(type(sequence) is int and sequence > 0, f'{where}.sequence: intero positivo richiesto') and valid_key:
+            require((key, sequence) not in identities, f'{where}: coppia (id, sequence) duplicata')
+            identities.add((key, sequence))
+        if not without_branch(item):
+            try:
+                repositories(item)
+            except ValueError as exc:
+                reason = str(exc) if 'repo' in item or 'repos' in item else (
+                    'indicare repo (qe_suit o pn-b2b-client) oppure repos per più repository')
+                errors.append(f'{where}.repo/repos: {reason}')
+            if require('branch' in item, f'{where}.branch deve essere presente, anche vuoto'):
+                require(item['branch'] is None or isinstance(item['branch'], str), f'{where}.branch: testo richiesto')
+        require('qa_epic' in item, f'{where}.qa_epic deve essere presente, anche vuoto')
+        require(epic is None or epic == '' or valid_epic, f'{where}.qa_epic non valida')
+        if valid_key and valid_epic:
             require((key, epic) not in epics, f'{where}: coppia (id, qa_epic) duplicata')
             epics.add((key, epic))
         require('status' not in item, f'{where}.status: lo stato QA proviene da Jira, rimuovere il campo')
         strategies = item.get('strategies')
-        require(isinstance(strategies, list) and bool(strategies), f'{where}.strategies: lista non vuota richiesta')
-        require(all(choice(s, STRATEGIES) for s in strategies), f'{where}.strategies: strategia non valida')
+        if require(isinstance(strategies, list) and strategies, f'{where}.strategies: lista non vuota richiesta'):
+            require(all(choice(s, STRATEGIES) for s in strategies), f'{where}.strategies: strategia non valida')
         require(choice(item.get('priority'), PRIORITIES), f'{where}.priority non valida')
         size = item.get('size')
-        require(size is None or (type(size) in (int, float) and math.isfinite(size) and size >= 0), f'{where}.size: numero non negativo richiesto')
+        require(size is None or (type(size) is int and size >= 0) or
+                (type(size) is float and math.isfinite(size) and size >= 0), f'{where}.size: numero non negativo richiesto')
         for field in ('title', 'notes', 'risks'):
             require(item.get(field) is None or isinstance(item[field], str), f'{where}.{field}: testo richiesto')
         resources = item.get('resources', [])
-        require(isinstance(resources, list), f'{where}.resources: lista richiesta')
-        for person in resources:
-            require(isinstance(person, dict) and text(person.get('name')) and choice(person.get('role'), {'TA', 'TM'}), f'{where}.resources: name e role TA/TM obbligatori')
+        if require(isinstance(resources, list), f'{where}.resources: lista richiesta'):
+            for pos, person in enumerate(resources, 1):
+                require(isinstance(person, dict) and text(person.get('name')) and choice(person.get('role'), {'TA', 'TM'}),
+                        f'{where}.resources[{pos}]: name e role TA/TM obbligatori')
         dependencies = item.get('dependencies', [])
         if dependencies is None:
             dependencies = []
         require(isinstance(dependencies, list) and all(text(d) for d in dependencies), f'{where}.dependencies: lista di testi richiesta')
 
     exclusions = release.get('out_of_scope', [])
-    require(isinstance(exclusions, list), 'out_of_scope deve essere una lista')
+    if not require(isinstance(exclusions, list), 'out_of_scope deve essere una lista'):
+        exclusions = []
     excluded = set()
-    for item in exclusions:
-        require(isinstance(item, dict), 'out_of_scope: ogni voce deve essere una mappa')
+    for index, item in enumerate(exclusions, 1):
+        where = f'out_of_scope[{index}]'
+        if not require(isinstance(item, dict), f'{where} deve essere una mappa'):
+            continue
         key = item.get('id')
-        require(text(key) and ISSUE.fullmatch(key), 'out_of_scope.id: chiave Jira non valida')
-        require(text(item.get('reason')), f'{key}: reason obbligatoria e non vuota')
-        require(key not in excluded and key not in included, f'{key}: esclusione duplicata o presente anche in work-items')
-        excluded.add(key)
+        if require(text(key) and ISSUE.fullmatch(key), f'{where}.id: chiave Jira non valida'):
+            where = f'{key} · {where}'
+            require(key not in excluded and key not in included, f'{where}: esclusione duplicata o presente anche in work-items')
+            excluded.add(key)
+        require(text(item.get('reason')), f'{where}.reason obbligatoria e non vuota')
+
+    if errors:
+        details = '\n'.join('- ' + ' '.join(message.split()).replace('##[', '＃＃[') for message in errors)
+        raise ValueError(f'Manifest non valido · Errori: {len(errors)} · Pubblicazione bloccata\n{details}')
 
 
 def load_manifest(path):
