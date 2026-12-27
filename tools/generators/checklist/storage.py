@@ -1,4 +1,6 @@
 """Reconcile managed checks in Confluence storage, keeping manual cells intact."""
+from collections import defaultdict
+from copy import deepcopy
 from datetime import datetime
 from html import escape
 from html.entities import name2codepoint
@@ -6,6 +8,8 @@ import re
 from zoneinfo import ZoneInfo
 
 from lxml import etree as ET
+
+from .checklist_generator import Check, STANDARD
 
 AC = "{http://atlassian.com/content}"
 ROOT = '<root xmlns:ac="http://atlassian.com/content" xmlns:ri="http://atlassian.com/resource/identifier">'
@@ -110,7 +114,45 @@ def visible(node):
     return " ".join(" ".join(node.itertext()).split())
 
 
-def reconcile(body, gates, titles):
+def has_status(cell, title):
+    return any(p.get(AC + "name") == "title" and p.text == title
+               for p in cell.iter(AC + "parameter"))
+
+
+def strategy_notice(previous):
+    return fragment(
+        '<p><ac:structured-macro ac:name="status">'
+        '<ac:parameter ac:name="title">STRATEGY CHANGED</ac:parameter>'
+        '<ac:parameter ac:name="colour">Yellow</ac:parameter></ac:structured-macro>'
+        f' Strategia precedente: {escape(previous)}. Rivalutare le evidenze.</p>')
+
+
+def replacements(env, cells, pending):
+    """Reserve exact matches (including historical rows) before pairing residuals."""
+    old, new = defaultdict(list), defaultdict(list)
+    for key, cell in cells.items():
+        if key in pending or has_status(cell, "REMOVED"):
+            continue
+        links = cell.xpath(".//a/@href")
+        if len(links) != 1:
+            continue
+        item = links[0].rsplit("/", 1)[-1]
+        labels = cell.xpath("./h6/span | ./p/strong")
+        if not labels:
+            continue
+        strategy = visible(labels[0])
+        if strategy not in STANDARD and row_id(Check(env, strategy, (item,))) == key:
+            old[item].append((key, strategy))
+    for key, check in pending.items():
+        if key not in cells and check.strategy not in STANDARD:
+            new[check.items[0]].append(key)
+    return {rows[0][0]: (new[item][0], rows[0][1])
+            for item, rows in old.items() if len(rows) == len(new[item]) == 1}
+
+
+def reconcile(body, gates, titles, *, frozen=False):
+    if frozen and (not body or "STRATEGY CHANGED" not in body):
+        return body, []
     changes = []
     creating = body is None
     if creating:
@@ -146,6 +188,8 @@ def reconcile(body, gates, titles):
     if len(stamps) > 1:
         raise ValueError("Ultimo aggiornamento duplicato")
     migrate = not stamps
+    if frozen and migrate:
+        raise ValueError("Ultimo aggiornamento mancante")
     if migrate:
         if not creating:
             if root[0].tag != "p" or len(root[0]) or visible(root[0]) != LEGACY_INTRO:
@@ -154,7 +198,7 @@ def reconcile(body, gates, titles):
         root[:0] = list(parse(f"<p>{marker('updated')}</p>" + INSTRUCTIONS))
         stamps = [root[0]]
         changes.append("Aggiornato layout checklist")
-    desired = {g.environment: g for g in gates}
+    desired = {} if frozen else {g.environment: g for g in gates}
     existing = set(sections)
     for env, gate in desired.items():
         if env not in sections:
@@ -193,6 +237,7 @@ def reconcile(body, gates, titles):
         if (len(rows) < 2 or len(rows[1]) != 1 or rows[1][0].tag not in ("th", "td")
                 or rows[1][0].get("colspan") != "6" or visible(rows[1]) != label):
             raise ValueError(f"{env}: riga ambiente non riconosciuta")
+        cells = {}
         for row in rows[2:]:
             if len(row) != 6 or any(c.tag != "td" or c.get("rowspan", "1") != "1"
                                     or c.get("colspan", "1") != "1" for c in row):
@@ -203,9 +248,23 @@ def reconcile(body, gates, titles):
                 raise ValueError(f"{env}: identificativo di riga mancante o duplicato")
             key = ids[0]
             seen.add(key)
+            cells[key] = cell
+        swaps = {} if frozen else replacements(env, cells, pending)
+        for key, cell in cells.items():
+            row = cell.getparent()
+            notices = [p for p in cell.findall("p") if has_status(p, "STRATEGY CHANGED")]
+            if frozen:
+                for notice in notices:
+                    cell.remove(notice)
+                    changes.append(f"Avviso cambio strategia rimosso {key}")
+                continue
+            previous = None
+            if key in swaps:
+                seen.remove(key)
+                key, previous = swaps[key]
+                seen.add(key)
             check = pending.pop(key, None)
-            removed = any(p.get(AC + "name") == "title" and p.text == "REMOVED"
-                          for p in cell.iter(AC + "parameter"))
+            removed = has_status(cell, "REMOVED")
             if not check:
                 if upgrade_removed_scope(cell):
                     changes.append(f"Aggiornato formato fuori perimetro {key}")
@@ -215,6 +274,13 @@ def reconcile(body, gates, titles):
                     changes.append(f"REMOVED {key}")
                 continue
             new = scope(check, titles)
+            if previous:
+                new.append(strategy_notice(previous))
+                changes.append(f"ATTENZIONE {env} {check.items[0]}: {previous} → {check.strategy}. "
+                               "Dati manuali conservati, rivalutare le evidenze.")
+            else:
+                for notice in notices:
+                    new.append(deepcopy(notice))
             links_changed = cell.xpath(".//a/@href") != new.xpath(".//a/@href")
             if migrate or removed or links_changed or cell.find("p//a") is not None or visible(cell) != visible(new):
                 if removed:
