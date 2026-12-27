@@ -771,9 +771,8 @@ class Recap:
             category = (jira_status or {}).get('category')
             planned_today = (schedule and not past_preparation and not ambiguous
                              and release['status'] == 'in-progress' and schedule.preparation_today(item))
-            pending = category == 'new' and state in {'da completare', 'to do', 'da fare'}
-            working = category == 'indeterminate' and state in {'in corso', 'in progress'}
-            due_today = planned_today and (pending or working) and schedule.preparation_due_today(item)
+            due_today = (planned_today and category in ('new', 'indeterminate')
+                         and schedule.preparation_due_today(item))
             check_push = planned_today and (category == 'indeterminate' or due_today)
             has_pr = False
             pst_errors = []
@@ -860,19 +859,21 @@ class Recap:
             if due_today and names and not pst_errors:
                 published = any(value and value.startswith('Push oggi · ') and 'commit di' in value
                                 for value in daily_activity)
-                has_evidence = has_pr or published or '[Leggi PST](' in (pst or '')
+                evidence_text = ('GitHub mostra nuovi commit pubblicati oggi' if published else
+                                 'la PR è presente' if has_pr else
+                                 'il PST è disponibile' if '[Leggi PST](' in (pst or '') else None)
                 if no_commits and len(missing) == len(names) and pst == 'PST non disponibile':
-                    jira = 'da avviare' if category == 'new' else 'in corso'
+                    jira = cell(jira_status['name'])
                     deadline_alert = (f'**🔴 Avanzamento · La realizzazione dei test dovrebbe concludersi oggi. '
-                                      f'In Jira la QE Epic risulta ancora {jira}. GitHub non mostra nuovi commit '
+                                      f'In Jira la QE Epic risulta ancora «{jira}». GitHub non mostra nuovi commit '
                                       'pubblicati oggi sul branch. Il PL deve verificare eventuali impedimenti.**')
-                elif category == 'new' and has_evidence:
+                elif category == 'new' and evidence_text:
                     deadline_alert = ('**🟠 Avanzamento · La realizzazione dei test dovrebbe concludersi oggi. '
-                                      'Jira indica che la QE Epic è ancora da avviare, ma GitHub mostra attività. '
+                                      f'Jira indica che la QE Epic è ancora da avviare, ma {evidence_text}. '
                                       'Il contributor deve verificare e aggiornare lo stato in Jira.**')
-                elif category == 'indeterminate' and has_evidence:
+                elif category == 'indeterminate' and evidence_text:
                     deadline_alert = ('**🟠 Avanzamento · La realizzazione dei test dovrebbe concludersi oggi. '
-                                      'La QE Epic risulta ancora in corso. Il contributor deve verificare '
+                                      f'La QE Epic risulta ancora «{cell(jira_status["name"])}». Il contributor deve verificare '
                                       'il completamento e aggiornare Jira.**')
             if deadline_alert:
                 block.append(deadline_alert)

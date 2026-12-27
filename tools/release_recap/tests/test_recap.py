@@ -135,10 +135,10 @@ class RecapTest(unittest.TestCase):
         with patch.object(recap, 'pst_presence', return_value=False):
             self.assertIsNotNone(recap.progress_warning(item, 'in-progress', 'PR non presente'))
 
-    def started_recap(self, first='02/12/26'):
+    def started_recap(self, first='02/12/26', next_day=''):
         from datetime import date
         from schedule import Schedule
-        schedule = Schedule([['Risorsa', first, '04/12/26'], ['Alice Example', 'PIN-1', '']], today=date(2026, 12, 3))
+        schedule = Schedule([['Risorsa', first, '04/12/26'], ['Alice Example', 'PIN-1', next_day]], today=date(2026, 12, 3))
         return Recap(self.repo, schedule=schedule), {'id': 'PIN-1', 'size': 1, 'qa_epic': 'QA-123', 'resources': [{'name': 'Alice Example'}]}
 
     def test_validation_gate_follows_checklist_order(self):
@@ -192,9 +192,10 @@ class RecapTest(unittest.TestCase):
                 self.assertIn('17/12/2026', report)
                 self.assertNotIn('PST non disponibile', report)
             thread, = release_threads(report)
-            self.assertIn('Warning: **1**', thread['root'])
+            progress = int(category == 'indeterminate')
+            self.assertIn(f'Warning: **{1 + progress}**', thread['root'])
             self.assertIn('Repository da verificare nel manifest: **1**', thread['root'])
-            self.assertIn('Avvisi di avanzamento: **0**', thread['root'])
+            self.assertIn(f'Avvisi di avanzamento: **{progress}**', thread['root'])
 
     def test_repository_check_requires_reliable_evidence(self):
         recap, item = self.started_recap()
@@ -318,6 +319,37 @@ class RecapTest(unittest.TestCase):
         self.assertIn('Warning: **2**', thread['root'])
         self.assertIn('Avvisi di avanzamento: **1**', thread['root'])
 
+    def test_deadline_uses_jira_category_and_distinguishes_pst_from_push(self):
+        from branch_activity import NO_PUSH
+        for state, category, has_pst, expected in (
+                ('Open', 'new', False, '🔴'),
+                ('Doing', 'indeterminate', False, '🔴'),
+                ('Da completare', 'new', True, '🟠'),
+                ('Open', 'new', True, '🟠'),
+                ('Ready for review', 'indeterminate', False, None),
+                ('IN EXECUTION', 'indeterminate', False, None),
+                ('Unknown', None, False, None)):
+            with self.subTest(state=state, has_pst=has_pst):
+                recap, item = self.started_recap('03/12/26')
+                recap.github = True
+                item['repo'] = 'pn-b2b-client'
+                recap.jira_statuses['QA-123'] = dict(name=state, category=category)
+                pst = 'PST disponibile. [Leggi PST](https://example.org)' if has_pst else 'PST non disponibile'
+                with (patch.object(recap, 'branch_activity') as activity,
+                      patch.object(recap, 'pr_status', return_value='PR non presente'),
+                      patch.object(recap, 'merged_status', return_value='PR non presente'),
+                      patch.object(recap, 'pst_summary', return_value=pst)):
+                    activity.summarize.return_value = NO_PUSH
+                    report = '\n'.join(recap.release_lines('send', Path('1.yaml'),
+                                         {'status': 'in-progress', 'version': '1', 'work-items': [item]}))
+                self.assertEqual(report.count('Avanzamento ·'), int(bool(expected)))
+                if expected:
+                    self.assertIn(f'{expected} Avanzamento · La realizzazione dei test', report)
+                if has_pst:
+                    self.assertIn('il PST è disponibile', report)
+                    self.assertNotIn('GitHub mostra attività', report)
+                    self.assertIn(NO_PUSH, report)
+
     def test_deadline_today_distinguishes_missing_evidence_from_unavailable_data(self):
         from branch_activity import NO_PUSH, UNAVAILABLE
         from slack_payload import release_threads
@@ -383,7 +415,8 @@ class RecapTest(unittest.TestCase):
                 ('03/12/26', 'done', NO_PUSH, False),
                 ('02/12/26', 'indeterminate', NO_PUSH, False)):
             with self.subTest(first=first, category=category, activity=activity_text):
-                recap, item = self.started_recap(first)
+                # Keep the daily push reminder independent of the deadline alert.
+                recap, item = self.started_recap(first, next_day='PIN-1')
                 recap.github = True
                 recap.jira_statuses['QA-123'] = {'name': 'Jira', 'category': category}
                 with (patch.object(recap, 'branch_activity') as activity,
