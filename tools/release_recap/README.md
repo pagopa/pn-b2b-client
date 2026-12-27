@@ -74,27 +74,36 @@ push. Il controllo riguarda il branch, non attribuisce il lavoro a una persona.
 Per le QE Epic completate una PR ancora aperta o l'assenza di una PR
 integrata sul repository identificato richiedono una verifica dell'integrazione.
 
-### Contributi non rilevati oggi
+### Aderenza alla pianificazione
 
-Nel riepilogo del Principal Lead il controllo per persona è distinto dal
-controllo per branch. Per ogni release in corso si raggruppano le attività
-con realizzazione dei test assegnata oggi che prevedono un branch. Si escludono i soli
-NRT, le esecuzioni e le attribuzioni ambigue. La stessa persona appare una
-sola volta per release. Basta un push con nuovi commit su qualsiasi branch
-di `pn-b2b-client` o `qe_suit`, anche su attività esterne alla release.
+Il Daily confronta i push pubblicati da mezzanotte al momento del recap
+(ora italiana) con le attività di realizzazione dei test previste oggi per
+ciascun contributor della release. Esclude le sole NRT, le esecuzioni
+`Ex-`, le stime zero, le attività senza branch e i riferimenti di calendario
+ambigui. Il riepilogo conta una sola volta ogni persona per release.
 
-Conta chi ha effettuato il push (account GitHub negli eventi), alla data
-italiana della pubblicazione, non l'autore o la data del commit. Gli alias
-verificati sono in `contributor_activity.py` nella tabella `LOGINS`. Aggiornare
-la tabella quando cambiano gli account. Senza una corrispondenza o con dati
-insufficienti si mostra la verifica incompleta senza assegnare un'assenza.
+- 🟢 La persona ha pubblicato modifiche su tutte le QE Epic previste.
+- 🟡 La persona ha pubblicato modifiche su alcune delle QE Epic previste.
+- 🟠 La persona ha pubblicato modifiche solo su altre QE Epic identificate.
+- 🔴 Il recap non ha rilevato push con nuovi commit, esclusi i merge.
+- ⚪ Il recap non può valutare la corrispondenza per dati mancanti o ambigui.
 
-Il Daily richiede a GitHub la finestra giornaliera (`time_period=day`) e
-considera soltanto gli eventi dalla mezzanotte italiana all’avvio del recap.
-I controlli per branch e per persona riutilizzano la stessa lettura paginata
-per repository. Il PL vede una riga per persona con le QE Epic di oggi.
-Le segnalazioni per persona non vengono sommate
-di nuovo agli avvisi per attività del messaggio principale.
+Conta l'account che ha eseguito il push. La tabella `LOGINS` in
+`contributor_activity.py` elenca gli alias verificati. Il recap usa il
+repository e il branch indicati dal manifest o una singola chiave QA nel
+nome del branch. Una chiave in conflitto con il manifest rende l’esito
+non valutabile. Per una QE Epic multirepository basta un contributo in
+uno dei due repository. Il conteggio indica push, non singoli commit.
+
+La sezione PL distingue i push su altre attività, quelli di solo merge
+e quelli con commit non verificabili. Un'attività differente può essere
+pianificata su un'altra release. Il contributor verifica le priorità e
+aggiorna il calendario. Il PL valuta gli effetti sugli impegni e sulle
+dipendenze. I dati Git non misurano il tempo lavorato o la qualità dei test.
+
+Il controllo riusa le pagine GitHub giornaliere (`time_period=day`) già
+lette per i branch e verifica gli oggetti Git locali. Le note per persona
+non aumentano il conteggio degli avvisi per attività del messaggio Slack.
 
 I PST sono letti da uno snapshot di `origin/pst-output`, senza checkout.
 Si verifica il contenuto rispetto all'hash salvato in `.state`; i warning
@@ -122,11 +131,17 @@ implementazione dei test automatici. In revisione, pronti per l’esecuzione
 o in esecuzione, i test mantengono le date pianificate senza avvisi di ritardo
 sulla realizzazione dei test. Lo stato corrente non prova quando è terminato il lavoro.
 In revisione il recap segnala le PR ancora in Draft o con modifiche richieste.
+Se Jira indica che i test sono pronti per la revisione, il recap mostra anche
+le attività con la prima allocazione futura e invita le persone coinvolte a
+verificare il tempo ancora previsto per la realizzazione. Il totale considera
+solo le date successive a oggi nel periodo letto ed esclude le esecuzioni
+`Ex-`. Ogni contributor aggiorna il proprio calendario tenendo conto delle
+eventuali modifiche richieste. Il PL verifica scadenze e dipendenze.
 
 Il report usa frasi brevi e link `Leggi PST`, `Leggi PR`, `Apri run`.
 Per ogni attività mostra le risorse pianificate da `resources` (nome e ruolo
 TA/TM) e l'effort previsto da `size` in gg/uomo. Non legge assegnatari o
-consuntivi Jira e non ripartisce la stima tra più persone. Nel recap, zero indica «solo esecuzione».
+ore lavorate da Jira e non ripartisce la stima tra più persone. Nel recap, zero indica «solo esecuzione».
 Se manca la stima, il recap presume «solo esecuzione» salvo che il calendario
 mostri una realizzazione dei test attribuibile agli assegnatari. In quel caso usa la
 data della realizzazione dei test anche se esiste una successiva esecuzione, mostra
@@ -232,11 +247,11 @@ indicano segnalazioni, quindi uno stesso work item può contribuire a più voci.
 Il dettaglio rimane nel thread, sotto l’assegnatario.
 
 Dalla revisione in poi, se il calendario prevede almeno un giorno e oltre il
-20% in meno della stima, il recap mostra in verde il risparmio potenziale
+20% in meno della stima, il recap mostra in blu l’efficienza potenziale
 al posto dello scostamento arancione. Il confronto richiede un calendario
 senza filtri di data, nessuna ulteriore giornata di realizzazione prevista
 e allocazioni di realizzazione attribuibili ai soli assegnatari.
-La nota non entra nel conteggio degli avvisi. Il recap non legge consuntivi
+La nota non entra nel conteggio degli avvisi. Il recap non misura il tempo effettivo
 e non certifica la performance individuale. Gli avvisi su PR, PST e Xray restano attivi.
 
 | Controllo | Quando scatta | Livello |

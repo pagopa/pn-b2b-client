@@ -57,6 +57,13 @@ def cell(value):
     return str(value).replace('|', '&#124;').replace('\r', ' ').replace('\n', ' ').replace('<', '&lt;').replace('>', '&gt;')
 
 
+REVIEW_STATES = {'pronto per la revisione', 'pronta per la revisione', 'ready for review'}
+
+
+def jira_state(status):
+    return ' '.join((status or {}).get('name', '').casefold().split())
+
+
 def nrt_only(item):
     strategies = item.get('strategies') if isinstance(item, dict) else None
     return isinstance(strategies, list) and bool(strategies) and all(
@@ -328,7 +335,7 @@ class Recap:
         elapsed = (schedule.today - first).days
         duration = 'un giorno' if elapsed == 1 else f'{elapsed} giorni'
         severity = '🔴' if missing_pst else '🟠'
-        return (f'**{severity} Avanzamento · attività iniziata il {first:%d/%m}, da {duration}; '
+        return (f'**{severity} Avanzamento · il calendario prevedeva l’avvio il {first:%d/%m} ({duration} fa). '
                 + ' e '.join(missing) + '. Verificare avanzamento ed evidenze.**')
 
     def input_status(self, epic, state):
@@ -555,7 +562,7 @@ class Recap:
         return '\n'.join(lines + self.workflow_status() + [
             'Recap informativo: manifest dal workspace, presenza di branch e PST dai riferimenti Git locali.',
             'PST disponibile non significa PST approvato. Le approvazioni riportate riguardano le PR dei feature file.',
-            'Risorse ed effort previsto provengono dal manifest; non sono assegnatari o consuntivi letti da Jira. PR non presente indica nessuna PR aperta verso develop.',
+            'Il manifest indica le risorse e la stima. Il calendario riporta la pianificazione aggiornata. PR non presente indica nessuna PR aperta verso develop.',
             'L’integrità è controllata sullo stato salvato; l’allineamento agli input richiede `--check-inputs`.', ''])
 
     def pst_summary(self, epic, status):
@@ -632,7 +639,9 @@ class Recap:
                         and self.schedule_counts[product, issue.upper()] <= 1
                         and (status or {}).get('category') != 'done'):
                     start = schedule.planned_start(item)
-                    if start and start > schedule.today:
+                    # Review can start before the first date in the updated plan.
+                    review_plan = jira_state(status) in REVIEW_STATES and not execution_only(item, schedule)
+                    if start and start > schedule.today and not review_plan:
                         future_count += 1
                         continue
                     if start is None:
@@ -677,6 +686,8 @@ class Recap:
         repo_notes = []
         completed_notes = []
         planned_items = []
+        note_positions = []
+        daily_cards = {pair: set(keys) for pair, keys in self.branch_cards.items()}
         last_assignee = None
         for item in sorted(items, key=assignee_sort_key):
             if not isinstance(item, dict):
@@ -727,8 +738,8 @@ class Recap:
                 continue
             block = [f'**{epic} · {cell(issue_text)} — {cell(people)}**']
             jira_status = self.jira_statuses.get(epic)
-            state = ' '.join((jira_status or {}).get('name', '').casefold().split())
-            in_review = state in {'pronto per la revisione', 'pronta per la revisione', 'ready for review'}
+            state = jira_state(jira_status)
+            in_review = state in REVIEW_STATES
             past_preparation = in_review or state in {
                 'completata', 'completato', 'done', 'completed',
                 'ready for execution', 'in execution', 'pronto per l’esecuzione', "pronto per l'esecuzione",
@@ -739,7 +750,7 @@ class Recap:
             if schedule:
                 detail = schedule.summary(item, ambiguous, formatted=True, phase=release['status'],
                                           category=(jira_status or {}).get('category'), validation=validation,
-                                          past_preparation=past_preparation)
+                                          past_preparation=past_preparation, in_review=in_review)
                 detail_lines = detail.splitlines()
                 if detail_lines and detail_lines[0].startswith('pianificato '):
                     block.append(f'{cell(effort)} · {cell(detail_lines.pop(0))}')
@@ -851,6 +862,8 @@ class Recap:
                         daily_activity.append(activity)
             if names and not ambiguous and ISSUE.fullmatch(issue_text):
                 planned_items.append(item)
+                for name in names:
+                    daily_cards.setdefault((name, branch), set()).add(epic)
             if len(names) > 1 and not pst_errors and not (all_merged and pst == 'PST non disponibile'):
                 block.append(cell(pst) + '.')
             no_commits = (bool(daily_activity) and len(daily_activity) == len(names)
@@ -904,6 +917,7 @@ class Recap:
             identity = '\n'.join(block)
             if identity not in seen:
                 lines.extend(block + [''])
+                note_positions.append((len(lines) - 1, epic))
                 seen.add(identity)
         for epic in sorted(affected | traced):
             lines.append(f'**{epic}**')
@@ -945,7 +959,15 @@ class Recap:
                              f'Quelle con soli test NRT sono **{execution_nrt}**.')
             lines.append('')
         if release['status'] == 'in-progress' and self.branch_activity and schedule:
-            lines.extend(contributor_summary(schedule, self.branch_activity, planned_items))
+            item_notes = {}
+            adherence = contributor_summary(schedule, self.branch_activity, planned_items, daily_cards,
+                                           item_notes=item_notes)
+            if adherence:
+                lines[summary_index] += '\n' + adherence[0]
+                lines.extend(adherence)
+                for index, epic in reversed(note_positions):
+                    if epic in item_notes:
+                        lines[index:index] = [cell(note) for note in item_notes[epic]]
         if repo_notes:
             lines += ['**Repository da verificare nel manifest**', '', *repo_notes, '']
         if pl_lines:
