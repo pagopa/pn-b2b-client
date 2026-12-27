@@ -870,7 +870,7 @@ class Recap:
                     deadline_alert = ('**🟠 Avanzamento · La realizzazione dei test dovrebbe concludersi oggi. '
                                       'Jira indica che la QE Epic è ancora da avviare, ma GitHub mostra attività. '
                                       'Il contributor deve verificare e aggiornare lo stato in Jira.**')
-                elif category == 'indeterminate' and has_evidence and not no_commits:
+                elif category == 'indeterminate' and has_evidence:
                     deadline_alert = ('**🟠 Avanzamento · La realizzazione dei test dovrebbe concludersi oggi. '
                                       'La QE Epic risulta ancora in corso. Il contributor deve verificare '
                                       'il completamento e aggiornare Jira.**')

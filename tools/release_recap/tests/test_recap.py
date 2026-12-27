@@ -328,6 +328,8 @@ class RecapTest(unittest.TestCase):
                 ('new', NO_PUSH, 'NON DISPONIBILE', 'PST non disponibile', None),
                 ('new', NO_PUSH, 'PR non presente', 'NON DISPONIBILE', None),
                 ('new', NO_PUSH, 'PR in Draft. [Leggi PR](https://example.org)', 'PST non disponibile', '🟠'),
+                ('indeterminate', NO_PUSH, 'PR in Draft. [Leggi PR](https://example.org)', 'PST non disponibile', '🟠'),
+                ('indeterminate', NO_PUSH, 'PR non presente', 'PST disponibile. [Leggi PST](https://example.org)', '🟠'),
                 ('new', 'Push oggi · 1 commit di oggi', 'PR non presente', 'PST non disponibile', '🟠'),
                 ('indeterminate', 'Push oggi · 1 commit di oggi', 'PR non presente', 'PST non disponibile', '🟠')):
             with self.subTest(category=category, activity=activity_text, pr=pr, pst=pst):
@@ -346,6 +348,11 @@ class RecapTest(unittest.TestCase):
                 self.assertEqual(report.count('Avanzamento ·'), int(bool(expected)))
                 if expected:
                     self.assertIn(f'{expected} Avanzamento · La realizzazione dei test', report)
+                if expected == '🟠' and category == 'indeterminate':
+                    self.assertIn('verificare il completamento e aggiornare Jira', report)
+                    self.assertNotIn('deve pubblicare le modifiche locali', report)
+                    if activity_text == NO_PUSH:
+                        self.assertIn(NO_PUSH, report)
                 if expected == '🔴':
                     self.assertIn('Il PL deve verificare eventuali impedimenti', report)
                     self.assertIn('Criticità: **1**', release_threads(report)[0]['root'])
