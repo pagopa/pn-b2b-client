@@ -242,8 +242,114 @@ class WorkflowTests(unittest.TestCase):
         method, path, payload = self.client.call.call_args.args
         self.assertEqual((method, path, payload["version"]["number"]), ("PUT", "/pages/42", 8))
 
+    def test_pin_11793_strategy_change_preserves_manual_cells_until_and_after_freeze(self):
+        item = dict(id="PIN-11793", sequence=54, qa_epic="QA-20288", title="Titolo",
+                    strategies=["TM VERTICALE"])
+        self.items[:] = [item]
+        root = parse(self.sync(None)[0])
+        row = root.find("table/tbody")[2]
+        for index, value in [(0, "✅"), (2, "Mario"), (3, "Suite"), (4, "Config")]:
+            row[index][0].text = value
+        ET.SubElement(row[5][0], "a", href="https://example.org").text = "Evidenza"
+        body = ET.tostring(root, encoding="unicode").split(">", 1)[1][:-7]
+        item["strategies"] = ["TA VERTICALE"]
+        changed, log = self.sync(body)
+        self.assertTrue(any("TM VERTICALE → TA VERTICALE" in line for line in log))
+        self.assertIn("qac-qa-pin-11793-ta-verticale", changed)
+        self.assertNotIn("REMOVED</ac:parameter>", changed)
+        self.assertEqual(self.sync(changed), (changed, []))
+        item["title"] = "Nuovo titolo"
+        renamed, _ = self.sync(changed)
+        self.assertIn("Nuovo titolo", renamed)
+        self.assertEqual(renamed.count("STRATEGY CHANGED"), 1)
+        self.assertIn("Strategia precedente: TM VERTICALE", renamed)
+
+        self.release["status"] = "execution"
+        self.items.clear()
+        page = {"id": "42", "status": "current", "spaceId": "11", "parentId": self.parent["id"],
+                "title": "2.26.0 INTEROP - QA Checklist", "version": {"number": 7},
+                "body": {"storage": {"value": renamed}}}
+        self.client.pages.return_value = [page]
+        self.client.call.side_effect = [self.parent, page, {"id": "42"}]
+        with patch("tools.generators.checklist.run_workflow.resolve_titles") as jira:
+            publish(self.release, self.client, False)
+            jira.assert_not_called()
+        method, path, payload = self.client.call.call_args.args
+        self.assertEqual((method, path), ("PUT", "/pages/42"))
+        frozen = payload["body"]["value"]
+        self.assertNotIn("STRATEGY CHANGED", frozen)
+        self.assertNotIn("Strategia precedente", frozen)
+        self.assertIn("Nuovo titolo", frozen)
+        for state in (changed, renamed, frozen):
+            rows = parse(state).find("table/tbody")
+            self.assertEqual(len(rows), 3)
+            for i in (0, 2, 3, 4, 5):
+                self.assertEqual(ET.tostring(rows[2][i]), ET.tostring(row[i]))
+        page["body"]["storage"]["value"] = frozen
+        self.client.call.side_effect = [self.parent, page]
+        self.assertIn("invariata", publish(self.release, self.client, False))
+
+    def test_historical_rows_are_never_repurposed_or_merged(self):
+        item = self.items[0]
+        item["strategies"] = ["NRT TA STANDARD"]
+        removed, _ = self.sync(self.body)
+        item["strategies"] = ["TM VERTICALE"]
+        separate, _ = self.sync(removed)
+        self.assertIn("REMOVED</ac:parameter>", separate)
+        self.assertIn("qac-qa-pin-1-ta-verticale", separate)
+        self.assertIn("qac-qa-pin-1-tm-verticale", separate)
+        self.assertNotIn("STRATEGY CHANGED", separate)
+        self.assertEqual(self.sync(separate), (separate, []))
+        item["strategies"] = ["TA VERTICALE"]
+        restored, _ = self.sync(separate)
+        self.assertEqual(restored.count("REMOVED</ac:parameter>"), 1)
+        self.assertNotIn("STRATEGY CHANGED", restored)
+        self.assertEqual(self.sync(restored), (restored, []))
+
+    def test_latest_strategy_per_gate_and_manual_badge_survive(self):
+        self.release["delivery"] = {"dev": None, "qa": None, "uat": None, "prod": None}
+        body, _ = self.sync(None)
+        self.items[0]["strategies"] = ["TM VERTICALE"]
+        first, _ = self.sync(body)
+        self.items[0]["strategies"] = ["TA VERTICALE"]
+        second, _ = self.sync(first)
+        self.assertEqual(second.count("Strategia precedente: TM VERTICALE"), 2)
+        self.assertEqual(second.count("STRATEGY CHANGED"), 2)
+        self.assertEqual(self.sync(second), (second, []))
+        manual = ('<ac:structured-macro ac:name="status">'
+                  '<ac:parameter ac:name="title">STRATEGY CHANGED</ac:parameter>'
+                  '</ac:structured-macro>')
+        body = second.replace("⏳", manual, 1)
+        frozen, _ = reconcile(body, (), {}, frozen=True)
+        self.assertIn(manual, frozen)
+        self.assertEqual(frozen.count("STRATEGY CHANGED"), 1)
+        self.assertEqual(reconcile(frozen, (), {}, frozen=True), (frozen, []))
+
+    def test_execution_never_creates_a_page(self):
+        self.release["status"] = "execution"
+        publish(self.release, self.client, False)
+        self.client.call.assert_called_once_with("GET", "/folders/" + self.parent["id"])
+
+    def test_only_unique_unmatched_dedicated_strategies_are_paired(self):
+        item = self.items[0]
+        item["strategies"] = ["TA VERTICALE", "TM VERTICALE"]
+        two, _ = self.sync(self.body)
+        self.assertNotIn("STRATEGY CHANGED", two)
+        item["strategies"] = ["TM VERTICALE", "DESIGN ONLY"]
+        swapped, _ = self.sync(two)
+        self.assertEqual(swapped.count("STRATEGY CHANGED"), 1)
+        self.assertIn("Strategia precedente: TA VERTICALE", swapped)
+        self.assertEqual(self.sync(swapped), (swapped, []))
+        for before, after in [(two, ["DESIGN ONLY"]), (self.body, ["TM VERTICALE", "DESIGN ONLY"]),
+                              (self.body, ["NRT TM STANDARD"])]:
+            item["strategies"] = after
+            result, _ = self.sync(before)
+            self.assertNotIn("STRATEGY CHANGED", result)
+            self.assertIn("REMOVED</ac:parameter>", result)
+            self.assertEqual(self.sync(result), (result, []))
+
     def test_frozen(self):
-        for status in ("draft", "planned", "execution", "closed"):
+        for status in ("draft", "planned", "closed"):
             self.release["status"] = status
             publish(self.release, self.client, False)
         self.client.call.assert_not_called()

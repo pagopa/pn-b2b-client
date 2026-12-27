@@ -23,10 +23,11 @@ FOLDERS = {"INTEROP": "1595572264", "SEND": "1391984859"}
 
 
 def publish(release, client, dry_run=True):
-    if release["status"] != "in-progress":
+    if release["status"] not in ("in-progress", "execution"):
         return f'{release["status"]}: perimetro invariato'
-    gates = build_gates(release)
-    titles = resolve_titles(release["work-items"])
+    frozen = release["status"] == "execution"
+    gates = () if frozen else build_gates(release)
+    titles = {} if frozen else resolve_titles(release["work-items"])
     if not all(titles.values()):
         raise ValueError("Titoli Jira incompleti")
     folder = FOLDERS[release["product"]]
@@ -53,11 +54,13 @@ def publish(release, client, dry_run=True):
             raise ValueError("Versione o contenuto non valido")
         method = "PUT"
         payload.update(id=page_id, version={"number": version + 1, "message": "Generate Checklist"})
+    elif frozen:
+        return f"{title}: nessuna pagina da aggiornare"
     else:
         method, path = "POST", "/pages"
         payload.update(parentId=folder, spaceId=space)
 
-    content, changes = reconcile(body, gates, titles)
+    content, changes = reconcile(body, gates, titles, frozen=frozen)
     if not changes:
         return f"{title}: invariata"
     for change in changes:
@@ -94,7 +97,7 @@ def run():
             release = yaml.load(path.read_text(encoding="utf-8"), Loader=ManifestLoader)["release"]
             if release["status"] not in STATES:
                 raise ValueError("Stato release non valido")
-            if release["status"] != "in-progress":
+            if release["status"] not in ("in-progress", "execution"):
                 print(f"{path}: {release['status']}, esclusa")
                 continue
             validate(release)

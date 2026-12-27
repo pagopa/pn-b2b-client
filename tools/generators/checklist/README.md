@@ -6,7 +6,10 @@ Una pagina Confluence per release e una tabella per ambiente di validazione.
 
 Avviare **Generate Checklist** manualmente. Usare `single`, `interop` e `2.26.0`
 per la prima prova. Con `all-active` vengono selezionati entrambi i prodotti.
-Il workflow elabora solo le release `in-progress`. In `execution` il perimetro è congelato.
+Il workflow genera e aggiorna il perimetro in `in-progress`. In `execution` il perimetro
+è congelato. La prima esecuzione con scrittura in questo stato rimuove gli avvisi
+STRATEGY CHANGED dalle checklist esistenti e aggiorna la data solo se necessario.
+Non crea pagine e non interroga Jira.
 
 Con `dry_run` attivo (predefinito) il job legge Jira e Confluence e stampa le
 modifiche previste. Disattivarlo per creare o aggiornare la pagina.
@@ -32,6 +35,14 @@ il job si ferma per evitare di sovrascrivere testo manuale.
 
 - Le righe nuove partono da ⏳. Il generatore aggiorna soltanto il contenuto della
   cella Work item e strategia. Conserva le altre cinque celle e le note di rilascio.
+- Per ciascun ambiente e ID Prodotto, il generatore abbina prima le strategie identiche.
+  Se restano una sola strategia dedicata attiva da rimuovere e una sola da aggiungere,
+  aggiorna la stessa riga. Mostra STRATEGY CHANGED con la strategia precedente e
+  segnala nel log di rivalutare le evidenze. Anche un esito ✅ resta invariato.
+  Se la strategia cambia di nuovo, l’avviso riporta l’ultima strategia sostituita.
+- Le NRT STANDARD aggregate e le righe già REMOVED sono escluse dagli abbinamenti
+  per cambio strategia. Nei casi ambigui si mantengono rimozioni e aggiunte separate.
+  Il generatore non fonde righe già pubblicate con evidenze potenzialmente diverse.
 - Una riga fuori perimetro mantiene i dati con il badge REMOVED e lo sfondo grigio.
   Se rientra, recupera la stessa riga. Verificare che gli esiti precedenti siano ancora validi.
 - Se cambia il gruppo di una NRT, la riga condivisa elenca i work item correnti.
