@@ -11,7 +11,8 @@ from .run_cache import phase, read_yaml
 
 from .core import parse_test_cases
 from .traceability import check_branches
-from .collection import ScenarioCollector, CollectionError, ContentError, active_source_specs, collect_from_sources, secondary_bases, validate_qa_epic
+from .collection import (ScenarioCollector, CollectionError, ContentError, active_source_specs,
+                         collect_from_sources, read_release_manifest, secondary_bases, validate_qa_epic)
 from release_repositories import without_branch
 from .markdown import render_document
 from .pr_sources import (approved_reviewers, branches_for_sources, pinned_commits,
@@ -82,7 +83,7 @@ def generate_pst(repo: Path, qa_epic: str, branch: str | list[str], config_path:
 def release_metadata_for_qa_epic(repo: Path, qa_epic: str) -> list[dict]:
     releases = []
     for path in sorted(repo.glob('releases/**/*.yaml')) + sorted(repo.glob('releases/**/*.yml')):
-        release = read_yaml(path).get('release', {})
+        release = read_release_manifest(path)
         if release.get('status') == 'in-progress' and any(
                 item.get('qa_epic') == qa_epic and not without_branch(item) for item in release.get('work-items', [])):
             releases.append({'version': release.get('version') or path.stem,
@@ -100,8 +101,7 @@ def release_metadata_for_qa_epic(repo: Path, qa_epic: str) -> list[dict]:
 def work_item_ids_for_qa_epic(repo: Path, qa_epic: str) -> list[str]:
     ids = []
     for path in sorted(repo.glob("releases/**/*.yaml")) + sorted(repo.glob("releases/**/*.yml")):
-        document = read_yaml(path)
-        release = document.get("release", {})
+        release = read_release_manifest(path)
         if release.get("status") != "in-progress":
             continue
         ids.extend(item["id"] for item in release.get("work-items", []) if item.get("qa_epic") == qa_epic and item.get("id") and not without_branch(item))

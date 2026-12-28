@@ -18,6 +18,31 @@ from pst_generator.state import version_history
 
 
 class CollectionTest(unittest.TestCase):
+    def test_duplicate_release_status_rejected_by_all_pst_readers(self):
+        from pst_generator.cli import release_metadata_for_qa_epic, work_item_ids_for_qa_epic
+        path = self.repo / 'releases/send/broken.yml'
+        path.parent.mkdir(parents=True)
+        path.write_text('release:\n  status: draft\n  status: in-progress\n')
+        for reader, args in [(active_source_specs, ()), (release_metadata_for_qa_epic, ('QA-1',)),
+                             (work_item_ids_for_qa_epic, ('QA-1',))]:
+            with self.subTest(reader=reader.__name__), self.assertRaisesRegex(
+                    CollectionError, r'broken.yml: Chiave YAML duplicata: status'):
+                reader(self.repo, *args)
+
+    def test_manifest_cache_is_phase_local_and_separate_from_config(self):
+        from pst_generator.collection import read_release_manifest
+        from pst_generator.run_cache import phase, read_yaml
+        path = self.repo / 'sample.yaml'
+        path.write_text('release: {version: old}')
+        with phase('first'):
+            self.assertEqual(read_release_manifest(path)['version'], 'old')
+            path.write_text('release: {version: new, version: latest}')
+            self.assertEqual(read_release_manifest(path)['version'], 'old')
+        with phase('second'):
+            self.assertEqual(read_yaml(path)['release']['version'], 'latest')
+            with self.assertRaisesRegex(CollectionError, 'Chiave YAML duplicata: version'):
+                read_release_manifest(path)
+
     def test_branchless_epic_does_not_inherit_release_sources(self):
         release = self.repo / 'releases/product/test.yaml'
         release.parent.mkdir(parents=True)

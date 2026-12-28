@@ -10,8 +10,8 @@ import subprocess
 import sys
 
 from release_collection import collect_release, validate_qa_epic
-from pst_generator.run_cache import phase, read_yaml
-from pst_generator.collection import active_source_specs, source_repo_name, source_path
+from pst_generator.run_cache import phase
+from pst_generator.collection import active_source_specs, read_release_manifest, source_repo_name, source_path
 from pst_generator.pr_sources import find_pull, pr_source, resolve_pr_revisions, revision_fingerprint
 from publish_local import graphql, post
 from snapshot_store import SNAPSHOT, check_capacity, load_snapshot, save_snapshot
@@ -48,7 +48,7 @@ def active_items(repo):
     for path in sorted((repo / "releases").rglob("*")):
         if path.suffix not in {".yaml", ".yml"}:
             continue
-        release = read_yaml(path).get("release", {})
+        release = read_release_manifest(path)
         if release.get("status") not in {"in-progress", "execution"}:
             continue
         for item in release.get("work-items", []):

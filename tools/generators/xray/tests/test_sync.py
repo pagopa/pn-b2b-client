@@ -26,6 +26,23 @@ class SynchronizationTests(unittest.TestCase):
         self.summary = Path(directory) / "summary.md"
         self.enterContext(patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(self.summary)}))
 
+    def test_duplicate_epic_rejected_before_authentication_or_writes(self):
+        from pst_generator.collection import CollectionError
+        root = Path(self.enterContext(TemporaryDirectory()))
+        folder = root / "releases/send"
+        folder.mkdir(parents=True)
+        (folder / "test.yaml").write_text(
+            "release:\n  status: in-progress\n  work-items:\n"
+            "    - qa_epic: QA-1\n      qa_epic: QA-2\n")
+        with (patch("sys.argv", ["sync", "--repo", str(root)]),
+              patch("sync.JiraClient") as jira, patch("sync.post") as post,
+              patch("sync.synchronize") as publish):
+            with self.assertRaisesRegex(CollectionError, "test.yaml: Chiave YAML duplicata: qa_epic"):
+                main()
+            jira.assert_not_called()
+            post.assert_not_called()
+            publish.assert_not_called()
+
     def test_branchless_release_skips_authentication_and_writes_even_when_targeted(self):
         root = Path(self.enterContext(TemporaryDirectory()))
         folder = root / "releases/send"
