@@ -4,7 +4,7 @@ import unittest
 
 from epic_generator import apply, branch_target, preview, update_manifest
 from create_branches import create_branches
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 
 class PreviewTest(unittest.TestCase):
@@ -12,6 +12,41 @@ class PreviewTest(unittest.TestCase):
         folder = Path(directory) / product
         folder.mkdir()
         return folder / "release.yaml"
+
+    def test_duplicate_field_stops_apply_before_jira_or_manifest_writes(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (root / "releases").mkdir()
+        manifest = self.manifest_path(root / "releases")
+        original = ("release:\n  version: test\n  status: in-progress\n  work-items:\n"
+                    "    - id: PIN-1\n      sequence: 1\n      sequence: 2\n"
+                    "      repo: qe_suit\n      qa_epic:\n      branch:\n")
+        manifest.write_text(original)
+        from epic_generator import main
+        script = root / "tools/generators/epic/epic_generator.py"
+        with (patch("epic_generator.__file__", str(script)),
+              patch("sys.argv", ["epic_generator", str(manifest), "--apply", "--branch-for-epic", ""]),
+              patch("epic_generator.JiraClient") as jira,
+              patch("argparse.ArgumentParser.error", side_effect=SystemExit) as error,
+              self.assertRaises(SystemExit)):
+            main()
+        error.assert_called_once_with("Chiave YAML duplicata: sequence")
+        jira.assert_not_called()
+        with self.assertRaisesRegex(ValueError, "Chiave YAML duplicata: sequence"):
+            update_manifest(manifest, [dict(work_item="PIN-1", sequence=2, qa_epic="QA-1")])
+        self.assertEqual(manifest.read_text(), original)
+
+    def test_duplicate_branch_stops_before_github_calls(self):
+        manifest = self.manifest_path(self.enterContext(tempfile.TemporaryDirectory()))
+        original = ("release:\n  version: test\n  status: in-progress\n  work-items:\n"
+                    "    - id: PIN-1\n      sequence: 1\n      repo: qe_suit\n"
+                    "      qa_epic: QA-1\n      branch: existing\n      branch:\n")
+        manifest.write_text(original)
+        github = Mock()
+        result = dict(work_item="PIN-1", sequence=1, qa_epic="QA-1")
+        with self.assertRaisesRegex(ValueError, "Chiave YAML duplicata: branch"):
+            create_branches(manifest, [result], {"qe_suit": "token"}, github)
+        github.assert_not_called()
+        self.assertEqual(manifest.read_text(), original)
 
     def test_branchless_epic_preserves_traceability_and_never_touches_git(self):
         manifest = self.manifest_path(self.enterContext(tempfile.TemporaryDirectory()))

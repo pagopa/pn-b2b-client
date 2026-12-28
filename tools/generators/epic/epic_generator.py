@@ -17,6 +17,7 @@ else:
     import nrt_description
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
+from qe_core.manifest import ManifestLoader
 from release_repositories import repositories, without_branch
 
 
@@ -38,7 +39,7 @@ def validated_release(path: Path) -> tuple[str, dict]:
     product = PRODUCT_BY_RELEASE_FOLDER.get(path.parent.name.lower())
     if product is None:
         raise ValueError("Release manifest must be under releases/interop or releases/send")
-    document = yaml.safe_load(path.read_text(encoding="utf-8"))
+    document = yaml.load(path.read_text(encoding="utf-8"), Loader=ManifestLoader)
     if not isinstance(document, dict) or not isinstance(document.get("release"), dict):
         raise ValueError("The manifest must contain a release mapping")
     release = document["release"]
@@ -315,7 +316,7 @@ def fill_manifest_field(path: Path, results: list[dict], field: str) -> bool:
     if not results:
         return False
     original = path.read_text(encoding="utf-8")
-    document = yaml.safe_load(original)
+    document = yaml.load(original, Loader=ManifestLoader)
     nodes = yaml.compose(original)
     release_node = next(value for key, value in nodes.value if key.value == "release")
     items_node = next(value for key, value in release_node.value
@@ -355,7 +356,7 @@ def fill_manifest_field(path: Path, results: list[dict], field: str) -> bool:
     updated = original
     for start, end, replacement in sorted(edits, reverse=True):
         updated = updated[:start] + replacement + updated[end:]
-    parsed = yaml.safe_load(updated)
+    parsed = yaml.load(updated, Loader=ManifestLoader)
     for old, new in zip(items, parsed["release"]["work-items"], strict=True):
         identity = (old["id"], old["sequence"])
         expected = {**old, field: replacements[identity]} if identity in replacements else old

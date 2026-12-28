@@ -9,6 +9,7 @@ from urllib import error, parse, request
 import yaml
 
 from epic_generator import ISSUE_KEY, fill_manifest_field
+from qe_core.manifest import ManifestLoader
 from release_repositories import repositories
 
 
@@ -29,7 +30,7 @@ def github_call(token: str, method: str, path: str, body: dict | None = None) ->
 
 
 def create_branches(path: Path, results: list[dict], tokens: dict[str, str], call=github_call) -> list[dict]:
-    document = yaml.safe_load(path.read_text(encoding="utf-8"))
+    document = yaml.load(path.read_text(encoding="utf-8"), Loader=ManifestLoader)
     items = {(item["id"], item["sequence"]): item
              for item in document["release"]["work-items"]}
     requested = []
