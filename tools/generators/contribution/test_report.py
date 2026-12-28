@@ -37,6 +37,21 @@ release:
             self.assertEqual(index[repo, 'PN-1'], index[repo, 'refs/heads/feature/special'])
         self.assertNotIn((A, 'PN-3'), index)
 
+    def test_duplicate_epic_stops_report_before_collecting_events(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        folder = root / 'releases/send'
+        folder.mkdir(parents=True)
+        (folder / 'broken.yaml').write_text(
+            'release:\n  status: in-progress\n  work-items:\n'
+            '    - id: PN-1\n      qa_epic: QA-1\n      qa_epic: QA-2\n')
+        with (patch.object(r, 'ROOT', root), patch.object(r, 'commits') as commits,
+              patch.object(r, 'pull_events') as pulls, patch.object(r, 'read_issue_statuses') as jira):
+            with self.assertRaisesRegex(ValueError, r'broken\.yaml: Chiave YAML duplicata: qa_epic'):
+                r.generate(DAY, {A: root, B: root})
+            commits.assert_not_called()
+            pulls.assert_not_called()
+            jira.assert_not_called()
+
     def test_classification(self):
         event = r.Event(A, 'alice', 'commit', 'sha', ('QA-3',))
         self.assertEqual(r.category(event, {}, {}), 'Jira non verificabile')

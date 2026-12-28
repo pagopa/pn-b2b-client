@@ -19,6 +19,7 @@ import unicodedata
 import yaml
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
+from qe_core.manifest import read_manifest
 from release_repositories import SUPPORTED, repositories, without_branch
 
 from branch_activity import BranchActivity, NO_CONTRIBUTION, NO_PUSH
@@ -514,7 +515,7 @@ class Recap:
         if self.has_schedule or self.branch_activity:
             for path in sorted((self.repo / 'releases').glob('*/*.y*ml')):
                 try:
-                    data = yaml.safe_load(path.read_text(encoding='utf-8'))
+                    data = read_manifest(path)
                     release = data.get('release') if isinstance(data, dict) else None
                     if (not isinstance(release, dict) or not isinstance(release.get('status'), str)
                             or release['status'] not in ACTIVE):
@@ -540,7 +541,7 @@ class Recap:
                 if version and path.stem != version:
                     continue
                 try:
-                    data = yaml.safe_load(path.read_text(encoding='utf-8'))
+                    data = read_manifest(path)
                     release = data.get('release') if isinstance(data, dict) else None
                     if not isinstance(release, dict):
                         raise ValueError('release deve essere una mappa')
@@ -1033,7 +1034,7 @@ def main(argv=None):
             prefixes = {'PN', 'PIN'}
             for path in sorted((repo / 'releases' / product).glob('*.y*ml')):
                 try:
-                    data = yaml.safe_load(path.read_text(encoding='utf-8'))
+                    data = read_manifest(path)
                     release = data.get('release', {}) if isinstance(data, dict) else {}
                     for item in release.get('work-items', []):
                         if isinstance(item.get('id'), str) and ISSUE.fullmatch(item['id']):

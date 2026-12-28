@@ -16,6 +16,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'tools'))
+from qe_core.manifest import read_manifest
 from release_repositories import repositories, SUPPORTED
 from release_recap.jira_status import read_issue_statuses
 
@@ -35,7 +36,10 @@ def index_releases(folder):
     if not files:
         raise ValueError('Manifest assenti')
     for path in files:
-        release = yaml.safe_load(path.read_text())['release']
+        try:
+            release = read_manifest(path)['release']
+        except (ValueError, yaml.YAMLError) as exc:
+            raise ValueError(f'Manifest non valido in {path}: {exc}') from exc
         if release['status'] in {'closed', 'draft'}:
             continue
         if release['status'] not in ACTIVE:
