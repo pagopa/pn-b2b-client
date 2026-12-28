@@ -8,9 +8,12 @@ from pathlib import Path
 import subprocess
 import sys
 
-from .run_cache import cached, count, read_yaml, sources
+import yaml
+
+from .run_cache import cached, count, sources
 
 sys.path.append(str(Path(__file__).resolve().parents[3]))
+from qe_core.manifest import ManifestLoader
 from release_repositories import repositories
 
 from gherkin.errors import CompositeParserException
@@ -56,6 +59,17 @@ def source_path(repo: Path, name: str, overrides: dict[str, Path] | None) -> Pat
     return (overrides or {}).get(name, embedded if embedded.is_dir() else repo.parent / name)
 
 
+@cached
+def read_release_manifest(path: Path) -> dict:
+    """Cache release data separately from ordinary YAML configuration."""
+    count('yaml')
+    try:
+        document = yaml.load(path.read_text(encoding="utf-8"), Loader=ManifestLoader) or {}
+    except (ValueError, yaml.YAMLError) as exc:
+        raise CollectionError(f"{path}: {exc}") from exc
+    return document.get("release", {})
+
+
 def active_source_specs(repo: Path, *, primary_only: bool = False,
                         skipped: set[str] | None = None) -> dict[str, list[tuple[str, str]]]:
     """Return (repository, branch) sources; empty repository means this repo."""
@@ -63,7 +77,7 @@ def active_source_specs(repo: Path, *, primary_only: bool = False,
     for path in sorted((repo / 'releases').rglob('*')):
         if path.suffix not in {'.yaml', '.yml'}:
             continue
-        release = read_yaml(path).get('release', {})
+        release = read_release_manifest(path)
         if release.get('status') != 'in-progress':
             continue
         own: dict[str, set[tuple[str, str]]] = {}
