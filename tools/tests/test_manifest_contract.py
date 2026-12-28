@@ -72,10 +72,11 @@ class ManifestContractTest(unittest.TestCase):
         self.check_readers()
         self.assertEqual(preview(self.path), [])
 
-    # Known differences. Change these expectations only with an intentional policy change.
-    def test_duplicate_status_currently_last_wins_in_epic(self):
-        self.check_readers(duplicate_status=True, plan_error="Chiave YAML duplicata: status")
+    def test_duplicate_status_rejected_by_all_readers(self):
+        error = "Chiave YAML duplicata: status"
+        self.check_readers(duplicate_status=True, epic_error=error, plan_error=error)
 
+    # Known differences. Change these expectations only with an intentional policy change.
     def test_invalid_strategy_with_repository_currently_passes_epic(self):
         self.item["strategies"] = ["INVALID"]
         self.check_readers(plan_error="strategia non valida")
