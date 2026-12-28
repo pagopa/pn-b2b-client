@@ -1,5 +1,7 @@
 """Shared YAML loader for release manifests."""
 
+from pathlib import Path
+
 import yaml
 
 
@@ -20,3 +22,8 @@ def unique_mapping(loader, node):
 
 
 ManifestLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, unique_mapping)
+
+
+def read_manifest(path: Path):
+    """Read the whole YAML document, leaving release validation to the caller."""
+    return yaml.load(path.read_text(encoding="utf-8"), Loader=ManifestLoader)

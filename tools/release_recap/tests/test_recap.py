@@ -819,6 +819,18 @@ class RecapTest(unittest.TestCase):
         self.assertIn('coppia work item / QA Epic duplicata', text)
         self.assertIn('QA Epic da definire', text)
 
+    def test_duplicate_status_warns_without_polluting_schedule_or_other_releases(self):
+        path = self.repo / 'releases/interop/broken.yml'
+        path.write_text('release:\n  status: draft\n  status: in-progress\n'
+                        '  work-items:\n    - id: PIN-1\n      qa_epic: QA-999\n')
+        recap = Recap(self.repo, load_calendar=lambda product: (None, None, None))
+        text = recap.render()
+        self.assertIn('releases/interop/broken.yml', text)
+        self.assertIn('Chiave YAML duplicata: status', text)
+        self.assertIn('QA-123', text)
+        self.assertNotIn('QA-999', text)
+        self.assertEqual(recap.schedule_counts['interop', 'PIN-1'], 1)
+
     def test_invalid_manifest_does_not_stop_other_release(self):
         (self.repo / 'releases/interop/broken.yaml').write_text('release: [bad')
         text = Recap(self.repo).render()
