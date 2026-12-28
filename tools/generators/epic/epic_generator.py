@@ -18,11 +18,10 @@ else:
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 from qe_core.manifest import ManifestLoader
-from qe_core.validation import valid_priority, valid_strategies
+from qe_core.validation import ISSUE_KEY, QE_EPIC_KEY, branch_has_epic, valid_priority, valid_strategies
 from release_repositories import repositories, without_branch
 
 
-ISSUE_KEY = re.compile(r"[A-Z][A-Z0-9_]*-[1-9][0-9]*\Z")
 RELEASE_LABEL_PART = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\Z")
 PRODUCT_BY_RELEASE_FOLDER = {"interop": "INTEROP", "send": "SEND"}
 QE_EPIC_TYPE_ID = "17878"
@@ -86,13 +85,13 @@ def validated_release(path: Path) -> tuple[str, dict]:
                                  or not math.isfinite(size) or size < 0):
             raise ValueError(f"Work item {index} size must be a non-negative number of days")
         if epic is not None and epic != "":
-            if not isinstance(epic, str) or not re.fullmatch(r"QA-[1-9][0-9]*", epic):
+            if not isinstance(epic, str) or not QE_EPIC_KEY.fullmatch(epic):
                 raise ValueError(f"Work item {index} has an invalid qa_epic")
             pair = (key, epic)
             if pair in seen:
                 raise ValueError(f"Duplicate (id, qa_epic) pair: {key}, {epic}")
             seen.add(pair)
-        if not epic and item.get("branch") not in (None, ""):
+        if not branch_has_epic(item):
             raise ValueError(f"Work item {index} must leave branch empty until qa_epic is assigned")
         for field in (("qa_epic", "branch") if names else ("qa_epic",)):
             if field not in item:
@@ -105,7 +104,7 @@ def branch_target(path: Path, epic: str) -> list[dict]:
     """Explicitly provision an existing Epic without changing Jira or other items."""
     _, release = validated_release(path)
     matches = [item for item in release["work-items"] if item.get("qa_epic") == epic]
-    if not re.fullmatch(r"QA-[1-9][0-9]*", epic) or len(matches) != 1:
+    if not QE_EPIC_KEY.fullmatch(epic) or len(matches) != 1:
         raise ValueError("branch_for_epic must identify exactly one QE Epic in this release")
     item = matches[0]
     names = repositories(item)

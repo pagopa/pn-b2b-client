@@ -105,14 +105,35 @@ class ManifestContractTest(unittest.TestCase):
         del self.item["strategies"], self.item["priority"]
         self.check_readers(plan_error="lista non vuota")
 
-    # Known differences. Change these expectations only with an intentional policy change.
-    def test_branch_before_epic_currently_passes_planning(self):
-        self.item["qa_epic"] = None
-        self.check_readers(epic_error="leave branch empty")
+    def test_branch_requires_epic(self):
+        for epic in (None, ""):
+            with self.subTest(epic=epic):
+                self.item["qa_epic"] = epic
+                self.check_readers(epic_error="leave branch empty", plan_error="valorizzare qa_epic")
 
-    def test_zero_issue_number_currently_passes_planning(self):
-        self.item["id"] = "PN-0"
-        self.check_readers(epic_error="Jira issue key")
+    def test_epic_does_not_require_a_branch(self):
+        for value in (None, ""):
+            with self.subTest(branch=value):
+                self.item["branch"] = value
+                self.check_readers()
+        del self.item["repo"], self.item["branch"]
+        self.check_readers()
+
+    def test_numeric_suffixes_are_preserved(self):
+        for issue, epic in (("PN-0", "QA-0"), ("PIN-001", "QA-0002"), ("QA-01", "QA-12")):
+            with self.subTest(issue=issue):
+                self.item.update(id=issue, qa_epic=epic, branch=f"feature/{epic}")
+                self.check_readers()
+
+    def test_malformed_issue_keys_are_rejected(self):
+        for issue in ("PN_ABC-1", "PN2-1", "PIN-", "PN-ABC", "PN-1-2"):
+            with self.subTest(issue=issue):
+                self.item["id"] = issue
+                self.check_readers(epic_error="Jira issue key", plan_error="chiave Jira non valida")
+
+    def test_branch_requires_a_qa_key(self):
+        self.item["qa_epic"] = "PN-1"
+        self.check_readers(epic_error="invalid qa_epic", plan_error="qa_epic non valida")
 
     def test_pending_epic_with_empty_branch(self):
         self.item.update(qa_epic=None, branch=None)

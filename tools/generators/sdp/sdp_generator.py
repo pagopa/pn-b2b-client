@@ -16,12 +16,11 @@ import yaml
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 from qe_core.manifest import ManifestLoader
-from qe_core.validation import valid_priority, valid_strategies
+from qe_core.validation import ISSUE_KEY, QE_EPIC_KEY, branch_has_epic, valid_priority, valid_strategies
 from release_repositories import repositories, without_branch
 
 
 STATES = {'draft', 'planned', 'in-progress', 'execution', 'closed'}
-ISSUE = re.compile(r'[A-Z][A-Z0-9]*-\d+')
 
 
 def validate(release):
@@ -72,8 +71,8 @@ def validate(release):
             continue
         key = item.get('id')
         epic = item.get('qa_epic')
-        valid_key = text(key) and ISSUE.fullmatch(key)
-        valid_epic = text(epic) and re.fullmatch(r'QA-\d+', epic)
+        valid_key = text(key) and ISSUE_KEY.fullmatch(key)
+        valid_epic = text(epic) and QE_EPIC_KEY.fullmatch(epic)
         labels = [value for value, valid in ((epic, valid_epic), (key, valid_key)) if valid]
         if labels:
             where = ' · '.join([*labels, where])
@@ -95,6 +94,8 @@ def validate(release):
                 require(item['branch'] is None or isinstance(item['branch'], str), f'{where}.branch: testo richiesto')
         require('qa_epic' in item, f'{where}.qa_epic deve essere presente, anche vuoto')
         require(epic is None or epic == '' or valid_epic, f'{where}.qa_epic non valida')
+        if isinstance(item.get('branch'), str) and 'qa_epic' in item:
+            require(branch_has_epic(item), f'{where}.branch: valorizzare qa_epic prima del branch')
         if valid_key and valid_epic:
             require((key, epic) not in epics, f'{where}: coppia (id, qa_epic) duplicata')
             epics.add((key, epic))
@@ -127,7 +128,7 @@ def validate(release):
         if not require(isinstance(item, dict), f'{where} deve essere una mappa'):
             continue
         key = item.get('id')
-        if require(text(key) and ISSUE.fullmatch(key), f'{where}.id: chiave Jira non valida'):
+        if require(text(key) and ISSUE_KEY.fullmatch(key), f'{where}.id: chiave Jira non valida'):
             where = f'{key} · {where}'
             require(key not in excluded and key not in included, f'{where}: esclusione duplicata o presente anche in work-items')
             excluded.add(key)

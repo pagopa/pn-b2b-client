@@ -4,9 +4,10 @@ from datetime import date
 from http.client import HTTPSConnection
 import json
 import os
-import re
 import ssl
 from uuid import UUID
+
+from ...qe_core.validation import ISSUE_KEY
 
 STANDARD = ("NRT TA STANDARD", "NRT TM STANDARD")
 
@@ -48,7 +49,7 @@ def build_gates(release):
     dedicated = {}
     for item in items:
         key = item.get("id")
-        if not isinstance(key, str) or not re.fullmatch(r"[A-Z][A-Z0-9]*-\d+", key):
+        if not isinstance(key, str) or not ISSUE_KEY.fullmatch(key):
             raise ValueError(f"Work item non valido: {key}")
         strategies = item.get("strategies")
         if not isinstance(strategies, list) or not strategies:
