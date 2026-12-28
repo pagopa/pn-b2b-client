@@ -36,7 +36,7 @@ function reply(text: string, url?: string) {
 
 export default SlackFunction(StartReview, async ({ inputs, env }) => {
   const epic = inputs.qa_epic.trim().toUpperCase();
-  if (!/^QA-[1-9][0-9]*$/.test(epic)) {
+  if (!/^QA-[0-9]+$/.test(epic)) {
     return reply("QE Epic non valida. Inserisci una chiave come QA-19843.");
   }
   const token = env.GITHUB_DISPATCH_TOKEN;

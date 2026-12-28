@@ -4,13 +4,13 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import re
 import subprocess
 import sys
 
 import yaml
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
+from qe_core.validation import ISSUE_KEY, QE_EPIC_KEY
 from release_repositories import repositories, without_branch
 
 
@@ -25,8 +25,8 @@ def git(repo, *args):
 
 def resolve_item(repo, qa_epic):
     """Resolve the manifest before fetching any QA branch or PST."""
-    if not re.fullmatch(r'QA-[1-9][0-9]*', qa_epic):
-        raise ValueError('QA Epic non valida: usare QA-<numero positivo>.')
+    if not QE_EPIC_KEY.fullmatch(qa_epic):
+        raise ValueError('QA Epic non valida: usare QA-<numero>.')
     repo = Path(repo).resolve()
     releases = repo / 'releases'
     if not releases.is_dir():
@@ -70,7 +70,7 @@ def prepare(repo, qa_epic):
     if path.parent.name != product.lower():
         raise ValueError('Prodotto del manifest incoerente con la cartella.')
     product_issue = item.get('id')
-    if not isinstance(product_issue, str) or not re.fullmatch(r'[A-Z][A-Z0-9]*-[1-9][0-9]*', product_issue):
+    if not isinstance(product_issue, str) or not ISSUE_KEY.fullmatch(product_issue):
         raise ValueError('Key Jira del work item di prodotto (id) mancante o non valida.')
     version = release.get('version')
     if not isinstance(version, str) or not version.strip():

@@ -8,8 +8,13 @@ import math
 import os
 from pathlib import Path
 import re
+import sys
 import unicodedata
 from urllib.parse import quote
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from qe_core.validation import ISSUE_KEY
+
 
 DEFAULT_SPREADSHEET = '1_-IBpQp31oOWhu9NLKD-Z7tEwTemR9z2ac1P2wCu1EE'
 SPREADSHEETS = {
@@ -17,7 +22,7 @@ SPREADSHEETS = {
     'send': '1h7MANsnZb33BxX7YlyU-wP5Q2OgqkZBOvQuLL18sHXI',
 }
 DEFAULT_SHEET = '2026 Allocazione risorse'
-REFERENCE = re.compile(r'(?<![A-Z0-9_-])(?P<execution>EX-)?(?P<reference>[A-Z][A-Z0-9]*-[0-9]+)(?![A-Z0-9_-])', re.I)
+REFERENCE = re.compile(rf'(?<![A-Z0-9_-])(?P<execution>EX-)?(?P<reference>{ISSUE_KEY.pattern})(?![A-Z0-9_-])', re.I)
 
 
 EFFORT = re.compile(r'[ \t]*[:=]?[ \t]*[(\[]?[ \t]*(\d+(?:[.,]\d+)?)[ \t]*(%|h\b|ore\b|gg\b)', re.I)
@@ -250,7 +255,7 @@ class Schedule:
     def summary(self, item, ambiguous=False, formatted=False, *, phase=None, category=None, validation=None,
                 past_preparation=False, in_review=False):
         reference = item.get('id')
-        if not isinstance(reference, str) or not re.fullmatch(r'[A-Z][A-Z0-9]*-[1-9][0-9]*', reference, re.I):
+        if not isinstance(reference, str) or not ISSUE_KEY.fullmatch(reference.upper()):
             return 'calendario non associabile: riferimento Prodotto non valido'
         if ambiguous:
             return f'calendario {reference} condiviso da più attività: allocazioni non attribuite alla singola QA Epic'

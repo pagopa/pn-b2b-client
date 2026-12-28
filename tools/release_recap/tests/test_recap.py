@@ -831,6 +831,21 @@ class RecapTest(unittest.TestCase):
         self.assertNotIn('QA-999', text)
         self.assertEqual(recap.schedule_counts['interop', 'PIN-1'], 1)
 
+    def test_zero_and_padded_keys_survive_reporting(self):
+        from contributor_activity import branch_epic
+        from jira_status import read_statuses, read_issue_statuses
+        import os
+        path = self.manifest()
+        path.write_text(path.read_text().replace('PIN-1', 'PIN-001').replace('QA-123', 'QA-0002'))
+        text = Recap(self.repo).render()
+        self.assertIn('QA-0002', text)
+        self.assertIn('PIN-001', text)
+        self.assertNotIn('QA Epic da definire', text)
+        self.assertEqual(branch_epic('qe_suit', 'feature/QA-0002', {}), 'QA-0002')
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(read_statuses(['QA-0002', 'QA-0', 'PN-0']), {'QA-0002': None, 'QA-0': None})
+            self.assertEqual(read_issue_statuses(['PN-0', 'PIN-001']), {'PN-0': None, 'PIN-001': None})
+
     def test_invalid_manifest_does_not_stop_other_release(self):
         (self.repo / 'releases/interop/broken.yaml').write_text('release: [bad')
         text = Recap(self.repo).render()

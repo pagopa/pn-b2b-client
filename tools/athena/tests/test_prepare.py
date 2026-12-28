@@ -103,6 +103,14 @@ class PrepareTests(unittest.TestCase):
         metadata, _ = module.prepare(self.repo, 'QA-123')
         self.assertEqual(metadata['product'], 'SEND')
 
+    def test_padded_keys_are_preserved(self):
+        self.manifest(issue='PIN-001')
+        metadata, _ = module.prepare(self.repo, 'QA-123')
+        self.assertEqual(metadata['product_work_item'], 'PIN-001')
+        path = self.repo / 'releases/send/1.yaml'
+        path.write_text(path.read_text().replace('QA-123', 'QA-0002'))
+        self.assertEqual(module.resolve_item(self.repo, 'QA-0002')[2]['qa_epic'], 'QA-0002')
+
     def test_invalid_epic(self):
         with self.assertRaisesRegex(ValueError, 'non valida'):
             module.prepare(self.repo, '../QA-123')
