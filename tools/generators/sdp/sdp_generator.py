@@ -16,7 +16,8 @@ import yaml
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 from qe_core.manifest import ManifestLoader
-from release_repositories import PRIORITIES, STRATEGIES, repositories, without_branch
+from qe_core.validation import valid_priority, valid_strategies
+from release_repositories import repositories, without_branch
 
 
 STATES = {'draft', 'planned', 'in-progress', 'execution', 'closed'}
@@ -100,8 +101,8 @@ def validate(release):
         require('status' not in item, f'{where}.status: lo stato QA proviene da Jira, rimuovere il campo')
         strategies = item.get('strategies')
         if require(isinstance(strategies, list) and strategies, f'{where}.strategies: lista non vuota richiesta'):
-            require(all(choice(s, STRATEGIES) for s in strategies), f'{where}.strategies: strategia non valida')
-        require(choice(item.get('priority'), PRIORITIES), f'{where}.priority non valida')
+            require(valid_strategies(strategies), f'{where}.strategies: strategia non valida')
+        require(valid_priority(item.get('priority')), f'{where}.priority non valida')
         size = item.get('size')
         require(size is None or (type(size) is int and size >= 0) or
                 (type(size) is float and math.isfinite(size) and size >= 0), f'{where}.size: numero non negativo richiesto')

@@ -1,14 +1,11 @@
 """Repository selection shared by the standalone release tools."""
 
+if __package__:
+    from .qe_core.validation import PRIORITIES, STRATEGIES, valid_priority, valid_strategies
+else:
+    from qe_core.validation import PRIORITIES, STRATEGIES, valid_priority, valid_strategies
+
 SUPPORTED = ('pn-b2b-client', 'qe_suit')
-
-
-STRATEGIES = {
-    'NRT TA STANDARD', 'TA VERTICALE', 'NRT TA AD-HOC', 'NRT TM STANDARD',
-    'TM VERTICALE', 'TM ESPLORATIVO', 'NRT TM AD-HOC', 'DESIGN ONLY',
-    'TEST DI CARICO', 'TA FE VERTICALE',
-}
-PRIORITIES = {'Critical', 'High', 'Medium', 'Low'}
 
 
 def without_branch(item):
@@ -24,11 +21,9 @@ def without_branch(item):
 def repositories(item, *, legacy_default=False):
     """Return repository names in manifest order, preserving legacy reader defaults."""
     if without_branch(item):
-        strategies = item['strategies']
-        if not isinstance(strategies, list) or not strategies or not all(
-                isinstance(s, str) and s in STRATEGIES for s in strategies):
+        if not valid_strategies(item['strategies']):
             raise ValueError('Missing or invalid strategies for work item without branch')
-        if not isinstance(item['priority'], str) or item['priority'] not in PRIORITIES:
+        if not valid_priority(item['priority']):
             raise ValueError('Invalid priority for work item without branch')
         return ()
     if 'repos' in item:

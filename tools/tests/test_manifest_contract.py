@@ -76,15 +76,36 @@ class ManifestContractTest(unittest.TestCase):
         error = "Chiave YAML duplicata: status"
         self.check_readers(duplicate_status=True, epic_error=error, plan_error=error)
 
+    def test_invalid_strategy_rejected_by_all_readers(self):
+        for value in (["INVALID"], ["TA VERTICALE", {}], [], None, "TA VERTICALE"):
+            with self.subTest(value=value):
+                self.item["strategies"] = value
+                error = "strategia non valida" if isinstance(value, list) and value else "lista non vuota"
+                self.check_readers(epic_error="invalid strategies", plan_error=error)
+
+    def test_invalid_priority_rejected_by_all_readers(self):
+        for value in ("INVALID", "", None, []):
+            with self.subTest(value=value):
+                self.item["priority"] = value
+                self.check_readers(epic_error="invalid priority", plan_error="priority non valida")
+
+    def test_multi_repository_pending_epic_rejects_invalid_planning(self):
+        del self.item["repo"]
+        self.item.update(repos=["pn-b2b-client", "qe_suit"], qa_epic=None, branch=None)
+        for field, value in (("strategies", ["INVALID"]), ("priority", "INVALID")):
+            with self.subTest(field=field):
+                original = self.item[field]
+                self.item[field] = value
+                self.check_readers(epic_error=f"invalid {field}", plan_error=f"PN-1.*{field}")
+                with self.assertRaisesRegex(ValueError, f"invalid {field}"):
+                    preview(self.path)
+                self.item[field] = original
+
+    def test_legacy_git_entry_may_omit_planning_fields_in_epic(self):
+        del self.item["strategies"], self.item["priority"]
+        self.check_readers(plan_error="lista non vuota")
+
     # Known differences. Change these expectations only with an intentional policy change.
-    def test_invalid_strategy_with_repository_currently_passes_epic(self):
-        self.item["strategies"] = ["INVALID"]
-        self.check_readers(plan_error="strategia non valida")
-
-    def test_invalid_priority_with_repository_currently_passes_epic(self):
-        self.item["priority"] = "INVALID"
-        self.check_readers(plan_error="priority non valida")
-
     def test_branch_before_epic_currently_passes_planning(self):
         self.item["qa_epic"] = None
         self.check_readers(epic_error="leave branch empty")
