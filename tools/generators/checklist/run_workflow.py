@@ -10,7 +10,8 @@ from lxml.etree import XMLSyntaxError
 
 from .checklist_generator import build_gates, resolve_titles
 from .storage import reconcile
-from ..sdp.sdp_generator import ManifestLoader, validate, STATES
+from ...qe_core.manifest import ManifestLoader
+from ..sdp.sdp_generator import validate, STATES
 
 # SDP's standalone REST client imports check_confluence from its own directory.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "sdp"))
