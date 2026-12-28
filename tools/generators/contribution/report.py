@@ -17,11 +17,12 @@ import yaml
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'tools'))
 from qe_core.manifest import read_manifest
+from qe_core.validation import ISSUE_KEY
 from release_repositories import repositories, SUPPORTED
 from release_recap.jira_status import read_issue_statuses
 
 ROME = ZoneInfo('Europe/Rome')
-ISSUE = re.compile(r'(?<![A-Za-z0-9])([A-Z][A-Z0-9]*-[1-9][0-9]*)(?![A-Za-z0-9])')
+ISSUE = re.compile(rf'(?<![A-Za-z0-9])({ISSUE_KEY.pattern})(?![A-Za-z0-9])')
 EXCLUDED = {'francescosinopoli', 'pn-pagopa-github-bot'}
 ACTIVE = {'planned', 'in-progress', 'execution'}
 

@@ -2,9 +2,14 @@
 
 import json
 import os
-import re
+from pathlib import Path
+import sys
 from http.client import HTTPException
 from urllib import request
+
+
+sys.path.append(str(Path(__file__).resolve().parents[3]))
+from qe_core.validation import ISSUE_KEY
 
 
 def issue_metadata(keys: list[str]) -> tuple[str, dict[str, str], str | None]:
@@ -32,7 +37,7 @@ def issue_metadata(keys: list[str]) -> tuple[str, dict[str, str], str | None]:
             errors.append(f'URL Jira: {exc}')
     statuses = {}
     for key in dict.fromkeys(keys):
-        if not re.fullmatch(r'[A-Z][A-Z0-9]*-\d+', key):
+        if not ISSUE_KEY.fullmatch(key):
             errors.append(f'Chiave Jira non valida: {key}')
             continue
         try:

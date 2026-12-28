@@ -20,6 +20,7 @@ import yaml
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 from qe_core.manifest import read_manifest
+from qe_core.validation import ISSUE_KEY as ISSUE, QE_EPIC_KEY as EPIC
 from release_repositories import SUPPORTED, repositories, without_branch
 
 from branch_activity import BranchActivity, NO_CONTRIBUTION, NO_PUSH
@@ -28,8 +29,6 @@ from contributor_activity import contributor_summary
 from pst_diagnostics import diagnose_pr
 
 ACTIVE = {'planned', 'in-progress', 'execution'}
-EPIC = re.compile(r'QA-[1-9][0-9]*')
-ISSUE = re.compile(r'[A-Z][A-Z0-9]*-[1-9][0-9]*')
 
 
 def validation_start(release):

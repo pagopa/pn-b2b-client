@@ -1,20 +1,25 @@
 """Read QA Epic statuses without modifying Jira."""
 from concurrent.futures import ThreadPoolExecutor
 import os
-import re
+from pathlib import Path
+import sys
 from uuid import UUID
 
 import requests
 
 
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from qe_core.validation import ISSUE_KEY, QE_EPIC_KEY
+
+
 def read_statuses(keys):
-    keys = sorted({key for key in keys if isinstance(key, str) and re.fullmatch(r'QA-[1-9][0-9]*', key)})
+    keys = sorted({key for key in keys if isinstance(key, str) and QE_EPIC_KEY.fullmatch(key)})
     return read_issue_statuses(keys)
 
 
 def read_issue_statuses(keys):
     """Also accept product issues for the contribution report."""
-    keys = sorted({key for key in keys if isinstance(key, str) and re.fullmatch(r'[A-Z][A-Z0-9]*-[1-9][0-9]*', key)})
+    keys = sorted({key for key in keys if isinstance(key, str) and ISSUE_KEY.fullmatch(key)})
     cloud = os.getenv('JIRA_CLOUD_ID', '').strip()
     token = os.getenv('JIRA_API_TOKEN', '').strip()
     try:

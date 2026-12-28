@@ -30,6 +30,15 @@ class JiraTest(unittest.TestCase):
         self.assertIsNone(warning)
         self.assertEqual(get.call_count, 3)
 
+    def test_shared_issue_format_preserves_zeros(self):
+        with patch.dict('os.environ', {'JIRA_CLOUD_ID': 'cloud', 'JIRA_API_TOKEN': 'token',
+                                      'JIRA_BASE_URL': 'https://example.atlassian.net'}), \
+             patch('pst_generator.jira.request.urlopen', side_effect=lambda *a, **kw:
+                   io.BytesIO(b'{"fields":{"status":{"name":"Done"}}}')):
+            _, statuses, warning = issue_metadata(['PN-0', 'QA-0002', 'PN2-1'])
+        self.assertEqual(statuses, {'PN-0': 'Done', 'QA-0002': 'Done'})
+        self.assertIn('PN2-1', warning)
+
     def test_missing_credentials_does_not_call_jira(self):
         with patch.dict('os.environ', {'JIRA_BASE_URL': 'https://example.atlassian.net'}, clear=True), \
              patch('pst_generator.jira.request.urlopen') as get:

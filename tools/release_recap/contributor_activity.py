@@ -2,6 +2,7 @@
 from collections import Counter, defaultdict
 import re
 
+from qe_core.validation import QE_EPIC_KEY
 from release_repositories import SUPPORTED
 from schedule import explicit_zero, format_days, normalized_name
 
@@ -25,7 +26,7 @@ LOGINS = {
 }
 
 
-QA_KEY = re.compile(r'(?<![A-Z0-9])QA-[1-9][0-9]*(?![A-Z0-9])', re.I)
+QA_KEY = re.compile(rf'(?<![A-Z0-9]){QE_EPIC_KEY.pattern}(?![A-Z0-9])', re.I)
 LABELS = {
     'all': '🟢 Push su tutte le attività pianificate',
     'some': '🟡 Push su parte delle attività pianificate',

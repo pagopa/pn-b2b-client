@@ -52,6 +52,10 @@ release:
             pulls.assert_not_called()
             jira.assert_not_called()
 
+    def test_issue_extraction_preserves_numeric_suffixes(self):
+        self.assertEqual(r.ISSUE.findall('feature/QA-0002 PIN-001 PN-0 X1PN-3 PN-4abc'),
+                         ['QA-0002', 'PIN-001', 'PN-0'])
+
     def test_classification(self):
         event = r.Event(A, 'alice', 'commit', 'sha', ('QA-3',))
         self.assertEqual(r.category(event, {}, {}), 'Jira non verificabile')
