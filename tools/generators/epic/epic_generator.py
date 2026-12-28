@@ -18,6 +18,7 @@ else:
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 from qe_core.manifest import ManifestLoader
+from qe_core.validation import valid_priority, valid_strategies
 from release_repositories import repositories, without_branch
 
 
@@ -64,6 +65,11 @@ def validated_release(path: Path) -> tuple[str, dict]:
             names = repositories(item)
         except ValueError as exc:
             raise ValueError(f"Work item {index}: {exc}") from exc
+        # Legacy Git-backed entries may omit planning fields. Explicit values must be valid.
+        if names and "strategies" in item and not valid_strategies(item["strategies"]):
+            raise ValueError(f"Work item {index} ({key}): invalid strategies")
+        if names and "priority" in item and not valid_priority(item["priority"]):
+            raise ValueError(f"Work item {index} ({key}): invalid priority")
         sequence = item.get("sequence")
         if type(sequence) is not int or sequence < 1:
             raise ValueError(f"Work item {index} must have a positive integer sequence")
