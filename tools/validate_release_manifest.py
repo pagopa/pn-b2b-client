@@ -25,10 +25,14 @@ def changed_paths(base):
 
 
 def check(path, *, warnings=None):
-    if path.is_symlink() or path.parent.is_symlink() or path.parent.parent.is_symlink():
-        return ['Link simbolico non ammesso']
     try:
+        if path.is_symlink() or path.parent.is_symlink() or path.parent.parent.is_symlink():
+            return ['Link simbolico non ammesso']
         data = read_manifest(path)
+    except UnicodeDecodeError as exc:
+        return [f'Codifica UTF-8 non valida al byte {exc.start}']
+    except OSError as exc:
+        return [f'Impossibile leggere il manifest: {exc.strerror or exc}']
     except (ValueError, yaml.YAMLError, OverflowError) as exc:
         return [str(exc)]
     if not isinstance(data, dict) or not isinstance(data.get('release'), dict):

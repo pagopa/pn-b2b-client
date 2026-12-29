@@ -133,6 +133,26 @@ class ValidateManifestTests(unittest.TestCase):
         self.assertIn('numero non negativo richiesto', output)
         self.assertIn('indicare esplicitamente size: 0', output)
 
+    def test_unreadable_manifest_does_not_stop_later_files(self):
+        missing = self.folder / 'missing.yaml'
+        directory = self.folder / 'directory.yaml'
+        directory.mkdir()
+        for path in (missing, directory):
+            with self.subTest(path=path):
+                output = self.validate(path, self.file, '--informational')
+                self.assertIn(f'::warning file={path}::Impossibile leggere il manifest', output)
+                self.assertIn(f'Manifest {self.file} · 0 segnalazioni', output)
+                self.assertIn('Manifest verificati: 2 · Segnalazioni: 1', output)
+                self.assertEqual(self.validate(path, self.file, expected=1), output)
+
+    def test_invalid_utf8_is_reported_without_interrupting_validation(self):
+        broken = self.folder / 'invalid.yaml'
+        broken.write_bytes(b'release: \xff')
+        output = self.validate(broken, self.file, '--informational')
+        self.assertIn(f'::warning file={broken}::Codifica UTF-8 non valida', output)
+        self.assertIn(f'Manifest {self.file} · 0 segnalazioni', output)
+        self.assertEqual(self.validate(broken, self.file, expected=1), output)
+
     def test_duplicate_keys_and_invalid_documents(self):
         for raw, message in [('release: {status: draft, status: closed}', 'Chiave YAML duplicata'),
                              ('release: []', 'release deve essere una mappa')]:
