@@ -60,10 +60,18 @@ class ConfluenceClient:
             if not isinstance(results, list) or not all(isinstance(p, dict) for p in results):
                 raise ValueError('Elenco pagine Confluence non valido.')
             yield from results
-            next_url = batch.get('_links', {}).get('next')
-            if not next_url:
+            links = batch.get('_links', {})
+            if not isinstance(links, dict):
+                raise ValueError('Paginazione Confluence non valida.')
+            next_url = links.get('next')
+            if next_url is None:
                 break
-            cursors = parse.parse_qs(parse.urlsplit(next_url).query).get('cursor', [])
+            if not isinstance(next_url, str):
+                raise ValueError('Paginazione Confluence non valida.')
+            try:
+                cursors = parse.parse_qs(parse.urlsplit(next_url).query).get('cursor', [])
+            except ValueError:
+                raise ValueError('Paginazione Confluence non valida.') from None
             if len(cursors) != 1 or cursors[0] in seen:
                 raise ValueError('Paginazione Confluence non valida.')
             query['cursor'] = cursors[0]

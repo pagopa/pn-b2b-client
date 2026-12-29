@@ -5,6 +5,27 @@ from unittest.mock import Mock
 from tools.integrations.confluence import ConfluenceClient
 
 
+class PaginationTest(unittest.TestCase):
+    def test_malformed_pagination_stops_publication_lookup(self):
+        client = object.__new__(ConfluenceClient)
+        for links in (None, [], 'invalid', {'next': False}, {'next': []}, {'next': 1},
+                      {'next': ''}, {'next': 'https://[invalid/?cursor=secret'}):
+            with self.subTest(links=links):
+                client.call = Mock(return_value={'results': [], '_links': links})
+                with self.assertRaisesRegex(ValueError, '^Paginazione Confluence non valida[.]$'):
+                    client.publication_page('7', '8', 'Plan')
+                client.call.assert_called_once()
+                self.assertEqual(client.call.call_args.args[0], 'GET')
+
+    def test_last_page_without_next_cursor(self):
+        client = object.__new__(ConfluenceClient)
+        for metadata in ({}, {'_links': {}}, {'_links': {'next': None}}):
+            with self.subTest(metadata=metadata):
+                client.call = Mock(return_value={'results': [{'id': '42'}], **metadata})
+                self.assertEqual(list(client.pages('7', 'Plan')), [{'id': '42'}])
+                client.call.assert_called_once()
+
+
 class ConfluenceClientTest(unittest.TestCase):
     def setUp(self):
         self.client = object.__new__(ConfluenceClient)
