@@ -105,6 +105,21 @@ class EnrichmentTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'JIRA_API_TOKEN'):
             enrich(self.release, self.read)
 
+    @patch.dict(os.environ, JIRA_API_TOKEN='secret', JIRA_CLOUD_ID='0' * 32)
+    def test_incomplete_jira_fields_stop_before_github(self):
+        for fields, expected in [
+            ({'summary': None}, 'Summary Jira assente'),
+            ({'summary': 'Title', 'status': {}}, 'Stato Jira assente'),
+            ({'summary': 'Title', 'status': {'name': '  '}}, 'Stato Jira assente'),
+        ]:
+            def reader(url, token):
+                self.assertEqual(urlsplit(url).hostname, 'api.atlassian.com')
+                self.assertEqual(urlsplit(url).query, 'fields=summary,status')
+                return {'fields': fields}
+
+            with self.subTest(fields=fields), self.assertRaisesRegex(ValueError, expected):
+                enrich(self.release, reader)
+
     def test_summary_unknown_and_unestimated(self):
         self.item['size'] = None
         output = render(self.release)

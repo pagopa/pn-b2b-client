@@ -216,6 +216,40 @@ class WorkflowTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.sync(body)
 
+    @patch.dict(os.environ, JIRA_API_TOKEN="private-token", JIRA_CLOUD_ID="0" * 32)
+    @patch("tools.integrations.jira.HTTPSConnection")
+    def test_jira_failures_stop_before_confluence_and_close_connection(self, connect):
+        self.items[0]["title"] = None
+        for code, body, expected in [
+            (302, b"", "HTTP 302"), (403, b"", "HTTP 403"), (404, b"", "HTTP 404"),
+            (429, b"", "HTTP 429"), (200, b'{"fields":{"summary":" "}}', "Summary Jira assente"),
+            (200, b'{"fields":null}', "risposta non valida"),
+            (200, b'{"private-token":', "risposta non valida"),
+            (200, TimeoutError("private-token"), "connessione"),
+        ]:
+            with self.subTest(code=code, body=body):
+                connect.reset_mock()
+                conn = connect.return_value
+                response = conn.getresponse.return_value
+                response.status = code
+                response.read.side_effect = [body]
+                with self.assertRaisesRegex(ValueError, expected) as raised:
+                    publish(self.release, self.client, False)
+                self.assertIn("PIN-1", str(raised.exception))
+                self.assertNotIn("private-token", str(raised.exception))
+                conn.request.assert_called_once()
+                conn.close.assert_called_once()
+                self.client.call.assert_not_called()
+
+    @patch.dict(os.environ, JIRA_API_TOKEN="", JIRA_CLOUD_ID="")
+    @patch("tools.integrations.jira.HTTPSConnection")
+    def test_missing_jira_credentials_stop_before_any_connection(self, connect):
+        self.items[0]["title"] = None
+        with self.assertRaisesRegex(ValueError, "JIRA_API_TOKEN"):
+            publish(self.release, self.client, False)
+        connect.assert_not_called()
+        self.client.call.assert_not_called()
+
     def test_creation_and_preview(self):
         for product, folder in (("INTEROP", "1595572264"), ("SEND", "1391984859")):
             self.release["product"] = product

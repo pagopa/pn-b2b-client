@@ -1,12 +1,9 @@
 """Build checklist gates and resolve product titles for Confluence."""
+from contextlib import closing
 from dataclasses import dataclass
 from datetime import date
-from http.client import HTTPSConnection
-import json
-import os
-import ssl
-from uuid import UUID
 
+from ...integrations.jira import JiraReader, ReadError
 from ...qe_core.validation import ISSUE_KEY, STANDARD_NRT as STANDARD
 
 
@@ -71,17 +68,6 @@ def build_gates(release):
     return gates
 
 
-def jira_ssl_context():
-    # Keep system and explicitly configured corporate trust stores when available.
-    context = ssl.create_default_context()
-    if (not context.cert_store_stats()["x509_ca"]
-            and not ssl.get_default_verify_paths().capath
-            and not os.getenv("SSL_CERT_FILE") and not os.getenv("SSL_CERT_DIR")):
-        import certifi
-        context.load_verify_locations(cafile=certifi.where())
-    return context
-
-
 def resolve_titles(items):
     titles = {}
     for item in items:
@@ -94,19 +80,13 @@ def resolve_titles(items):
 
     missing = [key for key, title in titles.items() if not title]
     if missing:
-        token = os.environ.get("JIRA_API_TOKEN")
-        if not token or not os.environ.get("JIRA_CLOUD_ID"):
-            raise ValueError("Configurare JIRA_API_TOKEN e JIRA_CLOUD_ID")
-        cloud = UUID(os.environ["JIRA_CLOUD_ID"])
-        conn = HTTPSConnection("api.atlassian.com", timeout=30, context=jira_ssl_context())
-        try:
+        with closing(JiraReader()) as jira:
             for key in missing:
-                path = f"/ex/jira/{cloud}/rest/api/3/issue/{key}?fields=summary"
-                conn.request("GET", path, headers={"Authorization": f"Bearer {token}"})
-                response = conn.getresponse()
-                if response.status != 200:
-                    raise ValueError(f"{key}: Jira HTTP {response.status}")
-                titles[key] = (json.load(response)["fields"]["summary"] or "").strip()
-        finally:
-            conn.close()
+                try:
+                    title = jira.issue(key).summary
+                except ReadError as exc:
+                    raise ValueError(f"{key}: Jira {exc}") from None
+                if not title:
+                    raise ValueError(f"Summary Jira assente per {key}.")
+                titles[key] = title
     return titles
