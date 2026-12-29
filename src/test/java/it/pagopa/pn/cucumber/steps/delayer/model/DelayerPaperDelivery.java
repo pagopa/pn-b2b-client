@@ -37,6 +37,7 @@ public class DelayerPaperDelivery {
     private String virtualNotificationSentAt;
     private boolean isInformalCommunication;
     private Boolean skipSenderLimit;
+    private Long ttl;
 
     public DelayerPaperDelivery(List<String> header, List<String> csvLine) {
         if (header == null || csvLine == null || header.size() != csvLine.size()) {
@@ -99,10 +100,15 @@ public class DelayerPaperDelivery {
         }
         this.isInformalCommunication = communicationType.equalsIgnoreCase("INFORMAL");
         this.skipSenderLimit = parseNullableBoolean(getField(tableRecord, "skipSenderLimit"));
+        this.ttl = parseNullableLong(getField(tableRecord, "ttl"));
     }
 
     private Boolean parseNullableBoolean(String value) {
         return value == null ? null : Boolean.valueOf(value);
+    }
+
+    private Long parseNullableLong(String value) {
+        return value == null ? null : Long.valueOf(value);
     }
 
     public DelayerPaperDelivery(DelayerPaperDelivery source) {
@@ -123,6 +129,7 @@ public class DelayerPaperDelivery {
         this.virtualNotificationSentAt = source.virtualNotificationSentAt;
         this.isInformalCommunication = source.isInformalCommunication;
         this.skipSenderLimit = source.skipSenderLimit;
+        this.ttl = source.ttl;
     }
 
     private String requireField(JsonNode node, String fieldName, boolean nullable) {

@@ -25,6 +25,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.SoftAssertions;
 
+    import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -540,6 +541,14 @@ public class DelayerSteps {
                 softly.assertThat(actual.getSkipSenderLimit())
                         .as("skipSenderLimit per requestId '%s'", requestId)
                         .isEqualTo(Boolean.valueOf(expectedSkip));
+            }
+
+            String expectedTtl = row.get("ttl");
+            if (expectedTtl != null && !expectedTtl.isBlank()) {
+                softly.assertThat(actual.getTtl())
+                        .as("ttl per requestId '%s'", requestId)
+                        .isNotNull()
+                        .isGreaterThan(Instant.now().getEpochSecond());
             }
         }
 
