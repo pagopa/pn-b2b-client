@@ -1,4 +1,5 @@
 """Read-only Jira enrichment and verified PST discovery for SDP publishing."""
+from contextlib import closing
 from http.client import HTTPException
 import copy
 import json
@@ -6,18 +7,14 @@ import os
 from pathlib import Path
 import sys
 from urllib import error, request
-from uuid import UUID
 
 from check_confluence import NoRedirect
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
+from integrations.jira import JiraReader, ReadError
 from release_repositories import without_branch
 
 PST_REPO = 'pagopa/pn-b2b-client'
-
-
-class ReadError(ValueError):
-    """Safe diagnostic without request URL, headers or response content."""
 
 
 def read_json(url, token, missing_ok=False):
@@ -48,44 +45,32 @@ def enrich(release, read=read_json):
     keys = products | epics
     issues = {}
     if keys:
-        token = os.getenv('JIRA_API_TOKEN', '')
-        if not token:
-            raise ValueError('Configurare JIRA_API_TOKEN per leggere titoli e stati QA.')
-        try:
-            cloud = str(UUID(os.getenv('JIRA_CLOUD_ID', '')))
-        except ValueError:
-            raise ValueError('Configurare JIRA_CLOUD_ID valido.') from None
-        for key in sorted(keys):
-            roles = []
-            if key in products:
-                roles.append('work item di prodotto')
-            if key in epics:
-                roles.append('QE Epic')
-            context = f"Jira · {' / '.join(roles)} {key}"
-            try:
-                data = read(f'https://api.atlassian.com/ex/jira/{cloud}/rest/api/3/issue/{key}?fields=summary,status', token)
-            except ReadError as exc:
-                raise ValueError(f'{context} · {exc}') from None
-            fields = data.get('fields') if isinstance(data, dict) else None
-            if not isinstance(fields, dict):
-                raise ValueError(f'{context} · risposta non valida.')
-            issues[key] = fields
+        with closing(JiraReader(read)) as jira:
+            for key in sorted(keys):
+                try:
+                    issues[key] = jira.issue(key, include_status=True)
+                except ReadError as exc:
+                    roles = []
+                    if key in products:
+                        roles.append('work item di prodotto')
+                    if key in epics:
+                        roles.append('QE Epic')
+                    raise ValueError(f"Jira · {' / '.join(roles)} {key} · {exc}") from None
     pst = {}
     for item in items:
         if not (item.get('title') or '').strip():
-            title = issues[item['id']].get('summary')
-            if not isinstance(title, str) or not title.strip():
+            title = issues[item['id']].summary
+            if not title:
                 raise ValueError(f'Summary Jira assente per {item["id"]}.')
             item['title'] = title
         epic = item.get('qa_epic')
         if not epic:
             continue
-        status = issues[epic].get('status') or {}
-        if not isinstance(status, dict) or not isinstance(status.get('name'), str) or not status['name'].strip():
+        issue = issues[epic]
+        if not issue.status:
             raise ValueError(f'Stato Jira assente per {epic}.')
-        item['_qa_status'] = status['name']
-        category = status.get('statusCategory')
-        item['_qa_category'] = category.get('key') if isinstance(category, dict) else None
+        item['_qa_status'] = issue.status
+        item['_qa_category'] = issue.category
         if without_branch(item):
             continue
         if epic not in pst:
