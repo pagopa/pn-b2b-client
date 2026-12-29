@@ -24,6 +24,10 @@ public final class NotificationAarTemplate {
                         SendFieldLocators.codiceFiscalePf(),
                         SendFieldValidators.codiceFiscalePf(),
                         MaskStrategy.TIGHT_BOX)
+                .field("Sito dei cittadini",
+                        SendFieldLocators.sitoCittadini(),
+                        SendFieldValidators.sitoCittadini(),
+                        MaskStrategy.TIGHT_BOX)
                 .ignoreArea(0, 26f, 302f, 122f, 125f)
                 .build();
     }

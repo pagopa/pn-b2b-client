@@ -13,6 +13,9 @@ public final class SendFieldLocators {
     private static final Pattern TIME = Pattern.compile("\\b(?:[01]\\d|2[0-3]):[0-5]\\d\\b");
     private static final Pattern CF_PF = Pattern.compile("\\b[A-Z]{6}\\d{2}[A-Z]\\d{2}[A-Z]\\d{3}[A-Z]\\b");
     private static final Pattern CF_PG = Pattern.compile("\\b\\d{11}\\b");
+    /** Any host of the citizens' site, in any environment; PDF text may carry the "fi" ligature. */
+    private static final Pattern CITIZENS_SITE =
+            Pattern.compile("cittadini\\.(?:[a-z]+\\.)?noti(?:fi|\uFB01)chedigitali\\.it");
 
     private SendFieldLocators() {
     }
@@ -35,5 +38,9 @@ public final class SendFieldLocators {
 
     public static FieldLocator codiceFiscalePg() {
         return FieldLocators.regex(CF_PG);
+    }
+
+    public static FieldLocator sitoCittadini() {
+        return FieldLocators.regex(CITIZENS_SITE);
     }
 }

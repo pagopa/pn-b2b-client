@@ -6,11 +6,11 @@ import it.pagopa.pn.cucumber.steps.visualtest.SendFieldLocators;
 import it.pagopa.pn.cucumber.steps.visualtest.SendFieldValidators;
 
 /** Attestazione opponibile a terzi: avvenuto accesso. */
-public final class NotificationViewedTemplate {
+public final class NotificationViewedLegalFactTemplate {
 
-    public static final String KEY = "NOTIFICATION_VIEWED";
+    public static final String KEY = "NOTIFICATION_VIEWED_LEGAL_FACT";
 
-    private NotificationViewedTemplate() {
+    private NotificationViewedLegalFactTemplate() {
     }
 
     public static PdfDocumentTemplate build() {

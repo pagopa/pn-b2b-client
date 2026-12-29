@@ -2,17 +2,18 @@ package it.pagopa.pn.cucumber.steps.visualtest;
 
 import it.pagopa.common.pdf.visualtest.PdfDocumentTemplate;
 import it.pagopa.pn.client.b2b.pa.generated.openapi.clients.externalb2bpa.model.TimelineElementCategoryV28;
+import it.pagopa.pn.cucumber.steps.visualtest.templates.AnalogDeliveryWorkflowFailureLegalFactTemplate;
 import it.pagopa.pn.cucumber.steps.visualtest.templates.AnalogDeliveryWorkflowTimeoutLegalFactTemplate;
-import it.pagopa.pn.cucumber.steps.visualtest.templates.AnalogFailureTemplate;
 import it.pagopa.pn.cucumber.steps.visualtest.templates.AnalogFeedbackAvailabilityStatementTemplate;
 import it.pagopa.pn.cucumber.steps.visualtest.templates.InformalAnalogCommunicationTemplate;
-import it.pagopa.pn.cucumber.steps.visualtest.templates.MalfunctionTemplate;
+import it.pagopa.pn.cucumber.steps.visualtest.templates.LegalFactMalfunctionTemplate;
 import it.pagopa.pn.cucumber.steps.visualtest.templates.NotificationAarRaddAltTemplate;
 import it.pagopa.pn.cucumber.steps.visualtest.templates.NotificationAarTemplate;
-import it.pagopa.pn.cucumber.steps.visualtest.templates.NotificationCancelledTemplate;
-import it.pagopa.pn.cucumber.steps.visualtest.templates.NotificationViewedTemplate;
-import it.pagopa.pn.cucumber.steps.visualtest.templates.PecDeliveryTemplate;
-import it.pagopa.pn.cucumber.steps.visualtest.templates.SenderAckTemplate;
+import it.pagopa.pn.cucumber.steps.visualtest.templates.NotificationCancelledLegalFactTemplate;
+import it.pagopa.pn.cucumber.steps.visualtest.templates.NotificationReceivedLegalFactTemplate;
+import it.pagopa.pn.cucumber.steps.visualtest.templates.NotificationViewedLegalFactTemplate;
+import it.pagopa.pn.cucumber.steps.visualtest.templates.PecDeliveryWorkflowLegalFactFailureTemplate;
+import it.pagopa.pn.cucumber.steps.visualtest.templates.PecDeliveryWorkflowLegalFactSuccessTemplate;
 
 import java.util.Arrays;
 import java.util.Locale;
@@ -21,17 +22,19 @@ import java.util.function.Supplier;
 /** Documents under visual regression: how each one is retrieved from SEND and which template describes it. */
 public enum VisualDocument {
 
-    SENDER_ACK(SenderAckTemplate::build,
+    NOTIFICATION_RECEIVED_LEGAL_FACT(NotificationReceivedLegalFactTemplate::build,
             Source.legalFact(TimelineElementCategoryV28.REQUEST_ACCEPTED, "SENDER_ACK")),
-    PEC_DELIVERY(PecDeliveryTemplate::build,
+    PEC_DELIVERY_WORKFLOW_LEGAL_FACT_SUCCESS(PecDeliveryWorkflowLegalFactSuccessTemplate::build,
             Source.legalFact(TimelineElementCategoryV28.DIGITAL_SUCCESS_WORKFLOW, "DIGITAL_DELIVERY")),
-    NOTIFICATION_VIEWED(NotificationViewedTemplate::build,
+    PEC_DELIVERY_WORKFLOW_LEGAL_FACT_FAILURE(PecDeliveryWorkflowLegalFactFailureTemplate::build,
+            Source.legalFact(TimelineElementCategoryV28.DIGITAL_FAILURE_WORKFLOW, "DIGITAL_DELIVERY")),
+    NOTIFICATION_VIEWED_LEGAL_FACT(NotificationViewedLegalFactTemplate::build,
             Source.legalFact(TimelineElementCategoryV28.NOTIFICATION_VIEWED, "RECIPIENT_ACCESS")),
-    ANALOG_FAILURE(AnalogFailureTemplate::build,
+    ANALOG_DELIVERY_WORKFLOW_FAILURE_LEGAL_FACT(AnalogDeliveryWorkflowFailureLegalFactTemplate::build,
             Source.legalFact(TimelineElementCategoryV28.COMPLETELY_UNREACHABLE, "ANALOG_FAILURE_DELIVERY")),
-    NOTIFICATION_CANCELLED(NotificationCancelledTemplate::build,
+    NOTIFICATION_CANCELLED_LEGAL_FACT(NotificationCancelledLegalFactTemplate::build,
             Source.legalFact(TimelineElementCategoryV28.NOTIFICATION_CANCELLED, "NOTIFICATION_CANCELLED")),
-    MALFUNCTION(MalfunctionTemplate::build, Source.downtime()),
+    LEGAL_FACT_MALFUNCTION(LegalFactMalfunctionTemplate::build, Source.downtime()),
     ANALOG_DELIVERY_WORKFLOW_TIMEOUT_LEGAL_FACT(AnalogDeliveryWorkflowTimeoutLegalFactTemplate::build,
             Source.hiddenLegalFact("SEND_ANALOG_TIMEOUT_CREATION_REQUEST")),
     NOTIFICATION_AAR(NotificationAarTemplate::build, Source.aar("PN_AAR")),
