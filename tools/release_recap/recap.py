@@ -15,10 +15,12 @@ import re
 import subprocess
 import sys
 import unicodedata
+from urllib.parse import urlencode
 
 import yaml
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
+from integrations.github import latest_merged_pull
 from qe_core.manifest import read_manifest
 from qe_core.validation import ISSUE_KEY as ISSUE, QE_EPIC_KEY as EPIC
 from release_repositories import SUPPORTED, repositories, without_branch
@@ -431,12 +433,12 @@ class Recap:
         key = ('merged', name, branch)
         if key not in self.cache:
             try:
-                pulls = json.loads(run('gh', 'pr', 'list', '--repo', f'pagopa/{name}',
-                                       '--base', 'develop', '--state', 'merged', '--head', branch,
-                                       '--json', 'url,isCrossRepository,headRefName,mergedAt'))
-                self.cache[key] = next((self.merged_label(pr) for pr in pulls
-                                        if not pr['isCrossRepository'] and pr['headRefName'] == branch),
-                                       'PR non presente')
+                query = urlencode(dict(base='develop', state='closed', head=f'pagopa:{branch}', per_page=100))
+                pages = json.loads(run('gh', 'api', '--paginate', '--slurp', f'repos/pagopa/{name}/pulls?{query}'))
+                if not isinstance(pages, list) or not pages or not all(isinstance(page, list) for page in pages):
+                    raise ValueError('Elenco PR non valido')
+                pull = latest_merged_pull((pr for page in pages for pr in page), name, branch)
+                self.cache[key] = self.merged_label(pull) if pull else 'PR non presente'
             except (ValueError, OSError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
                 self.cache[key] = 'NON DISPONIBILE: GitHub: ' + str(exc)
         return self.cache[key]
@@ -444,11 +446,8 @@ class Recap:
     @staticmethod
     def merged_label(pr):
         from zoneinfo import ZoneInfo
-        when = ''
-        if pr.get('mergedAt'):
-            day = datetime.fromisoformat(pr['mergedAt'].replace('Z', '+00:00')).astimezone(ZoneInfo('Europe/Rome'))
-            when = f' il {day:%d/%m/%Y}'
-        return f'PR integrata su `develop`{when}. [Leggi PR]({pr["url"]})'
+        day = datetime.fromisoformat(pr['merged_at']).astimezone(ZoneInfo('Europe/Rome'))
+        return f'PR integrata su `develop` il {day:%d/%m/%Y}. [Leggi PR]({pr["html_url"]})'
 
     def repository_mismatch(self, item, epic, branch, names):
         """Resolve only a uniquely attributable QA branch or internal PR."""

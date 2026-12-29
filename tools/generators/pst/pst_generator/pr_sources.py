@@ -8,6 +8,7 @@ from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
 from .collection import CollectionError, source_path
+from integrations.github import branch_pulls, latest_merged_pull
 
 
 def github_request(repository, endpoint):
@@ -31,17 +32,10 @@ def github_pages(repository, endpoint, **filters):
 
 
 def find_pull(repository, branch, state):
-    latest = None
-    for pr in github_pages(repository, "pulls", state=state, base="develop", head=f"pagopa:{branch}"):
-        head = pr["head"]
-        if (head.get("repo") or {}).get("full_name") != f"pagopa/{repository}" or head["ref"] != branch:
-            continue
-        if state == "open":
-            return pr
-        # GitHub returns UTC timestamps, but pages are not sorted by merge time.
-        if pr.get("merged_at") and (latest is None or pr["merged_at"] > latest["merged_at"]):
-            latest = pr
-    return latest
+    pulls = github_pages(repository, "pulls", state=state, base="develop", head=f"pagopa:{branch}")
+    if state == "open":
+        return next(branch_pulls(pulls, repository, branch), None)
+    return latest_merged_pull(pulls, repository, branch)
 
 
 def approved_reviewers(pull, profiles):

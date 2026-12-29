@@ -141,6 +141,31 @@ class RecapTest(unittest.TestCase):
         schedule = Schedule([['Risorsa', first, '04/12/26'], ['Alice Example', 'PIN-1', next_day]], today=date(2026, 12, 3))
         return Recap(self.repo, schedule=schedule), {'id': 'PIN-1', 'size': 1, 'qa_epic': 'QA-123', 'resources': [{'name': 'Alice Example'}]}
 
+    def test_reused_branch_reports_latest_merge_across_pages(self):
+        recap, _ = self.started_recap()
+        branch = 'feature/QA-123'
+        head = {'ref': branch, 'repo': {'full_name': 'pagopa/qe_suit'}}
+        first = dict(head=head, merged_at='2026-12-20T10:00:00Z', html_url='old')
+        latest = dict(first, merged_at='2026-12-22T23:30:00Z', html_url='latest')
+        newer = dict(first, merged_at='2026-12-24T10:00:00Z')
+        pages = [[first], [latest, dict(first, merged_at=None),
+                           dict(newer, head=dict(head, ref='feature/QA-999')),
+                           dict(newer, head=dict(head, repo={'full_name': 'fork/qe_suit'}))]]
+        with patch('recap.run', return_value=json.dumps(pages)) as run:
+            for _ in range(2):
+                self.assertEqual(recap.merged_status('qe_suit', branch),
+                                 'PR integrata su `develop` il 23/12/2026. [Leggi PR](latest)')
+            run.assert_called_once()
+            self.assertEqual(run.call_args.args[:4], ('gh', 'api', '--paginate', '--slurp'))
+            self.assertIn('head=pagopa%3Afeature%2FQA-123', run.call_args.args[-1])
+
+    def test_empty_and_malformed_pages_are_distinct(self):
+        for result, expected in [([[]], 'PR non presente'), ([], 'NON DISPONIBILE'), ([{}], 'NON DISPONIBILE'),
+                                 ([[{'head': None}]], 'NON DISPONIBILE')]:
+            recap, _ = self.started_recap()
+            with patch('recap.run', return_value=json.dumps(result)):
+                self.assertIn(expected, recap.merged_status('qe_suit', 'feature/QA-123'))
+
     def test_validation_gate_follows_checklist_order(self):
         from recap import validation_start
         from datetime import date
@@ -174,7 +199,7 @@ class RecapTest(unittest.TestCase):
             recap.jira_statuses['QA-123'] = {'name': 'Jira', 'category': category}
             release = {'status': 'in-progress', 'version': '1', 'work-items': [item]}
             url = 'https://github.com/pagopa/pn-b2b-client/pull/1449'
-            proof = recap.merged_label({'url': url, 'mergedAt': '2026-12-17T17:34:39Z'})
+            proof = recap.merged_label({'html_url': url, 'merged_at': '2026-12-17T17:34:39Z'})
             opened = f'PR in Draft. [Leggi PR]({url})'
             with (patch.object(recap, 'branch_status', return_value='ATTENZIONE: branch assente'),
                   patch.object(recap, 'pst_summary', return_value='PST non disponibile'),
