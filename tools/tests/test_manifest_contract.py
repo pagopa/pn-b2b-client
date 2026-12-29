@@ -55,7 +55,7 @@ class ManifestContractTest(unittest.TestCase):
         # Exercise the actual workflow filters and validation up to the publication boundary.
         errors = StringIO()
         with (self.subTest(reader="Checklist"), patch.object(checklist, "paths", return_value=[self.path]),
-              patch.object(checklist, "Client") as client, patch.object(checklist, "publish") as publish,
+              patch.object(checklist, "ConfluenceClient") as client, patch.object(checklist, "publish") as publish,
               redirect_stdout(StringIO()), redirect_stderr(errors)):
             result = checklist.run()
             if plan_error:

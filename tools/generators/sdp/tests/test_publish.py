@@ -9,13 +9,13 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from confluence import Client, find_sdp_page_id, publish
+from confluence import ConfluenceClient, find_sdp_page_id, publish
 from sdp_generator import load_manifest, main, render
 
 ROOT = Path(__file__).resolve().parents[4]
 
 
-class FakeClient:
+class FakeClient(ConfluenceClient):
     def __init__(self):
         self.stored = []
         self.writes = []
@@ -113,7 +113,7 @@ class PublishTests(unittest.TestCase):
                 self.assertEqual(len(self.client.writes), 1)
 
     def test_draft_and_dry_run_do_not_access_confluence(self):
-        with patch('confluence.Client', side_effect=AssertionError('Network forbidden')):
+        with patch('confluence.ConfluenceClient', side_effect=AssertionError('Network forbidden')):
             self.release['status'] = 'draft'
             self.assertIn('esclusa', publish(self.release, ''))
             with redirect_stdout(io.StringIO()) as output:
@@ -121,7 +121,7 @@ class PublishTests(unittest.TestCase):
             self.assertIn('**Trimestre:**', output.getvalue())
 
     def test_cli_publishes_by_default(self):
-        with patch('sdp_generator.load_manifest', return_value=self.release), patch('confluence.Client', return_value=self.client), patch('enrichment.enrich', side_effect=lambda r: r) as enrich:
+        with patch('sdp_generator.load_manifest', return_value=self.release), patch('confluence.ConfluenceClient', return_value=self.client), patch('enrichment.enrich', side_effect=lambda r: r) as enrich:
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(main(['unused.yaml']), 0)
             enrich.assert_called_once_with(self.release)
@@ -143,7 +143,7 @@ class PublishTests(unittest.TestCase):
         self.assertIn('&lt;script&gt;&amp; &quot;hello&quot;<br />next', content)
 
     def test_pagination_extracts_only_cursor_and_detects_loop(self):
-        client = object.__new__(Client)
+        client = object.__new__(ConfluenceClient)
         responses = [{'results': [{'id': '1'}], '_links': {'next': 'https://other.invalid/x?cursor=abc'}},
                      {'results': [{'id': '2'}], '_links': {}}]
         with patch.object(client, 'call', side_effect=responses) as call:
@@ -156,8 +156,8 @@ class PublishTests(unittest.TestCase):
 
     def test_transport_payload_and_sanitized_errors(self):
         env = {'JIRA_CLOUD_ID': 'f985e071-a2d6-442d-a5f4-a425cf8beb72', 'CONFLUENCE_API_TOKEN': 'secret'}
-        with patch.dict('os.environ', env), patch('confluence.request.build_opener') as opener:
-            client = Client()
+        with patch.dict('os.environ', env), patch('integrations.confluence.request.build_opener') as opener:
+            client = ConfluenceClient()
             opener.return_value.open.return_value.__enter__.return_value = io.StringIO('{"id":"20"}')
             self.assertEqual(client.call('POST', '/pages', {'title': 'Piano'}), {'id': '20'})
             req = opener.return_value.open.call_args.args[0]
@@ -171,7 +171,7 @@ class PublishTests(unittest.TestCase):
     def test_closed_skip_precedes_enrichment_and_reopening_resumes_it(self):
         self.release['status'] = 'closed'
         self.publish()
-        with patch('sdp_generator.load_manifest', return_value=self.release), patch('confluence.Client', return_value=self.client), patch('enrichment.enrich', side_effect=lambda r: r) as enrich:
+        with patch('sdp_generator.load_manifest', return_value=self.release), patch('confluence.ConfluenceClient', return_value=self.client), patch('enrichment.enrich', side_effect=lambda r: r) as enrich:
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(main(['unused.yaml']), 0)
                 enrich.assert_not_called()
@@ -195,7 +195,7 @@ class PublishTests(unittest.TestCase):
 
     def test_title_query_does_not_fetch_all_page_bodies(self):
         from urllib.parse import urlsplit, parse_qs
-        client = object.__new__(Client)
+        client = object.__new__(ConfluenceClient)
         with patch.object(client, 'call', return_value={'results': []}) as call:
             list(client.pages('10', '2.26.0 INTEROP - Service Delivery Plan'))
             query = parse_qs(urlsplit(call.call_args.args[1]).query)

@@ -5,6 +5,7 @@ from unittest.mock import Mock, patch
 
 from lxml import etree as ET
 
+from tools.integrations.confluence import ConfluenceClient
 from tools.generators.checklist.checklist_generator import build_gates
 from tools.generators.checklist.storage import AC, LEGACY_INTRO, parse, reconcile, markers
 from tools.generators.checklist.run_workflow import publish, paths
@@ -20,8 +21,9 @@ class WorkflowTests(unittest.TestCase):
                         "delivery": {"dev": None, "qa": "2026-12-11", "prod": None},
                         "work-items": self.items}
         self.body, _ = self.sync(None)
-        self.client = Mock()
-        self.client.pages.return_value = []
+        self.client = object.__new__(ConfluenceClient)
+        self.client.call = Mock()
+        self.client.pages = Mock(return_value=[])
         self.parent = {"spaceId": "11", "id": "1595572264"}
         self.client.call.return_value = self.parent
 
@@ -261,7 +263,7 @@ class WorkflowTests(unittest.TestCase):
             method, path, payload = self.client.call.call_args.args
             self.assertEqual((method, path, payload["parentId"]), ("POST", "/pages", folder))
             self.assertEqual(payload["title"], f"2.26.0 {product} - QA Checklist")
-            self.client.reset_mock()
+            self.client.call.reset_mock()
 
     def test_conflict_never_retries(self):
         page = {"id": "42", "status": "current", "spaceId": "11", "parentId": self.parent["id"],

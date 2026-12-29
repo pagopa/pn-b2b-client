@@ -12,9 +12,8 @@ from uuid import UUID
 import yaml
 
 
-class NoRedirect(request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
+sys.path.append(str(Path(__file__).resolve().parents[2]))
+from integrations.confluence import NoRedirect
 
 
 def main():
