@@ -6,7 +6,7 @@ import math
 import os
 from pathlib import Path
 import re
-from urllib import error, parse, request
+from urllib import parse
 import sys
 
 import yaml
@@ -17,6 +17,7 @@ else:
     import nrt_description
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
+from integrations.jira import JiraClient
 from qe_core.manifest import ManifestLoader
 from qe_core.validation import ISSUE_KEY, QE_EPIC_KEY, branch_has_epic, valid_priority, valid_strategies
 from release_repositories import repositories, without_branch
@@ -170,33 +171,6 @@ def preview(path: Path) -> list[dict]:
             ],
         })
     return requests
-
-
-class JiraClient:
-    def __init__(self, cloud_id: str, token: str):
-        if not re.fullmatch(r"[0-9a-fA-F-]{36}", cloud_id) or not token:
-            raise ValueError("JIRA_CLOUD_ID and JIRA_API_TOKEN are required for --apply")
-        self.base = f"https://api.atlassian.com/ex/jira/{cloud_id}"
-        self.token = token
-
-    def call(self, method: str, path: str, body: dict | None = None) -> dict:
-        if not path.startswith("/rest/api/3/"):
-            raise ValueError("Unexpected Jira API path")
-        data = json.dumps(body).encode("utf-8") if body is not None else None
-        req = request.Request(
-            self.base + path, data=data, method=method,
-            headers={"Authorization": f"Bearer {self.token}",
-                     "Accept": "application/json", "Content-Type": "application/json"},
-        )
-        try:
-            with request.urlopen(req, timeout=30) as response:
-                raw = response.read()
-        except error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="replace")[:500]
-            raise RuntimeError(f"Jira {method} {path} failed ({exc.code}): {detail}") from exc
-        except error.URLError as exc:
-            raise RuntimeError(f"Jira {method} {path} failed: {exc.reason}") from exc
-        return json.loads(raw) if raw else {}
 
 
 def apply(requests: list[dict], client: JiraClient) -> list[dict]:

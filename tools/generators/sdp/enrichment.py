@@ -11,7 +11,7 @@ from urllib import error, request
 from check_confluence import NoRedirect
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
-from integrations.jira import JiraReader, ReadError
+from integrations.jira import JiraClient, ReadError
 from release_repositories import without_branch
 
 PST_REPO = 'pagopa/pn-b2b-client'
@@ -45,10 +45,10 @@ def enrich(release, read=read_json):
     keys = products | epics
     issues = {}
     if keys:
-        with closing(JiraReader(read)) as jira:
+        with closing(JiraClient.from_env(read=read)) as jira:
             for key in sorted(keys):
                 try:
-                    issues[key] = jira.issue(key, include_status=True)
+                    issues[key] = jira.get_issue(key, include_status=True)
                 except ReadError as exc:
                     roles = []
                     if key in products:

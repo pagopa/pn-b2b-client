@@ -3,7 +3,7 @@ from contextlib import closing
 from dataclasses import dataclass
 from datetime import date
 
-from ...integrations.jira import JiraReader, ReadError
+from ...integrations.jira import JiraClient, ReadError
 from ...qe_core.validation import ISSUE_KEY, STANDARD_NRT as STANDARD
 
 
@@ -80,10 +80,10 @@ def resolve_titles(items):
 
     missing = [key for key, title in titles.items() if not title]
     if missing:
-        with closing(JiraReader()) as jira:
+        with closing(JiraClient.from_env()) as jira:
             for key in missing:
                 try:
-                    title = jira.issue(key).summary
+                    title = jira.get_issue(key).summary
                 except ReadError as exc:
                     raise ValueError(f"{key}: Jira {exc}") from None
                 if not title:

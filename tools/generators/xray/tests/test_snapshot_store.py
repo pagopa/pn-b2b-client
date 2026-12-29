@@ -139,7 +139,7 @@ class SnapshotStoreTests(unittest.TestCase):
             return {"updateTestStep": {"warnings": []}}
 
         client = JiraClient("0" * 36, "mock")
-        with patch("epic_generator.request.urlopen", side_effect=transport):
+        with patch("integrations.jira.request.urlopen", side_effect=transport):
             synchronize(client, xray, group, "SEND", False)
             self.assertEqual(len(reads), 700)
             self.assertEqual(self.properties[self.path]["blocks"], 2)
