@@ -7,9 +7,7 @@ import os
 import ssl
 from uuid import UUID
 
-from ...qe_core.validation import ISSUE_KEY
-
-STANDARD = ("NRT TA STANDARD", "NRT TM STANDARD")
+from ...qe_core.validation import ISSUE_KEY, STANDARD_NRT as STANDARD
 
 
 @dataclass(frozen=True)
