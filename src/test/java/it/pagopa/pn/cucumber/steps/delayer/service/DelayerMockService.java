@@ -3,8 +3,10 @@ package it.pagopa.pn.cucumber.steps.delayer.service;
 import it.pagopa.common.polling.PollingConfig;
 import it.pagopa.pn.client.b2b.pa.service.DynamoDbService;
 import it.pagopa.pn.cucumber.steps.delayer.client.DelayerLambdaClient;
+import it.pagopa.pn.cucumber.steps.delayer.model.DelayerUsedCapacity;
 import it.pagopa.pn.cucumber.steps.delayer.model.enums.DelayerTable;
 import it.pagopa.pn.cucumber.steps.delayer.model.enums.WorkflowSteps;
+import it.pagopa.pn.cucumber.steps.delayer.utils.DelayerPoolUtils;
 import it.pagopa.pn.cucumber.steps.delayer.utils.DelayerProbeAwaiter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -166,10 +169,57 @@ public class DelayerMockService {
         return response.getItems().size();
     }
 
+    // Un item per pool di prodotti: conta le capacità usate di tutti i pool del recapitista sulla geoKey
     private Integer getUsedCapacitySize(DelayerTable table, String unifiedDeliveryDriver, String geoKey, String deliveryDate) {
-        return lambdaClient.getUsedCapacity(table, unifiedDeliveryDriver, geoKey, deliveryDate)
-                .map(usedCapacity -> 1)
-                .orElse(0);
+        return lambdaClient.getUsedCapacity(table, unifiedDeliveryDriver, geoKey, deliveryDate, null).size();
+    }
+
+    public Optional<DelayerUsedCapacity> getMockUsedCapacityByPool(String unifiedDeliveryDriver, String geoKey, String deliveryDate, String product) {
+        return lambdaClient.getUsedCapacity(DelayerTable.PaperDeliveryDriverUsedCapacitiesMock, unifiedDeliveryDriver, geoKey, deliveryDate, product)
+                .stream()
+                .findFirst();
+    }
+
+    /**
+     * Record di capacità dichiarata così come scritti su DynamoDB da INSERT_MOCK_CAPACITIES (un record per prodotto).
+     * Letti con una Scan perché GET_DECLARED_CAPACITY li restituisce normalizzati per pool e non espone i singoli record.
+     * La tabella mock è piccola e viene ricreata da DELETE_MOCK_TABLES prima di ogni scenario.
+     */
+    public List<DeclaredCapacityRecord> getMockDeclaredCapacityRecords() {
+        return dynamoDbService.scanAll(DelayerTable.PaperDeliveryDriverCapacitiesMock.tableName).stream()
+                .map(DelayerMockService::toDeclaredCapacityRecord)
+                .toList();
+    }
+
+    public Integer getMockDeclaredCapacityRecordsSize() {
+        return getMockDeclaredCapacityRecords().size();
+    }
+
+    public record DeclaredCapacityRecord(String pk, String products, Integer capacity, Integer peakCapacity) {
+    }
+
+    private static DeclaredCapacityRecord toDeclaredCapacityRecord(Map<String, AttributeValue> item) {
+        return new DeclaredCapacityRecord(
+                stringAttribute(item.get("pk")),
+                DelayerPoolUtils.normalizePool(productsAttribute(item.get("products"))),
+                numberAttribute(item.get("capacity")),
+                numberAttribute(item.get("peakCapacity")));
+    }
+
+    // products può essere salvato come lista (L), string set (SS) o stringa (S)
+    private static List<String> productsAttribute(AttributeValue value) {
+        if (value == null) return List.of();
+        if (value.hasL()) return value.l().stream().map(AttributeValue::s).toList();
+        if (value.hasSs()) return value.ss();
+        return value.s() == null ? List.of() : List.of(value.s());
+    }
+
+    private static String stringAttribute(AttributeValue value) {
+        return value == null ? null : value.s();
+    }
+
+    private static Integer numberAttribute(AttributeValue value) {
+        return value == null || value.n() == null ? null : Integer.valueOf(value.n());
     }
 
     private Integer getUsedSenderLimitSize(DelayerTable table, String deliveryDate, String province) {

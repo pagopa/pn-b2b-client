@@ -207,6 +207,22 @@ public class DynamoDbService {
     }
 
     /**
+     * Restituisce tutti gli item della tabella (Scan paginata tramite paginator SDK, lettura fortemente consistente).
+     * Il costo e' proporzionale alla dimensione della tabella: da usare solo su tabelle piccole e controllate dal test
+     * (es. tabelle mock appena ricreate).
+     */
+    public List<Map<String, AttributeValue>> scanAll(String tableName) {
+        ScanRequest request = ScanRequest.builder()
+                .tableName(tableName)
+                .consistentRead(true)
+                .build();
+        return dynamoDbClient.scanPaginator(request)
+                .items()
+                .stream()
+                .toList();
+    }
+
+    /**
      * Legge l'item con la chiave primaria indicata (lettura fortemente consistente); vuoto se non esiste.
      */
     public Optional<Map<String, AttributeValue>> getItem(String tableName, Map<String, AttributeValue> key) {

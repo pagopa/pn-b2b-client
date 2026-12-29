@@ -1,0 +1,4 @@
+requestId;notificationSentAt;prepareRequestDate;productType;senderPaId;province;cap;attempt;iun;unifiedDeliveryDriver
+tcPoolSoloAR_1;2025-08-01T00:16:00Z;2025-08-01T00:16:00Z;AR;unknow;P13;CAP1_P13;0;POOL-SOLO-AR00-250801-T-1;poolIbridoP13
+tcPoolSoloAR_2;2025-08-02T00:17:00Z;2025-08-02T00:17:00Z;AR;unknow;P13;CAP1_P13;0;POOL-SOLO-AR00-250802-T-1;poolIbridoP13
+tcPoolSoloAR_3;2025-08-03T00:18:00Z;2025-08-03T00:18:00Z;AR;unknow;P13;CAP1_P13;0;POOL-SOLO-AR00-250803-T-1;poolIbridoP13

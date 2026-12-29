@@ -33,6 +33,8 @@ public class DelayerContext {
     public Map<String, Integer> senderLimitMap;
     public Map<String, Map<String, Integer>> driverCapacityMap;
     public Map<String, Map<String, Integer>> usedDriverCapacityMap;
+    // driver~geoKey -> pool di prodotti dichiarati (es. "890", "AR,RS"). Vuota = pool unico (AS-IS)
+    public Map<String, List<String>> driverPools;
 
     public Map<String, List<DelayerPaperDelivery>> groupedBySeed;
     public Map<String, Map<String, List<DelayerPaperDelivery>>> expectedPianification;
@@ -71,6 +73,7 @@ public class DelayerContext {
         senderLimitMap = new HashMap<>();
         driverCapacityMap = new HashMap<>();
         usedDriverCapacityMap = new HashMap<>();
+        driverPools = new HashMap<>();
 
         groupedBySeed = new HashMap<>();
         expectedPianification = new HashMap<>();

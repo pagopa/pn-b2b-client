@@ -21,6 +21,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -31,6 +32,7 @@ import java.util.regex.Pattern;
 public class DelayerPaperDeliveryUtils {
 
     private static final String UNIFIED_DRIVER_SCONOSCIUTO = "driverSconosciuto";
+    private static final Pattern TEST_CAP_PROVINCE = Pattern.compile("^CAP\\d+_(P\\d+)$");
     private final DelayerContext context;
 
     public static String getUnifiedDeliveryDriverKey(DelayerPaperDelivery n) {
@@ -59,6 +61,124 @@ public class DelayerPaperDeliveryUtils {
         }
 
         return driver + "~" + cap;
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Pool di prodotti: se lo scenario dichiara la colonna "products" le capacità sono tracciate per
+    // driver~geoKey~products; altrimenti resta la chiave driver~geoKey (pool unico 890,AR,RS, AS-IS)
+    // ---------------------------------------------------------------------------------------------
+
+    /**
+     * Chiave di capacità provinciale della spedizione: driver~provincia[~pool che contiene il prodotto].
+     */
+    public String getCapacityDriverKey(DelayerPaperDelivery n) {
+        return withPool(getUnifiedDeliveryDriverKey(n), n);
+    }
+
+    /**
+     * Chiave di capacità del CAP della spedizione: driver~cap[~pool che contiene il prodotto].
+     */
+    public String getCapacityCapKey(DelayerPaperDelivery n) {
+        return withPool(getCapDeliveryDriverKey(n), n);
+    }
+
+    /**
+     * False se il recapitista è configurato per pool ma nessun pool contiene il prodotto della spedizione
+     * (comportamento non definito nel SRS: trattata come recapitista non censito).
+     */
+    public boolean isCoveredByPool(DelayerPaperDelivery n) {
+        List<String> pools = context.driverPools.get(getUnifiedDeliveryDriverKey(n));
+        return pools == null || findPool(pools, n.getProductType()).isPresent();
+    }
+
+    public static String capacityKey(String driverGeoKey, String products) {
+        return products == null || products.isBlank()
+                ? driverGeoKey
+                : driverGeoKey + "~" + DelayerPoolUtils.normalizePool(products);
+    }
+
+    /**
+     * Passa alle chiavi per pool i recapitisti dichiarati con la colonna "products": registra i pool sulla provincia
+     * (i CAP hanno gli stessi raggruppamenti della provincia), elimina le chiavi driver~geoKey create dal caricamento
+     * del CSV e crea una mappa provincia -> CAP per ciascun pool. Un CAP dichiarato ma non presente nel CSV viene comunque
+     * agganciato alla sua provincia, così il controllo "provincia = somma dei CAP" vale per pool.
+     */
+    public void registerPools(List<Map<String, String>> rows) {
+        // 1) registrazione pool e rimozione delle chiavi AS-IS (prima di ricreare, altrimenti righe successive
+        //    della stessa provincia eliminerebbero le mappe appena create)
+        for (Map<String, String> row : rows) {
+            String driverGeoKey = row.get("unifiedDeliveryDriverId");
+            String pool = DelayerPoolUtils.normalizePool(requireProducts(row));
+            String provinceGeoKey = toProvinceGeoKey(driverGeoKey);
+
+            List<String> pools = context.driverPools.computeIfAbsent(provinceGeoKey, k -> new ArrayList<>());
+            if (!pools.contains(pool)) pools.add(pool);
+
+            context.driverCapacityMap.remove(provinceGeoKey);
+            context.usedDriverCapacityMap.remove(provinceGeoKey);
+        }
+
+        // 2) creazione delle mappe per pool
+        for (Map<String, String> row : rows) {
+            String driverGeoKey = row.get("unifiedDeliveryDriverId");
+            String products = requireProducts(row);
+            String key = capacityKey(driverGeoKey, products);
+            String provinceKey = capacityKey(toProvinceGeoKey(driverGeoKey), products);
+
+            Map<String, Integer> capMap = context.driverCapacityMap.computeIfAbsent(provinceKey, k -> new HashMap<>());
+            Map<String, Integer> usedCapMap = context.usedDriverCapacityMap.computeIfAbsent(provinceKey, k -> new HashMap<>());
+            if (!key.equals(provinceKey)) {
+                capMap.putIfAbsent(key, 0);
+                usedCapMap.putIfAbsent(key, 0);
+            }
+        }
+    }
+
+    private String withPool(String baseKey, DelayerPaperDelivery n) {
+        List<String> pools = context.driverPools.get(getUnifiedDeliveryDriverKey(n));
+        if (pools == null) {
+            return baseKey;
+        }
+        String pool = findPool(pools, n.getProductType())
+                .orElseThrow(() -> new IllegalStateException("Prodotto %s non coperto da alcun pool di %s: %s"
+                        .formatted(n.getProductType(), getUnifiedDeliveryDriverKey(n), pools)));
+        return baseKey + "~" + pool;
+    }
+
+    private static Optional<String> findPool(List<String> pools, String product) {
+        return pools.stream()
+                .filter(pool -> DelayerPoolUtils.poolContains(pool, product))
+                .findFirst();
+    }
+
+    private static String requireProducts(Map<String, String> row) {
+        String products = row.get("products");
+        if (products == null || products.isBlank()) {
+            throw new IllegalArgumentException("Colonna products valorizzata in modo parziale: products obbligatorio per " + row);
+        }
+        return products;
+    }
+
+    // driver~CAP -> driver~provincia del CAP (dal nome del CAP di test o dal CSV caricato)
+    private String toProvinceGeoKey(String driverGeoKey) {
+        String[] parts = splitDriverId(driverGeoKey);
+        String driver = parts[0];
+        String location = parts[1];
+
+        if (isValidProvince(location)) {
+            return driverGeoKey;
+        }
+
+        Matcher testCap = TEST_CAP_PROVINCE.matcher(location);
+        if (testCap.matches()) {
+            return driver + "~" + testCap.group(1);
+        }
+
+        return context.actualCsv.stream()
+                .filter(d -> driver.equals(d.getUnifiedDeliveryDriver()) && location.equals(d.getCap()))
+                .map(d -> driver + "~" + d.getProvince())
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Provincia non determinabile per il CAP " + driverGeoKey));
     }
 
     public int getAvailableDriverCapacity(String driverId) {
@@ -119,7 +239,7 @@ public class DelayerPaperDeliveryUtils {
         }
 
         String[] parts = driverId.split("~");
-        if (parts.length != 2) {
+        if (!isValidKeyLength(parts)) {
             return false;
         }
 
@@ -311,8 +431,8 @@ public class DelayerPaperDeliveryUtils {
 
     public String[] splitDriverKey(String driverKey) {
         String[] parts = driverKey.split("~");
-        if (parts.length != 2) {
-            throw new IllegalArgumentException("Formato driverId non valido. Atteso 'driver~location': " + driverKey);
+        if (!isValidKeyLength(parts)) {
+            throw new IllegalArgumentException("Formato driverId non valido. Atteso 'driver~location[~products]': " + driverKey);
         }
 
         String driver = parts[0];
@@ -555,11 +675,16 @@ public class DelayerPaperDeliveryUtils {
         }
 
         String[] parts = driverId.split("~");
-        if (parts.length != 2) {
-            throw new IllegalArgumentException("Formato driverId non valido (atteso 'driver~location'): " + driverId);
+        if (!isValidKeyLength(parts)) {
+            throw new IllegalArgumentException("Formato driverId non valido (atteso 'driver~location[~products]'): " + driverId);
         }
 
         return parts;
+    }
+
+    // Chiave di capacità: driver~location (pool unico, AS-IS) oppure driver~location~products (pool di prodotti)
+    private static boolean isValidKeyLength(String[] parts) {
+        return parts.length == 2 || parts.length == 3;
     }
 
     private List<Map<String, String>> toComparableMapList(List<DelayerPaperDelivery> list) {
@@ -602,8 +727,8 @@ public class DelayerPaperDeliveryUtils {
         }
 
         String[] parts = driverId.split("~");
-        if (parts.length != 2) {
-            throw new IllegalArgumentException("Formato driverId non valido. Atteso 'driver~location': " + driverId);
+        if (!isValidKeyLength(parts)) {
+            throw new IllegalArgumentException("Formato driverId non valido. Atteso 'driver~location[~products]': " + driverId);
         }
 
         String driver = parts[0];
@@ -621,7 +746,8 @@ public class DelayerPaperDeliveryUtils {
 
         // Caso: CAP o CAP di test
         if (isValidCap(location)) {
-            String fullKey = driver + "~" + location;
+            // driverId completo: include l'eventuale pool di prodotti
+            String fullKey = driverId;
             var targetMap = initial ? context.driverCapacityMap : context.usedDriverCapacityMap;
 
             return targetMap.values().stream()

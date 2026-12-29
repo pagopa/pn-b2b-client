@@ -22,7 +22,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static it.pagopa.pn.cucumber.steps.delayer.utils.DelayerPaperDeliveryUtils.extractSeed;
-import static it.pagopa.pn.cucumber.steps.delayer.utils.DelayerPaperDeliveryUtils.getCapDeliveryDriverKey;
 import static it.pagopa.pn.cucumber.steps.delayer.utils.DelayerPaperDeliveryUtils.getNextMondayFromDate;
 import static it.pagopa.pn.cucumber.steps.delayer.utils.DelayerPaperDeliveryUtils.getSenderKey;
 import static it.pagopa.pn.cucumber.steps.delayer.utils.DelayerPaperDeliveryUtils.getUnifiedDeliveryDriverKey;
@@ -226,15 +225,16 @@ public class DelayerPlanner {
         passedSenderLimit = sortByPriority(passedSenderLimit);
 
         for (DelayerPaperDelivery notification : passedSenderLimit) {
-            String unifiedDeliveryDriverKey = getUnifiedDeliveryDriverKey(notification);
-            String capDeliveryDriverKey = getCapDeliveryDriverKey(notification);
-
-            if (!utils.isDriverCensito(unifiedDeliveryDriverKey)) {
-                // Provincia non censita => driver non censito
+            if (!utils.isDriverCensito(getUnifiedDeliveryDriverKey(notification)) || !utils.isCoveredByPool(notification)) {
+                // Provincia non censita => driver non censito (idem per prodotto non coperto da alcun pool del recapitista)
                 // In caso di provincia non censita le notifiche non devono essere congelate e ricaricate
                 //toFreeze.add(notification);
                 continue;
             }
+
+            // Chiavi per pool di prodotti: la saturazione di un pool non consuma la capacità degli altri
+            String unifiedDeliveryDriverKey = utils.getCapacityDriverKey(notification);
+            String capDeliveryDriverKey = utils.getCapacityCapKey(notification);
 
             int remainingProvincial = utils.getAvailableDriverCapacity(unifiedDeliveryDriverKey);
             int remainingCap = utils.getAvailableDriverCapacity(capDeliveryDriverKey);
@@ -252,16 +252,16 @@ public class DelayerPlanner {
         toEvaluateResidualCapacity = sortByPriority(toEvaluateResidualCapacity);
 
         for (DelayerPaperDelivery notification : new ArrayList<>(toEvaluateResidualCapacity)) {
-            String unifiedDeliveryDriverKey = getUnifiedDeliveryDriverKey(notification);
-            String capDeliveryDriverKey = getCapDeliveryDriverKey(notification);
-
-            if (!utils.isDriverCensito(unifiedDeliveryDriverKey)) {
+            if (!utils.isDriverCensito(getUnifiedDeliveryDriverKey(notification)) || !utils.isCoveredByPool(notification)) {
                 toEvaluateResidualCapacity.remove(notification);
-                // Provincia non censita => driver non censito
+                // Provincia non censita => driver non censito (idem per prodotto non coperto da alcun pool del recapitista)
                 // In caso di provincia non censita le notifiche non devono essere congelate e ricaricate
                 //toFreeze.add(notification);
                 continue;
             }
+
+            String unifiedDeliveryDriverKey = utils.getCapacityDriverKey(notification);
+            String capDeliveryDriverKey = utils.getCapacityCapKey(notification);
 
             int remainingProvincial = utils.getAvailableDriverCapacity(unifiedDeliveryDriverKey);
             int remainingCap = utils.getAvailableDriverCapacity(capDeliveryDriverKey);
@@ -313,7 +313,8 @@ public class DelayerPlanner {
 
 
             notifications.forEach(notification -> {
-                String capDriverkey = getCapDeliveryDriverKey(notification);
+                // Capacità del CAP per pool di prodotti (chiave AS-IS se il recapitista non è configurato per pool)
+                String capDriverkey = utils.getCapacityCapKey(notification);
                 int driverCapacity = Math.max(0, utils.getInitalDriverCapacity(capDriverkey));
                 localCapacityMap.putIfAbsent(capDriverkey, driverCapacity);
 

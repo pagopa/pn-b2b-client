@@ -1,0 +1,3 @@
+requestId;notificationSentAt;prepareRequestDate;productType;senderPaId;province;cap;attempt;iun;unifiedDeliveryDriver
+tcPoolProdottoNonCoperto_1;2025-08-01T00:16:00Z;2025-08-01T00:16:00Z;RS;unknow;P14;CAP1_P14;0;POOL-PROD-NONC-250801-T-1;poolParzialeP14
+tcPoolProdottoNonCoperto_2;2025-08-02T00:17:00Z;2025-08-02T00:17:00Z;RS;unknow;P14;CAP1_P14;0;POOL-PROD-NONC-250802-T-1;poolParzialeP14
