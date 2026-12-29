@@ -378,7 +378,7 @@ public class PaymentEventsSetupSteps {
                 .isNull();
     }
 
-    private Map<String, AttributeValue> campaignItem(String campaignId, String paName) {
+    public Map<String, AttributeValue> campaignItem(String campaignId, String paName) {
         String senderId = sharedSteps.getSenderInfoProvider().getPaInfo(paName).getSenderId();
         QueryResponse response = dynamoDbService.call(DynamoTableName.CAMPAIGNS, Map.of(
                 ":v_senderId", AttributeValue.builder().s(senderId).build(),

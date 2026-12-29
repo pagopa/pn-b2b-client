@@ -11,6 +11,7 @@ import it.pagopa.pn.cucumber.steps.informalNotification.model.NotificationInform
 import it.pagopa.pn.cucumber.steps.informalNotification.provider.InformalMessageProvider;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -27,6 +28,18 @@ public class InformalRecipientBuilder {
 
     private final InformalMessageProvider messageProvider;
     private final DestinatarioRegistry destinatarioRegistry;
+
+    // Indirizzo scartato dal normalizzatore, sostituibile da PN_INFORMAL_UNDELIVERABLE_ADDRESS_*
+    @Value("${pn.informal.undeliverable-address.address:Q1}")
+    private String undeliverableAddress;
+    @Value("${pn.informal.undeliverable-address.zip:80100}")
+    private String undeliverableZip;
+    @Value("${pn.informal.undeliverable-address.municipality:Bologn}")
+    private String undeliverableMunicipality;
+    @Value("${pn.informal.undeliverable-address.province:RM}")
+    private String undeliverableProvince;
+    @Value("${pn.informal.undeliverable-address.state:Becok}")
+    private String undeliverableState;
 
     public InformalRecipient build(Map<String, String> data, String currentCxId, SettableApiKey.ApiKeyType apiKeyType) {
 
@@ -96,6 +109,16 @@ public class InformalRecipientBuilder {
 
         if (isNull) {
             return null;
+        }
+        if ("${PHYSICAL_ADDRESS_UNDELIVERABLE}".equalsIgnoreCase(physicalAddressValue)) {
+            return InformalPhysicalAddress.builder()
+                    .address(undeliverableAddress)
+                    .zip(undeliverableZip)
+                    .municipality(undeliverableMunicipality)
+                    .province(undeliverableProvince)
+                    .foreignState(undeliverableState)
+                    .at(getValue(data, PHYSICAL_ADDRESS_AT.key))
+                    .build();
         }
         return InformalPhysicalAddress.builder()
                 .address(getValue(data, PHYSICAL_ADDRESS_ADDRESS.key))

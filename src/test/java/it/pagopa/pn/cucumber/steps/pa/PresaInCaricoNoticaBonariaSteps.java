@@ -40,8 +40,10 @@ import software.amazon.awssdk.services.dynamodb.model.QueryResponse;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -69,6 +71,7 @@ public class PresaInCaricoNoticaBonariaSteps {
     @Getter
     private final PnPaB2bExternalInformalClientImpl pnPaB2bExternalInformalClientImpl;
 
+    @Getter
     private InformalCommunication informalCommunication;
     private MessageResponse messageResponse;
     private UUID messageId;
@@ -288,6 +291,13 @@ public class PresaInCaricoNoticaBonariaSteps {
             lastSendResult = null;
             log.info("Eccezione: ", e);
         }
+    }
+
+    /**
+     * Una richiesta rifiutata non riporta lo IUN: l'id della richiesta è lo IUN in base64.
+     */
+    public String iunFromRequestId() {
+        return new String(Base64.getDecoder().decode(savedNotificationRequestId), StandardCharsets.UTF_8);
     }
 
     @And("la sottomissione della notifica bonaria è andata a buon fine")

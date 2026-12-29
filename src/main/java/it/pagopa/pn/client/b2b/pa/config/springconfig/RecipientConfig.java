@@ -33,6 +33,7 @@ public class RecipientConfig {
     private RecipientData userIndirizzoNonValidoD01 = new RecipientData();
     private RecipientData userIndirizzoValidoAnpr = new RecipientData();
     private RecipientData userSenzaIndirizzoRegistri = new RecipientData();
+    private RecipientData userErroreAnpr = new RecipientData();
     private RecipientData pgRegistroImprese = new RecipientData();
 
     // mittenti (PA) — solo taxId, uid non applicabile

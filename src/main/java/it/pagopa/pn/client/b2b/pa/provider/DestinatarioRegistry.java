@@ -49,6 +49,7 @@ public class DestinatarioRegistry {
     public final Destinatario DESTINATARIO_ERRORE_D01;
     public final Destinatario DESTINATARIO_INDIRIZZO_VALIDO_ANPR;
     public final Destinatario DESTINATARIO_SENZA_INDIRIZZO_REGISTRI;
+    public final Destinatario DESTINATARIO_ERRORE_ANPR;
     public final Destinatario DESTINATARIO_PG_REGISTRO_IMPRESE;
 
     private final List<Destinatario> all;
@@ -145,6 +146,8 @@ public class DestinatarioRegistry {
                 recipients.getUserIndirizzoValidoAnpr().getUid(), PF, PEC);
         DESTINATARIO_SENZA_INDIRIZZO_REGISTRI = new Destinatario(UTENZA_SENZA_INDIRIZZO_REGISTRI,
                 recipients.getUserSenzaIndirizzoRegistri().getTaxId(), recipients.getUserSenzaIndirizzoRegistri().getUid(), PF, PEC);
+        DESTINATARIO_ERRORE_ANPR = new Destinatario(UTENZA_CON_ERRORE_ANPR,
+                recipients.getUserErroreAnpr().getTaxId(), recipients.getUserErroreAnpr().getUid(), PF, PEC);
         DESTINATARIO_PG_REGISTRO_IMPRESE = new Destinatario(PG_REGISTRO_IMPRESE,
                 recipients.getPgRegistroImprese().getTaxId(), recipients.getPgRegistroImprese().getUid(), PG, PEC);
 
@@ -156,7 +159,7 @@ public class DestinatarioRegistry {
                 DESTINATARIO_CUCUMBER_ANALOGIC, DESTINATARIO_GHERKIN_IRREPERIBILE, DESTINATARIO_CUCUMBER_SOCIETY,
                 DESTINATARIO_SIGNOR_GENERATO, DESTINATARIO_NESSUNO, DESTINATARIO_ERRORE_D01, DESTINATARIO_INDIRIZZO_VALIDO_ANPR,
                 DESTINATARIO_ALDA_MERINI, DESTINATARIO_DINO_SAURO,
-                DESTINATARIO_SENZA_INDIRIZZO_REGISTRI, DESTINATARIO_PG_REGISTRO_IMPRESE
+                DESTINATARIO_SENZA_INDIRIZZO_REGISTRI, DESTINATARIO_ERRORE_ANPR, DESTINATARIO_PG_REGISTRO_IMPRESE
         );
     }
 
