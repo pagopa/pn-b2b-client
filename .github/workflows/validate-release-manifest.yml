@@ -1,0 +1,32 @@
+name: Validate Release Manifest
+
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'releases/*/*.yaml'
+      - 'releases/*/*.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate changed manifests (informational)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - run: python -m pip install PyYAML==6.0.3
+      - name: Check release manifests
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python tools/validate_release_manifest.py --base "$BASE_SHA" --informational
