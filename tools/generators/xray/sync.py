@@ -16,8 +16,8 @@ from pst_generator.pr_sources import find_pull, pr_source, resolve_pr_revisions,
 from publish_local import graphql, post
 from snapshot_store import SNAPSHOT, check_capacity, load_snapshot, save_snapshot
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "epic"))
-from epic_generator import JiraClient
+sys.path.append(str(Path(__file__).resolve().parents[2]))
+from integrations.jira import JiraClient
 from release_repositories import repositories, without_branch
 
 
