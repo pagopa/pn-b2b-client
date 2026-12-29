@@ -32,6 +32,17 @@ import static io.cucumber.junit.platform.engine.Constants.*;
         // Limita i worker compensativi a due volte il parallelismo desiderato.
         @ConfigurationParameter(key = "cucumber.execution.parallel.config.dynamic.max-pool-size-factor", value = "2"),
         @ConfigurationParameter(key = EXECUTION_MODE_FEATURE_PROPERTY_NAME, value = "concurrent"),
+
+        // serializza gli scenari che eseguono operazioni sulle notifiche
+        @ConfigurationParameter(
+                key = "cucumber.execution.exclusive-resources.notification-non-concurrent.read-write",
+                value = "notification-non-concurrent"
+        ),
+
+        @ConfigurationParameter(
+                key = "cucumber.execution.parallel.config.dynamic.factor",
+                value = "4.0"
+        ),
 })
 @ExcludeTags({"wait_for_fix", "ignore", "adeguamento-analisi-rischio", "certifiedDiscreteAttributeFlagOff", "nuovi-operatori-off", "data-pagination", "m2m-ra-review", "m2m-ra-events"})
 @IncludeTags({
