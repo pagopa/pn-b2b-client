@@ -12,13 +12,7 @@ from .checklist_generator import build_gates, resolve_titles
 from .storage import reconcile
 from ...qe_core.manifest import ManifestLoader
 from ..sdp.sdp_generator import validate, STATES
-
-# SDP's standalone REST client imports check_confluence from its own directory.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "sdp"))
-try:
-    from confluence import Client, identifier
-finally:
-    sys.path.pop(0)
+from ...integrations.confluence import ConfluenceClient, page_version
 
 FOLDERS = {"INTEROP": "1595572264", "SEND": "1391984859"}
 
@@ -33,33 +27,16 @@ def publish(release, client, dry_run=True):
         raise ValueError("Titoli Jira incompleti")
     folder = FOLDERS[release["product"]]
     title = f'{release["version"]} {release["product"]} - QA Checklist'
-    parent = client.call("GET", f"/folders/{folder}")
-    if str(parent.get("id")) != folder:
-        raise ValueError("Cartella non riconosciuta")
-    space = identifier(parent.get("spaceId"))
-    matches = [p for p in client.pages(space, title) if p["title"] == title]
-    if len(matches) > 1:
-        raise ValueError("Titolo non univoco")
-    payload = {"title": title, "status": "current"}
+    space = client.parent_space("folder", folder)
+    page = client.publication_page(space, folder, title)
     body = None
-    if matches:
-        page_id = identifier(matches[0]["id"])
-        path = f"/pages/{page_id}"
-        page = client.call("GET", path + "?body-format=storage")
-        if (str(page["id"]) != page_id or page["title"] != title or page["status"] != "current"
-                or str(page["parentId"]) != folder or str(page["spaceId"]) != space):
-            raise ValueError("Pagina non attiva o spostata")
-        version = page["version"]["number"]
+    if page is not None:
+        page_version(page)
         body = page["body"]["storage"]["value"]
-        if type(version) is not int or version < 1 or not isinstance(body, str) or not body.strip():
-            raise ValueError("Versione o contenuto non valido")
-        method = "PUT"
-        payload.update(id=page_id, version={"number": version + 1, "message": "Generate Checklist"})
+        if not isinstance(body, str) or not body.strip():
+            raise ValueError("Contenuto Checklist non valido")
     elif frozen:
         return f"{title}: nessuna pagina da aggiornare"
-    else:
-        method, path = "POST", "/pages"
-        payload.update(parentId=folder, spaceId=space)
 
     content, changes = reconcile(body, gates, titles, frozen=frozen)
     if not changes:
@@ -67,12 +44,10 @@ def publish(release, client, dry_run=True):
     for change in changes:
         print(change)
     if dry_run:
+        method = "POST" if page is None else "PUT"
         return f"Dry run: {method} {title}, cartella {folder}"
-    payload["body"] = {"representation": "storage", "value": content}
-    result = client.call(method, path, payload)
-    result_id = identifier(result.get("id"))
-    if matches and result_id != page_id:
-        raise ValueError("ID di risposta inatteso")
+    result_id = client.save_page(space=space, parent_id=folder, title=title, existing=page,
+                                 content=content, message="Generate Checklist")
     return f"{title}: https://pagopa.atlassian.net/wiki/spaces/QA/pages/{result_id}"
 
 
@@ -104,7 +79,7 @@ def run():
             validate(release)
             if release["product"].lower() != path.parent.name or release["version"] != path.stem:
                 raise ValueError("Prodotto o versione incoerenti con il percorso")
-            print(publish(release, Client(), dry_run))
+            print(publish(release, ConfluenceClient(), dry_run))
         except XMLSyntaxError as exc:
             print(f"{path}: XML generato non valido (codice {exc.code}), riga {exc.lineno}, "
                   f"colonna {exc.position[1]}, nessuna scrittura", file=sys.stderr)

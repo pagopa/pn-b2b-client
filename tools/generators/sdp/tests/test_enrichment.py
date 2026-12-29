@@ -146,18 +146,18 @@ class EnrichmentTests(unittest.TestCase):
             with (self.subTest(expected=expected),
                   patch('sdp_generator.load_manifest', return_value=self.release),
                   patch('enrichment.request.build_opener') as opener,
-                  patch('confluence.Client') as client_class,
+                  patch('confluence.ConfluenceClient') as client_class,
                   redirect_stderr(io.StringIO()) as errors):
                 client = client_class.return_value
-                client.pages.return_value = []
-                client.call.return_value = {'id': '3459022926', 'spaceId': '10'}
+                client.parent_space.return_value = '10'
+                client.publication_page.return_value = None
                 opener.return_value.open.side_effect = HTTPError('https://secret', 404, 'secret', {}, None)
                 self.assertEqual(main(['unused.yaml']), 1)
                 self.assertIn(f'Errore SDP: Jira · {expected} · HTTP 404. Issue non trovata o non visibile.',
                               errors.getvalue())
                 self.assertNotIn('secret', errors.getvalue())
                 self.assertNotIn('api.atlassian.com', errors.getvalue())
-                client.call.assert_called_once_with('GET', '/folders/3459022926')
+                client.save_page.assert_not_called()
 
     @patch.dict(os.environ, JIRA_API_TOKEN='secret', JIRA_CLOUD_ID='0' * 32)
     def test_github_error_is_distinct_from_jira(self):
@@ -173,14 +173,14 @@ class EnrichmentTests(unittest.TestCase):
 
     def test_read_failure_prevents_publication(self):
         self.release['status'] = 'in-progress'
-        with patch('sdp_generator.load_manifest', return_value=self.release), patch('enrichment.enrich', side_effect=ValueError('Jira unavailable')), patch('confluence.Client') as client_class:
+        with patch('sdp_generator.load_manifest', return_value=self.release), patch('enrichment.enrich', side_effect=ValueError('Jira unavailable')), patch('confluence.ConfluenceClient') as client_class:
             client = client_class.return_value
-            client.pages.return_value = []
-            client.call.return_value = {'id': '3459022926', 'spaceId': '10'}
+            client.parent_space.return_value = '10'
+            client.publication_page.return_value = None
             with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as errors:
                 self.assertEqual(main(['unused.yaml']), 1)
             self.assertIn('Jira unavailable', errors.getvalue())
-            client.call.assert_called_once_with('GET', '/folders/3459022926')
+            client.save_page.assert_not_called()
 
     def test_truncated_response_is_sanitized(self):
         with patch('enrichment.request.build_opener') as opener:
