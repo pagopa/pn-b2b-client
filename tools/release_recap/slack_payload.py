@@ -181,11 +181,17 @@ def release_threads(markdown):
         section_end = headings[index + 1].start() if index + 1 < len(headings) else end
         blocks = [block.strip() for block in markdown[heading.end():section_end].split('\n\n') if block.strip()]
         root = heading.group()
+        sdp_failed = False
         if blocks and blocks[0].startswith('Stato:'):
             root += '\n' + blocks.pop(0)
         if blocks and blocks[0].startswith('SDP: '):
             sdp = blocks.pop(0).removeprefix('SDP: ')
-            if sdp.startswith('['):
+            if blocks and blocks[0].startswith('**🔴 Generate SDP —'):
+                sdp_failed = True
+                root += '\n\n' + blocks.pop(0)
+                if sdp.startswith('['):
+                    root += '\n📄 ' + sdp + ' · Il piano potrebbe non essere aggiornato.'
+            elif sdp.startswith('['):
                 root += ('\n\n📄 **' + sdp + '**\n'
                          'Prima dello stand-up, verifica che tutte le attività di tua competenza '
                          'siano presenti nell’SDP e che le informazioni siano corrette.')
@@ -197,8 +203,9 @@ def release_threads(markdown):
         skipped = blocks and blocks[0] == 'Calendario non richiesto.'
         alerts = re.findall(r'(?m)^\*\*([🔴🟠]) (Pianificazione|Avanzamento|Repository|Generazione|Tracciabilità) · ', '\n'.join(blocks))
         planning = sum(area == 'Pianificazione' for _, area in alerts)
-        critical = sum(marker == '🔴' for marker, _ in alerts)
+        critical = int(sdp_failed) + sum(marker == '🔴' for marker, _ in alerts)
         legacy = sum(block.count('**Da attenzionare:') for block in blocks)
+        warnings = legacy + sum(marker == '🟠' for marker, _ in alerts)
         repositories = sum(area == 'Repository' for _, area in alerts)
         generation = sum(area in ('Generazione', 'Tracciabilità') for _, area in alerts)
         progress = len(alerts) - planning - repositories - generation + legacy
@@ -210,7 +217,7 @@ def release_threads(markdown):
             else:
                 root += f'\n\n{reason}. Controlli di pianificazione e avanzamento non eseguiti.'
         else:
-            root += (f'\n\n🔴 Criticità: **{critical}** · 🟠 Warning: **{len(alerts) - critical + legacy}**'
+            root += (f'\n\n🔴 Criticità: **{critical}** · 🟠 Warning: **{warnings}**'
                      f'\nAvvisi di pianificazione: **{planning}** · Avvisi di avanzamento: **{progress}**')
         if repositories:
             root += f'\n🟠 Repository da verificare nel manifest: **{repositories}**'

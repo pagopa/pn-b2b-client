@@ -25,6 +25,7 @@ from qe_core.manifest import read_manifest
 from qe_core.validation import ISSUE_KEY as ISSUE, QE_EPIC_KEY as EPIC
 from release_repositories import SUPPORTED, repositories, without_branch
 
+from sdp_outcomes import alert, latest_failures
 from branch_activity import BranchActivity, NO_CONTRIBUTION, NO_PUSH
 from schedule import execution_only, format_days
 from contributor_activity import contributor_summary
@@ -142,6 +143,7 @@ class Recap:
         self.check_inputs = check_inputs
         self.cache = {}
         self.pr_indexes = {}
+        self.sdp_failures = {}
         self.has_schedule = schedule is not None or load_calendar is not None
         self.calendar = load_calendar or (lambda product: (schedule, schedule_warning, None))
         self.schedule_counts = Counter()
@@ -508,6 +510,8 @@ class Recap:
     def render_report(self, product, version):
         lines = ['# Release Recap', '',
                  f'Generato: {datetime.now().astimezone().isoformat(timespec="seconds")}.', '']
+        if self.github and os.getenv('RECAP_SDP_DIAGNOSTICS') == 'true':
+            self.sdp_failures = latest_failures(run)
         self.schedule_counts.clear()
         self.branch_cards.clear()
         if self.has_schedule or self.branch_activity:
@@ -586,6 +590,9 @@ class Recap:
         lines = [f'**{product.upper()} {cell(version)} — elementi da verificare**', '',
                  f'Stato: {cell(release["status"])}.', '',
                  sdp_link(product.upper(), version), '']
+        outcome = self.sdp_failures.get(f'releases/{product}/{path.name}')
+        if outcome:
+            lines.extend([alert(outcome, release), ''])
         summary_index = len(lines)
         schedule, warning, source = self.calendar(product)
         if source:

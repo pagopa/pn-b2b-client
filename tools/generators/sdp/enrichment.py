@@ -13,6 +13,7 @@ from check_confluence import NoRedirect
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 from integrations.jira import JiraClient, ReadError
 from release_repositories import without_branch
+from sdp_diagnostics import SourceError
 
 PST_REPO = 'pagopa/pn-b2b-client'
 
@@ -32,7 +33,9 @@ def read_json(url, token, missing_ok=False):
             401: 'Verificare le credenziali.',
             403: 'Verificare i permessi.',
         }.get(exc.code, '')
-        raise ReadError(f'HTTP {exc.code}. {hint}'.rstrip()) from None
+        failure = ReadError(f'HTTP {exc.code}. {hint}'.rstrip())
+        failure.status = exc.code
+        raise failure from None
     except (OSError, ValueError, HTTPException):
         raise ReadError('connessione o risposta non valida.') from None
 
@@ -55,20 +58,21 @@ def enrich(release, read=read_json):
                         roles.append('work item di prodotto')
                     if key in epics:
                         roles.append('QE Epic')
-                    raise ValueError(f"Jira · {' / '.join(roles)} {key} · {exc}") from None
+                    raise SourceError(f"Jira · {' / '.join(roles)} {key} · {exc}",
+                                      'Jira', key, getattr(exc, 'status', None)) from None
     pst = {}
     for item in items:
         if not (item.get('title') or '').strip():
             title = issues[item['id']].summary
             if not title:
-                raise ValueError(f'Summary Jira assente per {item["id"]}.')
+                raise SourceError(f'Summary Jira assente per {item["id"]}.', 'Jira', item['id'])
             item['title'] = title
         epic = item.get('qa_epic')
         if not epic:
             continue
         issue = issues[epic]
         if not issue.status:
-            raise ValueError(f'Stato Jira assente per {epic}.')
+            raise SourceError(f'Stato Jira assente per {epic}.', 'Jira', epic)
         item['_qa_status'] = issue.status
         item['_qa_category'] = issue.category
         if without_branch(item):
@@ -77,7 +81,7 @@ def enrich(release, read=read_json):
             try:
                 data = read(f'https://api.github.com/repos/{PST_REPO}/contents/pst_{epic}.md?ref=pst-output', os.getenv('GITHUB_TOKEN', ''), missing_ok=True)
             except ReadError as exc:
-                raise ValueError(f'GitHub · PST {epic} · {exc}') from None
+                raise SourceError(f'GitHub · PST {epic} · {exc}', 'PST', epic, getattr(exc, 'status', None)) from None
             pst[epic] = bool(isinstance(data, dict) and data.get('type') == 'file')
         if pst[epic]:
             item['_pst_url'] = f'https://github.com/{PST_REPO}/blob/pst-output/pst_{epic}.md'

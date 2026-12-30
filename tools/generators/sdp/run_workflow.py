@@ -8,6 +8,7 @@ import sys
 import yaml
 
 from sdp_generator import ManifestLoader, load_manifest, main as generate
+from sdp_diagnostics import record_result
 
 PRODUCTS = ('send', 'interop')
 
@@ -29,6 +30,7 @@ def run():
             print('Prodotto o nome release non valido', file=sys.stderr)
             return 1
         paths = [Path('releases') / product / (release + '.yaml')]
+    dry_run = not scheduled and os.environ.get('SDP_DRY_RUN') == 'true'
     failed = False
     for path in paths:
         try:
@@ -47,12 +49,14 @@ def run():
                 print(f'{path}: draft, pubblicazione esclusa.')
                 continue
             args = [str(path)]
-            if not scheduled and os.environ.get('SDP_DRY_RUN') == 'true':
+            if dry_run:
                 args.append('--dry-run')
             print(f'SDP: {path}', flush=True)
             if generate(args):
                 failed = True
         except (OSError, ValueError, yaml.YAMLError) as exc:
+            if not dry_run:
+                record_result(path, exc, invalid=True)
             print(f'Errore SDP {path}: {exc}', file=sys.stderr)
             failed = True
     return int(failed)
