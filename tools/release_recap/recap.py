@@ -144,6 +144,7 @@ class Recap:
         self.cache = {}
         self.pr_indexes = {}
         self.sdp_failures = {}
+        self.sdp_notices = []
         self.has_schedule = schedule is not None or load_calendar is not None
         self.calendar = load_calendar or (lambda product: (schedule, schedule_warning, None))
         self.schedule_counts = Counter()
@@ -511,7 +512,9 @@ class Recap:
         lines = ['# Release Recap', '',
                  f'Generato: {datetime.now().astimezone().isoformat(timespec="seconds")}.', '']
         if self.github and os.getenv('RECAP_SDP_DIAGNOSTICS') == 'true':
-            self.sdp_failures = latest_failures(run)
+            self.sdp_notices.clear()
+            self.sdp_failures = latest_failures(run, scheduled=os.getenv('GITHUB_EVENT_NAME') == 'schedule',
+                                                notices=self.sdp_notices)
         self.schedule_counts.clear()
         self.branch_cards.clear()
         if self.has_schedule or self.branch_activity:
@@ -593,6 +596,8 @@ class Recap:
         outcome = self.sdp_failures.get(f'releases/{product}/{path.name}')
         if outcome:
             lines.extend([alert(outcome, release), ''])
+        if self.sdp_notices:
+            lines.extend(['**🟠 Generate SDP** ' + ' '.join(self.sdp_notices), ''])
         summary_index = len(lines)
         schedule, warning, source = self.calendar(product)
         if source:

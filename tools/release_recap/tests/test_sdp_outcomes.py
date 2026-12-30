@@ -53,6 +53,50 @@ class OutcomesTest(unittest.TestCase):
         self.assertIn('Prima dello stand-up', interop['root'])
         payload(send['root'], 'C0CNVGFFP8T')
 
+    @patch('sdp_outcomes.time.sleep')
+    def test_scheduled_recap_waits_for_sdp_even_after_manual_success(self, sleep):
+        manual = dict(id=555, event='workflow_dispatch', status='completed', conclusion='success',
+                      run_attempt=2, head_sha='b' * 40)
+        self.records[555] = None
+        daily = dict(manual, id=123, event='schedule', conclusion='failure')
+        notices = []
+        with patch('sdp_outcomes.workflow_runs', side_effect=[
+                [manual], [manual, dict(daily, status='in_progress')], [manual, daily]]):
+            outcomes = latest_failures(self.fake_gh, scheduled=True, notices=notices)
+        self.assertIn(self.file, outcomes)
+        self.assertEqual(sleep.call_count, 2)
+        self.assertEqual(notices, [])
+
+    @patch('recap.sdp_link', return_value='SDP: [Apri SDP](https://example.org/sdp)')
+    def test_scheduled_timeout_is_visible_in_slack_without_claiming_failure(self, _):
+        for jobs in ([], [dict(event='schedule', status='queued')]):
+            recap = Recap(Path.cwd())
+            with (patch('sdp_outcomes.workflow_runs', return_value=jobs),
+                  patch('sdp_outcomes.time.monotonic', side_effect=[0, 120]),
+                  patch('sdp_outcomes.time.sleep') as sleep):
+                recap.sdp_failures = latest_failures(self.fake_gh, scheduled=True, notices=recap.sdp_notices)
+            sleep.assert_not_called()
+            lines = recap.release_lines('send', Path(self.file), {'status': 'execution', 'work-items': []})
+            thread, = release_threads('\n'.join(lines))
+            self.assertIn('non ancora disponibile', thread['root'])
+            self.assertNotIn('aggiornamento fallito', thread['root'])
+            self.assertNotIn('Prima dello stand-up', thread['root'])
+
+    @patch('sdp_outcomes.time.sleep')
+    def test_manual_recap_never_waits(self, sleep):
+        with patch('sdp_outcomes.workflow_runs', return_value=[dict(event='schedule', status='queued')]):
+            self.assertEqual(latest_failures(self.fake_gh), {})
+        sleep.assert_not_called()
+
+    def test_missing_scheduled_artifact_warns_instead_of_assuming_preview(self):
+        self.records[123] = None
+        job = dict(id=123, event='schedule', status='completed', conclusion='failure',
+                   run_attempt=2, head_sha='a' * 40)
+        notices = []
+        with patch('sdp_outcomes.workflow_runs', return_value=[job]), patch('sys.stderr'):
+            self.assertEqual(latest_failures(self.fake_gh, scheduled=True, notices=notices), {})
+        self.assertIn('incompleta', notices[0])
+
     def test_failure_after_first_hundred_runs_is_reported(self):
         self.records = {i: None for i in range(223, 123, -1)}
         self.records[123] = [self.failure]

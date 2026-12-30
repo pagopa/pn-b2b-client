@@ -5,29 +5,53 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 from tempfile import TemporaryDirectory
 from urllib.parse import urlencode
 
 from sdp_diagnostics import KEY, MANIFEST, REPO, ROME, describe, issue_link
 
 
-def latest_failures(run):
+def workflow_runs(run, endpoint):
+    pages = json.loads(run('gh', 'api', '--paginate', '--slurp', endpoint))
+    if not isinstance(pages, list) or not pages:
+        raise ValueError('Paginazione delle run non valida')
+    jobs = []
+    for page in pages:
+        if not isinstance(page, dict) or not isinstance(page.get('workflow_runs'), list):
+            raise ValueError('Elenco run non valido')
+        jobs.extend(page['workflow_runs'])
+    return jobs
+
+
+def latest_failures(run, *, scheduled=False, notices=None):
     today = datetime.now(ROME).date()
     midnight = datetime.combine(today, datetime.min.time(), ROME)
     query = urlencode({'branch': 'develop', 'created': '>=' + midnight.isoformat(), 'per_page': 100})
+    endpoint = f'repos/{REPO}/actions/workflows/sdp-generator.yml/runs?{query}'
     latest = {}
+    pending = 'Esito della pubblicazione SDP programmata non ancora disponibile.'
+    if notices is None:
+        notices = []
     try:
-        endpoint = f'repos/{REPO}/actions/workflows/sdp-generator.yml/runs?{query}'
-        pages = json.loads(run('gh', 'api', '--paginate', '--slurp', endpoint))
-        if not isinstance(pages, list) or not pages:
-            raise ValueError('Paginazione delle run non valida')
-        jobs = []
-        for page in pages:
-            if not isinstance(page, dict) or not isinstance(page.get('workflow_runs'), list):
-                raise ValueError('Elenco run non valido')
-            jobs.extend(page['workflow_runs'])
+        # Keep the recap independent of a late or missing scheduled SDP run.
+        deadline = time.monotonic() + 120
+        while True:
+            jobs = workflow_runs(run, endpoint)
+            if not scheduled:
+                break
+            daily = next((j for j in jobs if isinstance(j, dict) and j.get('event') == 'schedule'), None)
+            if daily and daily.get('status') == 'completed':
+                if daily.get('conclusion') not in ('success', 'failure'):
+                    notices.append('Pubblicazione SDP programmata interrotta o saltata.')
+                break
+            if time.monotonic() + 15 > deadline:
+                notices.append(pending)
+                break
+            time.sleep(15)
     except (OSError, KeyError, TypeError, ValueError, subprocess.TimeoutExpired):
-        print('Diagnostica SDP non disponibile. Consultare le esecuzioni GitHub.', file=sys.stderr)
+        notices.append('Diagnostica SDP non disponibile. Consultare le esecuzioni GitHub.')
+        print(notices[-1], file=sys.stderr)
         return {}
     for job in jobs:
         try:
@@ -42,7 +66,8 @@ def latest_failures(run):
                         '--name', f'sdp-results-{rid}-{attempt}')
                 except ValueError as exc:
                     # Previews do not publish artifacts.
-                    if 'no artifacts' in str(exc).lower() or 'no valid artifacts' in str(exc).lower():
+                    if job.get('event') != 'schedule' and ('no artifacts' in str(exc).lower()
+                                                           or 'no valid artifacts' in str(exc).lower()):
                         continue
                     raise
                 data = (Path(folder) / 'sdp-results.jsonl').read_text(encoding='utf-8')
@@ -57,7 +82,10 @@ def latest_failures(run):
                 if path not in latest or stamp > latest[path][0]:
                     latest[path] = (stamp, record, rid, sha)
         except (OSError, KeyError, TypeError, ValueError, subprocess.TimeoutExpired, OverflowError):
-            print('Diagnostica SDP incompleta. Verificare gli artefatti GitHub.', file=sys.stderr)
+            warning = 'Diagnostica SDP incompleta. Verificare gli artefatti GitHub.'
+            if warning not in notices:
+                notices.append(warning)
+            print(warning, file=sys.stderr)
     return {path: (record, describe(record, rid, sha))
             for path, (_, record, rid, sha) in latest.items() if record['failed']}
 

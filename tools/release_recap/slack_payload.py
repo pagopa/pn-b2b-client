@@ -181,7 +181,7 @@ def release_threads(markdown):
         section_end = headings[index + 1].start() if index + 1 < len(headings) else end
         blocks = [block.strip() for block in markdown[heading.end():section_end].split('\n\n') if block.strip()]
         root = heading.group()
-        sdp_failed = False
+        sdp_failed = sdp_warning = False
         if blocks and blocks[0].startswith('Stato:'):
             root += '\n' + blocks.pop(0)
         if blocks and blocks[0].startswith('SDP: '):
@@ -189,6 +189,10 @@ def release_threads(markdown):
             if blocks and blocks[0].startswith('**🔴 Generate SDP —'):
                 sdp_failed = True
                 root += '\n\n' + blocks.pop(0)
+            if blocks and blocks[0].startswith('**🟠 Generate SDP**'):
+                sdp_warning = True
+                root += '\n\n' + blocks.pop(0)
+            if sdp_failed or sdp_warning:
                 if sdp.startswith('['):
                     root += '\n📄 ' + sdp + ' · Il piano potrebbe non essere aggiornato.'
             elif sdp.startswith('['):
@@ -205,7 +209,7 @@ def release_threads(markdown):
         planning = sum(area == 'Pianificazione' for _, area in alerts)
         critical = int(sdp_failed) + sum(marker == '🔴' for marker, _ in alerts)
         legacy = sum(block.count('**Da attenzionare:') for block in blocks)
-        warnings = legacy + sum(marker == '🟠' for marker, _ in alerts)
+        warnings = int(sdp_warning) + legacy + sum(marker == '🟠' for marker, _ in alerts)
         repositories = sum(area == 'Repository' for _, area in alerts)
         generation = sum(area in ('Generazione', 'Tracciabilità') for _, area in alerts)
         progress = len(alerts) - planning - repositories - generation + legacy
