@@ -88,6 +88,15 @@ class OutcomesTest(unittest.TestCase):
             self.assertEqual(latest_failures(self.fake_gh), {})
         sleep.assert_not_called()
 
+    def test_empty_successful_scheduled_report_has_no_warning(self):
+        self.records[123] = []
+        job = dict(id=123, event='schedule', status='completed', conclusion='success',
+                   run_attempt=2, head_sha='a' * 40)
+        notices = []
+        with patch('sdp_outcomes.workflow_runs', return_value=[job]):
+            self.assertEqual(latest_failures(self.fake_gh, scheduled=True, notices=notices), {})
+        self.assertEqual(notices, [])
+
     def test_missing_scheduled_artifact_warns_instead_of_assuming_preview(self):
         self.records[123] = None
         job = dict(id=123, event='schedule', status='completed', conclusion='failure',
