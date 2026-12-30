@@ -17,10 +17,15 @@ def latest_failures(run):
     query = urlencode({'branch': 'develop', 'created': '>=' + midnight.isoformat(), 'per_page': 100})
     latest = {}
     try:
-        runs = json.loads(run('gh', 'api', f'repos/{REPO}/actions/workflows/sdp-generator.yml/runs?{query}'))
-        jobs = runs['workflow_runs']
-        if not isinstance(jobs, list):
-            raise ValueError('Elenco run non valido')
+        endpoint = f'repos/{REPO}/actions/workflows/sdp-generator.yml/runs?{query}'
+        pages = json.loads(run('gh', 'api', '--paginate', '--slurp', endpoint))
+        if not isinstance(pages, list) or not pages:
+            raise ValueError('Paginazione delle run non valida')
+        jobs = []
+        for page in pages:
+            if not isinstance(page, dict) or not isinstance(page.get('workflow_runs'), list):
+                raise ValueError('Elenco run non valido')
+            jobs.extend(page['workflow_runs'])
     except (OSError, KeyError, TypeError, ValueError, subprocess.TimeoutExpired):
         print('Diagnostica SDP non disponibile. Consultare le esecuzioni GitHub.', file=sys.stderr)
         return {}
@@ -75,5 +80,4 @@ def alert(outcome, release):
                     names.append(re.sub(r"[^\w .’'-]", ' ', person['name']))
             owner = ', '.join(names)[:160]
             lines.append('Work item · ' + issue_link(item['id']) + (' · ' + owner if owner else ''))
-            break
     return '\n'.join(lines)

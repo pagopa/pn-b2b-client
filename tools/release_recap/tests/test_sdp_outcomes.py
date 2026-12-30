@@ -23,9 +23,11 @@ class OutcomesTest(unittest.TestCase):
 
     def fake_gh(self, *args):
         if args[1] == 'api':
-            return json.dumps({'workflow_runs': [
-                dict(id=i, run_attempt=2, head_sha='a' * 40, status='completed', conclusion='failure')
-                for i in self.records]})
+            self.assertIn('--paginate', args)
+            self.assertIn('--slurp', args)
+            jobs = [dict(id=i, run_attempt=2, head_sha='a' * 40, status='completed', conclusion='failure')
+                    for i in self.records]
+            return json.dumps([{'workflow_runs': jobs[i:i + 100]} for i in range(0, len(jobs), 100)])
         rid = int(args[3])
         self.assertEqual(args[-1], f'sdp-results-{rid}-2')
         if self.records[rid] is None:
@@ -50,6 +52,30 @@ class OutcomesTest(unittest.TestCase):
         self.assertNotIn('HTTP 404', interop['root'])
         self.assertIn('Prima dello stand-up', interop['root'])
         payload(send['root'], 'C0CNVGFFP8T')
+
+    def test_failure_after_first_hundred_runs_is_reported(self):
+        self.records = {i: None for i in range(223, 123, -1)}
+        self.records[123] = [self.failure]
+        self.assertIn('actions/runs/123', latest_failures(self.fake_gh)[self.file][1])
+
+    @patch('recap.sdp_link', return_value='SDP: link non disponibile.')
+    def test_shared_epic_reports_all_affected_items_and_owners(self, _):
+        recap = Recap(Path.cwd())
+        self.failure.update(key='QA-18290', file='releases/interop/2.25.0.yaml')
+        recap.sdp_failures = latest_failures(self.fake_gh)
+        items = [dict(id=key, qa_epic=epic, strategies=['NRT TM STANDARD'], resources=[{'name': name}])
+                 for key, epic, name in [('PIN-10841', 'QA-18290', 'Alice'),
+                                         ('PIN-10875', 'QA-18290', 'Bob'),
+                                         ('PIN-10876', 'QA-18291', 'Carol')]]
+        lines = recap.release_lines('interop', Path('2.25.0.yaml'), {'status': 'execution', 'work-items': items})
+        thread, = release_threads('\n'.join(lines))
+        root = thread['root']
+        for text in ['PIN-10841', 'Alice', 'PIN-10875', 'Bob']:
+            self.assertIn(text, root)
+        self.assertNotIn('PIN-10876', root)
+        self.assertNotIn('Carol', root)
+        self.assertEqual(root.count('Work item · '), 2)
+        payload(root, 'C0CNVGFFP8T')
 
     def test_latest_success_clears_only_its_release_regardless_of_order(self):
         recovery = dict(self.failure, failed=False, time=(self.now + timedelta(minutes=1)).isoformat())
