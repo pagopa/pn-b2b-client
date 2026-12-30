@@ -15,6 +15,7 @@ import yaml
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 from qe_core.manifest import ManifestLoader
+from sdp_diagnostics import record_result
 from qe_core.release_validation import STATES, release_errors
 from release_repositories import without_branch
 
@@ -250,6 +251,7 @@ def main(argv=None):
     parser.add_argument('manifest', type=Path, help='Manifest YAML della release')
     parser.add_argument('--dry-run', action='store_true', help='Anteprima Markdown offline, senza scritture')
     args = parser.parse_args(argv)
+    release = None
     try:
         release = load_manifest(args.manifest)
         manifest_url = None
@@ -268,7 +270,10 @@ def main(argv=None):
             def build_body():
                 return render(enrich(release), storage=True, manifest_url=manifest_url)
             output = publish(release, build_body) + '\n'
+            record_result(args.manifest)
     except (OSError, ValueError, yaml.YAMLError) as exc:
+        if not args.dry_run:
+            record_result(args.manifest, exc, release, invalid=release is None)
         print(f'Errore SDP: {exc}', file=sys.stderr)
         return 1
     print(output, end='')

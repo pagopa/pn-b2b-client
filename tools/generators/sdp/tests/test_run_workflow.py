@@ -1,4 +1,5 @@
 import io
+import json
 import os
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -57,6 +58,24 @@ class WorkflowTests(unittest.TestCase):
         path = Path('releases', product, name + '.yaml')
         path.write_text(yaml.safe_dump({'release': data}))
         return str(path)
+
+    def test_scheduled_run_with_only_excluded_manifests_writes_empty_report(self):
+        self.manifest('draft', 'draft')
+        Path('releases/interop/legacy.yaml').write_text('release: {version: legacy, status: closed}\n')
+        report = Path('sdp-results.jsonl')
+        with (patch.dict(os.environ, GITHUB_EVENT_NAME='schedule', SDP_REPORT=str(report)),
+              patch('run_workflow.generate') as generate, redirect_stdout(io.StringIO())):
+            self.assertEqual(run(), 0)
+        generate.assert_not_called()
+        self.assertEqual(report.read_text(), '')
+
+    def test_invalid_manifest_is_not_an_empty_scheduled_run(self):
+        Path('releases/send/bad.yaml').write_text('invalid')
+        report = Path('sdp-results.jsonl')
+        with (patch.dict(os.environ, GITHUB_EVENT_NAME='schedule', SDP_REPORT=str(report)),
+              redirect_stderr(io.StringIO())):
+            self.assertEqual(run(), 1)
+        self.assertTrue(json.loads(report.read_text())['failed'])
 
     def test_schedule_skips_drafts_and_continues_after_failure(self):
         self.manifest('a-draft', 'draft')

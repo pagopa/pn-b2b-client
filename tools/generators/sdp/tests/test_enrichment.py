@@ -1,4 +1,6 @@
 import io
+import json
+from tempfile import TemporaryDirectory
 from http.client import IncompleteRead
 from urllib.parse import urlsplit
 import copy
@@ -181,6 +183,28 @@ class EnrichmentTests(unittest.TestCase):
                 self.assertEqual(main(['unused.yaml']), 1)
             self.assertIn('Jira unavailable', errors.getvalue())
             client.save_page.assert_not_called()
+
+    def test_jira_failure_records_safe_context_before_any_confluence_write(self):
+        self.release.update(product='SEND', version='GA27Q1.A', status='in-progress')
+        self.item.update(id='PN-21882', qa_epic='QA-20234', title='Example')
+        with TemporaryDirectory() as folder:
+            report = Path(folder) / 'results.jsonl'
+            summary = Path(folder) / 'summary'
+            with (patch.dict(os.environ, SDP_REPORT=str(report), GITHUB_STEP_SUMMARY=str(summary),
+                             GITHUB_RUN_ID='123', GITHUB_SHA='a' * 40, JIRA_CLOUD_ID='0' * 32,
+                             JIRA_API_TOKEN='secret'),
+                  patch('sdp_generator.load_manifest', return_value=self.release),
+                  patch('enrichment.request.build_opener') as opener,
+                  patch('confluence.ConfluenceClient') as client, redirect_stderr(io.StringIO())):
+                client.return_value.publication_page.return_value = None
+                opener.return_value.open.side_effect = HTTPError('https://secret', 404, 'secret', {}, None)
+                self.assertEqual(main(['releases/send/GA27Q1.A.yaml']), 1)
+                client.return_value.save_page.assert_not_called()
+            event = json.loads(report.read_text())
+            self.assertTrue(event['failed'])
+            self.assertEqual((event['key'], event['items'], event['http']), ('QA-20234', ['PN-21882'], 404))
+            self.assertIn('HTTP 404', summary.read_text())
+            self.assertNotIn('secret', summary.read_text() + report.read_text())
 
     def test_truncated_response_is_sanitized(self):
         with patch('enrichment.request.build_opener') as opener:
