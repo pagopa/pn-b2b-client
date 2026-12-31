@@ -793,6 +793,17 @@ class RecapTest(unittest.TestCase):
         self.assertIn('`@work-item:QA-123`', reply)
         self.assertEqual(reply.count('actions/runs/42'), 1)
 
+    def test_pst_conflicts_accept_ids_with_spaces_and_punctuation(self):
+        from slack_payload import slack_text
+        recap = Recap(self.repo)
+        recap.generation_issues['QA-123'] = {
+            'stage': 'PST', 'run': '42',
+            'message': 'Versioni discordanti. Verifica gli ID LOGIN happy path, Login (A/B): 02',
+        }
+        text = slack_text(recap.generation_alert('QA-123'))
+        self.assertIn('• `LOGIN happy path`\n• `Login (A/B): 02`', text)
+        self.assertIn('Assegnare un ID univoco', text)
+
     def test_manual_malformed_tag_blocks_xray_for_one_epic(self):
         from slack_payload import release_threads
         recap = Recap(self.repo)

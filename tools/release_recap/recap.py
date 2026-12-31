@@ -233,7 +233,7 @@ class Recap:
         detail = f'`{message}`'
         # Existing pst-output snapshots store conflicts as text, sometimes without a filename.
         conflict = re.fullmatch(
-            r'(?:(.+\.feature) · )?Versioni discordanti\. Verifica gli ID ([\w.-]+(?:, [\w.-]+)*)',
+            r'(?:(.+\.feature) · )?Versioni discordanti\. Verifica gli ID (.+)',
             message)
         if issue['stage'] == 'PST' and conflict and len(issue['message']) < 500:
             label = 'PST · ID scenario duplicati'
