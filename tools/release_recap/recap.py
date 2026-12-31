@@ -234,16 +234,21 @@ class Recap:
         # Existing pst-output snapshots store conflicts as text, sometimes without a filename.
         conflict = re.fullmatch(
             r'(?:(.+\.feature) · )?Versioni discordanti\. Verifica gli ID (.+)',
-            message)
-        if issue['stage'] == 'PST' and conflict and len(issue['message']) < 500:
+            issue['message'])
+        if issue['stage'] == 'PST' and conflict:
             label = 'PST · Conflitto tra versioni degli scenari'
             filename, identifiers = conflict.groups()
             lines = ['Generazione PST bloccata per questa Epic.']
             if filename:
-                lines.append(f'`{filename}`')
+                lines.append(f'`{self.diagnostic_text(filename)}`')
             lines.append('Lo stesso ID compare con contenuti diversi.')
             # The legacy separator ", " can also occur inside a single scenario ID.
-            lines.append(f'ID da verificare · `{identifiers}`')
+            # The producer caps messages at 500 characters. Never label a partial or altered ID as exact.
+            safe_ids = self.diagnostic_text(identifiers)
+            if len(issue['message']) < 500 and safe_ids == identifiers:
+                lines.append(f'ID da verificare · `{safe_ids}`')
+            else:
+                lines.append('Consultare i dettagli della run per gli ID esatti.')
             lines.append('**Azione richiesta** · Se si tratta dello stesso scenario, allineare le versioni. '
                          'Se gli scenari sono diversi, assegnare un ID univoco a ciascuno.')
             detail = '\n'.join(lines)

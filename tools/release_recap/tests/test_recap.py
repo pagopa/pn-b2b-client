@@ -818,6 +818,22 @@ class RecapTest(unittest.TestCase):
                 self.assertIn('Se si tratta dello stesso scenario', text)
                 self.assertNotIn('ID scenario duplicati', text)
 
+    def test_pst_conflicts_never_present_sanitized_or_truncated_ids_as_exact(self):
+        from slack_payload import slack_text
+        recap = Recap(self.repo)
+        prefix = 'Versioni discordanti. Verifica gli ID '
+        for identifier in ('LOGIN#1', 'LOGIN  happy path', '@here https://example.invalid',
+                           'X' * (500 - len(prefix))):
+            with self.subTest(identifier=identifier):
+                recap.generation_issues['QA-123'] = {
+                    'stage': 'PST', 'run': '42', 'message': prefix + identifier,
+                }
+                text = slack_text(recap.generation_alert('QA-123'))
+                self.assertIn('Consultare i dettagli della run', text)
+                self.assertIn('actions/runs/42', text)
+                for unwanted in ('ID da verificare', 'LOGIN 1', 'LOGIN happy path', '@here', 'example.invalid'):
+                    self.assertNotIn(unwanted, text)
+
     def test_manual_malformed_tag_blocks_xray_for_one_epic(self):
         from slack_payload import release_threads
         recap = Recap(self.repo)
