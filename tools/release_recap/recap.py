@@ -205,11 +205,20 @@ class Recap:
         label = 'scenario da verificare' if count == 1 else 'scenari da verificare'
         lines = [f'**{self.trace_marker(rows)} Tracciabilità · {count} {label}**']
         for row in rows[:8]:
-            problem = 'malformato' if row['reason'] == 'malformed' else 'mancante'
+            problem = ('Il tag @work-item non rispetta il formato previsto'
+                       if row['reason'] == 'malformed' else 'Tag @work-item mancante')
             detail = f"{row['repository']} · {Path(row['path']).name} · {row['scenario']}"
-            lines.append(f"• @work-item {problem} · `{self.diagnostic_text(detail)}`")
+            lines.append(f"• {problem} · `{self.diagnostic_text(detail)}`")
         if count > 8:
             lines.append(f'Altri {count - 8} scenari nel log della run.')
+        reasons = {row['reason'] for row in rows}
+        action = 'Aggiungere o correggere'
+        if reasons == {'missing'}:
+            action = 'Aggiungere'
+        elif reasons == {'malformed'}:
+            action = 'Correggere'
+        lines.append(f'**Azione richiesta** · {action} il tag @work-item. '
+                     f'Per gli scenari di questa attività usare `@work-item:{epic}`.')
         if epic not in self.generation_issues or self.generation_issues[epic]['run'] != issue['run']:
             lines.append(f"[Dettagli run](https://github.com/pagopa/pn-b2b-client/actions/runs/{issue['run']})")
         return '\n'.join(lines)
@@ -221,7 +230,27 @@ class Recap:
                  'Validazione Xray': 'Validazione Xray fallita',
                  'Xray': 'Operazioni Xray sospese'}[issue['stage']]
         url = f"https://github.com/pagopa/pn-b2b-client/actions/runs/{issue['run']}"
-        return f'**🔴 Generazione · {label}**\n`{message}`\n[Dettagli run]({url})'
+        detail = f'`{message}`'
+        # Existing pst-output snapshots store conflicts as text, sometimes without a filename.
+        conflict = re.fullmatch(
+            r'(?:(.+\.feature) · )?Versioni discordanti\. Verifica gli ID ([\w.-]+(?:, [\w.-]+)*)',
+            message)
+        if issue['stage'] == 'PST' and conflict and len(issue['message']) < 500:
+            label = 'PST · ID scenario duplicati'
+            filename, identifiers = conflict.groups()
+            ids = identifiers.split(', ')
+            lines = ['Generazione PST bloccata per questa Epic.']
+            if filename:
+                lines.append(f'`{filename}`')
+            lines.append('I seguenti identificativi sono stati utilizzati per scenari diversi.'
+                         if len(ids) > 1 else 'Lo stesso identificativo è stato utilizzato per scenari diversi.')
+            lines.extend(f'• `{identifier}`' for identifier in ids)
+            lines.append('**Azione richiesta** · Assegnare un ID univoco a ciascuno scenario. '
+                         'Se si tratta dello stesso scenario su più branch, allinearne le versioni.')
+            detail = '\n'.join(lines)
+        elif issue['stage'] == 'Validazione Xray':
+            detail = f'Sincronizzazione Xray bloccata per questa Epic.\n{detail}'
+        return f'**🔴 Generazione · {label}**\n{detail}\n[Dettagli run]({url})'
 
     def git(self, repo, *args):
         return run('git', '-C', str(repo), *args)

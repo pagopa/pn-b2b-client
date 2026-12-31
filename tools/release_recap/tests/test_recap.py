@@ -772,6 +772,45 @@ class RecapTest(unittest.TestCase):
         recap.trace_issues['QA-123']['trace'][0]['reason'] = 'malformed'
         self.assertIn('🔴 Tracciabilità', recap.render())
 
+    def test_pst_conflicts_and_missing_tag_in_slack_thread(self):
+        from slack_payload import release_threads
+        recap = Recap(self.repo)
+        row = dict(path='creazione-comunicazione-bonaria.feature', scenario='[COMBO] Creazione',
+                   reason='missing', manual=False, repository='qe_suit', branch='feature/QA-123')
+        issue = dict(run='42', stage='PST', trace=[row], message=(
+            'creazione-comunicazione-bonaria.feature · Versioni discordanti. '
+            'Verifica gli ID PN_CAMPAIGN_CLOSE, PN_CAMPAIGN_UPDATE_OPEN'))
+        recap.generation_issues['QA-123'] = recap.trace_issues['QA-123'] = issue
+        thread, = release_threads(recap.render())
+        reply = '\n'.join(thread['replies'])
+        self.assertIn('Anomalie PST · **1** Epic', thread['root'])
+        self.assertIn('🟠 Tracciabilità · **1** scenario', thread['root'])
+        self.assertIn('Generazione PST bloccata per questa Epic', reply)
+        self.assertIn('I seguenti identificativi sono stati utilizzati per scenari diversi.', reply)
+        self.assertIn('• `PN_CAMPAIGN_CLOSE`\n• `PN_CAMPAIGN_UPDATE_OPEN`', reply)
+        self.assertIn('Assegnare un ID univoco', reply)
+        self.assertIn('Aggiungere il tag', reply)
+        self.assertIn('`@work-item:QA-123`', reply)
+        self.assertEqual(reply.count('actions/runs/42'), 1)
+
+    def test_manual_malformed_tag_blocks_xray_for_one_epic(self):
+        from slack_payload import release_threads
+        recap = Recap(self.repo)
+        row = dict(path='recapiti.feature', scenario='[VERIFICA_RECAPITI_1] Verifica recapiti',
+                   reason='malformed', manual=True, repository='qe_suit', branch='feature/QA-123')
+        issue = dict(run='43', stage='Validazione Xray', trace=[row],
+                     message='Verifica i tag @work-item degli scenari manuali')
+        recap.generation_issues['QA-123'] = recap.trace_issues['QA-123'] = issue
+        thread, = release_threads(recap.render())
+        reply = '\n'.join(thread['replies'])
+        self.assertIn('Anomalie Xray · **1** Epic', thread['root'])
+        self.assertIn('🔴 Tracciabilità · **1** scenario', thread['root'])
+        self.assertIn('Sincronizzazione Xray bloccata per questa Epic', reply)
+        self.assertIn('Il tag @work-item non rispetta il formato previsto', reply)
+        self.assertIn('Correggere il tag', reply)
+        self.assertIn('`@work-item:QA-123`', reply)
+        self.assertEqual(reply.count('actions/runs/43'), 1)
+
     def test_generation_alert_in_thread_and_summary(self):
         from slack_payload import release_threads
         self.output()
