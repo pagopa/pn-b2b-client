@@ -772,6 +772,86 @@ class RecapTest(unittest.TestCase):
         recap.trace_issues['QA-123']['trace'][0]['reason'] = 'malformed'
         self.assertIn('🔴 Tracciabilità', recap.render())
 
+    def test_pst_conflicts_and_missing_tag_in_slack_thread(self):
+        from slack_payload import release_threads
+        recap = Recap(self.repo)
+        row = dict(path='creazione-comunicazione-bonaria.feature', scenario='[COMBO] Creazione',
+                   reason='missing', manual=False, repository='qe_suit', branch='feature/QA-123')
+        issue = dict(run='42', stage='PST', trace=[row], message=(
+            'creazione-comunicazione-bonaria.feature · Versioni discordanti. '
+            'Verifica gli ID PN_CAMPAIGN_CLOSE, PN_CAMPAIGN_UPDATE_OPEN'))
+        recap.generation_issues['QA-123'] = recap.trace_issues['QA-123'] = issue
+        thread, = release_threads(recap.render())
+        reply = '\n'.join(thread['replies'])
+        self.assertIn('Anomalie PST · **1** Epic', thread['root'])
+        self.assertIn('🟠 Tracciabilità · **1** scenario', thread['root'])
+        self.assertIn('Generazione PST bloccata per questa Epic', reply)
+        self.assertIn('Lo stesso ID compare con contenuti diversi.', reply)
+        self.assertIn('ID da verificare · `PN_CAMPAIGN_CLOSE, PN_CAMPAIGN_UPDATE_OPEN`', reply)
+        self.assertIn('assegnare un ID univoco', reply)
+        self.assertIn('Aggiungere il tag', reply)
+        self.assertIn('`@work-item:QA-123`', reply)
+        self.assertEqual(reply.count('actions/runs/42'), 1)
+
+    def test_pst_conflicts_accept_ids_with_spaces_and_punctuation(self):
+        from slack_payload import slack_text
+        recap = Recap(self.repo)
+        recap.generation_issues['QA-123'] = {
+            'stage': 'PST', 'run': '42',
+            'message': 'Versioni discordanti. Verifica gli ID LOGIN happy path, Login (A/B): 02',
+        }
+        text = slack_text(recap.generation_alert('QA-123'))
+        self.assertIn('ID da verificare · `LOGIN happy path, Login (A/B): 02`', text)
+        self.assertIn('assegnare un ID univoco', text)
+
+    def test_pst_conflict_does_not_infer_id_boundaries_or_cause(self):
+        recap = Recap(self.repo)
+        for identifier in ('LOGIN', 'LOGIN, happy path'):
+            with self.subTest(identifier=identifier):
+                recap.generation_issues['QA-123'] = {
+                    'stage': 'PST', 'run': '42',
+                    'message': f'Versioni discordanti. Verifica gli ID {identifier}',
+                }
+                text = recap.generation_alert('QA-123')
+                self.assertIn(f'ID da verificare · `{identifier}`', text)
+                self.assertIn('Lo stesso ID compare con contenuti diversi.', text)
+                self.assertIn('Se si tratta dello stesso scenario', text)
+                self.assertNotIn('ID scenario duplicati', text)
+
+    def test_pst_conflicts_never_present_sanitized_or_truncated_ids_as_exact(self):
+        from slack_payload import slack_text
+        recap = Recap(self.repo)
+        prefix = 'Versioni discordanti. Verifica gli ID '
+        for identifier in ('LOGIN#1', 'LOGIN  happy path', '@here https://example.invalid',
+                           'X' * (500 - len(prefix))):
+            with self.subTest(identifier=identifier):
+                recap.generation_issues['QA-123'] = {
+                    'stage': 'PST', 'run': '42', 'message': prefix + identifier,
+                }
+                text = slack_text(recap.generation_alert('QA-123'))
+                self.assertIn('Consultare i dettagli della run', text)
+                self.assertIn('actions/runs/42', text)
+                for unwanted in ('ID da verificare', 'LOGIN 1', 'LOGIN happy path', '@here', 'example.invalid'):
+                    self.assertNotIn(unwanted, text)
+
+    def test_manual_malformed_tag_blocks_xray_for_one_epic(self):
+        from slack_payload import release_threads
+        recap = Recap(self.repo)
+        row = dict(path='recapiti.feature', scenario='[VERIFICA_RECAPITI_1] Verifica recapiti',
+                   reason='malformed', manual=True, repository='qe_suit', branch='feature/QA-123')
+        issue = dict(run='43', stage='Validazione Xray', trace=[row],
+                     message='Verifica i tag @work-item degli scenari manuali')
+        recap.generation_issues['QA-123'] = recap.trace_issues['QA-123'] = issue
+        thread, = release_threads(recap.render())
+        reply = '\n'.join(thread['replies'])
+        self.assertIn('Anomalie Xray · **1** Epic', thread['root'])
+        self.assertIn('🔴 Tracciabilità · **1** scenario', thread['root'])
+        self.assertIn('Sincronizzazione Xray bloccata per questa Epic', reply)
+        self.assertIn('Il tag @work-item non rispetta il formato previsto', reply)
+        self.assertIn('Correggere il tag', reply)
+        self.assertIn('`@work-item:QA-123`', reply)
+        self.assertEqual(reply.count('actions/runs/43'), 1)
+
     def test_generation_alert_in_thread_and_summary(self):
         from slack_payload import release_threads
         self.output()
