@@ -236,17 +236,16 @@ class Recap:
             r'(?:(.+\.feature) · )?Versioni discordanti\. Verifica gli ID (.+)',
             message)
         if issue['stage'] == 'PST' and conflict and len(issue['message']) < 500:
-            label = 'PST · ID scenario duplicati'
+            label = 'PST · Conflitto tra versioni degli scenari'
             filename, identifiers = conflict.groups()
-            ids = identifiers.split(', ')
             lines = ['Generazione PST bloccata per questa Epic.']
             if filename:
                 lines.append(f'`{filename}`')
-            lines.append('I seguenti identificativi sono stati utilizzati per scenari diversi.'
-                         if len(ids) > 1 else 'Lo stesso identificativo è stato utilizzato per scenari diversi.')
-            lines.extend(f'• `{identifier}`' for identifier in ids)
-            lines.append('**Azione richiesta** · Assegnare un ID univoco a ciascuno scenario. '
-                         'Se si tratta dello stesso scenario su più branch, allinearne le versioni.')
+            lines.append('Lo stesso ID compare con contenuti diversi.')
+            # The legacy separator ", " can also occur inside a single scenario ID.
+            lines.append(f'ID da verificare · `{identifiers}`')
+            lines.append('**Azione richiesta** · Se si tratta dello stesso scenario, allineare le versioni. '
+                         'Se gli scenari sono diversi, assegnare un ID univoco a ciascuno.')
             detail = '\n'.join(lines)
         elif issue['stage'] == 'Validazione Xray':
             detail = f'Sincronizzazione Xray bloccata per questa Epic.\n{detail}'

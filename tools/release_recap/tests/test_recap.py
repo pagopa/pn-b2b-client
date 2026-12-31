@@ -786,9 +786,9 @@ class RecapTest(unittest.TestCase):
         self.assertIn('Anomalie PST · **1** Epic', thread['root'])
         self.assertIn('🟠 Tracciabilità · **1** scenario', thread['root'])
         self.assertIn('Generazione PST bloccata per questa Epic', reply)
-        self.assertIn('I seguenti identificativi sono stati utilizzati per scenari diversi.', reply)
-        self.assertIn('• `PN_CAMPAIGN_CLOSE`\n• `PN_CAMPAIGN_UPDATE_OPEN`', reply)
-        self.assertIn('Assegnare un ID univoco', reply)
+        self.assertIn('Lo stesso ID compare con contenuti diversi.', reply)
+        self.assertIn('ID da verificare · `PN_CAMPAIGN_CLOSE, PN_CAMPAIGN_UPDATE_OPEN`', reply)
+        self.assertIn('assegnare un ID univoco', reply)
         self.assertIn('Aggiungere il tag', reply)
         self.assertIn('`@work-item:QA-123`', reply)
         self.assertEqual(reply.count('actions/runs/42'), 1)
@@ -801,8 +801,22 @@ class RecapTest(unittest.TestCase):
             'message': 'Versioni discordanti. Verifica gli ID LOGIN happy path, Login (A/B): 02',
         }
         text = slack_text(recap.generation_alert('QA-123'))
-        self.assertIn('• `LOGIN happy path`\n• `Login (A/B): 02`', text)
-        self.assertIn('Assegnare un ID univoco', text)
+        self.assertIn('ID da verificare · `LOGIN happy path, Login (A/B): 02`', text)
+        self.assertIn('assegnare un ID univoco', text)
+
+    def test_pst_conflict_does_not_infer_id_boundaries_or_cause(self):
+        recap = Recap(self.repo)
+        for identifier in ('LOGIN', 'LOGIN, happy path'):
+            with self.subTest(identifier=identifier):
+                recap.generation_issues['QA-123'] = {
+                    'stage': 'PST', 'run': '42',
+                    'message': f'Versioni discordanti. Verifica gli ID {identifier}',
+                }
+                text = recap.generation_alert('QA-123')
+                self.assertIn(f'ID da verificare · `{identifier}`', text)
+                self.assertIn('Lo stesso ID compare con contenuti diversi.', text)
+                self.assertIn('Se si tratta dello stesso scenario', text)
+                self.assertNotIn('ID scenario duplicati', text)
 
     def test_manual_malformed_tag_blocks_xray_for_one_epic(self):
         from slack_payload import release_threads
