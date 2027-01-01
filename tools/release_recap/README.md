@@ -177,8 +177,8 @@ Jira/Confluence e non modifica Git.
 
 ## Confronto con il calendario Google Sheets
 
-L'integrazione legge lo spreadsheet di allocazione risorse, scheda
-`2026 Allocazione risorse`, con il service account in sola lettura già
+SEND e INTEROP condividono una sola lettura per run del documento `SCHEDULAZIONE`, scheda
+`Allocazione risorse`, con il service account in sola lettura già
 usato da Gateboard. Non modifica il foglio e non legge chiavi dal Portachiavi.
 
 ```bash
@@ -223,7 +223,8 @@ I riferimenti ambigui restano visibili senza attribuzione automatica.
 
 Come in Gateboard, `PIN-…`/`PN-…` rappresentano realizzazione dei test e `EX-PIN-…`/
 `EX-PN-…` esecuzione. La giornata vale 8 ore, ripartite tra i riferimenti
-distinti della cella in quote uguali. Con cinque PN ciascuno riceve 0,2 gg.
+distinti della cella in quote uguali. Anche le attività interne `QA-…` partecipano alla ripartizione.
+Con cinque PN ciascuno riceve 0,2 gg.
 Una quota esplicita dopo la chiave (es. `PN-123 (2h)`, `PN-123 25%` o
 `PN-123 0,25 gg`) viene riservata prima di ripartire il residuo.
 Se nella stessa cella compaiono `PIN-1 (2h)` ed `Ex-PIN-1`, il recap conta

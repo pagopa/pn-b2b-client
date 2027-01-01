@@ -1040,7 +1040,7 @@ def main(argv=None):
     parser.add_argument('--schedule-to', type=date.fromisoformat, help='Limita il calendario fino a AAAA-MM-GG')
     args = parser.parse_args(argv)
     if args.spreadsheet and not args.product:
-        parser.error('--spreadsheet richiede --product per evitare di condividere il calendario fra prodotti')
+        parser.error('--spreadsheet richiede --product per selezionare un documento alternativo')
     if args.release and (not args.product or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', args.release)):
         parser.error('--release richiede --product e un nome manifest valido')
     if args.schedule_from and args.schedule_to and args.schedule_from > args.schedule_to:
@@ -1065,17 +1065,19 @@ def main(argv=None):
             token = getpass.getpass('Token del bot Slack (input nascosto): ')
     load_calendar = None
     if args.schedule or args.schedule_credentials:
-        from schedule import DEFAULT_SHEET, SPREADSHEETS, read_rows, Schedule
+        from schedule import DEFAULT_SHEET, DEFAULT_SPREADSHEET, read_rows, Schedule
         from zoneinfo import ZoneInfo
         today = datetime.now(ZoneInfo('Europe/Rome')).date()
         sheet = args.sheet or DEFAULT_SHEET
 
         @cache
-        def load_calendar(product):
-            spreadsheet = args.spreadsheet or SPREADSHEETS[product]
+        def shared_calendar():
+            spreadsheet = args.spreadsheet or DEFAULT_SPREADSHEET
             people = []
-            prefixes = {'PN', 'PIN'}
-            for path in sorted((repo / 'releases' / product).glob('*.y*ml')):
+            prefixes = {'PN', 'PIN', 'QA'}
+            # A single cell can split a day across products even in a filtered recap.
+            products = (args.product,) if args.spreadsheet else ('interop', 'send')
+            for path in sorted(p for product in products for p in (repo / 'releases' / product).glob('*.y*ml')):
                 try:
                     data = read_manifest(path)
                     release = data.get('release', {}) if isinstance(data, dict) else {}
@@ -1092,9 +1094,12 @@ def main(argv=None):
                 schedule = Schedule(rows, people, args.schedule_from, args.schedule_to, today, prefixes)
             except ValueError as exc:
                 return None, str(exc), None
-            source = (f'Calendario: [Allocazioni {product.upper()}]'
+            source = ('Calendario: [Allocazione risorse]'
                       f'(https://docs.google.com/spreadsheets/d/{spreadsheet}/edit) · {cell(sheet)}')
             return schedule, None, source
+
+        def load_calendar(product):
+            return shared_calendar()
 
     report = Recap(repo, paths, args.github, args.check_inputs,
                    load_calendar=load_calendar,
