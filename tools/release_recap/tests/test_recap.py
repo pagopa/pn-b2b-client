@@ -574,45 +574,41 @@ class RecapTest(unittest.TestCase):
             self.assertEqual(main(['--repo', str(self.repo), '--schedule', *args]), 0)
         return read, output.call_args.args[0]
 
-    def test_separate_calendars_and_threads(self):
+    def test_shared_calendar_read_once_with_separate_release_threads(self):
         from slack_payload import release_threads
         self.send_manifest()
-        self.manifest(name='2.yaml').write_text('release: {version: "2", status: planned, work-items: []}')
-        header = ['Risorsa', '21/12/26', '22/12/26']
-        read, text = self.calendar_report([
-            [header, ['Tullio Ranieri', 'PN-22516', 'PN-22516']],
-            [header, ['Tullio Ranieri', 'PN-22516', '']],
-        ])
-        interop = '1_-IBpQp31oOWhu9NLKD-Z7tEwTemR9z2ac1P2wCu1EE'
-        send = '1h7MANsnZb33BxX7YlyU-wP5Q2OgqkZBOvQuLL18sHXI'
-        self.assertEqual([call.args for call in read.call_args_list],
-                         [(None, key, '2026 Allocazione risorse') for key in (interop, send)])
+        self.manifest(extra='      size: 2\n      resources: [{name: Tullio Ranieri}]\n')
+        rows = [['Risorsa', '31/12/26', '01/01/27'],
+                ['Tullio Ranieri', 'PN-22516 PIN-1', 'PN-22516 QA-99']]
+        read, text = self.calendar_report([rows])
+        shared = '1h7MANsnZb33BxX7YlyU-wP5Q2OgqkZBOvQuLL18sHXI'
+        read.assert_called_once_with(None, shared, 'Allocazione risorse')
+        threads = release_threads(text)
+        self.assertEqual(len(threads), 2)
+        for thread in threads:
+            detail = '\n'.join(thread['replies'])
+            self.assertIn(shared, detail)
+            self.assertIn('31/12/2026–01/01/2027', detail)
+            if 'SEND' in thread['root']:
+                self.assertIn('QA-20157 · PN-22516', detail)
+                self.assertIn('pianificato sulla risorsa assegnata: **1 gg/uomo**', detail)
+            else:
+                self.assertIn('QA-123 · PIN-1', detail)
+                self.assertIn('pianificato sulla risorsa assegnata: **0,5 gg/uomo**', detail)
+
+    def test_shared_calendar_failure_is_cached_for_all_releases(self):
+        from slack_payload import release_threads
+        self.send_manifest()
+        (self.repo / 'releases/send/2.yaml').write_text('release: {version: "2", status: planned}')
+        read, text = self.calendar_report([ValueError('Permessi mancanti')])
+        self.assertEqual(read.call_count, 1)
         threads = release_threads(text)
         self.assertEqual(len(threads), 3)
         for thread in threads:
             detail = '\n'.join(thread['replies'])
-            if 'SEND' in thread['root']:
-                self.assertIn(send, detail)
-                self.assertNotIn(interop, detail)
-                self.assertIn('QA-20157 · PN-22516', detail)
-                self.assertIn('pianificato sulla risorsa assegnata: **1 gg/uomo**', detail)
-            else:
-                self.assertIn(interop, detail)
-                self.assertNotIn(send, detail)
-
-    def test_send_error_is_local_and_cached(self):
-        from slack_payload import release_threads
-        self.send_manifest()
-        (self.repo / 'releases/send/2.yaml').write_text('release: {version: "2", status: planned}')
-        rows = [['Risorsa', '21/12/26', '22/12/26'], ['Alice', 'PIN-1', '']]
-        read, text = self.calendar_report([rows, ValueError('Errore SEND')])
-        self.assertEqual(read.call_count, 2)
-        for thread in release_threads(text):
-            detail = '\n'.join(thread['replies'])
-            self.assertEqual('Calendario NON DISPONIBILE: Errore SEND' in detail, 'SEND' in thread['root'])
-            self.assertEqual('Controlli di pianificazione e avanzamento non eseguiti' in thread['root'],
-                             'SEND' in thread['root'])
-            self.assertEqual('Calendario letto:' in detail, 'INTEROP' in thread['root'])
+            self.assertIn('Calendario NON DISPONIBILE: Permessi mancanti', detail)
+            self.assertIn('Controlli di pianificazione e avanzamento non eseguiti', thread['root'])
+            self.assertNotIn('Calendario letto:', detail)
 
     def test_send_only_with_override(self):
         self.send_manifest()

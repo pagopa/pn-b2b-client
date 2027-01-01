@@ -23,7 +23,7 @@ dalla sola mancanza di un PST né equiparare un PST presente a un PST approvato.
 
 ## Calendario risorse
 
-Integrata la lettura in sola lettura del foglio `2026 Allocazione risorse`
+SEND e INTEROP leggono la scheda condivisa `Allocazione risorse`
 con il service account di Gateboard. Confronta realizzazione dei test pianificata e
 stima del manifest, date e persone. Distingue l'esecuzione EX-. Il recap usa
 la prima data pianificata come riferimento per gli avvisi. Anche per le date

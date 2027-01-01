@@ -16,12 +16,8 @@ sys.path.append(str(Path(__file__).resolve().parents[1]))
 from qe_core.validation import ISSUE_KEY
 
 
-DEFAULT_SPREADSHEET = '1_-IBpQp31oOWhu9NLKD-Z7tEwTemR9z2ac1P2wCu1EE'
-SPREADSHEETS = {
-    'interop': DEFAULT_SPREADSHEET,
-    'send': '1h7MANsnZb33BxX7YlyU-wP5Q2OgqkZBOvQuLL18sHXI',
-}
-DEFAULT_SHEET = '2026 Allocazione risorse'
+DEFAULT_SPREADSHEET = '1h7MANsnZb33BxX7YlyU-wP5Q2OgqkZBOvQuLL18sHXI'
+DEFAULT_SHEET = 'Allocazione risorse'
 REFERENCE = re.compile(rf'(?<![A-Z0-9_-])(?P<execution>EX-)?(?P<reference>{ISSUE_KEY.pattern})(?![A-Z0-9_-])', re.I)
 
 
