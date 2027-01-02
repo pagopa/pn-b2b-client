@@ -16,6 +16,7 @@ SUITES = (
     ("SDP", ".", "tools/generators/sdp/tests"),
     ("Checklist", ".", "tools/generators/checklist/tests"),
     ("Daily Recap", ".", "tools/release_recap/tests"),
+    ("Capacity Data", ".", "tools/generators/management/contract"),
     ("Contribution Report", ".", "tools/generators/contribution"),
 )
 

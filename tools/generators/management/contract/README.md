@@ -64,21 +64,38 @@ Dalla radice del repository, con Python 3.13, installare le dipendenze del
 workflow ed eseguire i test del contratto e della pubblicazione simulata.
 
 ```bash
-python3 -m pip install -r tools/generators/management/requirements-test.txt
+python3 -m pip install -r tools/generators/management/requirements.txt
 python3 -m unittest discover -s tools/generators/management/contract
 ```
 
 I test simulano le risposte di Drive e non richiedono credenziali Google.
 
-## Prova manuale di pubblicazione
+## Generate Capacity Data
 
-Dopo il merge su develop, avviare Test Capacity Data Publishing su develop.
-Il workflow usa il secret esistente GOOGLE_SERVICE_ACCOUNT_JSON. Non legge lo spreadsheet.
-Il controllo predefinito usa lo scope drive.readonly. Con publish_demo attivo usa
-lo scope drive, limitando le richieste al solo ID del file di prova. Il codice non
-crea file e non modifica i permessi. L’account deve poter modificare il file indicato.
+Il workflow `.github/workflows/generate-capacity-data.yml` sostituisce la prova
+dimostrativa. Su develop legge una volta la scheda Allocazione risorse con il
+secret GOOGLE_SERVICE_ACCOUNT_JSON, indicizza i manifest locali SEND e INTEROP
+(esclusi i draft, incluse le release chiuse) e genera il JSON in memoria.
+La colonna Risorsa deve essere identificabile dall’intestazione. Nessuna chiamata
+a Jira. La classificazione usa la chiave prodotto e la QE Epic come riferimenti
+alternativi. Se una sola strategia è compatibile con il ruolo TA o TM della persona,
+si usa quella. Un test di carico rimane compatibile con entrambi i ruoli.
 
-Il test accetta soltanto il segnaposto `{}` o i byte già prodotti dalla stessa demo.
-Ricontrolla la versione e usa If-Match se Drive restituisce un ETag. Evitare modifiche
-concorrenti durante la prova. Dopo la scrittura il file contiene i dati sintetici
-con run_id demo. Escludere questo dataset dalla visualizzazione operativa.
+- Manuale con `publish=false` (default). Genera e valida i dati reali, controlla il
+  file esistente in sola lettura e stampa solo conteggi aggregati.
+- Manuale con `publish=true` oppure schedulato dal lunedì al venerdì alle 23:00
+  Europe/Rome. Aggiorna il contenuto dello stesso file e lo rilegge per confronto.
+- Per la prima esecuzione usare `gh workflow run generate-capacity-data.yml --ref develop -f publish=false`.
+  La prima pubblicazione sostituisce i dati dimostrativi.
+- Il file nominativo deve restare accessibile solo ai destinatari autorizzati.
+  Il workflow non concede permessi e non salva il dataset negli artifact o nei log.
+  Verificare anche la visibilità delle cartelle e dei gruppi con accesso al file.
+
+Se la copertura è parziale viene pubblicato un calendario con date MISSING.
+Senza date nel periodo o senza contributor la generazione fallisce prima della
+scrittura. Il file di destinazione deve contenere il segnaposto `{}` oppure un
+dataset valido, anche dimostrativo. La prova sul contenuto precedente impedisce
+di sostituire dati estranei o più recenti. Il generatore controlla la versione
+prima della scrittura e usa If-Match se Drive restituisce un ETag. Un errore
+dopo l’upload richiede una verifica su Drive, perché il contenuto può essere
+già cambiato. Nessun ripristino automatico.

@@ -17,6 +17,7 @@ on:
       - '.github/workflows/sdp-generator.yml'
       - '.github/workflows/checklist-generator.yml'
       - '.github/workflows/release-recap.yml'
+      - '.github/workflows/generate-capacity-data.yml'
       - '.github/workflows/dev-activity-report.yml'
       - '.github/workflows/validate-release-manifest.yml'
       - '.github/workflows/qe-automation-regression.yml'
@@ -43,6 +44,7 @@ jobs:
             -r tools/generators/sdp/requirements.txt \
             -r tools/generators/checklist/requirements.txt \
             -r tools/release_recap/requirements.txt \
+            -r tools/generators/management/requirements.txt \
             -r tools/generators/contribution/requirements.txt
       - name: Run all QE automation suites
         run: python tools/run_qe_regression.py
