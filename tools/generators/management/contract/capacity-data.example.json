@@ -1,0 +1,796 @@
+{
+  "metadata": {
+    "schema_version": "1.0",
+    "generated_at": "2027-01-15T23:02:14+01:00",
+    "timezone": "Europe/Rome",
+    "generator": "capacity-data-generator",
+    "run_id": "demo",
+    "hours_per_day": 8
+  },
+  "coverage": {
+    "requested_from": "2026-12-01",
+    "requested_to": "2027-02-28",
+    "available_from": "2026-12-01",
+    "available_to": "2027-02-28",
+    "complete": false,
+    "missing_dates": [
+      "2027-01-18"
+    ]
+  },
+  "contributors": [
+    {
+      "id": "ada esempio",
+      "name": "Ada Esempio"
+    }
+  ],
+  "work_items": {
+    "PN-101": {
+      "product": "SEND",
+      "release": "GA27Q1.A",
+      "qa_epic": "QA-101",
+      "strategies": [
+        "TA VERTICALE",
+        "NRT TA STANDARD"
+      ]
+    },
+    "PIN-102": {
+      "product": "INTEROP",
+      "release": "2.26.0",
+      "qa_epic": "QA-102",
+      "strategies": [
+        "TM VERTICALE"
+      ]
+    }
+  },
+  "calendar": [
+    {
+      "date": "2026-12-01",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-02",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-03",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-04",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-05",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-06",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-07",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-08",
+      "contributor_id": "ada esempio",
+      "day_type": "NATIONAL_HOLIDAY",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-09",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-10",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-11",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-12",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-13",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-14",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-15",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-16",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-17",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-18",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-19",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-20",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-21",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-22",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-23",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-24",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-25",
+      "contributor_id": "ada esempio",
+      "day_type": "NATIONAL_HOLIDAY",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-26",
+      "contributor_id": "ada esempio",
+      "day_type": "NATIONAL_HOLIDAY",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-27",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-28",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-29",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-30",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2026-12-31",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-01",
+      "contributor_id": "ada esempio",
+      "day_type": "NATIONAL_HOLIDAY",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-02",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-03",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-04",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-05",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-06",
+      "contributor_id": "ada esempio",
+      "day_type": "NATIONAL_HOLIDAY",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-07",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-08",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-09",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-10",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-11",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-12",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-13",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-14",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-15",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 2,
+      "available_hours": 6,
+      "allocations": [
+        {
+          "work_item": "PN-101",
+          "phase": "EXECUTION",
+          "strategy": "MIXED",
+          "hours": 3
+        },
+        {
+          "work_item": "PIN-102",
+          "phase": "PREPARATION",
+          "strategy": "TM VERTICALE",
+          "hours": 3
+        }
+      ]
+    },
+    {
+      "date": "2027-01-16",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-17",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-18",
+      "contributor_id": "ada esempio",
+      "day_type": "MISSING",
+      "absence_hours": null,
+      "available_hours": null,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-19",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 8,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-20",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": [
+        {
+          "work_item": null,
+          "phase": "OTHER",
+          "strategy": null,
+          "hours": 8
+        }
+      ]
+    },
+    {
+      "date": "2027-01-21",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-22",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-23",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-24",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-25",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-26",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-27",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-28",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-29",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-30",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2027-01-31",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-01",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-02",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-03",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-04",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-05",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-06",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-07",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-08",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-09",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-10",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-11",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-12",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-13",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-14",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-15",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-16",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-17",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-18",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-19",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-20",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-21",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-22",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-23",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-24",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-25",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-26",
+      "contributor_id": "ada esempio",
+      "day_type": "WORKING_DAY",
+      "absence_hours": 0,
+      "available_hours": 8,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-27",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    },
+    {
+      "date": "2027-02-28",
+      "contributor_id": "ada esempio",
+      "day_type": "WEEKEND",
+      "absence_hours": 0,
+      "available_hours": 0,
+      "allocations": []
+    }
+  ],
+  "warnings": [
+    {
+      "code": "NON_WORKING_DAY_ALLOCATION",
+      "date": "2027-01-16",
+      "contributor_id": "ada esempio",
+      "work_item": "PN-101",
+      "message": "Allocazione in giorno non lavorativo"
+    }
+  ]
+}
