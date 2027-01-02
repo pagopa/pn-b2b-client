@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QE Capacity Data 1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["metadata", "coverage", "contributors", "work_items", "calendar", "warnings"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "required": ["schema_version", "generated_at", "timezone", "generator", "run_id", "hours_per_day"],
+      "properties": {
+        "schema_version": {"const": "1.0"},
+        "generated_at": {"type": "string", "format": "date-time"},
+        "timezone": {"const": "Europe/Rome"},
+        "generator": {"const": "capacity-data-generator"},
+        "run_id": {"$ref": "#/$defs/text"},
+        "hours_per_day": {"const": 8}
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "required": ["requested_from", "requested_to", "available_from", "available_to", "complete", "missing_dates"],
+      "properties": {
+        "requested_from": {"$ref": "#/$defs/date"},
+        "requested_to": {"$ref": "#/$defs/date"},
+        "available_from": {"$ref": "#/$defs/date"},
+        "available_to": {"$ref": "#/$defs/date"},
+        "complete": {"type": "boolean"},
+        "missing_dates": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/date"}}
+      },
+      "if": {"properties": {"complete": {"const": true}}},
+      "then": {"properties": {"missing_dates": {"maxItems": 0}}},
+      "else": {"properties": {"missing_dates": {"minItems": 1}}}
+    },
+    "contributors": {
+      "description": "Persone della colonna Risorsa, con id normalizzato dal calendario e nome originale del foglio.",
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["id", "name"],
+        "properties": {"id": {"$ref": "#/$defs/text"}, "name": {"$ref": "#/$defs/text"}}
+      }
+    },
+    "work_items": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/key"},
+      "additionalProperties": {
+        "type": "object",
+        "required": ["product", "release", "qa_epic", "strategies"],
+        "properties": {
+          "product": {"$ref": "#/$defs/text"},
+          "release": {"type": ["string", "null"]},
+          "qa_epic": {"type": ["string", "null"], "pattern": "^QA-[0-9]+$"},
+          "strategies": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/text"}}
+        }
+      }
+    },
+    "calendar": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/day"}},
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["code", "message"],
+        "properties": {
+          "code": {"$ref": "#/$defs/text"}, "message": {"$ref": "#/$defs/text"},
+          "date": {"$ref": "#/$defs/date"}, "contributor_id": {"$ref": "#/$defs/text"},
+          "work_item": {"$ref": "#/$defs/key"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "key": {"type": "string", "pattern": "^[A-Z]+-[0-9]+$"},
+    "date": {"type": "string", "format": "date"},
+    "hours": {"type": "number", "minimum": 0, "maximum": 8},
+    "allocation": {
+      "type": "object", "required": ["work_item", "phase", "strategy", "hours"],
+      "properties": {
+        "hours": {"type": "number", "exclusiveMinimum": 0},
+        "phase": {"enum": ["PREPARATION", "EXECUTION", "OTHER"]}
+      },
+      "if": {"properties": {"phase": {"const": "OTHER"}}},
+      "then": {"properties": {"work_item": {"type": "null"}, "strategy": {"type": "null"}}},
+      "else": {"properties": {"work_item": {"$ref": "#/$defs/key"}, "strategy": {"$ref": "#/$defs/text"}}}
+    },
+    "day": {
+      "type": "object", "additionalProperties": false,
+      "required": ["date", "contributor_id", "day_type", "absence_hours", "available_hours", "allocations"],
+      "properties": {
+        "date": {"$ref": "#/$defs/date"},
+        "contributor_id": {"$ref": "#/$defs/text"},
+        "day_type": {"enum": ["WORKING_DAY", "WEEKEND", "NATIONAL_HOLIDAY", "MISSING"]},
+        "allocations": {"type": "array", "items": {"$ref": "#/$defs/allocation"}},
+        "absence_hours": {}, "available_hours": {}
+      },
+      "if": {"properties": {"day_type": {"const": "WORKING_DAY"}}},
+      "then": {
+        "properties": {"absence_hours": {"$ref": "#/$defs/hours"}, "available_hours": {"$ref": "#/$defs/hours"}},
+        "if": {"properties": {"available_hours": {"const": 0}}},
+        "then": {"properties": {"allocations": {"maxItems": 0}}}
+      },
+      "else": {
+        "properties": {"allocations": {"maxItems": 0}},
+        "if": {"properties": {"day_type": {"const": "MISSING"}}},
+        "then": {"properties": {"absence_hours": {"type": "null"}, "available_hours": {"type": "null"}}},
+        "else": {"properties": {"absence_hours": {"const": 0}, "available_hours": {"const": 0}}}
+      }
+    }
+  }
+}
