@@ -34,10 +34,16 @@ def easter_monday(year):
     return date(year, month, offset + 1) + timedelta(days=1)
 
 
+def day_type(day):
+    if ((day.month, day.day) in FIXED_HOLIDAYS
+            or (day.year >= 2026 and (day.month, day.day) == (10, 4))
+            or day == easter_monday(day.year)):
+        return 'NATIONAL_HOLIDAY'
+    return 'WEEKEND' if day.weekday() >= 5 else 'WORKING_DAY'
+
+
 def is_workday(day):
-    return not (day.weekday() >= 5 or (day.month, day.day) in FIXED_HOLIDAYS
-                or (day.year >= 2026 and (day.month, day.day) == (10, 4))
-                or day == easter_monday(day.year))
+    return day_type(day) == 'WORKING_DAY'
 
 
 @dataclass(frozen=True)
@@ -124,6 +130,7 @@ class AllocationCalendar:
         self.start, self.end = start, end
         self.allocations = defaultdict(list)
         self.warnings = []
+        self.issues = []
         candidates = [(index, [(column, parsed) for column, value in enumerate(row)
                               if (parsed := parse_date(value)) is not None])
                       for index, row in enumerate(rows[:10])]
@@ -162,7 +169,7 @@ class AllocationCalendar:
             person = row[person_column].strip() if len(row) > person_column else ''
             if not person:
                 if any(col < len(row) and REFERENCE.search(row[col]) for col, _ in columns):
-                    self.warnings.append(f'Riga {row_index}: allocazione senza persona, non conteggiata.')
+                    self._warn('MISSING_PERSON', f'Riga {row_index}: allocazione senza persona, non conteggiata.')
                 continue
             name = normalized_name(person)
             names.setdefault(name, person)
@@ -173,8 +180,17 @@ class AllocationCalendar:
             person = names[name]
             nonempty = [v for v in values if v]
             if len(nonempty) > 1:
-                self.warnings.append(f'{person}, {day:%d/%m/%Y}: giornata duplicata, dati unificati.')
+                self._warn('DUPLICATE_DAY', f'{person}, {day:%d/%m/%Y}: giornata duplicata, dati unificati.', name, day)
             self._add_day(name, person, day, '\n'.join(dict.fromkeys(nonempty)))
+
+    def _warn(self, code, message, name=None, day=None, matches=()):
+        self.warnings.append(message)
+        issue = dict(code=code, message=message)
+        if name and day:
+            issue.update(contributor_id=name, date=day.isoformat())
+        if len(matches) == 1:
+            issue['work_item'] = matches[0][0]
+        self.issues.append(issue)
 
     def _add_day(self, name, person, day, value):
         absence, work = split_absences(value)
@@ -185,14 +201,16 @@ class AllocationCalendar:
         context = f'{person}, {day:%d/%m/%Y}'
         allocated = 0
         if working and absence > DAY_HOURS:
-            self.warnings.append(f'{context}: assenza superiore a 8 ore.')
+            self._warn('EXCESS_ABSENCE', f'{context}: assenza superiore a 8 ore.', name, day)
         if work and not available:
             reason = 'in giorno non lavorativo' if not working else 'durante assenza totale'
-            self.warnings.append(f'Allocazione {reason} per {context}: {labels or "Altre attività"}.')
+            self._warn('NON_WORKING_DAY_ALLOCATION' if not working else 'ABSENCE_ALLOCATION',
+                       f'Allocazione {reason} per {context}: {labels or "Altre attività"}.', name, day, matches)
         elif matches:
             allocated = sum(hours for _, _, hours in matches)
             if allocated > available + 1e-9 or any(hours <= 0 for _, _, hours in matches):
-                self.warnings.append(f'{context}: oltre {available:g} ore o quota nulla nella cella ({labels}).')
+                self._warn('ALLOCATION_CONFLICT', f'{context}: oltre {available:g} ore o quota nulla nella cella ({labels}).',
+                           name, day, matches)
             for reference, execution, hours in matches:
                 if hours > 0:
                     self.allocations[reference].append((person, day, hours, execution))
