@@ -1,6 +1,7 @@
 """Publish a validated snapshot to the dedicated Drive file only."""
 from datetime import datetime
 import json
+import re
 
 from google.auth.transport.requests import AuthorizedSession
 from google.oauth2.service_account import Credentials
@@ -41,33 +42,39 @@ def check(session, data, publish=False):
         return response
 
     def metadata():
-        return request('GET', API, 'Metadati', params={
-            'fields': 'id,name,trashed,version,size,permissions(type),capabilities(canEdit,canModifyContent)'
+        result = request('GET', API, 'Metadati', params={
+            'fields': 'id,name,trashed,version,size,permissions(type),capabilities(canEdit,canModifyContent,canShare)'
         })
+        info = result.json()
+        if (info.get('id') != FILE_ID or info.get('name') != 'capacity-data.json'
+                or info.get('trashed') is not False or not info.get('version')):
+            raise CheckFailed('Identità o stato del file inatteso.')
+        caps = info.get('capabilities') or {}
+        if not (caps.get('canEdit') and caps.get('canModifyContent')):
+            raise CheckFailed('Il service account non può modificare il contenuto.')
+        # My Drive exposes the complete permissions field only to callers who can share.
+        permissions = info.get('permissions')
+        if caps.get('canShare') is not True or not isinstance(permissions, list) or not permissions:
+            raise CheckFailed('Elenco permessi Drive non verificabile. Nessuna scrittura.')
+        if any(not isinstance(p, dict) or p.get('type') not in ('user', 'group') for p in permissions):
+            raise CheckFailed('Condivisione pubblica, di dominio o sconosciuta. Nessuna scrittura.')
+        return info, result.headers.get('ETag')
 
-    info = metadata().json()
-    if (info.get('id') != FILE_ID or info.get('name') != 'capacity-data.json'
-            or info.get('trashed') is not False or not info.get('version')):
-        raise CheckFailed('Identità o stato del file inatteso.')
-    if any(p.get('type') in ('anyone', 'domain') for p in info.get('permissions', [])):
-        raise CheckFailed('Condivisione pubblica o di dominio rilevata. Nessuna scrittura.')
-    caps = info.get('capabilities', {})
-    if not (caps.get('canEdit') and caps.get('canModifyContent')):
-        raise CheckFailed('Il service account non può modificare il contenuto.')
+    info, _ = metadata()
     print('OK · File identificato e permessi di modifica verificati.')
     if not 0 < int(info.get('size', -1)) <= 10_000_000 or len(payload) > 10_000_000:
         raise CheckFailed('Dimensione inattesa. Nessuna scrittura.')
     current = request('GET', API, 'Lettura iniziale', params={'alt': 'media'}).content
     verify_previous(current, data)
+    latest, etag = metadata()
+    if latest['version'] != info['version']:
+        raise CheckFailed('Versione cambiata. Nessuna scrittura.')
+    if not etag or not re.fullmatch(r'"[^"\r\n]+"', etag):
+        raise CheckFailed('ETag Drive assente o non valido. Nessuna scrittura.')
     if not publish:
         print('OK · Controllo in sola lettura. Scrittura non eseguita.')
         return
-    latest = metadata()
-    if latest.json().get('version') != info['version']:
-        raise CheckFailed('Versione cambiata. Nessuna scrittura.')
-    headers = {'Content-Type': 'application/json'}
-    if latest.headers.get('ETag'):
-        headers['If-Match'] = latest.headers['ETag']
+    headers = {'Content-Type': 'application/json', 'If-Match': etag}
     request('PATCH', UPLOAD, 'Aggiornamento', params={'uploadType': 'media'}, headers=headers, data=payload)
     print('OK · Dataset aggiornato.')
     result = request('GET', API, 'Rilettura', params={'alt': 'media'}, headers={'Cache-Control': 'no-cache'})

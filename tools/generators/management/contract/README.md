@@ -95,7 +95,11 @@ Se la copertura è parziale viene pubblicato un calendario con date MISSING.
 Senza date nel periodo o senza contributor la generazione fallisce prima della
 scrittura. Il file di destinazione deve contenere il segnaposto `{}` oppure un
 dataset valido, anche dimostrativo. La prova sul contenuto precedente impedisce
-di sostituire dati estranei o più recenti. Il generatore controlla la versione
-prima della scrittura e usa If-Match se Drive restituisce un ETag. Un errore
+di sostituire dati estranei o più recenti. Anche in sola lettura, il generatore
+verifica due volte i permessi e controlla che la versione sia invariata.
+Per il file in Il mio Drive servono `canShare` e un elenco di permessi non vuoto
+limitato a utenti e gruppi. Se manca un ETag forte, la verifica fallisce.
+La scrittura usa sempre `If-Match`. In caso di HTTP 412 il workflow si ferma
+senza ritentare la scrittura. Un errore
 dopo l’upload richiede una verifica su Drive, perché il contenuto può essere
 già cambiato. Nessun ripristino automatico.
