@@ -578,8 +578,8 @@ class RecapTest(unittest.TestCase):
         from slack_payload import release_threads
         self.send_manifest()
         self.manifest(extra='      size: 2\n      resources: [{name: Tullio Ranieri}]\n')
-        rows = [['Risorsa', '31/12/26', '01/01/27'],
-                ['Tullio Ranieri', 'PN-22516 PIN-1', 'PN-22516 QA-99']]
+        rows = [['Risorsa', '31/12/26', '01/01/27', '04/01/27'],
+                ['Tullio Ranieri', 'PN-22516 PIN-1', 'PN-22516', 'PN-22516 QA-99']]
         read, text = self.calendar_report([rows])
         shared = '1h7MANsnZb33BxX7YlyU-wP5Q2OgqkZBOvQuLL18sHXI'
         read.assert_called_once_with(None, shared, 'Allocazione risorse')
@@ -588,7 +588,8 @@ class RecapTest(unittest.TestCase):
         for thread in threads:
             detail = '\n'.join(thread['replies'])
             self.assertIn(shared, detail)
-            self.assertIn('31/12/2026–01/01/2027', detail)
+            self.assertIn('31/12/2026–04/01/2027', detail)
+            self.assertIn('Allocazione in giorno non lavorativo per Tullio Ranieri, 01/01/2027: PN-22516', detail)
             if 'SEND' in thread['root']:
                 self.assertIn('QA-20157 · PN-22516', detail)
                 self.assertIn('pianificato sulla risorsa assegnata: **1 gg/uomo**', detail)
