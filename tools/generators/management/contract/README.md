@@ -58,13 +58,20 @@ Le date disponibili estreme e le lacune interne devono corrispondere a coverage.
 Se non esiste alcuna data disponibile, conservare l’ultimo dataset valido e segnalare
 il fallimento.
 
-Per eseguire i test locali dalla radice con Python e jsonschema 4.26.0 installato
-(con supporto ai formati date e date-time), usare
-`python3 -m unittest discover -s tools/generators/management/contract`.
+### Test locali
+
+Dalla radice del repository, con Python 3.13, installare le dipendenze del
+workflow ed eseguire i test del contratto e della pubblicazione simulata.
+
+```bash
+python3 -m pip install -r tools/generators/management/requirements-test.txt
+python3 -m unittest discover -s tools/generators/management/contract
+```
+
+I test simulano le risposte di Drive e non richiedono credenziali Google.
 
 ## Prova manuale di pubblicazione
 
-Installare le dipendenze di `tools/generators/management/requirements-test.txt`.
 Dopo il merge su develop, avviare Test Capacity Data Publishing su develop.
 Il workflow usa il secret esistente GOOGLE_SERVICE_ACCOUNT_JSON. Non legge lo spreadsheet.
 Il controllo predefinito usa lo scope drive.readonly. Con publish_demo attivo usa
