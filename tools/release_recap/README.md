@@ -222,15 +222,30 @@ e assenti e indica quanti di questi work item sono già esclusi come solo NRT.
 I riferimenti ambigui restano visibili senza attribuzione automatica.
 
 Come in Gateboard, `PIN-…`/`PN-…` rappresentano realizzazione dei test e `EX-PIN-…`/
-`EX-PN-…` esecuzione. La giornata vale 8 ore, ripartite tra i riferimenti
-distinti della cella in quote uguali. Anche le attività interne `QA-…` partecipano alla ripartizione.
+`EX-PN-…` esecuzione. Il calendario condiviso in `tools/qe_core/allocation_calendar.py` calcola
+la capacità per persona e data. Una giornata lavorativa vale 8 ore.
+Sabato, domenica e festività nazionali italiane (inclusi Pasquetta e il 4 ottobre
+dal 2026) hanno capacità zero, indipendentemente dal colore della cella.
+Su una riga dedicata, `ASSENTE` o `ASSENZA` azzera la disponibilità anche per
+le festività opzionali. `ASSENTE(2)` la riduce a 6 ore. Le attività nei giorni
+non lavorativi o di assenza totale generano un avviso e sono escluse dai totali.
+
+La disponibilità residua viene divisa in parti uguali tra le chiavi distinte
+senza quota, incluse `QA-…` e le chiavi degli altri progetti nel formato
+lettere-trattino-cifre. Il testo libero accanto alle chiavi è una nota.
+Da solo impegna la disponibilità residua come “Altre attività”.
+Le ore libere sono assegnabili per oggi e per le date future. Diventano
+inutilizzate dal giorno successivo secondo il fuso `Europe/Rome` anche
+quando Google Sheets omette le celle vuote a fine riga.
 Con cinque PN ciascuno riceve 0,2 gg.
 Una quota esplicita dopo la chiave (es. `PN-123 (2h)`, `PN-123 25%` o
 `PN-123 0,25 gg`) viene riservata prima di ripartire il residuo.
 Se nella stessa cella compaiono `PIN-1 (2h)` ed `Ex-PIN-1`, il recap conta
 una sola esecuzione di 2 ore, in qualsiasi ordine. Se anche `Ex-PIN-1`
 specifica una quota, prevale quella di esecuzione.
-Il recap segnala le giornate oltre le 8 ore e le quote nulle.
+Le percentuali e le frazioni di giornata restano riferite a 8 ore.
+Il recap segnala le quote nulle e gli impegni superiori alla disponibilità
+netta, mantenendo le ore esplicite per misurare l’eccesso.
 Si sommano i contributi di persone diverse. I duplicati della
 stessa persona, data, riferimento e fase sono segnalati e non ricontati.
 L'esecuzione rimane fuori dal confronto con la stima di realizzazione dei test.

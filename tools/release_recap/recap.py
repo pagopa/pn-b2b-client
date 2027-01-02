@@ -1074,7 +1074,6 @@ def main(argv=None):
         def shared_calendar():
             spreadsheet = args.spreadsheet or DEFAULT_SPREADSHEET
             people = []
-            prefixes = {'PN', 'PIN', 'QA'}
             # A single cell can split a day across products even in a filtered recap.
             products = (args.product,) if args.spreadsheet else ('interop', 'send')
             for path in sorted(p for product in products for p in (repo / 'releases' / product).glob('*.y*ml')):
@@ -1082,8 +1081,6 @@ def main(argv=None):
                     data = read_manifest(path)
                     release = data.get('release', {}) if isinstance(data, dict) else {}
                     for item in release.get('work-items', []):
-                        if isinstance(item.get('id'), str) and ISSUE.fullmatch(item['id']):
-                            prefixes.add(item['id'].rsplit('-', 1)[0])
                         for person in (item.get('resources') or []):
                             if isinstance(person, dict) and isinstance(person.get('name'), str):
                                 people.append(person['name'])
@@ -1091,7 +1088,7 @@ def main(argv=None):
                     continue
             try:
                 rows = read_rows(args.schedule_credentials, spreadsheet, sheet)
-                schedule = Schedule(rows, people, args.schedule_from, args.schedule_to, today, prefixes)
+                schedule = Schedule(rows, people, args.schedule_from, args.schedule_to, today)
             except ValueError as exc:
                 return None, str(exc), None
             source = ('Calendario: [Allocazione risorse]'

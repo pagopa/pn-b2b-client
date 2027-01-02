@@ -184,6 +184,14 @@ class ScheduleTest(unittest.TestCase):
             item = {'id': key, 'size': 1, 'resources': [{'name': 'Chiara Tomei'}]}
             self.assertIn('0,2 gg/uomo', schedule.summary(item))
 
+    def test_partial_absence_before_equal_shares_and_explicit_effort(self):
+        schedule = Schedule(self.rows('ASSENTE(2)\nQA-1 QA-2 QA-3',
+                                      'ASSENTE(2)\nPIN-1 25% EX-PN-2'))
+        self.assertEqual([rows[0][2] for rows in schedule.allocations.values()], [2, 2, 2, 2, 4])
+        self.assertTrue(schedule.allocations['PN-2'][0][3])
+        self.assertIn('0,25 gg/uomo', schedule.summary(self.item()))
+        self.assertFalse(schedule.warnings)
+
     def test_equal_shares_and_explicit_effort(self):
         for cell, expected in [('PIN-1 PIN-2 PIN-3', [8 / 3] * 3),
                                ('PIN-1 (2h) PIN-2 Ex-PIN-3', [2, 3, 3]),

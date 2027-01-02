@@ -2,26 +2,21 @@
 
 import base64
 from collections import defaultdict
-from datetime import date, datetime
 import json
 import math
 import os
 from pathlib import Path
 import re
 import sys
-import unicodedata
 from urllib.parse import quote
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 from qe_core.validation import ISSUE_KEY
+from qe_core.allocation_calendar import AllocationCalendar, normalized_name, parse_date
 
 
 DEFAULT_SPREADSHEET = '1h7MANsnZb33BxX7YlyU-wP5Q2OgqkZBOvQuLL18sHXI'
 DEFAULT_SHEET = 'Allocazione risorse'
-REFERENCE = re.compile(rf'(?<![A-Z0-9_-])(?P<execution>EX-)?(?P<reference>{ISSUE_KEY.pattern})(?![A-Z0-9_-])', re.I)
-
-
-EFFORT = re.compile(r'[ \t]*[:=]?[ \t]*[(\[]?[ \t]*(\d+(?:[.,]\d+)?)[ \t]*(%|h\b|ore\b|gg\b)', re.I)
 
 
 def format_days(value, *, signed=False):
@@ -40,53 +35,6 @@ def execution_only(item, schedule=None):
     if item.get('size') is None:
         return schedule is None or schedule.preparation_start(item) is None
     return explicit_zero(item)
-
-
-def cell_allocations(value, prefixes):
-    """Keep distinct keys, reserve explicit hours and share the remaining day."""
-    by_reference = {}
-    for match in REFERENCE.finditer(value):
-        reference = match['reference'].upper()
-        if reference.rsplit('-', 1)[0] not in prefixes:
-            continue
-        execution = bool(match['execution'])
-        hours = None
-        effort = EFFORT.match(value, match.end())
-        if effort:
-            amount, unit = effort.groups()
-            hours = float(amount.replace(',', '.')) * {'%': 0.08, 'gg': 8}.get(unit.lower(), 1)
-        phases = by_reference.setdefault(reference, {})
-        if phases.get(execution) is None:
-            phases[execution] = hours
-
-    # EX- selects the phase. Only an explicit EX- quota overrides a preparation quota.
-    matches = {}
-    for reference, phases in by_reference.items():
-        hours = phases.get(True)
-        matches[reference] = (True in phases, hours if hours is not None else phases.get(False))
-    reserved = sum(hours for _, hours in matches.values() if hours is not None)
-    implicit = sum(hours is None for _, hours in matches.values())
-    share = max(0, 8 - reserved) / implicit if implicit else 0
-    return [(key, execution, share if hours is None else hours)
-            for key, (execution, hours) in matches.items()]
-
-
-def normalized_name(value):
-    value = unicodedata.normalize('NFKD', value.strip().casefold())
-    return ' '.join(''.join(c for c in value if not unicodedata.combining(c)).split())
-
-
-def parse_date(value):
-    for pattern in ('%d/%m/%Y', '%d/%m/%y', '%Y-%m-%d'):
-        try:
-            parsed = datetime.strptime(value.strip(), pattern).date()
-            if pattern == '%d/%m/%y' and parsed.year < 2000:
-                parsed = parsed.replace(year=parsed.year + 100)
-            if 2000 <= parsed.year <= 2100:
-                return parsed
-        except ValueError:
-            pass
-    return None
 
 
 def read_credentials(path=None):
@@ -142,63 +90,7 @@ def read_rows(credentials_path=None, spreadsheet=DEFAULT_SPREADSHEET, sheet=DEFA
         raise ValueError('Lettura Google Sheets non riuscita: verificare rete, credenziale e permessi.') from None
 
 
-class Schedule:
-    def __init__(self, rows, known_people=(), start=None, end=None, today=None, prefixes=('PN', 'PIN')):
-        self.today = today or date.today()
-        self.start, self.end = start, end
-        self.allocations = defaultdict(list)
-        self.warnings = []
-        candidates = [(index, [(column, parsed) for column, value in enumerate(row)
-                              if (parsed := parse_date(value)) is not None])
-                      for index, row in enumerate(rows[:10])]
-        if not candidates or max(len(columns) for _, columns in candidates) < 2:
-            raise ValueError('Nessuna intestazione con almeno due date riconoscibili nel foglio.')
-        header_index, columns = max(candidates, key=lambda value: len(value[1]))
-        first_column = min(column for column, _ in columns)
-        person_column = None
-        for row in rows[:header_index + 1]:
-            for index, value in enumerate(row[:first_column]):
-                if any(word in value.upper() for word in ('RISORSA', 'RESOURCE', 'PERSONA')):
-                    person_column = index
-                    break
-            if person_column is not None:
-                break
-        if person_column is None:
-            people = {normalized_name(person) for person in known_people}
-            scores = [(sum(normalized_name(row[index]) in people for row in rows[header_index + 1:]
-                           if len(row) > index and row[index].strip()), index) for index in range(first_column)]
-            if scores and max(score for score, _ in scores) > 0:
-                person_column = max(scores)[1]
-            else:
-                raise ValueError('Colonna persone non riconosciuta: verificare intestazione o corrispondenza dei nomi nel manifest.')
-        covered = sorted({day for _, day in columns if (not start or day >= start) and (not end or day <= end)})
-        if not covered:
-            raise ValueError('Nessuna data del foglio rientra nel periodo selezionato.')
-        self.covered = covered
-        seen = set()
-        for row_index, row in enumerate(rows[header_index + 1:], header_index + 2):
-            person = row[person_column].strip() if len(row) > person_column else ''
-            for column, day in columns:
-                if day not in covered or len(row) <= column:
-                    continue
-                matches = cell_allocations(row[column], prefixes)
-                if not matches:
-                    continue
-                if not person:
-                    self.warnings.append(f'Riga {row_index}: allocazione senza persona, non conteggiata.')
-                    continue
-                if sum(hours for _, _, hours in matches) > 8 + 1e-9 or any(hours <= 0 for _, _, hours in matches):
-                    self.warnings.append(f'Riga {row_index}, {day:%d/%m/%Y}: oltre 8 ore o quota nulla nella cella.')
-                for reference, execution, hours in matches:
-                    if hours <= 0:
-                        continue
-                    key = (normalized_name(person), day, reference, execution)
-                    if key in seen:
-                        self.warnings.append(f'{reference}, {day:%d/%m/%Y}: allocazione duplicata per {person}, non ricontata.')
-                        continue
-                    seen.add(key)
-                    self.allocations[reference].append((person, day, hours, execution))
-
+class Schedule(AllocationCalendar):
     def assigned_allocations(self, item):
         resources = item.get('resources')
         names = {normalized_name(person['name']) for person in resources
