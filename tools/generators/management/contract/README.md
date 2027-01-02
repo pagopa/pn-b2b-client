@@ -81,15 +81,45 @@ a Jira. La classificazione usa la chiave prodotto e la QE Epic come riferimenti
 alternativi. Se una sola strategia è compatibile con il ruolo TA o TM della persona,
 si usa quella. Un test di carico rimane compatibile con entrambi i ruoli.
 
-- Manuale con `publish=false` (default). Genera e valida i dati reali, controlla il
-  file esistente in sola lettura e stampa solo conteggi aggregati.
-- Manuale con `publish=true` oppure schedulato dal lunedì al venerdì alle 23:00
-  Europe/Rome. Aggiorna il contenuto dello stesso file e lo rilegge per confronto.
-- Per la prima esecuzione usare `gh workflow run generate-capacity-data.yml --ref develop -f publish=false`.
-  La prima pubblicazione sostituisce i dati dimostrativi.
-- Il file nominativo deve restare accessibile solo ai destinatari autorizzati.
-  Il workflow non concede permessi e non salva il dataset negli artifact o nei log.
-  Verificare anche la visibilità delle cartelle e dei gruppi con accesso al file.
+### Destinatari autorizzati
+
+Configurare il secret GitHub Actions `CAPACITY_DRIVE_ALLOWLIST` prima del merge.
+La prima riga deve contenere l’indirizzo Google del proprietario del file.
+Se solo il proprietario e il service account devono avere accesso, basta quella riga.
+Il service account configurato in `drive.py` è già autorizzato come unico editor.
+Ogni riga successiva autorizza un lettore individuale oppure un gruppo di lettori
+con prefisso `group:`. Esempio fittizio con due lettori facoltativi
+
+```text
+owner@example.org
+reader@example.org
+group:team@example.org
+```
+
+La lista non modifica le condivisioni Drive. Il generatore confronta tipo, indirizzo
+e ruolo sia prima della lettura sia prima della scrittura. Richiede il proprietario
+e il service account e blocca destinatari aggiuntivi non approvati, indirizzi
+mancanti, ruoli diversi, trasferimenti di proprietà pendenti e permessi eliminati.
+Non espande i gruppi, la cui composizione deve essere verificata separatamente.
+Il controllo non revoca l’accesso a snapshot già presenti su Drive.
+I log non elencano gli indirizzi e il file non viene salvato negli artifact.
+
+### Prova e pubblicazione
+
+- Manuale con entrambi gli input disattivati. Genera e valida i dati reali, usa
+  `drive.readonly` per leggere il file di destinazione e stampa conteggi aggregati.
+- Per la prima verifica dello scope ristretto dopo il merge, eseguire
+  `gh workflow run generate-capacity-data.yml --ref develop -f probe_drive_file=true`.
+  La prova usa `drive.file` e impedisce la scrittura anche se si seleziona
+  contemporaneamente `publish`. Verifica la lettura dei metadati e del contenuto,
+  senza provare la PATCH.
+- Manuale con `publish=true` e prova disattivata, oppure schedulato dal lunedì
+  al venerdì alle 23:00 Europe/Rome. Usa esclusivamente `drive.file`, aggiorna
+  lo stesso file e lo rilegge per confronto. Non passa allo scope completo se
+  l’accesso fallisce. La prima pubblicazione sostituisce i dati dimostrativi.
+  La condivisione manuale del file va verificata con questo scope.
+- La Dashboard richiede una verifica separata dei destinatari prima di allargare
+  l’accesso al deployment. L’elenco qui configurato governa solo la pubblicazione.
 
 Se la copertura è parziale viene pubblicato un calendario con date MISSING.
 Senza date nel periodo o senza contributor la generazione fallisce prima della

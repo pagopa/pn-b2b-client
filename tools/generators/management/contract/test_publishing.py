@@ -4,18 +4,23 @@ from io import StringIO
 import json
 from pathlib import Path
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from jsonschema import ValidationError
 
-from tools.generators.management.drive import FILE_ID, UPLOAD, CheckFailed, check
+from tools.generators.management import drive
+from tools.generators.management.drive import ACCOUNT, FILE_ID, UPLOAD, CheckFailed, check
+
+OWNER = {'type': 'user', 'role': 'owner', 'emailAddress': 'owner@example.org'}
+WRITER = {'type': 'user', 'role': 'writer', 'emailAddress': ACCOUNT}
+READER = {'type': 'group', 'role': 'reader', 'emailAddress': 'team@example.org'}
 
 
 def response(content=b'', status=200, **changes):
     result = Mock(status_code=status, content=content, headers={'ETag': '"v1"'})
     result.json.return_value = dict({
         'id': FILE_ID, 'name': 'capacity-data.json', 'trashed': False, 'version': '1',
-        'size': '3', 'permissions': [{'type': 'user'}, {'type': 'group'}],
+        'size': '3', 'permissions': [OWNER, WRITER, READER],
         'capabilities': {'canEdit': True, 'canModifyContent': True, 'canShare': True}
     }, **changes)
     return result
@@ -24,10 +29,52 @@ def response(content=b'', status=200, **changes):
 class PublishingTest(unittest.TestCase):
     def setUp(self):
         self.enterContext(redirect_stdout(StringIO()))
+        self.enterContext(patch.dict('os.environ', {
+            'CAPACITY_DRIVE_ALLOWLIST': 'Owner@example.org\ngroup:team@example.org',
+            'PROBE_DRIVE_FILE': 'false',
+        }))
         self.session = Mock()
         self.data = json.loads(Path(__file__).with_name('capacity-data.example.json').read_text())
         self.data['metadata']['run_id'] = '123'
         self.payload = json.dumps(self.data, ensure_ascii=False, separators=(',', ':')).encode()
+
+    def test_missing_or_invalid_policy_stops_before_drive(self):
+        for value in ('', '*', 'group:team@example.org', ACCOUNT, 'owner@example.org\n*@example.org'):
+            with self.subTest(value=value), patch.dict('os.environ', {'CAPACITY_DRIVE_ALLOWLIST': value}):
+                with self.assertRaises(CheckFailed):
+                    check(self.session, self.data, True)
+                self.session.request.assert_not_called()
+
+    def test_unauthorized_recipient_or_role_at_either_check(self):
+        for permissions in ([OWNER], [WRITER], [OWNER, WRITER, {'type': 'user', 'role': 'reader'}],
+                            [OWNER, WRITER, dict(READER, emailAddress='unknown@example.org')],
+                            [OWNER, WRITER, dict(READER, type='user')],
+                            [OWNER, WRITER, dict(READER, role='writer')],
+                            [OWNER, dict(WRITER, pendingOwner=True)],
+                            [OWNER, WRITER, dict(READER, deleted=True)],
+                            [dict(OWNER, emailAddress='other@example.org'), WRITER]):
+            for prefix in ([], [response(), response(b'{}')]):
+                with self.subTest(permissions=permissions, second=bool(prefix)):
+                    self.session.reset_mock()
+                    self.session.request.side_effect = [*prefix, response(permissions=permissions)]
+                    with self.assertRaises(CheckFailed) as err:
+                        check(self.session, self.data, True)
+                    self.assertNotIn('@', str(err.exception))
+                    self.assertTrue(all(c.args[0] == 'GET' for c in self.session.request.call_args_list))
+
+    def test_scope_and_probe_never_escalate(self):
+        for publish, probe, scope in [(False, False, 'drive.readonly'), (False, True, 'drive.file'),
+                                      (True, True, 'drive.file'), (True, False, 'drive.file')]:
+            with self.subTest(publish=publish, probe=probe), \
+                    patch.dict('os.environ', {'PROBE_DRIVE_FILE': str(probe).lower()}), \
+                    patch.object(drive.Credentials, 'from_service_account_info') as credentials, \
+                    patch.object(drive, 'AuthorizedSession'), \
+                    patch.object(drive, 'check', side_effect=CheckFailed('403')) as verify:
+                with self.assertRaises(CheckFailed):
+                    drive.publish_data({}, self.data, publish)
+                credentials.assert_called_once_with({}, scopes=['https://www.googleapis.com/auth/' + scope])
+                verify.assert_called_once()
+                self.assertEqual(verify.call_args.args[-1], publish and not probe)
 
     def test_default_is_read_only(self):
         self.session.request.side_effect = [response(), response(b'{}\n'), response()]

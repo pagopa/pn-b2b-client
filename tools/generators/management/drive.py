@@ -1,6 +1,7 @@
 """Publish a validated snapshot to the dedicated Drive file only."""
 from datetime import datetime
 import json
+import os
 import re
 
 from google.auth.transport.requests import AuthorizedSession
@@ -29,7 +30,40 @@ class CheckFailed(Exception):
     pass
 
 
+def allowed_recipients():
+    """Pin the owner and explicitly approved readers. Never infer trust from Drive."""
+    lines = [line.strip().lower() for line in os.getenv('CAPACITY_DRIVE_ALLOWLIST', '').splitlines()
+             if line.strip()]
+    allowed = {('user', ACCOUNT): 'writer'}
+    for i, line in enumerate(lines):
+        kind = 'group' if line.startswith('group:') else 'user'
+        address = line.removeprefix('group:')
+        if (not re.fullmatch(r'[a-z0-9._+%-]+@[a-z0-9.-]+\.[a-z]{2,}', address)
+                or (i == 0 and kind != 'user') or address == ACCOUNT or (kind, address) in allowed):
+            raise CheckFailed('CAPACITY_DRIVE_ALLOWLIST non valida. Nessuna scrittura.')
+        allowed[kind, address] = 'owner' if i == 0 else 'reader'
+    if not lines:
+        raise CheckFailed('Configurare CAPACITY_DRIVE_ALLOWLIST. Nessuna scrittura.')
+    return allowed
+
+
+def verify_recipients(permissions, allowed):
+    seen = set()
+    for entry in permissions:
+        if not isinstance(entry, dict) or entry.get('type') not in ('user', 'group'):
+            raise CheckFailed('Condivisione pubblica, di dominio o sconosciuta. Nessuna scrittura.')
+        email = entry.get('emailAddress')
+        key = (entry['type'], email.lower() if isinstance(email, str) else '')
+        if (entry.get('deleted') or entry.get('pendingOwner') or key not in allowed
+                or entry.get('role') != allowed[key]):
+            raise CheckFailed('Destinatario o ruolo Drive non autorizzato. Nessuna scrittura.')
+        seen.add(key)
+    if any(key not in seen for key, role in allowed.items() if role in ('owner', 'writer')):
+        raise CheckFailed('Proprietario o service account non verificabile. Nessuna scrittura.')
+
+
 def check(session, data, publish=False):
+    allowed = allowed_recipients()
     validate(data)
     payload = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(',', ':')).encode()
 
@@ -43,7 +77,8 @@ def check(session, data, publish=False):
 
     def metadata():
         result = request('GET', API, 'Metadati', params={
-            'fields': 'id,name,trashed,version,size,permissions(type),capabilities(canEdit,canModifyContent,canShare)'
+            'fields': ('id,name,trashed,version,size,permissions(type,emailAddress,role,deleted,pendingOwner),'
+                       'capabilities(canEdit,canModifyContent,canShare)')
         })
         info = result.json()
         if (info.get('id') != FILE_ID or info.get('name') != 'capacity-data.json'
@@ -56,8 +91,7 @@ def check(session, data, publish=False):
         permissions = info.get('permissions')
         if caps.get('canShare') is not True or not isinstance(permissions, list) or not permissions:
             raise CheckFailed('Elenco permessi Drive non verificabile. Nessuna scrittura.')
-        if any(not isinstance(p, dict) or p.get('type') not in ('user', 'group') for p in permissions):
-            raise CheckFailed('Condivisione pubblica, di dominio o sconosciuta. Nessuna scrittura.')
+        verify_recipients(permissions, allowed)
         return info, result.headers.get('ETag')
 
     info, _ = metadata()
@@ -84,8 +118,9 @@ def check(session, data, publish=False):
 
 
 def publish_data(account, data, publish):
-    scope = 'drive' if publish else 'drive.readonly'
+    probe = os.getenv('PROBE_DRIVE_FILE') == 'true'
+    scope = 'drive.file' if publish or probe else 'drive.readonly'
     credentials = Credentials.from_service_account_info(
         account, scopes=['https://www.googleapis.com/auth/' + scope])
     with AuthorizedSession(credentials, refresh_timeout=20, max_refresh_attempts=1) as session:
-        check(session, data, publish)
+        check(session, data, publish and not probe)

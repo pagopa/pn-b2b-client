@@ -6,6 +6,10 @@ on:
       timezone: Europe/Rome
   workflow_dispatch:
     inputs:
+      probe_drive_file:
+        description: Verifica drive.file senza scrivere, anche se publish è selezionato
+        type: boolean
+        default: false
       publish:
         description: Aggiorna capacity-data.json su Drive e verifica il contenuto
         type: boolean
@@ -37,5 +41,7 @@ jobs:
       - name: Generate and validate capacity data
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          CAPACITY_DRIVE_ALLOWLIST: ${{ secrets.CAPACITY_DRIVE_ALLOWLIST }}
+          PROBE_DRIVE_FILE: ${{ inputs.probe_drive_file }}
           PUBLISH_CAPACITY: ${{ github.event_name == 'schedule' || inputs.publish }}
         run: python -m tools.generators.management.generate
