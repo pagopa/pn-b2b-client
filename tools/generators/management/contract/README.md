@@ -106,18 +106,22 @@ I log non elencano gli indirizzi e il file non viene salvato negli artifact.
 
 ### Prova e pubblicazione
 
-- Manuale con entrambi gli input disattivati. Genera e valida i dati reali, usa
-  `drive.readonly` per leggere il file di destinazione e stampa conteggi aggregati.
-- Per la prima verifica dello scope ristretto dopo il merge, eseguire
-  `gh workflow run generate-capacity-data.yml --ref develop -f probe_drive_file=true`.
-  La prova usa `drive.file` e impedisce la scrittura anche se si seleziona
-  contemporaneamente `publish`. Verifica la lettura dei metadati e del contenuto,
-  senza provare la PATCH.
-- Manuale con `publish=true` e prova disattivata, oppure schedulato dal lunedì
-  al venerdì alle 23:00 Europe/Rome. Usa esclusivamente `drive.file`, aggiorna
-  lo stesso file e lo rilegge per confronto. Non passa allo scope completo se
-  l’accesso fallisce. La prima pubblicazione sostituisce i dati dimostrativi.
-  La condivisione manuale del file va verificata con questo scope.
+- Dopo il merge, eseguire il controllo manuale senza scrittura con
+  `gh workflow run generate-capacity-data.yml --ref develop -f publish=false`.
+  Usa `drive.readonly` e conta gli elementi elencati nel corpus utente Drive,
+  chiedendo solo ID e capacità di modifica. Nei log compaiono solo conteggi.
+  L’inventario è una verifica puntuale, non un vincolo sui permessi del token.
+- La prova opzionale `probe_drive_file=true` usa solo `drive.file` e impedisce
+  la scrittura anche con `publish=true`. Sul file condiviso manualmente lo scope
+  ristretto ha restituito HTTP 404. Non è previsto un passaggio automatico a scope più ampi.
+- Le pubblicazioni manuali e quelle delle 23:00 Europe/Rome dal lunedì al venerdì
+  usano per default `drive.file`. Soltanto dopo la verifica degli accessi e
+  l’approvazione dello scope esteso, la variabile di repository
+  `CAPACITY_DRIVE_WRITE_SCOPE` può essere impostata a `drive`.
+  Il generatore ripete l’inventario con `drive.readonly` prima di richiedere
+  lo scope esteso. Se il file manca dall’elenco, la ricerca è incompleta
+  o risultano altri elementi modificabili, la procedura si ferma.
+  Rimuovere la variabile per ritornare allo scope ristretto.
 - La Dashboard richiede una verifica separata dei destinatari prima di allargare
   l’accesso al deployment. L’elenco qui configurato governa solo la pubblicazione.
 
@@ -129,7 +133,10 @@ di sostituire dati estranei o più recenti. Anche in sola lettura, il generatore
 verifica due volte i permessi e controlla che la versione sia invariata.
 Per il file in Il mio Drive servono `canShare` e un elenco di permessi non vuoto
 limitato a utenti e gruppi. Se manca un ETag forte, la verifica fallisce.
-La scrittura usa sempre `If-Match`. In caso di HTTP 412 il workflow si ferma
+Il campo `etag` viene richiesto alla risorsa Drive v2 dopo il secondo controllo
+dei permessi v3. ID e versione devono coincidere. La PUT multimediale v2 usa
+sempre `If-Match`. La prova in sola lettura non dimostra l’effettiva applicazione
+della precondizione da parte del server. In caso di HTTP 412 il workflow si ferma
 senza ritentare la scrittura. Un errore
 dopo l’upload richiede una verifica su Drive, perché il contenuto può essere
 già cambiato. Nessun ripristino automatico.
