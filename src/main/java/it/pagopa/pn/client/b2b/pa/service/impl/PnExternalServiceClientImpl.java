@@ -11,11 +11,14 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.http.conn.ssl.NoopHostnameVerifier;
+import org.apache.http.config.Registry;
+import org.apache.http.config.RegistryBuilder;
+import org.apache.http.conn.socket.ConnectionSocketFactory;
 import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
-import org.apache.http.ssl.SSLContextBuilder;
+import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
+import org.apache.http.ssl.SSLContexts;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
@@ -36,7 +39,6 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.DefaultUriBuilderFactory;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import javax.net.ssl.SSLContext;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -56,7 +58,7 @@ import java.util.Map;
 public class PnExternalServiceClientImpl {
 
     private final RestTemplate restTemplate;
-    private final RestTemplate restTemplateWithoutSsl;
+    private final RestTemplate restTemplateTls;
 
     private final String apiKeyMvp1;
     private final String apiKeyMvp2;
@@ -106,7 +108,7 @@ public class PnExternalServiceClientImpl {
             @Value("${pn.consolidatore.api.key}") String consolidatoreApiKey
     ) {
         this.restTemplate = restTemplate;
-        this.restTemplateWithoutSsl = createRestTemplateWithoutSSLVerification();
+        this.restTemplateTls = createRestTemplateTls();
         this.safeStorageBasePath = safeStorageBasePath;
         this.extChannelsBasePath = extChannelsBasePath;
         this.deliveryBasePath = deliveryBasePath;
@@ -140,20 +142,21 @@ public class PnExternalServiceClientImpl {
         return safeStoragePnServiceDeskInfoWithHttpInfo(fileKey).getBody();
     }
 
-    private RestTemplate createRestTemplateWithoutSSLVerification() {
-        try {
-            SSLContext sslContext = SSLContextBuilder.create()
-                    .loadTrustMaterial((chain, authType) -> true)
-                    .build();
-            SSLConnectionSocketFactory csf = new SSLConnectionSocketFactory(sslContext, NoopHostnameVerifier.INSTANCE);
-            CloseableHttpClient httpClient = HttpClients.custom()
-                    .setSSLSocketFactory(csf)
-                    .build();
-            HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory(httpClient);
-            return new RestTemplate(requestFactory);
-        } catch (Exception e) {
-            throw new RuntimeException("Errore nella creazione del RestTemplate insecure", e);
-        }
+    private RestTemplate createRestTemplateTls() {
+        SSLConnectionSocketFactory csf = new SSLConnectionSocketFactory(
+                SSLContexts.createDefault(),
+                new String[]{"TLSv1.3", "TLSv1.2"},
+                null,
+                SSLConnectionSocketFactory.getDefaultHostnameVerifier());
+        // solo https: un URL o un redirect in http viene rifiutato
+        Registry<ConnectionSocketFactory> httpsOnly = RegistryBuilder.<ConnectionSocketFactory>create()
+                .register("https", csf)
+                .build();
+        CloseableHttpClient httpClient = HttpClients.custom()
+                .setConnectionManager(new PoolingHttpClientConnectionManager(httpsOnly))
+                .build();
+        HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory(httpClient);
+        return new RestTemplate(requestFactory);
     }
 
     public OpenSearchResponse openSearchGetAudit(String audRetentionType, String auditLogType, int numberOfResult) {
@@ -181,7 +184,7 @@ public class PnExternalServiceClientImpl {
 
         ParameterizedTypeReference<OpenSearchResponse> returnType = new ParameterizedTypeReference<>() {
         };
-        return invokeAPI(restTemplateWithoutSsl, openSearchBaseUrl, "/pn-logs" + audRetentionType + "/_search", HttpMethod.POST, uriVariables, queryParams, postBody, headerParams, localVarAccept, localVarContentType, returnType);
+        return invokeAPI(restTemplateTls, openSearchBaseUrl, "/pn-logs" + audRetentionType + "/_search", HttpMethod.POST, uriVariables, queryParams, postBody, headerParams, localVarAccept, localVarContentType, returnType);
     }
 
 
