@@ -12,7 +12,8 @@ from .capacity import validate
 ACCOUNT = 'guardian-sheets-reader@gen-lang-client-0621235202.iam.gserviceaccount.com'
 FILE_ID = '1ck5gn5FgnhVQdh5W4L3AAgrfWzaQmvCT'
 API = 'https://www.googleapis.com/drive/v3/files/' + FILE_ID
-UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files/' + FILE_ID
+VERSION_API = 'https://www.googleapis.com/drive/v2/files/' + FILE_ID
+UPLOAD = 'https://www.googleapis.com/upload/drive/v2/files/' + FILE_ID
 
 
 def verify_previous(current, data):
@@ -92,24 +93,31 @@ def check(session, data, publish=False):
         if caps.get('canShare') is not True or not isinstance(permissions, list) or not permissions:
             raise CheckFailed('Elenco permessi Drive non verificabile. Nessuna scrittura.')
         verify_recipients(permissions, allowed)
-        return info, result.headers.get('ETag')
+        return info
 
-    info, _ = metadata()
+    info = metadata()
     print('OK · File identificato e permessi di modifica verificati.')
     if not 0 < int(info.get('size', -1)) <= 10_000_000 or len(payload) > 10_000_000:
         raise CheckFailed('Dimensione inattesa. Nessuna scrittura.')
     current = request('GET', API, 'Lettura iniziale', params={'alt': 'media'}).content
     verify_previous(current, data)
-    latest, etag = metadata()
+    latest = metadata()
     if latest['version'] != info['version']:
         raise CheckFailed('Versione cambiata. Nessuna scrittura.')
-    if not etag or not re.fullmatch(r'"[^"\r\n]+"', etag):
+    # Drive v2 exposes the resource ETag in JSON. Match it to the checked v3 revision.
+    revision = request('GET', VERSION_API, 'Versione Drive v2',
+                       params={'fields': 'id,version,etag'}).json()
+    if revision.get('id') != FILE_ID or revision.get('version') != info['version']:
+        raise CheckFailed('Identità o versione Drive v2 diversa. Nessuna scrittura.')
+    etag = revision.get('etag')
+    if not isinstance(etag, str) or not re.fullmatch(r'"[^"\r\n]+"', etag):
         raise CheckFailed('ETag Drive assente o non valido. Nessuna scrittura.')
+    print('OK · Versione Drive v2 coerente ed ETag disponibile.')
     if not publish:
         print('OK · Controllo in sola lettura. Scrittura non eseguita.')
         return
     headers = {'Content-Type': 'application/json', 'If-Match': etag}
-    request('PATCH', UPLOAD, 'Aggiornamento', params={'uploadType': 'media'}, headers=headers, data=payload)
+    request('PUT', UPLOAD, 'Aggiornamento', params={'uploadType': 'media'}, headers=headers, data=payload)
     print('OK · Dataset aggiornato.')
     result = request('GET', API, 'Rilettura', params={'alt': 'media'}, headers={'Cache-Control': 'no-cache'})
     if result.content != payload:
@@ -117,10 +125,60 @@ def check(session, data, publish=False):
     print('OK · Contenuto riletto identico al JSON generato.')
 
 
+def check_access(session):
+    """Count only, without collecting file names, content or recipient identities."""
+    params = {'fields': 'nextPageToken,incompleteSearch,files(id,capabilities(canEdit))',
+              'pageSize': 100, 'corpora': 'user', 'includeItemsFromAllDrives': 'true',
+              'supportsAllDrives': 'true'}
+    total = others = 0
+    found = False
+    tokens = set()
+    while True:
+        response = session.request('GET', 'https://www.googleapis.com/drive/v3/files',
+                                   params=params.copy(), timeout=30, allow_redirects=False)
+        if response.status_code != 200:
+            raise CheckFailed(f'Verifica accessi Drive HTTP {response.status_code}.')
+        page = response.json()
+        if page.get('incompleteSearch') or not isinstance(page.get('files'), list):
+            raise CheckFailed('Elenco Drive incompleto.')
+        for item in page['files']:
+            editable = item.get('capabilities', {}).get('canEdit')
+            if not item.get('id') or not isinstance(editable, bool):
+                raise CheckFailed('Permessi Drive non verificabili.')
+            total += 1
+            if item['id'] == FILE_ID:
+                found = True
+            elif editable:
+                others += 1
+        token = page.get('nextPageToken')
+        if not token:
+            break
+        if token in tokens:
+            raise CheckFailed('Paginazione Drive incompleta.')
+        tokens.add(token)
+        params['pageToken'] = token
+    print(f'Elementi Drive elencati {total}. Altri elementi modificabili {others}.')
+    if not found or others:
+        raise CheckFailed('Verificare il perimetro di accesso del service account prima di usare drive.')
+
+
 def publish_data(account, data, publish):
     probe = os.getenv('PROBE_DRIVE_FILE') == 'true'
-    scope = 'drive.file' if publish or probe else 'drive.readonly'
-    credentials = Credentials.from_service_account_info(
-        account, scopes=['https://www.googleapis.com/auth/' + scope])
-    with AuthorizedSession(credentials, refresh_timeout=20, max_refresh_attempts=1) as session:
+    write_scope = os.getenv('CAPACITY_DRIVE_WRITE_SCOPE') or 'drive.file'
+    if write_scope not in ('drive.file', 'drive'):
+        raise CheckFailed('CAPACITY_DRIVE_WRITE_SCOPE non valido.')
+    scope = 'drive.file' if probe else (write_scope if publish else 'drive.readonly')
+
+    def connect(permission):
+        credentials = Credentials.from_service_account_info(
+            account, scopes=['https://www.googleapis.com/auth/' + permission])
+        return AuthorizedSession(credentials, refresh_timeout=20, max_refresh_attempts=1)
+
+    allowed_recipients()
+    if scope == 'drive':
+        with connect('drive.readonly') as reader:
+            check_access(reader)
+    with connect(scope) as session:
         check(session, data, publish and not probe)
+        if scope == 'drive.readonly':
+            check_access(session)

@@ -17,9 +17,9 @@ READER = {'type': 'group', 'role': 'reader', 'emailAddress': 'team@example.org'}
 
 
 def response(content=b'', status=200, **changes):
-    result = Mock(status_code=status, content=content, headers={'ETag': '"v1"'})
+    result = Mock(status_code=status, content=content, headers={})
     result.json.return_value = dict({
-        'id': FILE_ID, 'name': 'capacity-data.json', 'trashed': False, 'version': '1',
+        'id': FILE_ID, 'name': 'capacity-data.json', 'trashed': False, 'version': '1', 'etag': '"v1"',
         'size': '3', 'permissions': [OWNER, WRITER, READER],
         'capabilities': {'canEdit': True, 'canModifyContent': True, 'canShare': True}
     }, **changes)
@@ -31,7 +31,7 @@ class PublishingTest(unittest.TestCase):
         self.enterContext(redirect_stdout(StringIO()))
         self.enterContext(patch.dict('os.environ', {
             'CAPACITY_DRIVE_ALLOWLIST': 'Owner@example.org\ngroup:team@example.org',
-            'PROBE_DRIVE_FILE': 'false',
+            'PROBE_DRIVE_FILE': 'false', 'CAPACITY_DRIVE_WRITE_SCOPE': '',
         }))
         self.session = Mock()
         self.data = json.loads(Path(__file__).with_name('capacity-data.example.json').read_text())
@@ -77,9 +77,9 @@ class PublishingTest(unittest.TestCase):
                 self.assertEqual(verify.call_args.args[-1], publish and not probe)
 
     def test_default_is_read_only(self):
-        self.session.request.side_effect = [response(), response(b'{}\n'), response()]
+        self.session.request.side_effect = [response(), response(b'{}\n'), response(), response()]
         check(self.session, self.data)
-        self.assertEqual([c.args[0] for c in self.session.request.call_args_list], ['GET', 'GET', 'GET'])
+        self.assertEqual([c.args[0] for c in self.session.request.call_args_list], ['GET', 'GET', 'GET', 'GET'])
 
     def test_guardrails(self):
         for replies in ([response(permissions=[{'type': 'anyone'}])], [response(status=403)], [response(status=404)], [response(name='draft.json')],
@@ -111,24 +111,59 @@ class PublishingTest(unittest.TestCase):
             for etag in (None, '', '*', 'W/"v1"'):
                 with self.subTest(publish=publish, etag=etag):
                     self.session.reset_mock()
-                    latest = response()
-                    latest.headers = {} if etag is None else {'ETag': etag}
-                    self.session.request.side_effect = [response(), response(b'{}'), latest]
+                    self.session.request.side_effect = [response(), response(b'{}'), response(), response(etag=etag)]
                     with self.assertRaisesRegex(CheckFailed, 'ETag'):
                         check(self.session, self.data, publish)
                     self.assertTrue(all(c.args[0] == 'GET' for c in self.session.request.call_args_list))
 
     def test_precondition_failure_never_retries_unconditionally(self):
-        self.session.request.side_effect = [response(), response(b'{}'), response(), response(status=412)]
+        self.session.request.side_effect = [response(), response(b'{}'), response(), response(), response(status=412)]
         with self.assertRaisesRegex(CheckFailed, '412'):
             check(self.session, self.data, True)
-        self.assertEqual(self.session.request.call_count, 4)
+        self.assertEqual(self.session.request.call_count, 5)
+
+    def test_v2_must_match_v3(self):
+        for revision in (response(version='2'), response(id='other')):
+            self.session.request.side_effect = [response(), response(b'{}'), response(), revision]
+            with self.assertRaisesRegex(CheckFailed, 'Drive v2'):
+                check(self.session, self.data, True)
+            self.assertTrue(all(c.args[0] == 'GET' for c in self.session.request.call_args_list))
+
+    def test_inventory_paginates_without_reading_content(self):
+        self.session.request.side_effect = [
+            response(files=[{'id': FILE_ID, 'capabilities': {'canEdit': True}}], nextPageToken='next'),
+            response(files=[{'id': 'sheet', 'capabilities': {'canEdit': False}}])]
+        drive.check_access(self.session)
+        self.assertEqual(self.session.request.call_args.kwargs['params']['pageToken'], 'next')
+
+    def test_broad_scope_not_requested_if_inventory_unsafe(self):
+        for page in [response(files=[], incompleteSearch=True), response(files=[]),
+                     response(files=[{'id': FILE_ID, 'capabilities': {'canEdit': True}},
+                                     {'id': 'other', 'capabilities': {'canEdit': True}}])]:
+            with patch.dict('os.environ', {'CAPACITY_DRIVE_WRITE_SCOPE': 'drive'}), \
+                    patch.object(drive.Credentials, 'from_service_account_info') as credentials, \
+                    patch.object(drive, 'AuthorizedSession') as session:
+                session.return_value.__enter__.return_value.request.return_value = page
+                with self.assertRaises(CheckFailed):
+                    drive.publish_data({}, self.data, True)
+                credentials.assert_called_once_with({}, scopes=['https://www.googleapis.com/auth/drive.readonly'])
+
+    def test_explicit_scope_after_read_only_inventory(self):
+        with patch.dict('os.environ', {'CAPACITY_DRIVE_WRITE_SCOPE': 'drive'}), \
+                patch.object(drive.Credentials, 'from_service_account_info') as credentials, \
+                patch.object(drive, 'AuthorizedSession') as session, patch.object(drive, 'check') as verify:
+            session.return_value.__enter__.return_value.request.return_value = response(
+                files=[{'id': FILE_ID, 'capabilities': {'canEdit': True}}])
+            drive.publish_data({}, self.data, True)
+            self.assertEqual([c.kwargs['scopes'][0].split('/')[-1] for c in credentials.call_args_list],
+                             ['drive.readonly', 'drive'])
+            self.assertTrue(verify.call_args.args[-1])
 
     def test_write_and_verify(self):
-        self.session.request.side_effect = [response(), response(b'{}'), response(), response(), response(self.payload)]
+        self.session.request.side_effect = [response(), response(b'{}'), response(), response(), response(), response(self.payload)]
         check(self.session, self.data, True)
-        write = self.session.request.call_args_list[3]
-        self.assertEqual(write.args, ('PATCH', UPLOAD))
+        write = self.session.request.call_args_list[4]
+        self.assertEqual(write.args, ('PUT', UPLOAD))
         self.assertEqual(write.kwargs['data'], self.payload)
         self.assertEqual(write.kwargs['headers']['If-Match'], '"v1"')
 
@@ -140,6 +175,6 @@ class PublishingTest(unittest.TestCase):
         self.assertEqual(self.session.request.call_count, 2)
 
     def test_mismatch_fails(self):
-        self.session.request.side_effect = [response(), response(self.payload), response(), response(), response(b'{}')]
+        self.session.request.side_effect = [response(), response(self.payload), response(), response(), response(), response(b'{}')]
         with self.assertRaisesRegex(CheckFailed, 'diverso'):
             check(self.session, self.data, True)
